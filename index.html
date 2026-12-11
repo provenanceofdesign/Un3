@@ -3737,9 +3737,9 @@ ensureFont();
   const g2=mk('tgLook','Look',['colour','effects']),g1=mk('tgType',typeName(),['marks','layout']);bar.prepend(g2);bar.prepend(g1)}
  group(document.querySelector('.bench .tabs'),'data-tab');group(document.querySelector('.bench .stabs'),'data-st');
  /* labels: Layout (spec name) */
- document.querySelectorAll('.stabs [data-st=layout]').forEach(b=>{const t=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Layout';const sp=b.querySelector('span');if(sp&&/Structure/.test(sp.textContent))sp.textContent='Layout'});
- document.querySelectorAll('.tabs [data-tab=layout]').forEach(b=>{b.setAttribute('aria-label','Layout');b.title='Layout'});
- try{MODN.layout='Layout';MODN.kind='Change type';MODN.secret='Secret message';STH.kind='Your '+typeName()+' is kept. Colour, effects and secret stay.';STH.secret='Belongs to this piece. Surprise and dice never touch it.'}catch(_){}
+ document.querySelectorAll('.stabs [data-st=layout]').forEach(b=>{const t=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Composition';const sp=b.querySelector('span');if(sp&&/Structure/.test(sp.textContent))sp.textContent='Composition'});
+ document.querySelectorAll('.tabs [data-tab=layout]').forEach(b=>{b.setAttribute('aria-label','Composition');b.title='Composition'});
+ try{MODN.layout='Composition';MODN.kind='Change type';MODN.secret='Secret message';STH.kind='Your '+typeName()+' is kept. Colour, effects and secret stay.';STH.secret='Belongs to this piece. Surprise and dice never touch it.'}catch(_){}
  /* desktop: never land on Kind/Secret as a resting tab */
  const deskTab=k=>{const t=document.querySelector(`.tab[data-tab="${k}"]`);if(t)t.click()};
  if(!B.classList.contains('ph2')){const cur=document.querySelector('.tab[aria-selected=true]');if(cur&&(cur.dataset.tab==='kind'||cur.dataset.tab==='secret'))deskTab('marks')}
