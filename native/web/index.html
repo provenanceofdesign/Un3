@@ -1450,6 +1450,10 @@ body.ph2 .stage,body.ph2 #cv{touch-action:none}
 #palette .sw.mood:focus-visible canvas{box-shadow:0 0 0 2.5px #e0663a}
 body.ph2 .bench #palette .pmood .sw.mood{width:min(calc((100% - 16px)/3),140px)!important}
 
+/* ===== Expression 12-11 ===== */
+.secChip{display:none!important}
+.exH{flex:1 1 100%;grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:2px 4px 0}
+body.ph2 .shDice.noDice{display:none!important}body.ph2 .stabs .tgb>button,body.ph2 .stabs .tgb>button *{font-size:12px!important;letter-spacing:-.01em;padding-left:2px!important;padding-right:2px!important;min-width:0!important}body.ph2 .tgType{flex:13 1 0!important}body.ph2 .tgLook{flex:7 1 0!important}body.ph2 .stabs .tgb>button{flex:1 1 auto!important}
 /* ===== Collapsed rows 12-11 ===== */
 .crows{flex:1 1 100%;grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:8px;order:-1}
 .crows[hidden]{display:none!important}
@@ -3947,6 +3951,17 @@ ensureFont();
  new MutationObserver(()=>setTimeout(rsync,0)).observe(B,{attributes:true,attributeFilter:['data-kind']});
  document.addEventListener('click',()=>setTimeout(rsync,40));['input','change','pointerup'].forEach(t=>document.addEventListener(t,()=>setTimeout(rsync,40)));
  setTimeout(rsync,300);setTimeout(rsync,1500);
+})();
+
+/* ===== Expression tab (Rin 12-11 5:19 PM) ===== */
+(()=>{const B=document.body;
+ const ICON='<svg viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>';
+ [['.bench .tabs','data-tab'],['.bench .stabs','data-st']].forEach(([sel,a])=>{const bar=document.querySelector(sel);if(!bar)return;const btn=bar.querySelector(`[${a}="secret"]`),tgb=bar.querySelector('.tgType .tgb'),sib=tgb&&tgb.querySelector(`[${a}="layout"]`);if(!btn||!tgb)return;tgb.appendChild(btn);btn.classList.add('exprTab');
+  const sv=btn.querySelector('svg');if(sv)sv.outerHTML=ICON;const t=[...btn.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Expression';const sp=btn.querySelector('span:not(.vh)');if(sp)sp.textContent='Expression';btn.setAttribute('aria-label','Expression');btn.title='Expression';
+  if(sib)btn.style.setProperty('display',getComputedStyle(sib).display,'important')});
+ try{MODN.secret='Expression';STH.secret='What else can it communicate or do?'}catch(_){}
+ const nd=()=>{const dc=document.querySelector('.shDice');let t='';try{t=curTab()}catch(_){}if(dc)dc.classList.toggle('noDice',t==='secret'||B.dataset.st==='secret'||!!document.querySelector('.stabs [data-st=secret][aria-selected=true]'))};document.addEventListener('click',()=>{setTimeout(nd,60);setTimeout(nd,300)},true);
+ const sm=$('sMsg'),grp=sm&&sm.closest('.grp');if(grp&&!grp.previousElementSibling?.classList.contains('exH')){const h=document.createElement('div');h.className='exH';h.textContent='Hidden message';grp.parentNode.insertBefore(h,grp)}
 })();
 }
 </script>
