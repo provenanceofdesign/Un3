@@ -3928,10 +3928,10 @@ ensureFont();
  function fillSym(box){const src=$('scripts');if(!src)return;box.innerHTML='';SYMK().forEach(k=>{const o=src.querySelector(`[data-k="${k}"]`);if(!o)return;const b=o.cloneNode(true);b.onclick=e=>{e.stopPropagation();o.click();setTimeout(rsync,30)};box.appendChild(b)})}
  function build(){built=[];for(const tab in ROWS){const first=g(ROWS[tab].find(r=>r.gs&&r.gs.length).gs[0]);if(!first)continue;const panel=first.parentNode;const wrap=document.createElement('div');wrap.className='crows';panel.insertBefore(wrap,first);
    for(const r of ROWS[tab]){if(r.h){const h=document.createElement('div');h.className='crH';h.textContent=r.h;wrap.appendChild(h);continue}
-    const el=document.createElement('div');el.className='crow';el.dataset.row=r.id;el.innerHTML=`<button type="button" class="crHead" aria-expanded="false"><canvas class="crPv" width="152" height="96"></canvas><span class="crTx"><b>${r.n}</b><span class="crQ">${r.q}</span><span class="crTags"></span></span><svg class="crChev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="crBody"></div>`;wrap.appendChild(el);
+    r.tab=tab;const el=document.createElement('div');el.className='crow';el.dataset.row=r.id;el.innerHTML=`<button type="button" class="crHead" aria-expanded="false"><canvas class="crPv" width="152" height="96"></canvas><span class="crTx"><b>${r.n}</b><span class="crQ">${r.q}</span><span class="crTags"></span></span><svg class="crChev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="crBody"></div>`;wrap.appendChild(el);
     const body=el.querySelector('.crBody');r.groups=[];for(const id of r.gs){const G=g(id);if(!G)continue;homes.set(G,{p:G.parentNode,n:G.nextSibling});r.groups.push(G)}
     if(r.id==='sym')r.box=symProxy(body);
-    el.querySelector('.crHead').onclick=e=>{e.stopPropagation();const on=!open.has(r.id);if(on&&B.classList.contains('ph2'))open.clear();on?open.add(r.id):open.delete(r.id);saveOpen();rsync();try{dashLayout()}catch(_){}};
+    el.querySelector('.crHead').onclick=e=>{e.stopPropagation();const on=!open.has(r.id);if(on&&B.classList.contains('ph2'))ROWS[r.tab].forEach(o=>o.id&&open.delete(o.id));on?open.add(r.id):open.delete(r.id);saveOpen();rsync();try{dashLayout()}catch(_){}};
     r.el=el;r.body=body;built.push(r)}
    built.push({wrap})}}
  function mount(on){if(!built)build();B.classList.toggle('crOn',on);for(const r of built){if(r.wrap){r.wrap.hidden=!on;continue}for(const G of r.groups){if(on){if(G.parentNode!==r.body)r.body.appendChild(G)}else{const h=homes.get(G);if(h&&G.parentNode!==h.p)h.p.insertBefore(G,h.n&&h.n.parentNode===h.p?h.n:null)}}}}
@@ -3962,6 +3962,15 @@ ensureFont();
  try{MODN.secret='Expression';STH.secret='What else can it communicate or do?'}catch(_){}
  const nd=()=>{const dc=document.querySelector('.shDice');let t='';try{t=curTab()}catch(_){}if(dc)dc.classList.toggle('noDice',t==='secret'||B.dataset.st==='secret'||!!document.querySelector('.stabs [data-st=secret][aria-selected=true]'))};document.addEventListener('click',()=>{setTimeout(nd,60);setTimeout(nd,300)},true);
  const sm=$('sMsg'),grp=sm&&sm.closest('.grp');if(grp&&!grp.previousElementSibling?.classList.contains('exH')){const h=document.createElement('div');h.className='exH';h.textContent='Hidden message';grp.parentNode.insertBefore(h,grp)}
+})();
+
+/* ===== iPhone sheet: each tab keeps its own scroll position (Rin 12-11) ===== */
+(()=>{const P=()=>document.querySelector('.bench .panels');const pos=window.__tpos={};let cur=null,lock=false;
+ const tabNow=()=>{try{return curTab()}catch(_){return null}};
+ const p0=P();if(!p0)return;document.addEventListener('pointerdown',e=>{if(e.target.closest('.stabs button,.tabs button,.phType')){if(cur)pos[cur]=P().scrollTop;lock=true}},true);p0.addEventListener('scroll',()=>{if(lock)return;const t=tabNow();if(t)pos[t]=p0.scrollTop},{passive:true});
+ const restore=()=>{const t=tabNow();if(!t||t===cur){lock=false;return}cur=t;lock=true;const p=P();requestAnimationFrame(()=>{p.scrollTop=pos[t]||0;requestAnimationFrame(()=>{p.scrollTop=pos[t]||0;lock=false})})};
+ document.addEventListener('click',e=>{if(e.target.closest('.stabs button,.tabs button,.phType')){lock=true;setTimeout(()=>{lock=false;restore()},40)}},true);
+ cur=tabNow();
 })();
 }
 </script>
