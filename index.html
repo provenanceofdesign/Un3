@@ -1450,6 +1450,29 @@ body.ph2 .stage,body.ph2 #cv{touch-action:none}
 #palette .sw.mood:focus-visible canvas{box-shadow:0 0 0 2.5px #e0663a}
 body.ph2 .bench #palette .pmood .sw.mood{width:min(calc((100% - 16px)/3),140px)!important}
 
+/* ===== Collapsed rows 12-11 ===== */
+.crows{flex:1 1 100%;grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:8px;order:-1}
+.crows[hidden]{display:none!important}
+.crH{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:10px 4px 0}
+.crH:first-child{margin-top:2px}
+.crow{border-radius:16px;background:rgba(0,0,0,.035);overflow:hidden}
+.crow[hidden]{display:none}
+.crHead{display:grid;grid-template-columns:64px 1fr 20px;gap:12px;align-items:center;width:100%;padding:10px 12px 10px 10px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.crPv{width:64px;height:40px;border-radius:9px;display:block;background:#111}
+.crTx{min-width:0;display:flex;flex-direction:column;gap:2px}.crTx b{font-size:14.5px;font-weight:600}
+.crQ{font-size:12.5px;opacity:.7;line-height:1.3}
+.crTags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.crTags i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.07);white-space:nowrap}
+.crChev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.55;transition:transform .2s}
+.crow.open .crChev{transform:rotate(180deg)}
+.crBody{display:none;padding:2px 12px 14px}
+.crow.open .crBody{display:block}
+.crBody>.grp{width:100%!important;max-width:none!important;margin:0 0 10px!important;flex:none!important;order:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+.crBody>.grp:last-child{margin-bottom:0!important}
+.crow[data-row=ws] .crBody>.grp>.lbl,.crow[data-row=ws] .crBody>.grp>.hint1,.crow[data-row=mix] .crBody>.grp>.lbl,.crow[data-row=font] .crBody>.grp>.lbl,.crow[data-row=arr] .crBody>.grp>.lbl,.crow[data-row=out] .crBody>.grp>.lbl{display:none}
+.crow[data-row=size] .crBody>.grp>.lbl .lbl-t{display:none}
+#scripts .symHid{display:none!important}
+.symChips{display:flex;flex-wrap:wrap;gap:8px}
+body.crOn .bench .panel>.grp.gonly{}
 /* ===== History + Preview 12-11 ===== */
 .pvBtn{display:inline-flex;align-items:center;gap:6px}.pvBtn svg{width:18px;height:18px}
 body.ph2 .pvBtn{display:none!important}.phEye{display:none}
@@ -1867,7 +1890,7 @@ body.deskcap .insp .acts .pill:hover{background:color-mix(in srgb,var(--ink) 11%
     <div class="grp xyg"><div class="xy screen" id="xyPad" tabindex="0" role="group" aria-label="Detail and swirl pad"><i class="xv"></i><i class="xh"></i><span class="puck"></span><span class="xl bl"></span><span class="xl br"></span><span class="xl tl"></span><span class="xl tr xyv"></span></div><div class="xyn"><span class="xyt"></span></div></div>
     <div class="grp spg"><label class="lbl" for="sparsity">Empty space <b id="v-sparsity"></b></label><input type="range" id="sparsity" min="0" max="0.8" step="0.01"><div class="ends"><span>Packed</span><span>Airy</span></div><p class="hint1">How much of the canvas stays blank. More empty space feels calmer.</p></div>
     <div class="grp adv xyhide"><label class="lbl" for="scale"><span id="scaleLbl">Detail</span> <b id="v-scale"></b></label><input type="range" id="scale" min="0.6" max="8" step="0.1"><div class="ends"><span>Broad</span><span>Fine</span></div><p class="hint1" id="scaleHint">Zoom of the pattern: broad shapes or lots of small ones.</p></div>
-    <div class="grp adv xyhide"><label class="lbl" for="warp"><span id="warpLbl">Swirl</span> <b id="v-warp"></b></label><input type="range" id="warp" min="0" max="2" step="0.02"><div class="ends"><span>Straight</span><span>Swirly</span></div><p class="hint1" id="warpHint">How much the pattern twists and flows.</p></div>
+    <div class="grp adv xyhide"><label class="lbl" for="warp"><span id="warpLbl">Warp</span> <b id="v-warp"></b></label><input type="range" id="warp" min="0" max="2" step="0.02"><div class="ends"><span>Straight</span><span>Warped</span></div><p class="hint1" id="warpHint">How much the pattern twists and flows.</p></div>
    </div>
    <div class="panel" data-panel="colour" hidden>
     <div class="grp wide"><div class="lbl">Mood <b id="v-palette"></b></div><div id="palette"></div><p class="hint1">Each mood is a background, five colours and an accent. Pick one, then change its light or tune it below.</p></div>
@@ -2974,7 +2997,7 @@ const PVI={
  bg(x,kind,v){const keepS=S;S={...S,[kind]:v,stN:kind==='bgShape'?(S.stN||5):4,stSp:1.2,stW:kind==='bgShape'?1:1.4,stA:.9,bgShape:kind==='bgShape'?v:'staff',bgDash:kind==='bgDash'?v:(kind==='bgShape'?'solid':S.bgDash),bgCol:kind==='bgCol'?v:(kind==='bgCol'?v:'ink')};
   try{bgDraw(x,76,48,kind==='bgShape'?[14,34]:[24],{sid:7,ph:0},{x0:4,x1:72,col:'#e8e8e8',acc:'#ff8a3d',al:1,gap:kind==='bgShape'?1.1:2.2,lw:.8,P:['#ff8a3d','#4fd1ff','#c9b6ff','#a7e8c7']})}finally{S=keepS}}};
 function previews(){if(!ready)return;const keep=S,keepG=G;
- try{document.querySelectorAll('canvas[data-pv]').forEach(c=>{const [kind,val]=c.dataset.pv.split(':');
+ try{document.querySelectorAll('canvas[data-pv]').forEach(c=>{const [kind,val0]=c.dataset.pv.split(':'),val=/^-?[\d.]+$/.test(val0)?+val0:val0;
   S={...keep,[kind]:val,bloom:false,sparks:false,mono:false,contours:kind==='field'?0:keep.contours,cell:7};
   if(kind==='mix'&&keep.scripts.length<2)S.scripts=[keep.scripts[0],keep.scripts[0]==='braille'?'latin':'braille'];
   const x=c.getContext('2d');
@@ -3048,7 +3071,7 @@ function sync(){pwSync();setTimeout(()=>{try{gate()}catch(_){}},0);if(typeof chW
  {const mg=$('marks').closest('.grp'),lt=mg&&mg.querySelector('.lbl .lt');if(lt&&lt.firstChild&&lt.firstChild.nodeType===3)lt.firstChild.textContent=S.kind==='score'?'Mark mix':'Marks'}
  {const o=SLOOK[S.kind]||{};chips('sLook',o,k=>o[k],k=>secLook()===k,k=>{S.sLook=Object.assign({},S.sLook||{},{[S.kind]:k})})}chips('sPos',SPOS,k=>SPOS[k],k=>S.sPos===k,k=>{S.sPos=k});chips('sAnim',SANIM,k=>SANIM[k],k=>S.sAnim===k,k=>{S.sAnim=k});chips('sWhen',SWHEN,k=>SWHEN[k],k=>S.sWhen===k,k=>{S.sWhen=k});secretSync();
  document.body.dataset.kind=S.kind;document.body.dataset.scsty=S.scStyle||'smear';document.body.dataset.scomp=S.scComp?'1':'0';$('v-kind').textContent=KD[S.kind].d;
- {const ch=S.kind==='chart',sl=$('sparkLbl');if(sl)sl.textContent=S.kind==='glyphs'?'Sparkles':ch?'Featured dots':'Highlights';const h1=$('sparkHint');if(h1)h1.textContent=S.kind==='glyphs'?'How many little stars get scattered through the letters.':ch?'How many dots get called out: accent colour and a bold name.':'How many marks get picked out in the accent colour.';const dg=S.kind==='diagram';if(dg){if(sl)sl.textContent='Accent squares';if(h1)h1.textContent='Small accent squares that mark where some arrows start.'}const wl=$('warpLbl'),wh=$('warpHint');if(wl)wl.textContent=ch?'Spread':dg?'Bend':'Swirl';if(wh)wh.textContent=ch?'How far the colour and the dots wander from the trend. Low is a tight line, high is a loose cloud.':dg?'How far the arrows arc and how much the hatching leans.':'How much the pattern twists and flows.';const we=$('warp').closest('.grp').querySelector('.ends');if(we)we.innerHTML=ch?'<span>Tight</span><span>Loose</span>':dg?'<span>Flat</span><span>Wild</span>':'<span>Straight</span><span>Swirly</span>';const scl=$('scaleLbl'),sch=$('scaleHint'),sce=$('scale').closest('.grp').querySelector('.ends');if(scl)scl.textContent=dg?'Hatch density':'Detail';if(sch)sch.textContent=dg?'How tightly the hatching lines or dots are packed.':'Zoom of the pattern: broad shapes or lots of small ones.';if(sce)sce.innerHTML=dg?'<span>Sparse</span><span>Dense</span>':'<span>Broad</span><span>Fine</span>'}
+ {const ch=S.kind==='chart',sl=$('sparkLbl');if(sl)sl.textContent=S.kind==='glyphs'?'Sparkles':ch?'Featured dots':'Highlights';const h1=$('sparkHint');if(h1)h1.textContent=S.kind==='glyphs'?'How many little stars get scattered through the letters.':ch?'How many dots get called out: accent colour and a bold name.':'How many marks get picked out in the accent colour.';const dg=S.kind==='diagram';if(dg){if(sl)sl.textContent='Accent squares';if(h1)h1.textContent='Small accent squares that mark where some arrows start.'}const wl=$('warpLbl'),wh=$('warpHint');if(wl)wl.textContent=ch?'Spread':dg?'Bend':'Warp';if(wh)wh.textContent=ch?'How far the colour and the dots wander from the trend. Low is a tight line, high is a loose cloud.':dg?'How far the arrows arc and how much the hatching leans.':'How much the pattern twists and flows.';const we=$('warp').closest('.grp').querySelector('.ends');if(we)we.innerHTML=ch?'<span>Tight</span><span>Loose</span>':dg?'<span>Flat</span><span>Wild</span>':'<span>Straight</span><span>Warped</span>';const scl=$('scaleLbl'),sch=$('scaleHint'),sce=$('scale').closest('.grp').querySelector('.ends');if(scl)scl.textContent=dg?'Hatch density':'Detail';if(sch)sch.textContent=dg?'How tightly the hatching lines or dots are packed.':'Zoom of the pattern: broad shapes or lots of small ones.';if(sce)sce.innerHTML=dg?'<span>Sparse</span><span>Dense</span>':'<span>Broad</span><span>Fine</span>'}
  {const lt=document.querySelector('label[for=cell] .lt');if(lt)lt.firstChild.textContent=S.kind==='glyphs'?'Letter size':'Mark size'}
  previewsSoon();
  palUI();
@@ -3120,7 +3143,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  t.addEventListener('keydown',e=>{const k=e.key,m=e.shiftKey?10:1;let d=0;if(k==='ArrowRight'||k==='ArrowUp')d=stp*m;else if(k==='ArrowLeft'||k==='ArrowDown')d=-stp*m;else if(k==='Home'){set(mn,true);e.preventDefault();return}else if(k==='End'){set(mx,true);e.preventDefault();return}else return;e.preventDefault();set(+inp.value+d,true);try{recordSoon(500)}catch(_){}});
  new ResizeObserver(draw).observe(t);draw()}
 
-const NOFADE=new Set(['cell','amt','scale','warp','contrast']),FADERS=[];
+const NOFADE=new Set(['cell','amt','scale','warp','contrast','sparsity']),FADERS=[];
 function fadName(g){const l=g.querySelector('.lbl');if(!l)return'';let t='';l.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent;else if(n.tagName==='SPAN')t+=n.textContent});return t.trim()}
 function makeFader(inp,fmtv){const g=inp.closest('.grp');g.classList.add('fgrp');const f=document.createElement('div');f.className='fader';f.innerHTML='<span class="fv"></span><div class="ftrack" tabindex="0" role="slider"><i class="tk l"></i><i class="tk r"></i><i class="gr"></i><i class="fl"></i><span class="fcap"><i></i></span></div><button type="button" class="fn"></button>';g.appendChild(f);
  const tr=f.querySelector('.ftrack'),cap=f.querySelector('.fcap'),fl=f.querySelector('.fl'),fv=f.querySelector('.fv'),fn=f.querySelector('.fn'),mn=+inp.min,mx=+inp.max,stp=+inp.step||((mx-mn)/100),T0=9;const TRf=()=>(tr.clientHeight||230)-18;
@@ -3453,7 +3476,7 @@ function buildCrate(){const el=$('presets');if(!ready||crateBuilt===curFont)retu
 function crateSync(){const el=$('presets');if(!el)return;if(!el.children.length)buildCrate();el.querySelectorAll('.chip').forEach(b=>{b.setAttribute('aria-pressed',S.preset===b.dataset.k);b.hidden=(PRESETS[b.dataset.k].kind||'glyphs')!==S.kind})}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,LK=lookGet();presetApply(k);lookSet(LK);S.preset=k;T=0;sync();req();try{record()}catch(_){}});
 const STG={kind:['kindk','presets'],marks:['marks','chField','chTrend','chN','chType','chWt','chCase','chDot','chLab','chNames','chGrain','lex','dgSide','dgArr','dgHead','dgN','dgHatch','dgGuide','dgDim','buSym','buMix','buRot','ctSh','ctPatch','ctTr','auRay','auGap','auStr','auStars','auSky','cyLay','cySky','cyDet','cyBlock','cyGreen','bgShape','bgDash','bgCol','stN','stSp','stW','stA','scSmall','scNote','scStyle','smLay','smDen','smVar','scMarks','scLead','scLines','scVar','scCol','scPhr','scStaff','sPlace','newWords','scripts','mix','fontk','cell'],layout:['field','mask','xyPad','sparsity','scale','warp'],colour:['palette','pwHue','pwWarm','pwViv','pwCon','contrast','mono'],effects:['bloom','contours'],secret:['sLook','sMsg','secretShow','sPos','sVis','sAnim','sWhen','sFreq','sReveal'],motion:['mSpeed','move','amt','mRec']};
-const STH={kind:'What to make, and ready-made starting points',marks:'What gets drawn, and how big',layout:'Where marks gather, detail and swirl',colour:'Swipe to try a mood on the art',effects:'Glow, sparkles and map lines',secret:'Hide a message in the art',motion:'Play, movement and clips'};
+const STH={kind:'What to make, and ready-made starting points',marks:'What gets drawn, and how big',layout:'Where marks gather, detail and warp',colour:'Swipe to try a mood on the art',effects:'Glow, sparkles and map lines',secret:'Hide a message in the art',motion:'Play, movement and clips'};
 document.querySelectorAll('.bench .grp').forEach(g=>{for(const t in STG)if(STG[t].some(id=>g.querySelector('#'+id)))g.dataset.stg=t});document.querySelectorAll('.bench .grp:not([data-stg])').forEach(g=>{const p=g.closest('.panel');if(p)g.dataset.stg=p.dataset.panel});
 let stCur='kind';
 function setStrip(t){if(t!=='motion')stCur=t;{const pz=document.querySelector('.bench .panels');if(pz)pz.dataset.st=t}document.querySelectorAll('.stabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.st===t));
@@ -3876,6 +3899,54 @@ ensureFont();
   list.innerHTML=h||'<p class="hpEmpty">Star a version to keep it easy to find.</p>';
   list.querySelectorAll('.hpRow').forEach(r=>{const i=+r.dataset.i;r.onclick=e=>{if(e.target.closest('.hpStar')){HM[i].star=!HM[i].star;hmSave();render();return}histJump(i)};r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
  window.__hpRender=render;
+})();
+
+/* ===== Glyphs collapsed rows (Rin 12-11 4:07/4:13 PM) ===== */
+(()=>{const B=document.body;const g=id=>{const e=$(id);return e&&e.closest('.grp')};
+ const SYMK=()=>Object.keys(SETS).filter(k=>SYMSET.has(k));
+ const nameList=a=>a.length?a.length>3?a.slice(0,3).join(', ')+' +'+(a.length-3):a.join(', '):'None';
+ const lvl=(v,a,b)=>v<a?'Low':v<b?'Mid':'High';
+ const ROWS={marks:[{h:'Character selection'},
+   {id:'ws',n:'Writing systems',q:'Which scripts appear?',gs:['scripts'],tags:()=>[nameList(S.scripts.filter(c=>!SYMSET.has(c)).map(c=>SETS[c].n))],pv:'ws'},
+   {id:'sym',n:'Symbols',q:'Any symbol sets mixed in?',gs:[],tags:()=>[nameList(S.scripts.filter(c=>SYMSET.has(c)).map(c=>SETS[c].n))],pv:'sym'},
+   {id:'mix',n:'Script mixing',q:'How do the scripts share the space?',gs:['mix'],tags:()=>[MIX[S.mix]],pv:()=>'mix:'+S.mix,hide:()=>S.scripts.length<2},
+   {h:'Character appearance'},
+   {id:'font',n:'Font',q:'What lettering style?',gs:['fontk'],tags:()=>[(TYPES[S.font]||{}).n||'Clean'],pv:'font'},
+   {id:'size',n:'Letter size',q:'How big is each character?',gs:['cell'],tags:()=>[Math.round(S.cell)+'px'],pv:'size'}],
+  layout:[{h:'Form'},
+   {id:'arr',n:'Arrangement',q:'What pattern shapes the piece?',gs:['field'],tags:()=>[FIELDS[S.field]],pv:()=>'field:'+S.field},
+   {id:'out',n:'Outline',q:'What overall shape does it fill?',gs:['mask'],tags:()=>[MASKS[S.mask]],pv:()=>'mask:'+S.mask},
+   {h:'Distribution'},
+   {id:'dist',n:'Distribution',q:'How is it spread across the canvas?',gs:['sparsity','xyPad'],tags:()=>[Math.round(S.sparsity*100)+'% empty',lvl(+S.scale,1.6,3)+' detail',lvl(+S.warp,.6,1.4)+' warp'],pv:()=>'sparsity:'+(+S.sparsity).toFixed(2)}]};
+ const open=new Set(JSON.parse(localStorage.getItem('glyphloom-rows')||'["ws"]'));const saveOpen=()=>{try{localStorage.setItem('glyphloom-rows',JSON.stringify([...open]))}catch(_){}};
+ let built=null;const homes=new Map();
+ function symProxy(body){const box=document.createElement('div');box.className='chips symChips';body.appendChild(box);return box}
+ function fillSym(box){const src=$('scripts');if(!src)return;box.innerHTML='';SYMK().forEach(k=>{const o=src.querySelector(`[data-k="${k}"]`);if(!o)return;const b=o.cloneNode(true);b.onclick=e=>{e.stopPropagation();o.click();setTimeout(rsync,30)};box.appendChild(b)})}
+ function build(){built=[];for(const tab in ROWS){const first=g(ROWS[tab].find(r=>r.gs&&r.gs.length).gs[0]);if(!first)continue;const panel=first.parentNode;const wrap=document.createElement('div');wrap.className='crows';panel.insertBefore(wrap,first);
+   for(const r of ROWS[tab]){if(r.h){const h=document.createElement('div');h.className='crH';h.textContent=r.h;wrap.appendChild(h);continue}
+    const el=document.createElement('div');el.className='crow';el.dataset.row=r.id;el.innerHTML=`<button type="button" class="crHead" aria-expanded="false"><canvas class="crPv" width="152" height="96"></canvas><span class="crTx"><b>${r.n}</b><span class="crQ">${r.q}</span><span class="crTags"></span></span><svg class="crChev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="crBody"></div>`;wrap.appendChild(el);
+    const body=el.querySelector('.crBody');r.groups=[];for(const id of r.gs){const G=g(id);if(!G)continue;homes.set(G,{p:G.parentNode,n:G.nextSibling});r.groups.push(G)}
+    if(r.id==='sym')r.box=symProxy(body);
+    el.querySelector('.crHead').onclick=e=>{e.stopPropagation();const on=!open.has(r.id);if(on&&B.classList.contains('ph2'))open.clear();on?open.add(r.id):open.delete(r.id);saveOpen();rsync();try{dashLayout()}catch(_){}};
+    r.el=el;r.body=body;built.push(r)}
+   built.push({wrap})}}
+ function mount(on){if(!built)build();B.classList.toggle('crOn',on);for(const r of built){if(r.wrap){r.wrap.hidden=!on;continue}for(const G of r.groups){if(on){if(G.parentNode!==r.body)r.body.appendChild(G)}else{const h=homes.get(G);if(h&&G.parentNode!==h.p)h.p.insertBefore(G,h.n&&h.n.parentNode===h.p?h.n:null)}}}}
+ function drawPv(r,c){const x=c.getContext('2d'),W=c.width,H=c.height,p=PAL[S.palette]||{bg:'#111',s:['#fff']},ink=(p.s&&p.s[p.s.length-1])||'#fff',acc=(p.s&&p.s[Math.floor(p.s.length/2)])||ink;x.setTransform(1,0,0,1,0,0);x.fillStyle=p.bg||'#111';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+  if(r.pv==='ws'||r.pv==='sym'){const ks=S.scripts.filter(c=>r.pv==='sym'?SYMSET.has(c):!SYMSET.has(c));if(!ks.length){x.fillStyle=ink;x.globalAlpha=.35;x.font='600 26px system-ui';x.fillText('–',W/2,H/2);x.globalAlpha=1;return}const n=Math.min(ks.length,6),cols=n<=3?n:3,rows=Math.ceil(n/cols);for(let i=0;i<n;i++){const cx=(i%cols+.5)*W/cols,cy=(Math.floor(i/cols)+.5)*H/rows;x.fillStyle=i%2?acc:ink;x.font=`600 ${Math.round(Math.min(W/cols,H/rows)*.62)}px ${stackOf(S.font)}`;x.fillText(SETS[ks[i]].g.slice(0,2),cx,cy)}return}
+  if(r.pv==='font'){const smp=S.scripts.filter(c=>!SYMSET.has(c)).slice(0,3).map(c=>SETS[c].g.slice(0,1)).join('')||'Aa';x.fillStyle=ink;x.font=`400 ${Math.round(H*.52)}px ${stackOf(S.font)}`;x.fillText(smp,W/2,H/2+2);return}
+  if(r.pv==='size'){const ch=(SETS[S.scripts[0]]||SETS.latin).g.slice(0,1),sz=Math.max(6,Math.min(H*.9,S.cell*1.6));x.fillStyle=ink;x.font=`600 ${sz}px ${stackOf(S.font)}`;for(let y=sz/2;y<H+sz;y+=sz)for(let xx=sz/2;xx<W+sz;xx+=sz*.9){x.globalAlpha=.35+.65*((xx*7+y*13)%5)/5;x.fillText(ch,xx,y)}x.globalAlpha=1;return}}
+ function rsync(){const on=S.kind==='glyphs';mount(on);if(!on)return;
+  for(const r of built){if(r.wrap)continue;const vis=!(r.hide&&r.hide());r.el.hidden=!vis;const isOpen=open.has(r.id)&&vis;r.el.classList.toggle('open',isOpen);r.el.querySelector('.crHead').setAttribute('aria-expanded',isOpen);
+   r.el.querySelector('.crTags').innerHTML=r.tags().map(t=>`<i>${esc(String(t))}</i>`).join('');
+   const c=r.el.querySelector('.crPv');if(typeof r.pv==='function'){const v=r.pv();if(c.dataset.pv!==v){c.dataset.pv=v;previewsSoon()}}else{delete c.dataset.pv;drawPv(r,c)}
+   if(r.box&&isOpen)fillSym(r.box)}
+  // Writing systems row shows only writing systems
+  const src=$('scripts');if(src)SYMK().forEach(k=>{const o=src.querySelector(`[data-k="${k}"]`);if(o)o.classList.add('symHid')})}
+ window.__rsync=rsync;
+ const oS=window.sync;
+ new MutationObserver(()=>setTimeout(rsync,0)).observe(B,{attributes:true,attributeFilter:['data-kind']});
+ document.addEventListener('click',()=>setTimeout(rsync,40));['input','change','pointerup'].forEach(t=>document.addEventListener(t,()=>setTimeout(rsync,40)));
+ setTimeout(rsync,300);setTimeout(rsync,1500);
 })();
 }
 </script>
