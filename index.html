@@ -2163,9 +2163,10 @@ function compute(W,H,t){
  }
  const V=new Float32Array(cols*rows),V0=new Float32Array(cols*rows),MM=new Float32Array(cols*rows),Z=new Float32Array(cols*rows);
  const k=S.scripts.length;
+ const oi=Math.round((S.panX||0)*cols/asp),oj=Math.round((S.panY||0)*rows),pxo=oi*asp/cols,pyo=oj/rows;
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-  const X=((i+0.5)/cols-0.5)*asp,Y=(j+0.5)/rows-0.5;
-  const f0=field(X,Y);V0[j*cols+i]=f0;let v=clamp((f0-0.5)*S.contrast+0.5);
+  const X=((i+0.5)/cols-0.5)*asp,Y=(j+0.5)/rows-0.5,fX=X+pxo,fY=Y+pyo;
+  const f0=field(fX,fY);V0[j*cols+i]=f0;let v=clamp((f0-0.5)*S.contrast+0.5);
   let m=1;const R=Math.hypot(X-orb[0],Y-orb[1]);
   if(S.mask==='orb')m=1-sstep(orb[2]*0.75,orb[2]*1.15,R);
   else if(S.mask==='vignette')m=1-sstep(0.25,0.75,Math.hypot(X/asp*1.2,Y));
@@ -2173,16 +2174,16 @@ function compute(W,H,t){
   else if(S.mask==='glyph')m=gm[j*cols+i];
   if(S.mask!=='none')v=S.mask==='glyph'?v*(0.06+0.94*m)+0.22*m:v*(0.05+0.95*clamp(m));
   V[j*cols+i]=clamp(v);MM[j*cols+i]=clamp(m);
-  Z[j*cols+i]=clamp(0.9*nz(X*0.75+3.1,Y*0.75-7.7,t*0.3)*1.5+0.5);
+  Z[j*cols+i]=clamp(0.9*nz(fX*0.75+3.1,fY*0.75-7.7,t*0.3)*1.5+0.5);
  }
  const order=S.scripts.slice().sort((a,b)=>hash(a+S.seed)-hash(b+S.seed));
  const merged=[...new Set(order.flatMap(s=>SETS[s].ramp))].sort((a,b)=>GL[a].cov-GL[b].cov);
  const C=new Array(cols*rows).fill(''),K=new Float32Array(cols*rows),A=new Float32Array(cols*rows),Q=new Uint8Array(cols*rows);
- const jr=rng(base^0x77);const sp=S.sparsity,L=S.contours;
+ const jr=rng(base^0x77),cellR=(a,b)=>{let h=(Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^base)|0;h=Math.imul(h^(h>>>15),0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)/4294967296};const sp=S.sparsity,L=S.contours;
  const lines=['─','╲','│','╱'];
  let B=V0;if(L>0)for(let pass=0;pass<3;pass++){const N=new Float32Array(B.length);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let s=0,c=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const y=j+dj,x=i+di;if(x>=0&&y>=0&&x<cols&&y<rows){s+=B[y*cols+x];c++}}N[j*cols+i]=s/c}B=N}
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-  const p=j*cols+i,v=V[p],z=Z[p],jit=jr();
+  const p=j*cols+i,v=V[p],z=Z[p],jr0=jr(),jit=(oi||oj)?cellR(i+oi,j+oj):jr0;
   if(L>0&&i>0&&j>0&&i<cols-1&&j<rows-1&&MM[p]>0.35){
    const lv=Math.floor(B[p]*L);
    if(lv!==Math.floor(B[p+1]*L)||lv!==Math.floor(B[p+cols]*L)){
@@ -3449,7 +3450,7 @@ $('copyPng').onclick=async()=>{try{await navigator.clipboard.write([new Clipboar
 
 /* ---------- favourites ---------- */
 const KEEP=['seed','kind','marks','scripts','mix','field','scale','warp','contrast','sparsity','mask','contours','cell','palette','mono','bloom','sparks','secret','secretWeave','font','move','amt','wseed','sPos','sVis','sAnim','sWhen','sFreq','sPhr','sStaff','sPlace','scMarks','scLead','scLines','scVar','scCol','scComp','scStyle','scNote','scSmall','flStyle','smLay','smDen','smVar','bgShape','bgDash','bgCol','stN','stSp','stW','stA','cyLay','cySky','cyDet','cyBlock','cyGreen','auRay','auGap','auStr','auStars','buSym','buMix','buRot','ctSh','ctPatch','ctTr','auSky','chField','chTrend','chN','chLab','chGrain','chNames','chXT','chYT','sLook','chDot','chType','chWt','chCase','lex','chXlo','chXhi','chYlo','chYhi','dgSide','dgBot','dgArr','dgHead','dgN','dgHatch','dgGuide','dgDim','fxOff'];const DV={fxOff:false,dgArr:'',dgHead:'filled',dgN:18,dgHatch:'slant',dgGuide:3,dgDim:'both',chDot:'tone',chType:'mono',chWt:'regular',chCase:'as',chNames:'',chXT:'',chYT:'',chField:'clouds',chTrend:'down',chN:14,chLab:'names',chGrain:.35,auSky:['glints'],buSym:null,buMix:'random',buRot:'none',ctSh:[],ctPatch:.4,ctTr:0,auRay:1,auGap:.5,auStr:.5,auStars:.5,cyLay:'grid',cySky:'mixed',cyDet:['windows','roofs','trees','cars','lines'],cyBlock:4,cyGreen:.35,bgShape:'staff',bgDash:'solid',bgCol:'ink',stN:5,stSp:1,stW:1,stA:.5,smLay:'rows',smDen:.35,smVar:.55,scSmall:'mixed',scNote:'still',scStyle:'smear',scComp:false,scMarks:['dot','bar','stem','wave','slash','chord','arc'],scLead:'',scLines:'5',scVar:.3,scCol:'random',sPhr:'even',sStaff:'straight',sPlace:.35,sPos:'centre',sVis:.8,sAnim:'still',sWhen:'always',sFreq:.5,wseed:0,secret:'',secretWeave:false,font:'clean',kind:'glyphs',marks:'',move:'drift',amt:.5};
-KEEP.push('pwBase','pwVar','pwHue','pwWarm','pwViv','pwCon');Object.assign(DV,{pwVar:'base',pwHue:0,pwWarm:0,pwViv:0,pwCon:0});
+KEEP.push('pwBase','pwVar','pwHue','pwWarm','pwViv','pwCon','panX','panY');Object.assign(DV,{pwVar:'base',pwHue:0,pwWarm:0,pwViv:0,pwCon:0,panX:0,panY:0});
 let favs=[],favCol=null,favLocal=true;
 /* ---------- history ---------- */
 let hist=[],hi=-1,restoring=false,recT=0;const HK='glyphloom-hist';
@@ -3606,13 +3607,15 @@ try{setArtMode(localStorage.getItem('glyphloom-mode')==='motion'?'motion':'still
 ensureFont();
 
 
-/* pinch on the art: spread to zoom in (bigger marks), pinch to zoom out (smaller, more of them). Rin 12-11. */
-(function(){const st=$('stage');if(!st)return;const P=new Map();let d0=0,c0=0,moved=false,raf=0,swallow=0;
+/* pinch on the art: spread to zoom in (bigger marks), pinch to zoom out (smaller, more of them). Two fingers sliding together move the art. Rin 12-11. */
+(function(){const st=$('stage');if(!st)return;const P=new Map();let d0=0,c0=0,moved=false,raf=0,swallow=0,m0=null,px0=0,py0=0,panned=false,c1=0;
  const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+ const mid=()=>{const a=[...P.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}};
+ const pan=()=>{if((S.kind||'glyphs')!=='glyphs')return;const m=mid(),dx=m.x-m0.x,dy=m.y-m0.y;if(!panned&&Math.hypot(dx,dy)<10)return;panned=true;const u=st.clientHeight||1;S.panX=+(px0-dx/u).toFixed(4);S.panY=+(py0-dy/u).toFixed(4);S.preset='';if(!raf)raf=requestAnimationFrame(()=>{raf=0;req()})};
  const apply=v=>{v=Math.max(5,Math.min(64,Math.round(v)));if(v===S.cell)return;S.cell=v;const el=$('cell');if(el){el.value=v;if(el._tun)el._tun();const vv=$('v-cell');if(vv)vv.textContent=fmt.cell?fmt.cell(v):v}S.preset='';if(!raf)raf=requestAnimationFrame(()=>{raf=0;req()})};
- st.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=dist();c0=S.cell;moved=false}},true);
- st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2&&d0>20){const r=dist()/d0;if(Math.abs(r-1)>.04)moved=true;if(moved){e.preventDefault();apply(c0*r)}}},{capture:true,passive:false});
- const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2&&moved){moved=false;d0=0;swallow=Date.now();save();try{record()}catch(_){}try{phToast('Mark size '+S.cell+'px. Undo goes back')}catch(_){}}};
+ st.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=dist();c0=S.cell;c1=S.cell;moved=false;panned=false;m0=mid();px0=S.panX||0;py0=S.panY||0}},true);
+ st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2&&d0>20){const r=dist()/d0;if(Math.abs(r-1)>.04)moved=true;if(moved)apply(c0*r);pan();if(moved||panned)e.preventDefault()}},{capture:true,passive:false});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2&&(moved||panned)){const sz=S.cell!==c1;moved=false;panned=false;d0=0;swallow=Date.now();save();try{record()}catch(_){}try{phToast(sz?'Mark size '+S.cell+'px. Undo goes back':'Moved the art. Undo goes back')}catch(_){}}};
  st.addEventListener('pointerup',up,true);st.addEventListener('pointercancel',up,true);
  st.addEventListener('click',e=>{if(Date.now()-swallow<500){e.stopPropagation();e.preventDefault()}},true);
  ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}))})();
