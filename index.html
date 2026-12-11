@@ -1451,6 +1451,8 @@ body.ph2 .stage,body.ph2 #cv{touch-action:none}
 body.ph2 .bench #palette .pmood .sw.mood{width:min(calc((100% - 16px)/3),140px)!important}
 
 /* ===== Tab structure 12-11 ===== */
+.grp.gated>:not(.lbl):not(.why):not(.hint1){opacity:.35;pointer-events:none;filter:grayscale(1)}.grp.gated>.lbl{opacity:.55}.grp .why:empty{display:none}.grp .why{margin:2px 0 8px;font-size:13px;line-height:1.35;color:var(--ink,#222);opacity:.8}.grp.gated .hint1{display:none}
+
 .tabs .tab[data-tab=kind],.tabs .tab[data-tab=secret],.stabs>[data-st=kind],.stabs>[data-st=secret]{display:none!important}
 .phBar,.typeRow,.labTools .motBtn{display:none}
 .tgrp{display:flex;flex-direction:column;gap:2px;border-radius:14px;background:rgba(0,0,0,.045);padding:6px 6px 6px;min-width:0}
@@ -2987,7 +2989,10 @@ const SCPHR={even:'Even',clusters:'Clusters',rests:'Long rests'},SCSTAFF={straig
 const SPOS={centre:'Centre',top:'Top',bottom:'Bottom',scatter:'Scattered',wave:'Wave'};
 const SANIM={still:'Frozen',move:'Moves with the art'};
 const SWHEN={always:'Always',fade:'Fades in and out',flash:'Flashes now and then'};
-function sync(){pwSync();if(typeof chWordsSync==='function')chWordsSync();setTimeout(()=>{try{dashLayout()}catch(_){}},0);if(typeof S.bloom!=='number')S.bloom=S.bloom?.6:0;if(typeof S.sparks!=='number')S.sparks=S.sparks?.5:0;
+// Control states (Rin's rule): hidden = never applies to this type; disabled = applies but a prerequisite is missing (say why); visible = makes a change
+const GATES=[{el:()=>$('mix')&&$('mix').closest('.grp'),ok:()=>S.scripts.length>1,why:'Turn on 2 or more alphabets to mix them.'}];
+function gate(){for(const g of GATES){const e=g.el();if(!e)continue;const off=!g.ok();e.classList.toggle('gated',off);let w=e.querySelector('.why');if(off&&!w){w=document.createElement('p');w.className='why';e.insertBefore(w,e.children[1]||null)}if(w)w.textContent=off?g.why:'';e.querySelectorAll('button,input').forEach(b=>{if(off)b.setAttribute('tabindex','-1');else b.removeAttribute('tabindex')});e.setAttribute('aria-disabled',off?'true':'false')}}
+function sync(){pwSync();setTimeout(()=>{try{gate()}catch(_){}},0);if(typeof chWordsSync==='function')chWordsSync();setTimeout(()=>{try{dashLayout()}catch(_){}},0);if(typeof S.bloom!=='number')S.bloom=S.bloom?.6:0;if(typeof S.sparks!=='number')S.sparks=S.sparks?.5:0;
  if(!Array.isArray(S.ctSh))S.ctSh=[];if(!Array.isArray(S.auSky))S.auSky=['glints'];if(S.buSym!=null&&!Array.isArray(S.buSym))S.buSym=null;
  for(const [k,v] of Object.entries({chField:'clouds',chTrend:'down',chN:14,dgN:18,dgGuide:3,chLab:'names',chDot:'tone',chType:'mono',chWt:'regular',chCase:'as',chGrain:.35,buMix:'random',buRot:'none',ctPatch:.4,ctTr:0,auRay:1,auGap:.5,auStr:.5,auStars:.5,cyBlock:4,cyGreen:.35,stN:5,stSp:1,stW:1,stA:.5,smDen:.35,smVar:.55,smLay:'rows',scVar:.3,scLines:'5',scCol:'random',scLead:'',sPhr:'even',sStaff:'straight',sPlace:.35,sPos:'centre',sVis:.8,sAnim:'still',sWhen:'always',sFreq:.5}))if(S[k]==null)S[k]=v;
  {const bs=S.bgShape||'staff';document.body.dataset.bgs=bs;const l=$('l-stN');if(l)l.textContent={dots:'Dot rows',rings:'Rings',fan:'Rays',spiral:'Arms',grid:'Grid lines',slant:'Lines',contour:'Lines'}[bs]||'Lines'}
