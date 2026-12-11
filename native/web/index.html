@@ -1450,6 +1450,30 @@ body.ph2 .stage,body.ph2 #cv{touch-action:none}
 #palette .sw.mood:focus-visible canvas{box-shadow:0 0 0 2.5px #e0663a}
 body.ph2 .bench #palette .pmood .sw.mood{width:min(calc((100% - 16px)/3),140px)!important}
 
+/* ===== History + Preview 12-11 ===== */
+.pvBtn{display:inline-flex;align-items:center;gap:6px}.pvBtn svg{width:18px;height:18px}
+body.ph2 .pvBtn{display:none!important}.phEye{display:none}
+body.ph2 .phBar .phSp{display:none}body.ph2 .phBar{gap:6px!important}body.ph2 .phBar .phUR .udg .udi{width:40px!important}body.ph2 .phBar .phType{gap:6px!important;padding:0 8px 0 5px!important}body.ph2 .phBar .phType .trTh{width:30px!important;height:22px!important}body.ph2 .phBar .phType{flex:1;max-width:none;min-width:0}body.ph2 .phBar .phType svg:last-child{margin-left:auto}body.ph2 .phEye{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:0;background:rgba(20,20,20,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+body.ph2 .phEye svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pvw{position:fixed;inset:0;z-index:200;cursor:zoom-out}.pvw canvas{width:100%;height:100%;display:block}.pvw p{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}.pvw.hint p{opacity:1}
+.insp{position:relative}
+.hp{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--panel,#f3f2ee);border-radius:inherit;padding:18px 16px 12px;box-sizing:border-box;color:var(--ink,#1a1a1a)}
+.hp[hidden]{display:none}
+.hp.sheet{position:fixed;inset:auto 0 0 0;height:72vh;border-radius:24px 24px 0 0;z-index:60;padding-bottom:calc(env(safe-area-inset-bottom) + 12px);box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.hpHead{display:flex;align-items:center;justify-content:space-between}.hpHead b{font-size:18px}
+.hpX{width:36px;height:36px;border-radius:999px;border:0;background:rgba(0,0,0,.06);display:grid;place-items:center}.hpX svg,.hpStar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hpSub{margin:4px 0 12px;font-size:13px;opacity:.72}
+.hpSeg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.06);margin-bottom:10px}.hpSeg button{flex:1;height:34px;border:0;border-radius:999px;background:none;font:inherit;font-size:13px;color:inherit}.hpSeg button[aria-selected=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.hpView{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.4}.hpView p{margin:0 0 10px}.hpView div{display:flex;gap:8px}.hpView button{flex:1;height:38px;border-radius:999px;border:0;font:inherit;font-size:13px;font-weight:600;background:rgba(0,0,0,.07);color:inherit}.hpView .hpSave{background:#1a1a1a;color:#fff}
+.hpList{flex:1;overflow:auto;margin:0 -6px;padding:0 6px;-webkit-overflow-scrolling:touch}
+.hpRow{display:grid;grid-template-columns:48px 1fr auto 32px;align-items:center;gap:10px;padding:8px;border-radius:14px;cursor:pointer}.hpRow:hover{background:rgba(0,0,0,.04)}.hpRow.cur{background:#fff;box-shadow:inset 0 0 0 2px #1a1a1a}
+.hpRow img,.hpTh{width:48px;height:48px;border-radius:10px;object-fit:cover;background:rgba(0,0,0,.08);display:block}
+.hpTx{min-width:0}.hpTx b{display:flex;min-width:0;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hpTx em{flex:none;font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.08)}.hpTx span{display:block;font-size:12.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.hpRow time{font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
+.hpStar{width:32px;height:32px;border:0;background:none;border-radius:999px;display:grid;place-items:center;color:inherit;opacity:.45}.hpStar.on{opacity:1;color:#d89a00}.hpStar.on svg{fill:currentColor}
+.hpEmpty{font-size:13px;opacity:.7;text-align:center;margin-top:24px}
+#histBtn[aria-pressed=true]{background:rgba(0,0,0,.08)}
+html body.deskcap aside.insp .acts{grid-template-columns:auto 1fr 1fr!important}body:not(.ph2) .acts .udg .udi{flex:none!important;width:40px!important;min-width:0!important}body:not(.ph2) .acts .pvBtn,body:not(.ph2) .acts #saveFav{padding-left:12px!important;padding-right:12px!important}
 /* ===== Tab structure 12-11 ===== */
 .grp.gHide{display:none!important}.grp.gated>:not(.lbl):not(.why):not(.hint1){opacity:.35;pointer-events:none;filter:grayscale(1)}.grp.gated>.lbl{opacity:.55}.grp .why:empty{display:none}.grp .why{margin:2px 0 8px;font-size:13px;line-height:1.35;color:var(--ink,#222);opacity:.8}.grp.gated .hint1{display:none}
 
@@ -3139,7 +3163,7 @@ const lookSet=L=>{for(const k in L)if(L[k]!==undefined)S[k]=L[k];if(S.palette===
 let TMEM={};try{TMEM=JSON.parse(localStorage.getItem('glyphloom-typemem')||'{}')||{}}catch(e){}
 function tmSave(){const o={};for(const k of Object.keys(DV))if(!L2SKIP.has(k)&&!PRESET_SKIP.has(k))o[k]=Array.isArray(S[k])?S[k].slice():S[k];['marks','preset','scripts','mix','field','scale','warp','sparsity','mask','cell','font','panX','panY'].forEach(k=>{if(S[k]!==undefined)o[k]=Array.isArray(S[k])?S[k].slice():S[k]});TMEM[S.kind]=o;try{localStorage.setItem('glyphloom-typemem',JSON.stringify(TMEM))}catch(e){}}
 function tmLoad(k){const o=TMEM[k];if(!o)return false;for(const q in o)S[q]=Array.isArray(o[q])?o[q].slice():o[q];return true}
-function surpriseAll(){const R=a=>a[Math.floor(Math.random()*a.length)],ks=Object.keys(PRESETS).filter(p=>(PRESETS[p].kind||'glyphs')!==S.kind);tmSave();presetApply(R(ks));S.seed=randSeed();T=0;
+function surpriseAll(){window.__sur=1;const R=a=>a[Math.floor(Math.random()*a.length)],ks=Object.keys(PRESETS).filter(p=>(PRESETS[p].kind||'glyphs')!==S.kind);tmSave();presetApply(R(ks));S.seed=randSeed();T=0;
  try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}sync();req();try{record()}catch(_){}if(document.body.classList.contains('ph2'))try{shSet('')}catch(_){}toast('New type, look and arrangement. Undo goes back')}
 function diceAll(){S.seed=randSeed();T=0;['marks','layout','colour','effects'].forEach(k=>diceMod(k,true));toast('Shuffled everything but the kind. Undo goes back')}
 const MODN={kind:'Kind',marks:'Marks',layout:'Structure',colour:'Colour',effects:'Effects',secret:'Secret',motion:'Motion'},PWR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
@@ -3551,13 +3575,20 @@ let favs=[],favCol=null,favLocal=true;
 let hist=[],hi=-1,restoring=false,recT=0;const HK='glyphloom-hist';
 try{const h=JSON.parse(localStorage.getItem(HK)||'null');if(h&&Array.isArray(h.hist)){hist=h.hist.filter(x=>x&&x.seed);hi=Math.min(hist.length-1,Math.max(-1,h.hi|0))}}catch(e){}
 const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
-function histUI(){dockSync();$('back').disabled=hi<=0;$('fwd').disabled=hi>=hist.length-1;0}
-function record(){const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();hist=hist.slice(0,hi+1);hist.push(cur);if(hist.length>300)hist=hist.slice(-300);hi=hist.length-1;
+const HMK='glyphloom-histmeta';let HM=[];try{HM=JSON.parse(localStorage.getItem(HMK)||'[]')}catch(e){HM=[]}
+if(!Array.isArray(HM)||HM.length!==hist.length)HM=hist.map((_,i)=>({t:0,p:i-1}));
+const hmSave=()=>{try{localStorage.setItem(HMK,JSON.stringify(HM))}catch(e){for(let i=0;i<HM.length-30;i++)delete HM[i].th;try{localStorage.setItem(HMK,JSON.stringify(HM))}catch(_){}}};
+const hPar=i=>i>=0&&HM[i]&&typeof HM[i].p==='number'?HM[i].p:i-1;
+const hKid=i=>{for(let j=hist.length-1;j>i;j--)if(hPar(j)===i)return j;return -1};
+function histUI(){dockSync();$('back').disabled=hPar(hi)<0;$('fwd').disabled=hKid(hi)<0;try{window.__hpRender&&window.__hpRender()}catch(_){}}
+function record(){const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});window.__sur=0;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}))}hi=hist.length-1;
+ {const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);for(let i=0;i<HM.length-80;i++)delete HM[i].th;hmSave();window.__hpRender&&window.__hpRender()}catch(_){}},700)}hmSave();
  try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
 function recordSoon(ms){clearTimeout(recT);if(ms)recT=setTimeout(record,ms);else record()}
-function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=hi+d;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}
+function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}
  try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
 $('back').onclick=()=>histGo(-1);$('fwd').onclick=()=>histGo(1);
+function histJump(i){clearTimeout(recT);if(recT)record();recT=0;if(i<0||i>=hist.length||i===hi)return;hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
 const LS='glyphloom-favs';
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(favs))}catch(e){}}
@@ -3788,6 +3819,54 @@ ensureFont();
  new MutationObserver(()=>tsync()).observe(B,{attributes:true,attributeFilter:['data-kind','data-slot']});
  document.addEventListener('click',()=>setTimeout(tsync,0));['input','change'].forEach(t=>document.addEventListener(t,()=>setTimeout(tsync,0)));
  window.__tsync=tsync;tsync();setTimeout(()=>{tsync();previewsSoon()},400);
+})();
+/* ===== History panel + Preview (Rin 12-11 4:13 PM) ===== */
+(()=>{const B=document.body,ic=d=>'<svg viewBox="0 0 24 24">'+d+'</svg>';
+ const I={hist:ic('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'),eye:ic('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'),star:ic('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),x:ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')};
+ /* buttons */
+ const udg=document.querySelector('.udg');const hb=document.createElement('button');hb.className='udi';hb.id='histBtn';hb.type='button';hb.title='History';hb.setAttribute('aria-label','History');hb.innerHTML=I.hist;udg.appendChild(hb);
+ const pd=document.createElement('button');pd.type='button';pd.className='pill pvBtn';pd.innerHTML=I.eye+'<span>Preview</span>';pd.title='Preview the whole art (P)';pd.setAttribute('aria-label','Preview');
+ const acts=document.querySelector('.acts');if(acts){const sv=$('saveFav');if(sv&&sv.parentNode===acts)acts.insertBefore(pd,sv);else acts.appendChild(pd)}
+ const pp=document.createElement('button');pp.type='button';pp.className='phEye';pp.setAttribute('aria-label','Preview');pp.innerHTML=I.eye;const bar=document.querySelector('.phBar');if(bar){const st=bar.querySelector('.phSet');bar.prepend(st);bar.appendChild(pp)}
+ const fixPd=()=>{const A=document.querySelector('.acts'),sv=$('saveFav'),u=document.querySelector('.udg');if(!A)return;if(u&&u.parentNode===A)u.after(pd);else if(sv&&sv.parentNode===A)A.insertBefore(pd,sv);else if(pd.parentNode!==A)A.appendChild(pd)};
+ const oL=window.layoutInsp;window.layoutInsp=()=>{oL();fixPd()};fixPd();
+ /* preview */
+ const pv=document.createElement('div');pv.className='pvw';pv.hidden=true;pv.innerHTML='<canvas></canvas><p>Tap anywhere to go back</p>';document.body.appendChild(pv);const pc=pv.querySelector('canvas');let raf=0;
+ function pvDraw(){const c=$('cv'),d=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(pc.width!==Math.round(W*d)||pc.height!==Math.round(H*d)){pc.width=Math.round(W*d);pc.height=Math.round(H*d)}const g=pc.getContext('2d');let bg='#111';try{const q=c.getContext('2d').getImageData(2,2,1,1).data;bg=`rgb(${q[0]},${q[1]},${q[2]})`}catch(_){}g.fillStyle=bg;g.fillRect(0,0,pc.width,pc.height);const pad=Math.round(24*d),k=Math.min((pc.width-pad*2)/c.width,(pc.height-pad*2)/c.height),w=c.width*k,h=c.height*k;g.drawImage(c,(pc.width-w)/2,(pc.height-h)/2,w,h);raf=requestAnimationFrame(pvDraw)}
+ function pvOn(on){pv.hidden=!on;B.classList.toggle('previewing',on);cancelAnimationFrame(raf);if(on){pvDraw();pv.classList.add('hint');setTimeout(()=>pv.classList.remove('hint'),1800)}}
+ pd.onclick=e=>{e.stopPropagation();pvOn(true)};pp.onclick=e=>{e.stopPropagation();pvOn(true)};pv.onclick=e=>{e.stopPropagation();pvOn(false)};
+ /* history panel */
+ const hp=document.createElement('div');hp.className='hp';hp.hidden=true;hp.innerHTML='<div class="hpHead"><b>History</b><button type="button" class="hpX" aria-label="Close">'+I.x+'</button></div><p class="hpSub">Every version you\'ve made. Nothing here is ever deleted.</p><div class="hpSeg" role="tablist"><button type="button" data-f="all" aria-selected="true"></button><button type="button" data-f="star" aria-selected="false"></button></div><div class="hpView" hidden><p></p><div><button type="button" class="hpSave">Save this version</button><button type="button" class="hpLatest">Back to latest</button></div></div><div class="hpList"></div>';
+ let filt='all';hp.addEventListener('click',e=>e.stopPropagation());
+ const home=()=>B.classList.contains('ph2')?document.body:document.querySelector('.insp')||document.body;
+ function hpOpen(on){if(on){const h=home();if(hp.parentNode!==h)h.appendChild(hp);hp.classList.toggle('sheet',h===document.body);hp.hidden=false;hb.setAttribute('aria-pressed','true');render()}else{hp.hidden=true;hb.setAttribute('aria-pressed','false')}B.classList.toggle('histOpen',on)}
+ hb.onclick=e=>{e.stopPropagation();try{if(B.classList.contains('shOpen'))shSet('')}catch(_){}hpOpen(hp.hidden)};hp.querySelector('.hpX').onclick=()=>hpOpen(false);
+ hp.querySelectorAll('.hpSeg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;render()});
+ hp.querySelector('.hpSave').onclick=()=>{const sv=$('saveFav');sv&&sv.click()};hp.querySelector('.hpLatest').onclick=()=>histJump(hist.length-1);
+ addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){if(!pv.hidden){pvOn(false);e.preventDefault()}else if(!hp.hidden){hpOpen(false);e.preventDefault()}}else if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){pvOn(pv.hidden)}});
+ const NM={seed:'Seed',kind:'Type',scripts:'Writing systems',cell:'Letter size',palette:'Colour',pwBase:'Colour',pwVar:'Colour variation',pwHue:'Hue',pwWarm:'Warmth',pwViv:'Vividness',pwCon:'Contrast',font:'Font',mix:'How alphabets mix',field:'Arrangement',mask:'Outline',sparsity:'Empty space',scale:'Detail',warp:'Warp',contrast:'Sharpness',bloom:'Glow',sparks:'Highlights',secret:'Secret message',secretWeave:'Show the letters',marks:'Marks',panX:'Position',panY:'Position',move:'Movement',amt:'Strength'};
+ const nm=k=>{if(NM[k])return NM[k];const e=$(k),g=e&&e.closest('.grp'),l=g&&g.querySelector('.lbl');if(l){const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(t)return t}return k};
+ const cap=v=>{v=String(v);return v.charAt(0).toUpperCase()+v.slice(1)};
+ const fv=(k,v)=>{if(v===undefined||v===null||v==='')return'none';if(k==='scripts'&&Array.isArray(v))return v.map(c=>SETS[c]?SETS[c].n:c).join(', ');if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'?Math.round(v)+'px':Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*100)/100);if(typeof v==='boolean')return v?'On':'Off';if(k==='palette'&&PAL[v])return PAL[v].n||cap(v);if(k==='pwBase'&&typeof MOODS!=='undefined'&&MOODS[v])return MOODS[v].n||cap(v);if(k==='kind'&&KD[v])return KD[v].n||cap(v);const s=cap(v);return s.length>18?s.slice(0,17)+'…':s};
+ function lab(i){const b=hist[i],a=hist[hPar(i)],m=HM[i]||{};if(!a)return['Started','Where this journey begins'];
+  if(m.sur)return['Surprise me','Everything except Secret'];
+  const nz=v=>v===undefined||v===null||v===''||v===false?null:v;const ch=KEEP.filter(k=>a[k]!==undefined&&b[k]!==undefined&&JSON.stringify(nz(a[k]))!==JSON.stringify(nz(b[k]))&&k!=='panY');if(!ch.length)return['No change',''];
+  const pa=HM[hPar(i)]||{};if(m.pr&&m.pr!==pa.pr&&PRESETS[m.pr])return['Applied '+PRESETS[m.pr].n,'Starting point'];
+  if(ch.includes('kind'))return['Changed type',fv('kind',a.kind)+' → '+fv('kind',b.kind)];
+  if(ch.length===1&&ch[0]==='seed')return['Shuffled seed',a.seed+' → '+b.seed];
+  if(ch.length===1&&ch[0]==='scripts'){const on=b.scripts.filter(c=>!a.scripts.includes(c)),off=a.scripts.filter(c=>!b.scripts.includes(c));if(on.length&&!off.length)return['Turned on '+fv('scripts',on),'Writing systems'];if(off.length&&!on.length)return['Turned off '+fv('scripts',off),'Writing systems']}
+  if(ch.length===1){const k=ch[0];return[nm(k),fv(k,a[k])+' → '+fv(k,b[k])]}
+  if(ch.length===2)return[nm(ch[0])+' × '+nm(ch[1]),fv(ch[0],a[ch[0]])+', '+fv(ch[1],a[ch[1]])+' → '+fv(ch[0],b[ch[0]])+', '+fv(ch[1],b[ch[1]])];
+  const ns=[...new Set(ch.map(nm))];return['Several changes',ns.slice(0,3).join(', ')+(ns.length>3?' +'+(ns.length-3):'')]}
+ const tm=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+ function render(){if(hp.hidden)return;const L=hist.length-1,st=HM.filter(m=>m&&m.star).length;
+  const sg=hp.querySelectorAll('.hpSeg button');sg[0].textContent='All · '+hist.length;sg[1].textContent='Starred · '+st;sg.forEach(b=>b.setAttribute('aria-selected',b.dataset.f===filt));
+  const v=hp.querySelector('.hpView');v.hidden=hi===L||hi<0;if(!v.hidden){const [t]=lab(hi);v.querySelector('p').textContent=`Viewing “${t}”${HM[hi]&&HM[hi].t?' from '+tm(HM[hi].t):''}. Edit anything to continue from here; newer versions stay in the list.`}
+  const list=hp.querySelector('.hpList');let h='';for(let i=L;i>=0;i--){const m=HM[i]||{};if(filt==='star'&&!m.star)continue;const [t,sub]=lab(i);
+   h+=`<div class="hpRow${i===hi?' cur':''}" data-i="${i}" role="button" tabindex="0">${m.th?`<img src="${m.th}" alt="">`:'<span class="hpTh"></span>'}<div class="hpTx"><b>${t.replace(/</g,'&lt;')}${i===L?'<em>Latest</em>':i===hi?'<em>Viewing</em>':''}</b><span>${sub.replace(/</g,'&lt;')}</span></div><time>${tm(m.t)}</time><button type="button" class="hpStar${m.star?' on':''}" aria-label="Star" aria-pressed="${!!m.star}">${I.star}</button></div>`}
+  list.innerHTML=h||'<p class="hpEmpty">Star a version to keep it easy to find.</p>';
+  list.querySelectorAll('.hpRow').forEach(r=>{const i=+r.dataset.i;r.onclick=e=>{if(e.target.closest('.hpStar')){HM[i].star=!HM[i].star;hmSave();render();return}histJump(i)};r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
+ window.__hpRender=render;
 })();
 }
 </script>
