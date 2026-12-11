@@ -1452,8 +1452,14 @@ body.ph2 .bench #palette .pmood .sw.mood{width:min(calc((100% - 16px)/3),140px)!
 
 /* ===== Expression 12-11 ===== */
 .secChip{display:none!important}
+.exBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;font:inherit;color:inherit;cursor:pointer}
+.exBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.exDot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#e5533d;display:none}.exBtn.on .exDot{display:block}
+body.ph2 .exBtn .exL{display:none}body.ph2 .exBtn{width:48px;height:48px;border-radius:14px;background:rgba(0,0,0,.06)}
+body:not(.ph2) .exBtn{height:30px;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.06);font-size:13px}body:not(.ph2) .exBtn svg{width:15px;height:15px}body:not(.ph2) .exDot{top:4px;right:4px}
+html body.ph2.exSheet .bench .stabs{display:none!important}body.ph2.exSheet .shDice{display:none!important}
 .exH{flex:1 1 100%;grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:2px 4px 0}
-body.ph2 .shDice.noDice{display:none!important}body.ph2 .stabs .tgb>button,body.ph2 .stabs .tgb>button *{font-size:12px!important;letter-spacing:-.01em;padding-left:2px!important;padding-right:2px!important;min-width:0!important}body.ph2 .tgType{flex:13 1 0!important}body.ph2 .tgLook{flex:7 1 0!important}body.ph2 .stabs .tgb>button{flex:1 1 auto!important}
+body.ph2 .shDice.noDice{display:none!important}body.ph2 .stabs .tgb>button,body.ph2 .stabs .tgb>button *{font-size:12px!important;letter-spacing:-.01em;padding-left:2px!important;padding-right:2px!important;min-width:0!important}body.ph2 .stabs .tgb>button{flex:1 1 auto!important}
 /* ===== Collapsed rows 12-11 ===== */
 .crows{flex:1 1 100%;grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:8px;order:-1}
 .crows[hidden]{display:none!important}
@@ -3958,7 +3964,11 @@ ensureFont();
  const ICON='<svg viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>';
  [['.bench .tabs','data-tab'],['.bench .stabs','data-st']].forEach(([sel,a])=>{const bar=document.querySelector(sel);if(!bar)return;const btn=bar.querySelector(`[${a}="secret"]`),tgb=bar.querySelector('.tgType .tgb'),sib=tgb&&tgb.querySelector(`[${a}="layout"]`);if(!btn||!tgb)return;tgb.appendChild(btn);btn.classList.add('exprTab');
   const sv=btn.querySelector('svg');if(sv)sv.outerHTML=ICON;const t=[...btn.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent='Expression';const sp=btn.querySelector('span:not(.vh)');if(sp)sp.textContent='Expression';btn.setAttribute('aria-label','Expression');btn.title='Expression';
-  if(sib)btn.style.setProperty('display',getComputedStyle(sib).display,'important')});
+  btn.style.setProperty('display','none','important')});
+ const tools=document.querySelector('.labTools');if(tools){const eb=document.createElement('button');eb.type='button';eb.className='exBtn';eb.setAttribute('aria-label','Expression');eb.title='Expression: hidden message';eb.innerHTML=ICON+'<span class="exL">Expression</span><i class="exDot"></i>';const mb=tools.querySelector('.motBtn');mb?mb.after(eb):tools.appendChild(eb);
+  const exOn=()=>{B.classList.add('exSheet');if(B.classList.contains('ph2')){setStrip('secret');shSet('half')}else{const t=document.querySelector('.tab[data-tab=secret]');t&&t.click()}};eb.onclick=e=>{e.stopPropagation();exOn()};
+  const exSync=()=>{let t='';try{t=curTab()}catch(_){}if(B.classList.contains('exSheet')&&(t!=='secret'||(B.classList.contains('ph2')&&!B.classList.contains('shOpen'))))B.classList.remove('exSheet');eb.classList.toggle('on',!!(S.secret&&String(S.secret).trim()))};
+  new MutationObserver(()=>setTimeout(exSync,0)).observe(B,{attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>setTimeout(exSync,80),true);document.addEventListener('input',()=>setTimeout(exSync,40));setTimeout(exSync,500)}
  try{MODN.secret='Expression';STH.secret='What else can it communicate or do?'}catch(_){}
  const nd=()=>{const dc=document.querySelector('.shDice');let t='';try{t=curTab()}catch(_){}if(dc)dc.classList.toggle('noDice',t==='secret'||B.dataset.st==='secret'||!!document.querySelector('.stabs [data-st=secret][aria-selected=true]'))};document.addEventListener('click',()=>{setTimeout(nd,60);setTimeout(nd,300)},true);
  const sm=$('sMsg'),grp=sm&&sm.closest('.grp');if(grp&&!grp.previousElementSibling?.classList.contains('exH')){const h=document.createElement('div');h.className='exH';h.textContent='Hidden message';grp.parentNode.insertBefore(h,grp)}
