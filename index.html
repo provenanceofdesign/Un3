@@ -1422,6 +1422,7 @@ body[data-kind=diagram] .grp.konly,body[data-kind=diagram] .grp.glowg,body[data-
  body.ph2 .player .pTrk .pSeg button,body.ph2 .player .pNotes .pSeg button{height:40px!important;border-radius:10px!important}
 }
 
+body.ph2 .stage,body.ph2 #cv{touch-action:none}
 /* ===== Colour by mood ===== */
 #palette .pmood{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px}
 #palette .pmood::-webkit-scrollbar{display:none}
@@ -3604,6 +3605,17 @@ applySkin();sync();size();setDrift(false);if(!SPEEDS.includes(S.speed))S.speed=1
 try{setArtMode(localStorage.getItem('glyphloom-mode')==='motion'?'motion':'still',true)}catch(e){setArtMode('still',true)}
 ensureFont();
 
+
+/* pinch on the art: spread to zoom in (bigger marks), pinch to zoom out (smaller, more of them). Rin 12-11. */
+(function(){const st=$('stage');if(!st)return;const P=new Map();let d0=0,c0=0,moved=false,raf=0,swallow=0;
+ const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+ const apply=v=>{v=Math.max(5,Math.min(64,Math.round(v)));if(v===S.cell)return;S.cell=v;const el=$('cell');if(el){el.value=v;if(el._tun)el._tun();const vv=$('v-cell');if(vv)vv.textContent=fmt.cell?fmt.cell(v):v}S.preset='';if(!raf)raf=requestAnimationFrame(()=>{raf=0;req()})};
+ st.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=dist();c0=S.cell;moved=false}},true);
+ st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2&&d0>20){const r=dist()/d0;if(Math.abs(r-1)>.04)moved=true;if(moved){e.preventDefault();apply(c0*r)}}},{capture:true,passive:false});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2&&moved){moved=false;d0=0;swallow=Date.now();save();try{record()}catch(_){}try{phToast('Mark size '+S.cell+'px. Undo goes back')}catch(_){}}};
+ st.addEventListener('pointerup',up,true);st.addEventListener('pointercancel',up,true);
+ st.addEventListener('click',e=>{if(Date.now()-swallow<500){e.stopPropagation();e.preventDefault()}},true);
+ ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}))})();
 /* phone card top row: Still|Motion + Masterpieces + Settings live inside the card (host app header covers the top of the screen) */
 (function(){const ben=document.querySelector('.bench'),ch=$('slotChip');if(!ben||!ch)return;
  const bar=document.createElement('div');bar.className='phTop';

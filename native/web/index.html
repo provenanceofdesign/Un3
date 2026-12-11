@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Unwritten.</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Unwritten. is a generative text-art tool that weaves letters and symbols from many writing systems (Latin, Greek, Cyrillic, CJK, kana, Hangul, Arabic, Hebrew, Devanagari, runes, braille, box drawing, math) into seeded compositions. You pick scripts, a field such as flow, ridges, rings or cells, a mask, contour lines and a palette, then copy the text or export a PNG. It looks like a dark minimal creative-coding tool, similar to an ASCII art generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fredoka:wght@500;600;700&family=Limelight&family=VT323&display=swap" rel="stylesheet">
@@ -1422,6 +1422,7 @@ body[data-kind=diagram] .grp.konly,body[data-kind=diagram] .grp.glowg,body[data-
  body.ph2 .player .pTrk .pSeg button,body.ph2 .player .pNotes .pSeg button{height:40px!important;border-radius:10px!important}
 }
 
+body.ph2 .stage,body.ph2 #cv{touch-action:none}
 /* ===== Colour by mood ===== */
 #palette .pmood{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px}
 #palette .pmood::-webkit-scrollbar{display:none}
@@ -3604,6 +3605,17 @@ applySkin();sync();size();setDrift(false);if(!SPEEDS.includes(S.speed))S.speed=1
 try{setArtMode(localStorage.getItem('glyphloom-mode')==='motion'?'motion':'still',true)}catch(e){setArtMode('still',true)}
 ensureFont();
 
+
+/* pinch on the art: spread to zoom in (bigger marks), pinch to zoom out (smaller, more of them). Rin 12-11. */
+(function(){const st=$('stage');if(!st)return;const P=new Map();let d0=0,c0=0,moved=false,raf=0,swallow=0;
+ const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+ const apply=v=>{v=Math.max(5,Math.min(64,Math.round(v)));if(v===S.cell)return;S.cell=v;const el=$('cell');if(el){el.value=v;if(el._tun)el._tun();const vv=$('v-cell');if(vv)vv.textContent=fmt.cell?fmt.cell(v):v}S.preset='';if(!raf)raf=requestAnimationFrame(()=>{raf=0;req()})};
+ st.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=dist();c0=S.cell;moved=false}},true);
+ st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2&&d0>20){const r=dist()/d0;if(Math.abs(r-1)>.04)moved=true;if(moved){e.preventDefault();apply(c0*r)}}},{capture:true,passive:false});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2&&moved){moved=false;d0=0;swallow=Date.now();save();try{record()}catch(_){}try{phToast('Mark size '+S.cell+'px. Undo goes back')}catch(_){}}};
+ st.addEventListener('pointerup',up,true);st.addEventListener('pointercancel',up,true);
+ st.addEventListener('click',e=>{if(Date.now()-swallow<500){e.stopPropagation();e.preventDefault()}},true);
+ ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}))})();
 /* phone card top row: Still|Motion + Masterpieces + Settings live inside the card (host app header covers the top of the screen) */
 (function(){const ben=document.querySelector('.bench'),ch=$('slotChip');if(!ben||!ch)return;
  const bar=document.createElement('div');bar.className='phTop';
@@ -3615,4 +3627,4 @@ ensureFont();
  const solo=()=>document.querySelectorAll('.bench .panel').forEach(pn=>{const v=[...pn.children].filter(e=>e.classList.contains('grp')&&e.offsetParent);const all=v.length>0&&v.every(e=>e.classList.contains('fgrp'));v.forEach(e=>e.classList.toggle('solo',all))});const oS=window.shSet;if(oS)window.shSet=d=>{oS(d);setTimeout(solo,60)};new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['data-slot']});new MutationObserver(upd).observe(ch,{attributes:true,attributeFilter:['class']});const ab=$('albumBadge');if(ab)new MutationObserver(upd).observe(ab,{childList:true,characterData:true,subtree:true});upd()})();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
+</body>
