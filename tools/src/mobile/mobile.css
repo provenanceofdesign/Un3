@@ -267,3 +267,6 @@ body.ph2.shOpen .bench .panels{padding-bottom:calc(var(--m-navh,72px) + 16px)!im
 .buOrdR .buOc.drag{opacity:.6;cursor:grabbing}
 .buOrd .buRev{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px}
 .buOrd .buRev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Burst foundation pass: Masterpieces page owns the top of the screen; Save shows its state on the button */
+@media(max-width:820px){body.album-open #phBar,body.album-open .phBar,body.album-open .uwScrim,body.album-open #uwScrim,body.album-open #uwGest{display:none!important}}

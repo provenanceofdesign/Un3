@@ -1,6 +1,6 @@
 /* ===== Colour tab: Palette · Mapping · Treatment · Background (Rin 12-11 7:48 PM, revision 8:09 PM) ===== */
 (()=>{const B=document.body,{mk,cv,grp,chipset,tuner,mount,refreshRows,EQ}=UWR;
- const LK=['palMeth','palCur','palMine','mpal','cmFormula','cmScore','cmBurst','cOpa','cBg','cBgI'];for(const k of LK)if(!LOOKK.includes(k))LOOKK.push(k);
+ const LK=['palMeth','palCur','palMine','mpal','cmFormula','cmScore','cmBurst','cOpa','cBg','cBgI'];for(const k of LK)if(!LOOKK.includes(k))LOOKK.push(k);for(const k of ['mpal','palCur','cmFormula','cmScore','cmBurst','cOpa','cBg','cBgI'])if(!KEEP.includes(k))KEEP.push(k);DV.cOpa=1;DV.cBg='solid';DV.cBgI=0;
  if(!S.mpal||!S.mpal.gen)S.mpal=mpalDefaults();if(S.cOpa==null)S.cOpa=1;if(!S.cBg)S.cBg='solid';
  const panel=document.querySelector('.panel[data-panel="colour"]');if(!panel)return;
  const commit=(ms,soft)=>{S.preset='';if(S.kind==='burst'&&typeof BU!=='undefined'&&!BU.legacy())S.rver=RVER;try{save()}catch(_){}try{pwSync()}catch(_){}try{sync()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
@@ -108,7 +108,7 @@
   burst:{key:'cmBurst',monoDef:'light',hidden:()=>BU.legacy(),opts:()=>BU.MAPS,avail:()=>{const v=BU.cfg();return Object.keys(BU.MAPS).filter(k=>k!=='source'||BU.usesSrc(v)||!BU.v4(v))},eff:()=>BU.mapEff(BU.cfg()),pref:()=>(S.cmBurst||{}).by,fins:()=>({i:'Intensity',x:'Horizontal position',y:'Vertical position',r:'Distance from centre',a:'Angle around centre'}),ordered:by=>!!(BU.MAPS[by]&&BU.MAPS[by].ord),set:o=>{S.cmBurst={...(S.cmBurst||{}),...o}},
    pv:(x,W,H,C)=>BU.draw(x,W,H,C,{sid:7,still:1},null,{still:1})}};
  window.__MAPK=MAPK;
- const open=new Set(JSON.parse(localStorage.getItem('glyphloom-cmrows')||'["pal"]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-cmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
+ const open=new Set(JSON.parse(localStorage.getItem('glyphloom-cmrows')||(matchMedia('(max-width:820px)').matches?'[]':'["pal"]')));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-cmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const M=mount(panel,'cmWrap',rows,ctx);
  function refresh(){if(panel.hidden&&!panel.offsetParent){}const v={k:S.kind,p:S.palette,m:S.mono,o:S.cOpa,b:S.cBg,bi:S.cBgI,mf:S.cmFormula,ms:S.cmScore,mbu:S.cmBurst,mp:S.mpal,pw:[S.pwHue,S.pwWarm,S.pwViv,S.pwCon],f:S.kind==='formula'?FM.cfg():S.kind==='score'?SV.cfg():S.kind==='burst'?BU.cfg():null};refreshRows(M.rows,v,open);B.dataset.cbg=S.cBg||'solid'}
  window.__cmRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};

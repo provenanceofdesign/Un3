@@ -6,6 +6,7 @@ def RP(a,b):
     src=src.replace(a,b)
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
+RP("Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();return t}","for(const q of ['cmBurst','cmFormula','cmScore','cOpa','cBg','cBgI'])if(!(q in DV))delete t[q];Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();return t}")
 RP("try{presetApply(b.dataset.k);S.secret='';S.bloom=0;S.sparks=0;","try{presetApply(b.dataset.k);if(!('mono' in PRESETS[b.dataset.k]))S.mono=false;S.secret='';S.bloom=0;S.sparks=0;")
 RP("function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length)return S.buSym;","function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length){const o=Object.keys(BUSYM).filter(k=>S.buSym.includes(k));return o.length?o:S.buSym}")
 RP("function compute(W,H,t){","function compute(W,H,t){const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}\nfunction compute0(W,H,t){")
@@ -30,6 +31,7 @@ RP("if(await writeFav(f))toast('Added to Masterpieces');","if(await writeFav(f))
 # Contrast v2, gated by renderer version (Rin 12-11 10:37 PM)
 RP("if(!isBg)L=bL+(L-bL)*(1+c*.55);return fromLCh(L,Math.hypot(A,B),Math.atan2(B,A))};return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}","if(!isBg&&!nc)L=bL+(L-bL)*(1+c*.55);const o=fromLCh(L,Math.hypot(A,B),Math.atan2(B,A));return(!isBg&&nc)?pwMixHex(o,c>0?ink:p.bg,pwAmt(c)):o};const nc=!!c&&rverAtLeast('2026-12-12.contrast2'),ink=nc?pwInk(p):null;return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}")
 RP("KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});","KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)S.rver='legacy';")
+RP("else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)","else if(k in DV)S[k]=DV[k];else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)")
 
 # Burst v2: old symbol-burst type memory is not restored into the new Burst
 RP("function tmLoad(k){const o=TMEM[k];if(!o)return false;","function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;")
@@ -67,6 +69,12 @@ RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{cons
 
 # ruler v2 + one state while scrubbing (Rin 12-12 2:36 AM)
 RP("function makeTuner(inp,fmtv){","function makeTuner0(inp,fmtv){")
+RP("function record(){const cur=snap();","function record(){save();const cur=snap();")
+RP("hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}","hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();")
+RP("hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}","hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();")
+RP("applySkin();sync();size();setDrift(false);","applySkin();restoring=true;try{sync()}finally{restoring=false}setTimeout(()=>{try{record()}catch(_){}},0);size();setDrift(false);")
+RP(" if(!G)return;const f={id:'f'+Date.now().toString(36)"," if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)")
+RP("function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.max(320/sw,200/sh);","function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.min(320/sw,200/sh);try{x.fillStyle=PALE().bg||'#000'}catch(_){x.fillStyle='#000'}x.fillRect(0,0,320,200);")
 RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
 
 # Rin 12-12 (decisions #11): keep only Marks choices that change the art. Diagram's Arrows/Loops do; City's Blocks/Towers/Low rise don't (identical render), Aurora/Chart have one choice.
