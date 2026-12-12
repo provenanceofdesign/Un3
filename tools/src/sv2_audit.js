@@ -33,3 +33,19 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
   if(!crash)for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>6)d++;
   res.push({preset:pk,name:P.n,kind:P.kind||'glyphs',config:!cfgBad.length,scene:sc1==null?'n/a':!scBad,image:!crash&&d===0,ok:!cfgBad.length&&!scBad&&!crash&&d===0,pixels:crash?-1:d,keys:cfgBad.concat(scBad?['scene keys: '+KEEP.filter(k=>!(k in LK)&&JSON.stringify(A[k])!==JSON.stringify(Bst[k])).map(k=>k+'='+JSON.stringify(A[k])+'/'+JSON.stringify(Bst[k])).join('; ')]:[],crash?['('+crash+')']:[])})}
  S=JSON.parse(keep);G=g0;T=t0;try{sync()}catch(e){}req();return res};
+/* Formula renderer acceptance tests (Rin 12-11 10:25 PM): internal configurations, kept separate from the curated starting points. Run window.__fmTests() or app/check_presets.mjs */
+window.__fmTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=220;
+ const base=o=>({...JSON.parse(keep),kind:'formula',fmSys:'lissajous',fmP:{},fmD:{},fmM:{},fmCopies:1,fmTurn:0,fmShrink:0,cmFormula:null,...o});
+ const run=st=>{S=JSON.parse(JSON.stringify(st));const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');let err=null,info=null;try{info=FM.draw(x,W0,H0,kindCols(PALE()),{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1})}catch(e){err=e.message}const d=x.getImageData(0,0,W0,H0).data,bg=[d[0],d[1],d[2]];let ink=0;const cols=new Set();for(let i=0;i<d.length;i+=4){if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>24)ink++;cols.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3))}return{err,info,ink,cols:cols.size,st:FM.state(S)}};
+ const T=(name,st,check)=>{let ok=false,why='';try{const r=run(st);if(r.err){why='draw threw: '+r.err}else{const w=check(r);ok=!w;why=w||''}}catch(e){why=e.message}out.push({name,ok,why})};
+ T('Exact closure (R 7, r 4, d 3)',base({fmSys:'spiro',fmP:{spiro:{R:'7',r:'4',d:'3'}}}),r=>r.st.per&&isFinite(r.st.per)&&Math.abs(r.st.per-2*Math.PI*4)<1e-9?'':'period was '+r.st.per);
+ T('Degenerate b = 0 is valid',base({fmP:{lissajous:{b:'0'}}}),r=>r.st.bad.b?'b = 0 was rejected':r.ink<20?'nothing drawn':'');
+ T('r = 0 is invalid and keeps the last valid art',base({fmSys:'spiro',fmP:{spiro:{r:'0'}}}),r=>!r.st.bad.r?'r = 0 was accepted':r.ink<20?'no fallback art':'');
+ T('5M points are capped and say so',base({fmSys:'clifford',fmP:{clifford:{n:'5000000'}}}),r=>!(r.info&&r.info.lim)?'no cap flag':'');
+ T('Dotted curve',base({fmM:{curve:{rep:'dotted'}}}),r=>r.ink<20?'nothing drawn':'');
+ T('Outline cells',base({fmSys:'voronoi',fmM:{cells:{rep:'outline'}}}),r=>r.ink<20?'nothing drawn':'');
+ T('Contour field',base({fmSys:'interference',fmM:{field:{rep:'contours'}}}),r=>r.ink<20?'nothing drawn':'');
+ T('Continuous OKLab mapping',base({palette:'tide',cmFormula:{by:'param',out:'cont'},fmM:{curve:{w:3}}}),r=>r.cols<16?'only '+r.cols+' colours':'');
+ T('40 copies',base({fmSys:'spiro',fmCopies:40,fmShrink:.02}),r=>r.ink<20?'nothing drawn':'');
+ {let ok=false,why='';try{const st=JSON.parse(JSON.stringify(base({fmP:{lissajous:{a:'7/2',ph:'degrees(90)'}}})));const s2=FM.state(st);ok=KEEP.includes('fmP')&&st.fmP.lissajous.a==='7/2'&&s2.V.a.r&&s2.V.a.r[0]===7&&s2.V.a.r[1]===2&&st.fmP.lissajous.ph==='degrees(90)';if(!ok)why='exact value lost'}catch(e){why=e.message}out.push({name:'Exact values survive reload',ok,why})}
+ S=JSON.parse(keep);return out};
