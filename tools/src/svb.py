@@ -6,6 +6,7 @@ def RP(a,b):
     src=src.replace(a,b)
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
+RP("try{presetApply(b.dataset.k);S.secret='';S.bloom=0;S.sparks=0;","try{presetApply(b.dataset.k);if(!('mono' in PRESETS[b.dataset.k]))S.mono=false;S.secret='';S.bloom=0;S.sparks=0;")
 RP("function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length)return S.buSym;","function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length){const o=Object.keys(BUSYM).filter(k=>S.buSym.includes(k));return o.length?o:S.buSym}")
 RP("function compute(W,H,t){","function compute(W,H,t){const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}\nfunction compute0(W,H,t){")
 RP("let tt;function toast(m){","let tt;function toast(m){return;/* Rin 12-11 7:42 PM: no temporary pop-ups; undo is the undo button */")

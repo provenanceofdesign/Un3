@@ -15,3 +15,40 @@ body[data-kind=burst] .buWrap .crBody .grp:not([hidden]){display:block!important
 .buH{position:fixed;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.35);background:rgba(255,255,255,.1);pointer-events:auto;touch-action:none;padding:0;cursor:grab}
 .buH.sel{border-width:3px;background:rgba(255,255,255,.22)}
 body.bu-drag .bench{opacity:.12;transition:opacity .15s}
+/* burst4: source editor, field view, orientation sub-lines */
+.buH{width:44px;height:44px;margin:-22px 0 0 -22px;color:#fff;font:600 13px/40px inherit;text-align:center;text-shadow:0 0 3px rgba(0,0,0,.8)}
+.buH.sel{background:rgba(255,255,255,.3)}
+.buH.out{border-style:dashed}
+.buH.out::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border:7px solid transparent;border-left:10px solid #fff;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.7));transform:translate(-50%,-50%) rotate(var(--ang)) translateX(26px)}
+.buRing{position:fixed;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.buK{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;pointer-events:auto;touch-action:none;cursor:ew-resize;padding:0}
+.buK::before{content:'';position:absolute;inset:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
+.buK[hidden]{display:none}
+.buEdit{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--bg,#f2f1ed);color:var(--ink,#111);padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.12);box-shadow:0 -8px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px}
+.buEdit[hidden]{display:none}
+.buEdTop{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.buEdDone{min-height:44px;font-weight:650;background:var(--ink,#111)!important;color:var(--bg,#fff)!important}
+.buEdL,.buEdAct{display:flex;flex-wrap:wrap;gap:8px}
+.buEdit .chip{min-height:44px}
+.buEdS .why{font-size:12.5px;opacity:.7;margin:4px 0 0}
+body.bu-edit .bench{visibility:hidden;transform:translateY(110%);transition:transform .2s}
+@media(min-width:821px){.buEdit{left:auto;right:auto;width:min(440px,90vw);left:24px;bottom:24px;border-radius:14px;border:1px solid rgba(0,0,0,.12)}body.bu-edit .bench{visibility:visible;transform:none;opacity:.35;pointer-events:none}}
+.chip .buSub{display:block;font-size:12px;opacity:.65;font-weight:400;margin-top:2px}
+.buFVc{display:block;margin:4px auto 6px;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+/* Burst colour: custom assignment, highlights */
+.cmAsgB{min-height:44px}
+.cmAsgL{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.cmAsgL[hidden]{display:none}
+.cmAsgR{display:flex;flex-direction:column;gap:6px}
+.cmAsgN{font-size:13.5px;font-weight:600}
+.cmAsgR .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.cmAuto{outline:1.5px dashed currentColor;outline-offset:2px}
+body.sheet-ctrl .bench .cmWrap .crBody .grp:not([hidden]){display:block!important}
+/* Burst starting points: a visual 2-column grid (Rin 12-12) */
+body[data-kind=burst] #presets.styles{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+body[data-kind=burst] #presets .chip.sty{width:auto!important;max-width:none!important;min-width:0!important;flex:none!important;margin:0!important}
+body[data-kind=burst] #presets .chip.sty canvas{width:100%!important;height:auto!important;aspect-ratio:352/224}
+body[data-kind=burst] #presets .chip.sty .stySub{white-space:normal}
+body[data-kind=burst] #presets.styles{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
+body[data-kind=burst] #presets .chip.sty .stySub,body[data-kind=burst] #presets .chip.sty span{text-align:left}
+body[data-kind=burst] #presets .chip.sty .stySub{padding:0 10px 2px!important;margin:0!important;text-indent:0!important;display:block;width:auto!important;box-sizing:border-box}
