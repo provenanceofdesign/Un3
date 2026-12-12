@@ -46,6 +46,11 @@ RP("burst:`${(()=>{const L=buSyms().map(k=>BUSYM[k].toLowerCase());","burst:(()=
 RP("withMotion(()=>{G=compute(W,H,T);draw(cx,W,H,dpr)})","withMotion(()=>{G=compute(W,H,T);if(window.UW_DRAFT){const k=Math.max(1,dpr/2),_bl=S.bloom;S.bloom=0;try{draw(cx,W,H,k)}finally{S.bloom=_bl}if(k===dpr)return;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(cx.canvas,0,0,Math.round(W*k),Math.round(H*k),0,0,cx.canvas.width,cx.canvas.height)}else draw(cx,W,H,dpr)})")
 # tuner: the label bands are worked out once per tuner, not on every frame of a drag
 RP('let bands=null;{const L=[];for(let i=0;i<=160;i++){const vv=mn+span*i/160,s2=fmtv(+vv.toFixed(4));if(!L.length||L[L.length-1][2]!==s2)L.push([vv,vv,s2]);else L[L.length-1][1]=vv}if(L.length<8&&L.some(q=>!/\\d/.test(q[2]))&&L.filter(q=>/\\d/.test(q[2])).length<2){for(let i=0;i<L.length-1;i++){const m=(L[i][1]+L[i+1][0])/2;L[i][1]=m;L[i+1][0]=m}L[0][0]=mn;L[L.length-1][1]=mx;bands=L}}','let bands=draw._b;if(bands===undefined){bands=null;{const L=[];for(let i=0;i<=160;i++){const vv=mn+span*i/160,s2=fmtv(+vv.toFixed(4));if(!L.length||L[L.length-1][2]!==s2)L.push([vv,vv,s2]);else L[L.length-1][1]=vv}if(L.length<8&&L.some(q=>!/\\d/.test(q[2]))&&L.filter(q=>/\\d/.test(q[2])).length<2){for(let i=0;i<L.length-1;i++){const m=(L[i][1]+L[i+1][0])/2;L[i][1]=m;L[i+1][0]=m}L[0][0]=mn;L[L.length-1][1]=mx;bands=L}}draw._b=bands}')
+# round 5: no temporary pop-ups at all (Rin); gestures show a live chip below the toolbar instead
+RP("phToast=m=>{let msg=m,u=null;","phToast=m=>{return true;let msg=m,u=null;")
+RP("if(v===S.cell)return;S.cell=v;","if(v===S.cell)return;S.cell=v;try{uwGest('Pinch · '+((S.kind||'glyphs')==='glyphs'?'Letter size ':'Mark size ')+v+'px')}catch(_){}")
+RP("panned=true;const u=st.clientHeight||1;","panned=true;try{uwGest('Two-finger drag · Move')}catch(_){}const u=st.clientHeight||1;")
+RP("if(P.size<2&&(moved||panned)){const sz=S.cell!==c1;","if(P.size<2)try{uwGest(null)}catch(_){}if(P.size<2&&(moved||panned)){const sz=S.cell!==c1;")
 # smoothness pass 12-12: the tap paints first, the artwork renders right after; slow renders are spaced out (stale ones dropped)
 RP("function req(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}","let _rd=0,_re=0;function req(){if(pending)return;pending=true;requestAnimationFrame(()=>{const wait=_rd>40?Math.max(0,_re+_rd*.5-performance.now()):0;setTimeout(()=>{pending=false;const t=performance.now();render();_re=performance.now();_rd=_re-t;window.__rd=_rd},wait)})}")
 # tuner ticks on round numbers (viewport pass 12-12): no more 8.375 / 15.75 labels
@@ -57,7 +62,7 @@ RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{cons
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
-ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
