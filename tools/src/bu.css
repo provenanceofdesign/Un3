@@ -60,3 +60,10 @@ body.ph2 .buHandles{z-index:40}
 .lbl .lt .buSub{display:block;font-size:12.5px;opacity:.65;font-weight:400;margin-top:1px}
 .svOffL{opacity:.45}.svOffT{opacity:.35;pointer-events:none}
 .chip.buSrcC.drag{z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+/* palette swatch chips (Customise colours, Peak colour, Background surface) */
+.chip.cmSwB{padding:0!important;width:44px;height:44px;min-width:44px!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;background:transparent!important}
+.chip.cmSwB i{display:block;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.chip.cmSwB[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink,#111)!important}
+/* previews keep their drawn aspect (no stretched dots) */
+.buWrap .chip.pv canvas{aspect-ratio:152/96;height:auto!important;object-fit:contain}
+.crow canvas.crPv{object-fit:cover}

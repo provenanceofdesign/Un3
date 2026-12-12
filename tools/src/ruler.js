@@ -1,3 +1,4 @@
+function uwScrubOff(){document.body.classList.remove('uw-scrub');document.querySelectorAll('.uw-act').forEach(e=>e.classList.remove('uw-act'))}
 /* ===== Ruler v2 (Rin 12-12 2:36 AM): the ruler scrubs under a fixed needle; hard end caps; thin full-range bar with a position dot;
    the default gets a long tick and an always-visible label (double-tap resets to it); tap the value to type an exact number.
    One state: ruler, value and tags all show the same quantized value; history records once, on release. ===== */
@@ -13,8 +14,8 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const ppr=()=>Math.max(t.clientWidth*1.7,320);
  const def=()=>{const d=uwDefOf(inp);return d!=null&&d>=mn-1e-9&&d<=mx+1e-9?d:null};
  const set=(v,emit)=>{v=Math.min(mx,Math.max(mn,v));cur=v;const q=Q(v);if(emit&&+inp.value!==q){inp.value=q;inp.dispatchEvent(new Event('input',{bubbles:true}))}draw()};
- const begin=()=>{window.UW_SCRUB=1};const moving=()=>{if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_DRAFT=1};
- const finish=()=>{if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_SCRUB=0;window.UW_DRAFT=0;cur=+inp.value;draw();try{req()}catch(_){}try{record()}catch(_){}};
+ const begin=()=>{window.UW_SCRUB=1};const moving=()=>{if(!window.UW_DRAFT){if(window.uwGest)uwGest('Preview quality until you let go');const G=inp.closest('.grp');if(G)G.classList.add('uw-act');document.body.classList.add('uw-scrub')}window.UW_DRAFT=1};
+ const finish=()=>{if(window.uwGest)uwGest('');window.UW_SCRUB=0;window.UW_DRAFT=0;uwScrubOff();if(window.uwGest)uwGest('');cur=+inp.value;draw();try{req()}catch(_){}try{record()}catch(_){}};
  let bands;
  function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
   const cs=getComputedStyle(t),ink=cs.color,TK='#5c5c58',P=ppr(),v=Q(drag||raf?cur:+inp.value),cx=w/2,X=val=>cx+(val-v)/span*P,FF=cs.fontFamily;
@@ -37,9 +38,9 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
   x.globalAlpha=1;t.setAttribute('aria-valuenow',inp.value);t.setAttribute('aria-valuetext',fmtv(+inp.value))}
  inp._tun=()=>{if(!drag&&!raf)cur=+inp.value;draw()};
  t.addEventListener('pointerdown',e=>{if(raf){cancelAnimationFrame(raf);raf=0;finish()}drag={x:e.clientX,y:e.clientY,v:cur,lt:performance.now(),lx:e.clientX,lock:e.pointerType==='mouse'?'h':'',id:e.pointerId};vel=0;begin();if(drag.lock){t.setPointerCapture(e.pointerId);t.classList.add('on')}});
- t.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.lock){const ax=Math.abs(e.clientX-drag.x),ay=Math.abs(e.clientY-drag.y);if(ay>6&&ay>ax){drag=null;window.UW_SCRUB=0;window.UW_DRAFT=0;return}if(ax<6)return;drag.lock='h';drag.x=e.clientX;drag.lx=e.clientX;try{t.setPointerCapture(drag.id)}catch(_){}t.classList.add('on')}const P=ppr(),now=performance.now(),dx=e.clientX-drag.lx;vel=.8*vel+.2*(dx/Math.max(1,now-drag.lt));drag.lx=e.clientX;drag.lt=now;if(Math.abs(e.clientX-drag.x)>2)moving();set(drag.v-(e.clientX-drag.x)/P*span,true)});
+ t.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.lock){const ax=Math.abs(e.clientX-drag.x),ay=Math.abs(e.clientY-drag.y);if(ay>6&&ay>ax){drag=null;window.UW_SCRUB=0;window.UW_DRAFT=0;uwScrubOff();if(window.uwGest)uwGest('');return}if(ax<6)return;drag.lock='h';drag.x=e.clientX;drag.lx=e.clientX;try{t.setPointerCapture(drag.id)}catch(_){}t.classList.add('on')}const P=ppr(),now=performance.now(),dx=e.clientX-drag.lx;vel=.8*vel+.2*(dx/Math.max(1,now-drag.lt));drag.lx=e.clientX;drag.lt=now;if(Math.abs(e.clientX-drag.x)>2)moving();set(drag.v-(e.clientX-drag.x)/P*span,true)});
  const up=e=>{if(!drag)return;if(e.type==='pointercancel'){drag=null;t.classList.remove('on');finish();return}const moved=!!drag.lock&&Math.abs(e.clientX-drag.x)>3||drag.lock&&e.pointerType!=='mouse';drag=null;t.classList.remove('on');
-  if(!moved){const now=performance.now(),dd=def();if(now-lastTap<340&&dd!=null){lastTap=0;set(dd,true);finish();return}lastTap=now;window.UW_SCRUB=0;window.UW_DRAFT=0;return}
+  if(!moved){const now=performance.now(),dd=def();if(now-lastTap<340&&dd!=null){lastTap=0;set(dd,true);finish();return}lastTap=now;window.UW_SCRUB=0;window.UW_DRAFT=0;uwScrubOff();if(window.uwGest)uwGest('');return}
   let v2=-vel*span/ppr()*16;const step=()=>{if(Math.abs(v2)<span/5000||cur<=mn||cur>=mx){raf=0;finish();return}set(cur+v2,true);v2*=.9;raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
  t.addEventListener('dblclick',e=>{const dd=def();if(dd!=null){e.preventDefault();set(dd,true);finish()}});

@@ -77,7 +77,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  function count(v,W,H,g){return(v.bxScr==='staggered'||v.bxScr==='scattered'?1.155:v.bxScr==='radial'?1.1:1)*W*H/(g*g)}
  /* the drawing */
  function layer(x,W,H,v,C,o,plate,info,LJ){const k=Math.abs(x.getTransform().a)||1,den=clamp(+v.bxDen||60,1,600);let g=W/den;
-  const fx=(+S.bloom>0)||v.bxApp==='soft',cap=(fx?CAPFX:CAP)/Math.max(1,LJ.n);let est=count(v,W,H,g);if(est>cap){g*=Math.sqrt(est/cap);info.lim=true;info.capDen=Math.floor(W/g)}
+  const fx=(+S.bloom>0)||v.bxApp==='soft',cap=(fx?CAPFX:CAP)/Math.max(1,LJ.n);let est=count(v,W,H,g);if(est>cap){g*=Math.sqrt(est/cap);info.lim=true;let cd=Math.floor(W/g);while(cd>1&&count(v,W,H,W/cd)>cap)cd--;info.capDen=cd}
   const seed=(o.sid|0)%100000,sp=screen(v,W,H,g,(+v.bxAng||0)+(plate?plate.ang:0),seed+(plate?plate.i*101:0)),N=sp.X.length,aspH=1,X=new Float32Array(N),Y=new Float32Array(N);
   for(let i=0;i<N;i++){X[i]=sp.X[i]/W;Y[i]=sp.Y[i]/W}
   const tt=o.still?0:(o.t||0),F=field(v,X,Y,N,H/W,tt);let fd=null;

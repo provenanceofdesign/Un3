@@ -25,7 +25,12 @@
 /* Half state was capped at 500px (≈340px usable on iPhone 17). Give it more room,
    and let it grow when a row is open instead of trapping controls. */
 body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
-body.ph2.shOpen[data-sh=half] .bench{height:min(74svh,660px)!important}   /* one height on every tab; Full stays the drag-up state */
+body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
+body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(64svh,580px)!important}
+/* while a ruler or source is dragged, the sheet steps back so the change can be judged */
+body.ph2.uw-scrub .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
+body.ph2.uw-scrub .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}
+body.ph2.uw-scrub .bench .uw-act{background:rgba(247,247,245,.82);border-radius:14px}   /* one height on every tab; Full stays the drag-up state */
 body.ph2.shOpen .bench .panels{padding:4px var(--m-pad) calc(24px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:24px}
 body.ph2.shOpen .shbar{padding:12px var(--m-pad) 12px!important;min-height:64px;box-sizing:border-box;align-items:center}
 body.ph2.shOpen .shbar .shT{font-size:var(--m-t-sheet)!important;font-weight:650;letter-spacing:-.01em;line-height:1.15}
