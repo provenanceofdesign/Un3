@@ -15,7 +15,8 @@ def grab(start):
         elif s[k]=='}':
             d-=1
             if not d:return s[j:k+1]
-js="const SETS=%s;const FONTS=%s;const MUS=%s;const NOTEG=%s;console.log(JSON.stringify({sets:Object.fromEntries(Object.entries(SETS).map(([k,v])=>[k,v.c+(v.g||'')])),fonts:FONTS,mus:Object.values(MUS).join('')+Object.values(NOTEG).filter(x=>x.length==1).join('')}))"%(grab('const SETS='),s[s.find('const FONTS=')+12:s.find(';',s.find('const FONTS='))],grab('const MUS='),grab('const NOTEG='))
+sm=s[s.find("const SMUFL_T="):s.find("const SM=")]+"const SM=n=>SMUFL[n]||'';"
+js=sm+"const SETS=%s;const FONTS=%s;const MUS=%s;const NOTEG=%s;console.log(JSON.stringify({sets:Object.fromEntries(Object.entries(SETS).map(([k,v])=>[k,v.c+(v.g||'')])),fonts:FONTS,mus:Object.values(MUS).join('')+Object.values(NOTEG).filter(x=>x!=='pair').join('')}))"%(grab('const SETS='),s[s.find('const FONTS=')+12:s.find(';',s.find('const FONTS='))],grab('const MUS='),grab('const NOTEG='))
 E=json.loads(subprocess.run(['node','-e',js],capture_output=True,text=True,check=True).stdout)
 clean=set().union(*[cm.get(f,set()) for f in E['fonts']])
 bad=[]
@@ -23,6 +24,7 @@ for k,ch in E['sets'].items():
     m=sorted({c for c in ch if not c.isspace() and ord(c) not in clean})
     if m:bad.append(f"{k}: {''.join(m)}")
 m=[hex(ord(c)) for c in E['mus'] if ord(c) not in cm.get('Bravura',set())]
+if not E['mus']:bad.append('score glyph table empty')
 if m:bad.append('Bravura: '+' '.join(m))
 if bad:print('FONT COVERAGE FAILED\n'+'\n'.join(bad));sys.exit(1)
 print('font coverage ok:',len(cm),'bundled families')
