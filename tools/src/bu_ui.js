@@ -3,11 +3,12 @@
  for(const k in BU.DV0){if(!KEEP.includes(k))KEEP.push(k);DV[k]=typeof BU.DV0[k]==='object'?JSON.parse(JSON.stringify(BU.DV0[k])):BU.DV0[k]}
  try{MULTI.add('bxShape')}catch(_){}
  const g=()=>BU.cfg(),pct=q=>Math.round(q*100)+'%',isNew=()=>S.kind==='burst'&&!BU.legacy();
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
+ const commit=(ms,soft)=>{S.preset='';if(S.kind==='burst'&&!BU.legacy())S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const O0={sid:7,t:0,ph:0,still:1};
  const eng=ov=>(x,W,H,C)=>BU.draw(x,W,H,C,O0,{bxDen:Math.min(36,+g().bxDen||60),bloom:0,...(ov||{})},{still:1});
  /* row previews: each row draws only its own property, on a fixed neutral sample (uniform tone or a left-to-right ramp) */
  const UNI={bxPat:'gradient',bxP:{gradient:{direction:0}},bxLo:1,bxHi:1,bxBal:1,bxEmpty:0,bxForm:'none',bxPl:1,bxScr:'square',bxAng:0,bxMod:'size',bxCell:1},RAMP={...UNI,bxLo:.06,bxHi:1};
+ const aspT=q=>q===0?'1:1':q>0?Math.pow(2,q).toFixed(1)+':1 wide':'1:'+Math.pow(2,-q).toFixed(1)+' tall';
  const setP=(pat,key,val)=>{const P={...(S.bxP||{})};P[pat]={...(P[pat]||{}),[key]:val};S.bxP=P};
  const R={};
  /* shape icons (drawn, never a system font) */
@@ -31,26 +32,45 @@
   waves:[['direction','Direction',-180,180,1,q=>q+'°'],['wavelength','Wavelength',.01,.5,.005,q=>q.toFixed(3)],['warp','Warp',0,3,.05,q=>q.toFixed(2)]],gradient:[['direction','Direction',-180,180,1,q=>q+'°']],
   cloud:[['scale','Scale',.1,3,.05,q=>q.toFixed(2)],['seed','Seed',0,99,1,q=>q+'']],grain:[['rough','Roughness',.2,4,.1,q=>q.toFixed(1)],['seed','Seed',0,99,1,q=>q+'']]};
  let selSrc=0;
- const marks=[{h:'Cells'},
-  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>shapesPv(v.bxShape),
+ const marks=[{h:'Material'},
+  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>shapesPv(BU.order(v)),
    build(b){const G=grp(b,null);R.shape=multi(G,'bxShape',BU.SHN,{get:()=>g().bxShape,set:L=>{S.bxShape=L},commit:()=>commit(0),pv:k=>icon(k,g().bxApp),sig:()=>g().bxApp+g().bxChars});G.querySelector('.why').textContent='Pick one or more. Rings are Dots with the Outline appearance.';
     const G2=grp(b,'Characters');R.chG=G2;const inp=mk('input');inp.type='text';inp.id='bxChars';inp.maxLength=40;inp.autocomplete='off';inp.oninput=()=>{S.bxChars=inp.value;commit(700,true)};inp.onblur=()=>{try{record()}catch(_){}};G2.insertBefore(inp,G2.querySelector('.why'));R.chI=inp;G2.querySelector('.why').textContent='Letters use a bundled font (JetBrains Mono). Characters it can’t draw are skipped.'},
    up(v){R.shape.refresh();R.chG.hidden=!v.bxShape.includes('letter');if(document.activeElement!==R.chI)R.chI.value=v.bxChars||''}},
-  {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix]],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
-   build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why')},
-   up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Light cells take the first shape, dark cells the last (in the order listed above).':v.bxMix==='source'?'Each source owns a shape.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.')}},
+  {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix],...(v.bxMix==='shuffled'?[]:[BU.order(v).map(k=>BU.SHN[k]).join(' → ')])],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
+   build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why');
+    /* explicit order: low → high intensity (By tone) or first → last source (By source); canonical order is only the default */
+    const G2=grp(b,null);R.ordG=G2;const box=mk('div','buOrd');G2.insertBefore(box,G2.querySelector('.why'));R.ord=box;
+    const save=L=>{S.bxOrder=L;commit(0)};
+    R.ordDraw=()=>{const v=g(),L=BU.order(v);box.innerHTML='';const hd=mk('div','buOrdH');hd.innerHTML=`<span>${v.bxMix==='source'?'First source':'Low intensity'}</span><span>${v.bxMix==='source'?'Last source':'High intensity'}</span>`;box.appendChild(hd);
+     const row=mk('div','buOrdR');L.forEach(k=>{const c=mk('button','chip buOc');c.type='button';c.dataset.k=k;c.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"/></svg><span>${esc(BU.SHN[k])}</span>`;c.setAttribute('aria-label',BU.SHN[k]+', drag to reorder');row.appendChild(c);
+      c.addEventListener('pointerdown',e=>{e.stopPropagation();const x0=e.clientX;let moved=false;try{c.setPointerCapture(e.pointerId)}catch(_){}
+       const mv=ev=>{if(!moved&&Math.abs(ev.clientX-x0)<6)return;moved=true;c.classList.add('drag');const sib=[...row.children].filter(q=>q!==c);let before=null;for(const q of sib){const r=q.getBoundingClientRect();if(ev.clientX<r.left+r.width/2){before=q;break}}if(before!==c.nextElementSibling)row.insertBefore(c,before)};
+       const upf=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',upf);c.removeEventListener('pointercancel',upf);c.classList.remove('drag');if(moved){const N=[...row.children].map(q=>q.dataset.k);if(N.join()!==L.join())save(N)}};
+       c.addEventListener('pointermove',mv);c.addEventListener('pointerup',upf);c.addEventListener('pointercancel',upf)});
+      c.addEventListener('keydown',e=>{const i=L.indexOf(k),j=e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:-9;if(j<0||j>=L.length)return;e.preventDefault();const N=L.slice();N.splice(i,1);N.splice(j,0,k);save(N)})});
+     box.appendChild(row);const rv=mk('button','chip buRev');rv.type='button';rv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg><span>Reverse</span>';rv.onclick=e=>{e.stopPropagation();save(L.slice().reverse())};box.appendChild(rv)};
+    G2.querySelector('.why').textContent='Drag to reorder, or Reverse.'},
+   up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Each shape takes a band of intensity, in the order below.':v.bxMix==='source'?'Each source owns a shape, in the order below.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.');R.ordG.hidden=v.bxMix==='shuffled';if(!R.ordG.hidden)R.ordDraw()}},
   {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>appPv(v.bxApp),
-   build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0),off:k=>k==='soft'&&g().bxShape.every(s=>s==='letter')})},up(){R.app.refresh()}},
-  {h:'Tone'},
-  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell),...(v.bxShape.some(s=>BU.STRETCH[s])&&v.bxAsp?['Proportions '+(v.bxAsp>0?'1:'+Math.pow(2,v.bxAsp).toFixed(1):Math.pow(2,-v.bxAsp).toFixed(1)+':1')]:[])],pv:v=>sizePv(v.bxCell,v.bxShape[0]),
-   build(b){const G=grp(b,null);R.cell=tuner(G,'bxCell','Cell size',.2,3,.05,q=>pct(q),()=>g().bxCell,q=>{S.bxCell=q},commit);G.querySelector('.why').textContent='A share of the screen spacing. Over 100% cells overlap.';
-    const G2=grp(b,null);R.asp=tuner(G2,'bxAsp','Proportions',-2,2,.25,q=>q===0?'1:1':q>0?Math.pow(2,q).toFixed(1)+':1 wide':'1:'+Math.pow(2,-q).toFixed(1)+' tall',()=>g().bxAsp,q=>{S.bxAsp=q},commit);R.aspG=G2;G2.querySelector('.why').textContent='Stretches Squares, Lines, Diamonds and Triangles.'},
-   up(v){R.cell.refresh();R.asp.refresh();R.aspG.hidden=!v.bxShape.some(s=>BU.STRETCH[s])}},
-  {id:'btone',n:'Tone range',q:'How small and how large can cells get?',tags:v=>[(v.bxLo>v.bxHi?'Inverted · ':'')+pct(v.bxLo)+' → '+pct(v.bxHi)],pv:v=>eng({...RAMP,bxDen:12,bxLo:v.bxLo,bxHi:v.bxHi}),
-   build(b){const G=grp(b,null);R.lo=tuner(G,'bxLo','Low intensity',0,1.5,.01,pct,()=>g().bxLo,q=>{S.bxLo=q},commit);R.hi=tuner(G,'bxHi','High intensity',0,1.5,.01,pct,()=>g().bxHi,q=>{S.bxHi=q},commit);G.querySelector('.why').textContent='What a cell looks like where the tone is weakest, and where it is strongest. Set Low above High to invert the tone. 0% to 0% shows nothing, which is allowed.'},up(){R.lo.refresh();R.hi.refresh()}},
-  {id:'bmod',n:'Modulation',q:'Which property shows intensity?',tags:v=>[BU.MOD[v.bxMod]],pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod}),
-   build(b){const G=grp(b,null);R.mod=chipset(G,'bxMod',BU.MOD,{get:()=>g().bxMod,set:k=>{S.bxMod=k},commit:()=>commit(0),off:k=>k==='weight'&&!(g().bxShape.some(s=>s==='line'||s==='cross')||g().bxApp==='outline')});R.modW=G.querySelector('.why')},
-   up(v){R.mod.refresh();R.modW.textContent={size:'Classic halftone: stronger tone, bigger cell.',opacity:'Same size; tone shows through ink strength.',weight:'Engraving: tone sets line thickness. Needs Lines, Crosses or Outline.',density:'Stipple: cells appear or not.'}[v.bxMod]+(v.bxMod!=='weight'&&!(v.bxShape.some(s=>s==='line'||s==='cross')||v.bxApp==='outline')?' Weight needs Lines, Crosses or Outline.':'')}}];
+   build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0)})},up(){R.app.refresh()}},
+  {id:'bprop',n:'Proportions',q:'How stretched is each cell?',tags:v=>[aspT(+v.bxAsp||0)],pv:v=>eng({...UNI,bxDen:5,bxCell:.8,bxAsp:+v.bxAsp||0,bxShape:[v.bxShape[0]],rver:RVER}),
+   build(b){const G=grp(b,null);R.asp=tuner(G,'bxAsp','Proportions',-2,2,.25,aspT,()=>g().bxAsp,q=>{S.bxAsp=q},commit);G.querySelector('.why').textContent='Stretches every shape, Dots and Letters included. A stretched dot is an ellipse, so Orientation then applies to it.'},up(){R.asp.refresh()}},
+  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell)],pv:v=>sizePv(v.bxCell,v.bxShape[0]),
+   build(b){const G=grp(b,null);R.cell=tuner(G,'bxCell','Cell size',.2,3,.05,q=>pct(q),()=>g().bxCell,q=>{S.bxCell=q},commit);G.querySelector('.why').textContent='Relative to screen spacing. Over 100% cells overlap. Screen density (Composition) also changes how big cells look.'},
+   up(){R.cell.refresh()}},
+  {h:'Intensity'},
+  {id:'bmod',n:'Modulation',q:'Which property shows intensity?',tags:v=>[BU.MOD[v.bxMod]],pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod,rver:RVER,bxRng:{[v.bxMod]:{lo:BU.RDEF[v.bxMod][0],hi:BU.RDEF[v.bxMod][1]}},bxShape:v.bxMod==='weight'?['line']:['dot'],bxApp:'solid'}),
+   build(b){const G=grp(b,null);R.mod=chipset(G,'bxMod',BU.MOD,{get:()=>g().bxMod,set:k=>{S.bxMod=k},commit:()=>commit(0)});R.modW=G.querySelector('.why')},
+   up(v){R.mod.refresh();let t={size:'Classic halftone: stronger tone, bigger cell.',opacity:'Same size; tone shows through ink strength.',weight:'Engraving: tone sets stroke thickness.',density:'Stipple: tone sets how many cells appear.'}[v.bxMod];
+    if(v.bxMod==='weight'){const yes=v.bxShape.filter(s=>s==='line'||s==='cross'||v.bxApp==='outline'),no=v.bxShape.filter(s=>!yes.includes(s));if(no.length)t+=` ${yes.length?yes.map(s=>BU.SHN[s]).join(', ')+' respond; ':''}${no.map(s=>BU.SHN[s]).join(', ')} ${no.length>1?'stay':'stays'} the same size, because filled cells have no stroke. Outline makes every shape respond.`}
+    R.modW.textContent=t}},
+  {id:'brng',n:'Size range',q:'How big are cells at low and high intensity?',tags:v=>{const r=BU.rng(v,v.bxMod);return[(r[0]>r[1]?'Inverted · ':'')+pct(r[0])+' → '+pct(r[1])]},
+   pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod,rver:RVER,bxRng:{[v.bxMod]:(r=>({lo:r[0],hi:r[1]}))(BU.rng(v,v.bxMod))},bxShape:v.bxMod==='weight'?['line']:['dot'],bxApp:'solid',bxCell:1}),
+   build(b){R.rg={};for(const md of ['size','opacity','weight','density']){const G=grp(b,null),L=BU.RLIM[md],get=i=>()=>BU.rng(g(),md)[i],set=i=>q=>{const r=BU.rng(g(),md);r[i]=q;S.bxRng={...(S.bxRng||{}),[md]:{lo:r[0],hi:r[1]}}};
+     const lo=tuner(G,'bxRng.'+md+'.lo','At low intensity',L[0],L[1],.01,pct,get(0),set(0),commit),hi=tuner(G,'bxRng.'+md+'.hi','At high intensity',L[0],L[1],.01,pct,get(1),set(1),commit);lo.inp.dataset.def=BU.RDEF[md][0];hi.inp.dataset.def=BU.RDEF[md][1];
+     G.querySelector('.why').textContent={size:'Cell size at the weakest and the strongest tone, relative to Cell size. Set low above high to invert. 0% to 0% shows nothing, which is allowed.',opacity:'Ink strength at the weakest and the strongest tone. Cells keep the same size. Set low above high to invert.',weight:'Stroke thickness at the weakest and the strongest tone. Set low above high to invert.',density:'The share of cells that appear at the weakest and the strongest tone. Cell size sets how big they are. Set low above high to invert.'}[md];R.rg[md]={G,lo,hi}}},
+   up(v){for(const md in R.rg){R.rg[md].G.hidden=md!==v.bxMod;if(md===v.bxMod){R.rg[md].lo.refresh();R.rg[md].hi.refresh()}}const el=document.querySelector('.crow[data-row=brng]');if(el){el.querySelector('.crTx>b').textContent={size:'Size range',opacity:'Opacity range',weight:'Weight range',density:'Density range'}[v.bxMod];el.querySelector('.crQ').textContent={size:'How big are cells at low and high intensity?',opacity:'How strong is the ink at low and high intensity?',weight:'How thick are strokes at low and high intensity?',density:'How many cells appear at low and high intensity?'}[v.bxMod]}}}];
  const layout=[{h:'Structure'},
   {id:'bform',n:'Form',q:'What silhouette holds the piece?',tags:v=>[SV.FORMS[v.bxForm]||'None'],pv:v=>eng({...UNI,bxLo:.9,bxHi:.9,bxDen:18,bxForm:v.bxForm}),
    build(b){const G=grp(b,null);R.form=chipset(G,'bxForm',SV.FORMS,{get:()=>g().bxForm,set:k=>{S.bxForm=k},commit:()=>commit(0)})},up(){R.form.refresh()}},
@@ -73,7 +93,7 @@
     const G4=grp(b,'Radial centres');R.rc=chipset(G4,'bxRc',{first:'First source',each:'Each source'},{get:()=>g().bxRc,set:k=>{S.bxRc=k},commit:()=>commit(0)});R.rcG=G4;
     const G5=grp(b,'Rings follow the rays');R.spk=chipset(G5,'bxSpokes',{off:'Off',on:'On'},{get:()=>g().bxSpokes==='on'?'on':'off',set:k=>{S.bxSpokes=k},commit:()=>commit(0)});R.spkG=G5},
    up(v){R.scr.refresh();R.ang.refresh();R.den.refresh();R.rc.refresh();R.spk.refresh();R.angG.hidden=!(v.bxScr==='square'||v.bxScr==='staggered');R.rcG.hidden=!(v.bxScr==='radial'&&BU.usesSrc(v)&&v.bxSrc.length>1);R.spkG.hidden=!(v.bxScr==='radial'&&v.bxPat==='rays');
-    R.scrW.textContent={square:'A plain grid, like a classic halftone.',staggered:'Every other row shifted half a cell.',radial:'Rings of cells around the sources.',scattered:'Cells placed loosely at random.'}[v.bxScr];const L=BU.last;R.denW.textContent=L&&L.lim&&S.kind==='burst'?`Showing about ${L.capDen} across to keep it responsive. The value you set is kept.`:'How many cells fit across the canvas.'}},
+    R.scrW.textContent={square:'A plain grid, like a classic halftone.',staggered:'Every other row shifted half a cell.',radial:'Rings of cells around the sources.',scattered:'Cells placed loosely at random.'}[v.bxScr];const L=BU.last;R.denW.textContent=L&&L.lim&&S.kind==='burst'?`Showing about ${L.capDen} across to keep it responsive. The value you set is kept.`:'How many cells fit across the canvas. More cells means smaller cells, because Cell size (Marks) is relative to this spacing.'}},
   {id:'bori',n:'Orientation',q:'Which way do cells point?',hide:v=>BU.symmetric(v),tags:v=>[BU.ORI[v.bxOri]],pv:v=>{const o={...UNI,bxLo:.9,bxHi:.9,bxShape:['triangle'],bxDen:7,bxOri:v.bxOri};if(v.bxOri==='radial'||v.bxOri==='tangential'){delete o.bxPat;delete o.bxP}return eng(o)},
    build(b){const G=grp(b,null);R.ori=chipset(G,'bxOri',BU.ORI,{get:()=>g().bxOri,set:k=>{S.bxOri=k},commit:()=>commit(0),off:k=>(k==='radial'||k==='tangential')&&!BU.usesSrc(g())})},up(){R.ori.refresh()}},
   {h:'Distribution'},

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Unwritten.</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Unwritten. is a generative text-art tool that weaves letters and symbols from many writing systems (Latin, Greek, Cyrillic, CJK, kana, Hangul, Arabic, Hebrew, Devanagari, runes, braille, box drawing, math) into seeded compositions. You pick scripts, a field such as flow, ridges, rings or cells, a mask, contour lines and a palette, then copy the text or export a PNG. It looks like a dark minimal creative-coding tool, similar to an ASCII art generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -2179,6 +2179,15 @@ body.ph2 .bench .stabs button[data-st] svg{width:26px!important;height:26px!impo
 .crows .crH{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:color-mix(in srgb,var(--ink) 60%,transparent)!important;margin:20px 0 8px!important}
 .crows .crH:first-child{margin-top:8px!important}
 body.ph2.shOpen .bench .panels{padding-bottom:calc(var(--m-navh,72px) + 16px)!important;scroll-padding-bottom:calc(var(--m-navh,72px) + 16px)!important}
+/* Burst Shape mixing order strip (Rin's Marks review) */
+.buOrd{display:flex;flex-direction:column;gap:8px}
+.buOrdH{display:flex;justify-content:space-between;font-size:13px;color:var(--m-dim,#777)}
+.buOrdR{display:flex;gap:8px;flex-wrap:wrap}
+.buOrdR .buOc{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;touch-action:none;cursor:grab}
+.buOrdR .buOc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:.45}
+.buOrdR .buOc.drag{opacity:.6;cursor:grabbing}
+.buOrd .buRev{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.buOrd .buRev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 
 /* viewport pass (iPad landscape + Mac) */
@@ -2558,9 +2567,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-12.burst2';
+const RVER='2026-12-12.burst3';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3'];
 function rverAtLeast(v){const i=RVERS.indexOf(S&&S.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf(v)}
 /* ===== Exact values + colour model engine (Rin 12-11 8:09/8:15 PM). Function declarations so the palette can be built before the app loads S ===== */
 function exGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}
@@ -5396,13 +5405,18 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const MIX={shuffled:'Shuffled',tone:'By tone',source:'By source'},APP={solid:'Solid',outline:'Outline',soft:'Soft'},MOD={size:'Size',opacity:'Opacity',weight:'Weight',density:'Density'};
  const ORI={upright:'Upright',screen:'Follow screen',field:'Follow field',radial:'Radial',tangential:'Tangential',random:'Random'};
  const MAPS={intensity:{n:'By intensity',ord:1,d:'Colour follows how strong the tone is at each cell.'},position:{n:'By position',ord:1,d:'Colour runs across the canvas.'},source:{n:'By source',d:'Each source takes the next palette colour.'},shape:{n:'By shape',d:'Each cell shape takes its own colour.'},region:{n:'By region',d:'Soft patches of colour, independent of the tone.'},random:{n:'Random',d:'Each cell picks a palette colour at random.'},function:{n:'By function',ord:1,d:'A wave of the intensity picks the colour.'}};
- const DV0={bxShape:['dot'],bxChars:'UNWRITTEN',bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30};
+ const DV0={bxShape:['dot'],bxChars:'UNWRITTEN',bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30,bxRng:{},bxOrder:[]};
+ /* burst3 (Rin's Marks review 12-12): a range per modulation, explicit shape order, stretch + rotation from the resulting geometry */
+ const RLIM={size:[0,1.5],opacity:[0,1],weight:[0,1.5],density:[0,1]},RDEF={size:[0,1.1],opacity:[.15,1],weight:[.1,1.1],density:[.15,1]};
+ const v3=v=>{const i=RVERS.indexOf(v.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf('2026-12-12.burst3')};
+ const rng=(v,mod)=>{const r=(v.bxRng||{})[mod];if(r&&isFinite(r.lo)&&isFinite(r.hi))return[+r.lo,+r.hi];if(Array.isArray(r)&&r.length===2&&isFinite(r[0])&&isFinite(r[1]))return[+r[0],+r[1]];if(mod==='size'||mod==='weight')return[v.bxLo==null?0:+v.bxLo,v.bxHi==null?1.1:+v.bxHi];return RDEF[mod].slice()};
+ const order=v=>{if(!v3(v)||v.bxMix==='shuffled')return v.bxShape;const O=Array.isArray(v.bxOrder)?v.bxOrder:[];return[...O.filter((s,i)=>v.bxShape.includes(s)&&O.indexOf(s)===i),...v.bxShape.filter(s=>!O.includes(s))]};
  const CAP=60000,CAPFX=36000;
- const cfg=ov=>{const o={},src={...S,...(ov||{})};for(const k in DV0)o[k]=src[k]==null?(typeof DV0[k]==='object'?JSON.parse(JSON.stringify(DV0[k])):DV0[k]):src[k];o.bxShape=SH.filter(k=>(o.bxShape||[]).includes(k));if(!o.bxShape.length)o.bxShape=['dot'];if(!PAT[o.bxPat])o.bxPat='rays';if(!Array.isArray(o.bxSrc)||!o.bxSrc.length)o.bxSrc=[[.5,.45,1,1]];return o};
+ const cfg=ov=>{const o={},src={...S,...(ov||{})};o.rver=src.rver;for(const k in DV0)o[k]=src[k]==null?(typeof DV0[k]==='object'?JSON.parse(JSON.stringify(DV0[k])):DV0[k]):src[k];o.bxShape=SH.filter(k=>(o.bxShape||[]).includes(k));if(!o.bxShape.length)o.bxShape=['dot'];if(!PAT[o.bxPat])o.bxPat='rays';if(!Array.isArray(o.bxSrc)||!o.bxSrc.length)o.bxSrc=[[.5,.45,1,1]];return o};
  const pp=v=>({...PP[v.bxPat],...((v.bxP||{})[v.bxPat]||{})});
  const usesSrc=v=>!!PAT[v.bxPat].src;
  const chars=v=>{const s=[...String(v.bxChars||'')].filter(c=>/^[\x21-\x7E\xA1-\xFF]$/.test(c));return s.length?s:['A']};
- const symmetric=v=>v.bxShape.every(s=>s==='dot')&&v.bxMod!=='weight';
+ const symmetric=v=>v3(v)?v.bxShape.every(s=>s==='dot')&&!(+v.bxAsp):v.bxShape.every(s=>s==='dot')&&v.bxMod!=='weight';
  const legacy=()=>typeof rverAtLeast==='function'&&!rverAtLeast('2026-12-12.burst2');
  /* deterministic hash noise */
  const h2=(i,j,s)=>{let h=(i*374761393+j*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -5450,14 +5464,14 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   const tt=o.still?0:(o.t||0),F=field(v,X,Y,N,H/W,tt);let fd=null;
   if(v.bxOri==='field'&&!symmetric(v)){const e=.002,Xe=X.map(q=>q+e),Ye=Y.map(q=>q+e),Fx=field(v,Xe,Y,N,H/W,tt).T,Fy=field(v,X,Ye,N,H/W,tt).T;fd=new Float32Array(N);for(let i=0;i<N;i++)fd[i]=Math.atan2(Fy[i]-F.T[i],Fx[i]-F.T[i])+Math.PI/2}
   const form=v.bxForm&&v.bxForm!=='none'&&SV.formOf?SV.formOf({svForm:v.bxForm},W,H,o.sid):null;
-  const bal=Math.max(.05,+v.bxBal||1),empty=clamp(+v.bxEmpty||0,0,1),lo=Math.max(0,+v.bxLo||0),hi=Math.max(0,v.bxHi==null?1.1:+v.bxHi),cellk=Math.max(0,v.bxCell==null?1:+v.bxCell),mod=v.bxMod,shapes=v.bxShape,mix=v.bxMix,app=v.bxApp,asp=Math.pow(2,+v.bxAsp||0);
+  const bal=Math.max(.05,+v.bxBal||1),empty=clamp(+v.bxEmpty||0,0,1),V3=v3(v),R3=rng(v,v.bxMod),lo=V3?Math.max(0,R3[0]):Math.max(0,+v.bxLo||0),hi=V3?Math.max(0,R3[1]):Math.max(0,v.bxHi==null?1.1:+v.bxHi),cellk=Math.max(0,v.bxCell==null?1:+v.bxCell),mod=v.bxMod,shapes=order(v),mix=v.bxMix,app=v.bxApp,asp=Math.pow(2,+v.bxAsp||0);
   const pal=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P0=palCols(pal),bgc=hex(pal.bg),P1=P0.filter(c=>cRatio(hex(c),bgc)>=2),P=P1.length>=2?P1:P0,m=mapEff(v),col=cmColourer(m,P,C.ink,pal.bg),src=v.bxSrc,ch=chars(v),ori=symmetric(v)?'upright':v.bxOri;
   const nearest=(px,py)=>{let b=0,bd=1e18;for(let s=0;s<src.length;s++){const d=(px-src[s][0])**2+(py-src[s][1])**2;if(d<bd){bd=d;b=s}}return b};
   const regionK=Math.max(1,col.list.length);
   /* per-cell records */
   const cells=[];for(let i=0;i<N;i++){if(empty>=1)continue;const t=Math.pow(clamp(F.T[i],0,1),bal);if(t<=empty)continue;const u=(t-empty)/(1-empty+1e-9);
    const rr=h2(i,7,seed+(plate?plate.i:0)),rs=h2(i,13,seed);let s,al=1;
-   if(mod==='density'){if(rr>u)continue;s=g*cellk*(lo+(hi-lo)*.7)}else if(mod==='opacity'){s=g*cellk*hi;al=clamp(lo+(hi-lo)*u,0,1)}else if(mod==='weight'){s=g*cellk*.5*2}else s=g*cellk*(lo+(hi-lo)*u);
+   if(V3&&mod==='density'){if(rr>clamp(lo+(hi-lo)*u,0,1))continue;s=g*cellk*.8}else if(V3&&mod==='opacity'){s=g*cellk;al=clamp(lo+(hi-lo)*u,0,1)}else if(V3&&mod==='weight'){s=g*cellk}else if(mod==='density'){if(rr>u)continue;s=g*cellk*(lo+(hi-lo)*.7)}else if(mod==='opacity'){s=g*cellk*hi;al=clamp(lo+(hi-lo)*u,0,1)}else if(mod==='weight'){s=g*cellk*.5*2}else s=g*cellk*(lo+(hi-lo)*u);
    if(mod!=='weight'&&s<.25/k)continue;if(al<=.004)continue;
    const px=sp.X[i],py=sp.Y[i];if(form&&!form.inside(px*k,py*k)&&!form.inside(px,py))continue;
    let si=0;if(shapes.length>1){if(mix==='tone')si=Math.min(shapes.length-1,Math.floor(u*shapes.length));else if(mix==='source')si=nearest(X[i],Y[i])%shapes.length;else si=Math.floor(rs*shapes.length)%shapes.length}
@@ -5467,10 +5481,10 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    const lw=mod==='weight'?Math.max(.6/k,g*.5*cellk*(lo+(hi-lo)*u)):Math.max(.6/k,s*.5*.35);
    cells.push({x:px,y:py,s:s/2,u,c,al,a,sh,lw,ci:Math.floor(rs*997)%ch.length})}
   cells.sort((p,q)=>p.u-q.u);info.cells=cells.length;{let h=info.gh||0;for(const q of cells){h=(Math.imul(h,31)+Math.round(q.x*10)*7+Math.round(q.y*10)*13+Math.round(q.s*100)+SH.indexOf(q.sh)*101+Math.round(q.a*100))|0}info.gh=h}
-  const outlineOf=sh=>app==='outline'||(mod==='weight'&&(sh==='dot'||sh==='square'||sh==='diamond'||sh==='triangle'));
+  const outlineOf=sh=>app==='outline'||(!V3&&mod==='weight'&&(sh==='dot'||sh==='square'||sh==='diamond'||sh==='triangle'));
   let run=null,key='';const flush=()=>{if(!run)return;x.globalAlpha=run.al;if(run.st){x.strokeStyle=run.c;x.lineWidth=run.lw;x.stroke(run.p)}else{x.fillStyle=run.c;x.fill(run.p)}run=null};
   const poly=(p,pts,c0,s0,a0,x0,y0)=>{const ca=Math.cos(a0),sa=Math.sin(a0);pts.forEach(([qx,qy],j)=>{const X1=x0+qx*ca-qy*sa,Y1=y0+qx*sa+qy*ca;j?p.lineTo(X1,Y1):p.moveTo(X1,Y1)});p.closePath()};
-  for(const q of cells){if(q.sh==='letter'){flush();x.globalAlpha=q.al;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.font=`700 ${Math.max(2,q.s*2.2)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';if(app==='outline'){x.strokeStyle=q.c;x.lineWidth=Math.max(.5/k,q.s*.12);x.strokeText(ch[q.ci],0,0)}else{x.fillStyle=q.c;x.fillText(ch[q.ci],0,0)}x.restore();continue}
+  for(const q of cells){if(q.sh==='letter'){flush();x.globalAlpha=q.al;x.save();x.translate(q.x,q.y);x.rotate(q.a);if(V3&&asp!==1)x.scale(asp,1);x.font=`700 ${Math.max(2,q.s*2.2)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';if(app==='outline'){x.strokeStyle=q.c;x.lineWidth=V3&&mod==='weight'?q.lw:Math.max(.5/k,q.s*.12);x.strokeText(ch[q.ci],0,0)}else{x.fillStyle=q.c;x.fillText(ch[q.ci],0,0)}x.restore();continue}
    const st=outlineOf(q.sh)||q.sh==='cross'||(q.sh==='line'&&mod==='weight'),lw=q.sh==='cross'&&mod!=='weight'?Math.max(.6/k,q.s*.55):q.lw,kk=q.c+'|'+q.al.toFixed(3)+'|'+(st?1:0)+'|'+(st?lw.toFixed(2):'');
    if(kk!==key){flush();key=kk;run={p:new Path2D(),c:q.c,al:q.al,st,lw}}
    const p=run.p,S2=q.s,x0=q.x,y0=q.y,a0=q.a;
@@ -5497,7 +5511,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   BU.last=info;return info}
  function soft(x,W,H,_,paint){const k=Math.abs(x.getTransform().a)||1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const q=c.getContext('2d');q.setTransform(k,0,0,k,0,0);q.lineCap='round';const g=paint(q)||W/60;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.15;x.drawImage(c,0,0);x.globalAlpha=.85;x.filter=`blur(${Math.max(.5,g*.25*k).toFixed(2)}px)`;x.drawImage(c,0,0);x.restore()}
- return{SH,SHN,STRETCH,PAT,PP,SCR,COMB,MIX,APP,MOD,ORI,MAPS,DV0,CAP,CAPFX,cfg,pp,usesSrc,symmetric,chars,legacy,draw,mapEff,field,last:null}})();
+ return{RLIM,RDEF,rng,order,v3,SH,SHN,STRETCH,PAT,PP,SCR,COMB,MIX,APP,MOD,ORI,MAPS,DV0,CAP,CAPFX,cfg,pp,usesSrc,symmetric,chars,legacy,draw,mapEff,field,last:null}})();
 {const _old=KDRAW.burst;KDRAW.burst=(x,W,H,r,C,o)=>BU.legacy()?_old.call(KDRAW,x,W,H,r,C,o):BU.draw(x,W,H,C,o)}
 
 /* ===== Burst v2 rows (Marks, Composition, Effects · Plates). Same collapsed-row kit as Formula; neutral previews come from UWR.cv. ===== */
@@ -5505,11 +5519,12 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  for(const k in BU.DV0){if(!KEEP.includes(k))KEEP.push(k);DV[k]=typeof BU.DV0[k]==='object'?JSON.parse(JSON.stringify(BU.DV0[k])):BU.DV0[k]}
  try{MULTI.add('bxShape')}catch(_){}
  const g=()=>BU.cfg(),pct=q=>Math.round(q*100)+'%',isNew=()=>S.kind==='burst'&&!BU.legacy();
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
+ const commit=(ms,soft)=>{S.preset='';if(S.kind==='burst'&&!BU.legacy())S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const O0={sid:7,t:0,ph:0,still:1};
  const eng=ov=>(x,W,H,C)=>BU.draw(x,W,H,C,O0,{bxDen:Math.min(36,+g().bxDen||60),bloom:0,...(ov||{})},{still:1});
  /* row previews: each row draws only its own property, on a fixed neutral sample (uniform tone or a left-to-right ramp) */
  const UNI={bxPat:'gradient',bxP:{gradient:{direction:0}},bxLo:1,bxHi:1,bxBal:1,bxEmpty:0,bxForm:'none',bxPl:1,bxScr:'square',bxAng:0,bxMod:'size',bxCell:1},RAMP={...UNI,bxLo:.06,bxHi:1};
+ const aspT=q=>q===0?'1:1':q>0?Math.pow(2,q).toFixed(1)+':1 wide':'1:'+Math.pow(2,-q).toFixed(1)+' tall';
  const setP=(pat,key,val)=>{const P={...(S.bxP||{})};P[pat]={...(P[pat]||{}),[key]:val};S.bxP=P};
  const R={};
  /* shape icons (drawn, never a system font) */
@@ -5533,26 +5548,45 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   waves:[['direction','Direction',-180,180,1,q=>q+'°'],['wavelength','Wavelength',.01,.5,.005,q=>q.toFixed(3)],['warp','Warp',0,3,.05,q=>q.toFixed(2)]],gradient:[['direction','Direction',-180,180,1,q=>q+'°']],
   cloud:[['scale','Scale',.1,3,.05,q=>q.toFixed(2)],['seed','Seed',0,99,1,q=>q+'']],grain:[['rough','Roughness',.2,4,.1,q=>q.toFixed(1)],['seed','Seed',0,99,1,q=>q+'']]};
  let selSrc=0;
- const marks=[{h:'Cells'},
-  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>shapesPv(v.bxShape),
+ const marks=[{h:'Material'},
+  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>shapesPv(BU.order(v)),
    build(b){const G=grp(b,null);R.shape=multi(G,'bxShape',BU.SHN,{get:()=>g().bxShape,set:L=>{S.bxShape=L},commit:()=>commit(0),pv:k=>icon(k,g().bxApp),sig:()=>g().bxApp+g().bxChars});G.querySelector('.why').textContent='Pick one or more. Rings are Dots with the Outline appearance.';
     const G2=grp(b,'Characters');R.chG=G2;const inp=mk('input');inp.type='text';inp.id='bxChars';inp.maxLength=40;inp.autocomplete='off';inp.oninput=()=>{S.bxChars=inp.value;commit(700,true)};inp.onblur=()=>{try{record()}catch(_){}};G2.insertBefore(inp,G2.querySelector('.why'));R.chI=inp;G2.querySelector('.why').textContent='Letters use a bundled font (JetBrains Mono). Characters it can’t draw are skipped.'},
    up(v){R.shape.refresh();R.chG.hidden=!v.bxShape.includes('letter');if(document.activeElement!==R.chI)R.chI.value=v.bxChars||''}},
-  {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix]],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
-   build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why')},
-   up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Light cells take the first shape, dark cells the last (in the order listed above).':v.bxMix==='source'?'Each source owns a shape.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.')}},
+  {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix],...(v.bxMix==='shuffled'?[]:[BU.order(v).map(k=>BU.SHN[k]).join(' → ')])],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
+   build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why');
+    /* explicit order: low → high intensity (By tone) or first → last source (By source); canonical order is only the default */
+    const G2=grp(b,null);R.ordG=G2;const box=mk('div','buOrd');G2.insertBefore(box,G2.querySelector('.why'));R.ord=box;
+    const save=L=>{S.bxOrder=L;commit(0)};
+    R.ordDraw=()=>{const v=g(),L=BU.order(v);box.innerHTML='';const hd=mk('div','buOrdH');hd.innerHTML=`<span>${v.bxMix==='source'?'First source':'Low intensity'}</span><span>${v.bxMix==='source'?'Last source':'High intensity'}</span>`;box.appendChild(hd);
+     const row=mk('div','buOrdR');L.forEach(k=>{const c=mk('button','chip buOc');c.type='button';c.dataset.k=k;c.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"/></svg><span>${esc(BU.SHN[k])}</span>`;c.setAttribute('aria-label',BU.SHN[k]+', drag to reorder');row.appendChild(c);
+      c.addEventListener('pointerdown',e=>{e.stopPropagation();const x0=e.clientX;let moved=false;try{c.setPointerCapture(e.pointerId)}catch(_){}
+       const mv=ev=>{if(!moved&&Math.abs(ev.clientX-x0)<6)return;moved=true;c.classList.add('drag');const sib=[...row.children].filter(q=>q!==c);let before=null;for(const q of sib){const r=q.getBoundingClientRect();if(ev.clientX<r.left+r.width/2){before=q;break}}if(before!==c.nextElementSibling)row.insertBefore(c,before)};
+       const upf=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',upf);c.removeEventListener('pointercancel',upf);c.classList.remove('drag');if(moved){const N=[...row.children].map(q=>q.dataset.k);if(N.join()!==L.join())save(N)}};
+       c.addEventListener('pointermove',mv);c.addEventListener('pointerup',upf);c.addEventListener('pointercancel',upf)});
+      c.addEventListener('keydown',e=>{const i=L.indexOf(k),j=e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:-9;if(j<0||j>=L.length)return;e.preventDefault();const N=L.slice();N.splice(i,1);N.splice(j,0,k);save(N)})});
+     box.appendChild(row);const rv=mk('button','chip buRev');rv.type='button';rv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg><span>Reverse</span>';rv.onclick=e=>{e.stopPropagation();save(L.slice().reverse())};box.appendChild(rv)};
+    G2.querySelector('.why').textContent='Drag to reorder, or Reverse.'},
+   up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Each shape takes a band of intensity, in the order below.':v.bxMix==='source'?'Each source owns a shape, in the order below.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.');R.ordG.hidden=v.bxMix==='shuffled';if(!R.ordG.hidden)R.ordDraw()}},
   {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>appPv(v.bxApp),
-   build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0),off:k=>k==='soft'&&g().bxShape.every(s=>s==='letter')})},up(){R.app.refresh()}},
-  {h:'Tone'},
-  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell),...(v.bxShape.some(s=>BU.STRETCH[s])&&v.bxAsp?['Proportions '+(v.bxAsp>0?'1:'+Math.pow(2,v.bxAsp).toFixed(1):Math.pow(2,-v.bxAsp).toFixed(1)+':1')]:[])],pv:v=>sizePv(v.bxCell,v.bxShape[0]),
-   build(b){const G=grp(b,null);R.cell=tuner(G,'bxCell','Cell size',.2,3,.05,q=>pct(q),()=>g().bxCell,q=>{S.bxCell=q},commit);G.querySelector('.why').textContent='A share of the screen spacing. Over 100% cells overlap.';
-    const G2=grp(b,null);R.asp=tuner(G2,'bxAsp','Proportions',-2,2,.25,q=>q===0?'1:1':q>0?Math.pow(2,q).toFixed(1)+':1 wide':'1:'+Math.pow(2,-q).toFixed(1)+' tall',()=>g().bxAsp,q=>{S.bxAsp=q},commit);R.aspG=G2;G2.querySelector('.why').textContent='Stretches Squares, Lines, Diamonds and Triangles.'},
-   up(v){R.cell.refresh();R.asp.refresh();R.aspG.hidden=!v.bxShape.some(s=>BU.STRETCH[s])}},
-  {id:'btone',n:'Tone range',q:'How small and how large can cells get?',tags:v=>[(v.bxLo>v.bxHi?'Inverted · ':'')+pct(v.bxLo)+' → '+pct(v.bxHi)],pv:v=>eng({...RAMP,bxDen:12,bxLo:v.bxLo,bxHi:v.bxHi}),
-   build(b){const G=grp(b,null);R.lo=tuner(G,'bxLo','Low intensity',0,1.5,.01,pct,()=>g().bxLo,q=>{S.bxLo=q},commit);R.hi=tuner(G,'bxHi','High intensity',0,1.5,.01,pct,()=>g().bxHi,q=>{S.bxHi=q},commit);G.querySelector('.why').textContent='What a cell looks like where the tone is weakest, and where it is strongest. Set Low above High to invert the tone. 0% to 0% shows nothing, which is allowed.'},up(){R.lo.refresh();R.hi.refresh()}},
-  {id:'bmod',n:'Modulation',q:'Which property shows intensity?',tags:v=>[BU.MOD[v.bxMod]],pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod}),
-   build(b){const G=grp(b,null);R.mod=chipset(G,'bxMod',BU.MOD,{get:()=>g().bxMod,set:k=>{S.bxMod=k},commit:()=>commit(0),off:k=>k==='weight'&&!(g().bxShape.some(s=>s==='line'||s==='cross')||g().bxApp==='outline')});R.modW=G.querySelector('.why')},
-   up(v){R.mod.refresh();R.modW.textContent={size:'Classic halftone: stronger tone, bigger cell.',opacity:'Same size; tone shows through ink strength.',weight:'Engraving: tone sets line thickness. Needs Lines, Crosses or Outline.',density:'Stipple: cells appear or not.'}[v.bxMod]+(v.bxMod!=='weight'&&!(v.bxShape.some(s=>s==='line'||s==='cross')||v.bxApp==='outline')?' Weight needs Lines, Crosses or Outline.':'')}}];
+   build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0)})},up(){R.app.refresh()}},
+  {id:'bprop',n:'Proportions',q:'How stretched is each cell?',tags:v=>[aspT(+v.bxAsp||0)],pv:v=>eng({...UNI,bxDen:5,bxCell:.8,bxAsp:+v.bxAsp||0,bxShape:[v.bxShape[0]],rver:RVER}),
+   build(b){const G=grp(b,null);R.asp=tuner(G,'bxAsp','Proportions',-2,2,.25,aspT,()=>g().bxAsp,q=>{S.bxAsp=q},commit);G.querySelector('.why').textContent='Stretches every shape, Dots and Letters included. A stretched dot is an ellipse, so Orientation then applies to it.'},up(){R.asp.refresh()}},
+  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell)],pv:v=>sizePv(v.bxCell,v.bxShape[0]),
+   build(b){const G=grp(b,null);R.cell=tuner(G,'bxCell','Cell size',.2,3,.05,q=>pct(q),()=>g().bxCell,q=>{S.bxCell=q},commit);G.querySelector('.why').textContent='Relative to screen spacing. Over 100% cells overlap. Screen density (Composition) also changes how big cells look.'},
+   up(){R.cell.refresh()}},
+  {h:'Intensity'},
+  {id:'bmod',n:'Modulation',q:'Which property shows intensity?',tags:v=>[BU.MOD[v.bxMod]],pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod,rver:RVER,bxRng:{[v.bxMod]:{lo:BU.RDEF[v.bxMod][0],hi:BU.RDEF[v.bxMod][1]}},bxShape:v.bxMod==='weight'?['line']:['dot'],bxApp:'solid'}),
+   build(b){const G=grp(b,null);R.mod=chipset(G,'bxMod',BU.MOD,{get:()=>g().bxMod,set:k=>{S.bxMod=k},commit:()=>commit(0)});R.modW=G.querySelector('.why')},
+   up(v){R.mod.refresh();let t={size:'Classic halftone: stronger tone, bigger cell.',opacity:'Same size; tone shows through ink strength.',weight:'Engraving: tone sets stroke thickness.',density:'Stipple: tone sets how many cells appear.'}[v.bxMod];
+    if(v.bxMod==='weight'){const yes=v.bxShape.filter(s=>s==='line'||s==='cross'||v.bxApp==='outline'),no=v.bxShape.filter(s=>!yes.includes(s));if(no.length)t+=` ${yes.length?yes.map(s=>BU.SHN[s]).join(', ')+' respond; ':''}${no.map(s=>BU.SHN[s]).join(', ')} ${no.length>1?'stay':'stays'} the same size, because filled cells have no stroke. Outline makes every shape respond.`}
+    R.modW.textContent=t}},
+  {id:'brng',n:'Size range',q:'How big are cells at low and high intensity?',tags:v=>{const r=BU.rng(v,v.bxMod);return[(r[0]>r[1]?'Inverted · ':'')+pct(r[0])+' → '+pct(r[1])]},
+   pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod,rver:RVER,bxRng:{[v.bxMod]:(r=>({lo:r[0],hi:r[1]}))(BU.rng(v,v.bxMod))},bxShape:v.bxMod==='weight'?['line']:['dot'],bxApp:'solid',bxCell:1}),
+   build(b){R.rg={};for(const md of ['size','opacity','weight','density']){const G=grp(b,null),L=BU.RLIM[md],get=i=>()=>BU.rng(g(),md)[i],set=i=>q=>{const r=BU.rng(g(),md);r[i]=q;S.bxRng={...(S.bxRng||{}),[md]:{lo:r[0],hi:r[1]}}};
+     const lo=tuner(G,'bxRng.'+md+'.lo','At low intensity',L[0],L[1],.01,pct,get(0),set(0),commit),hi=tuner(G,'bxRng.'+md+'.hi','At high intensity',L[0],L[1],.01,pct,get(1),set(1),commit);lo.inp.dataset.def=BU.RDEF[md][0];hi.inp.dataset.def=BU.RDEF[md][1];
+     G.querySelector('.why').textContent={size:'Cell size at the weakest and the strongest tone, relative to Cell size. Set low above high to invert. 0% to 0% shows nothing, which is allowed.',opacity:'Ink strength at the weakest and the strongest tone. Cells keep the same size. Set low above high to invert.',weight:'Stroke thickness at the weakest and the strongest tone. Set low above high to invert.',density:'The share of cells that appear at the weakest and the strongest tone. Cell size sets how big they are. Set low above high to invert.'}[md];R.rg[md]={G,lo,hi}}},
+   up(v){for(const md in R.rg){R.rg[md].G.hidden=md!==v.bxMod;if(md===v.bxMod){R.rg[md].lo.refresh();R.rg[md].hi.refresh()}}const el=document.querySelector('.crow[data-row=brng]');if(el){el.querySelector('.crTx>b').textContent={size:'Size range',opacity:'Opacity range',weight:'Weight range',density:'Density range'}[v.bxMod];el.querySelector('.crQ').textContent={size:'How big are cells at low and high intensity?',opacity:'How strong is the ink at low and high intensity?',weight:'How thick are strokes at low and high intensity?',density:'How many cells appear at low and high intensity?'}[v.bxMod]}}}];
  const layout=[{h:'Structure'},
   {id:'bform',n:'Form',q:'What silhouette holds the piece?',tags:v=>[SV.FORMS[v.bxForm]||'None'],pv:v=>eng({...UNI,bxLo:.9,bxHi:.9,bxDen:18,bxForm:v.bxForm}),
    build(b){const G=grp(b,null);R.form=chipset(G,'bxForm',SV.FORMS,{get:()=>g().bxForm,set:k=>{S.bxForm=k},commit:()=>commit(0)})},up(){R.form.refresh()}},
@@ -5575,7 +5609,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
     const G4=grp(b,'Radial centres');R.rc=chipset(G4,'bxRc',{first:'First source',each:'Each source'},{get:()=>g().bxRc,set:k=>{S.bxRc=k},commit:()=>commit(0)});R.rcG=G4;
     const G5=grp(b,'Rings follow the rays');R.spk=chipset(G5,'bxSpokes',{off:'Off',on:'On'},{get:()=>g().bxSpokes==='on'?'on':'off',set:k=>{S.bxSpokes=k},commit:()=>commit(0)});R.spkG=G5},
    up(v){R.scr.refresh();R.ang.refresh();R.den.refresh();R.rc.refresh();R.spk.refresh();R.angG.hidden=!(v.bxScr==='square'||v.bxScr==='staggered');R.rcG.hidden=!(v.bxScr==='radial'&&BU.usesSrc(v)&&v.bxSrc.length>1);R.spkG.hidden=!(v.bxScr==='radial'&&v.bxPat==='rays');
-    R.scrW.textContent={square:'A plain grid, like a classic halftone.',staggered:'Every other row shifted half a cell.',radial:'Rings of cells around the sources.',scattered:'Cells placed loosely at random.'}[v.bxScr];const L=BU.last;R.denW.textContent=L&&L.lim&&S.kind==='burst'?`Showing about ${L.capDen} across to keep it responsive. The value you set is kept.`:'How many cells fit across the canvas.'}},
+    R.scrW.textContent={square:'A plain grid, like a classic halftone.',staggered:'Every other row shifted half a cell.',radial:'Rings of cells around the sources.',scattered:'Cells placed loosely at random.'}[v.bxScr];const L=BU.last;R.denW.textContent=L&&L.lim&&S.kind==='burst'?`Showing about ${L.capDen} across to keep it responsive. The value you set is kept.`:'How many cells fit across the canvas. More cells means smaller cells, because Cell size (Marks) is relative to this spacing.'}},
   {id:'bori',n:'Orientation',q:'Which way do cells point?',hide:v=>BU.symmetric(v),tags:v=>[BU.ORI[v.bxOri]],pv:v=>{const o={...UNI,bxLo:.9,bxHi:.9,bxShape:['triangle'],bxDen:7,bxOri:v.bxOri};if(v.bxOri==='radial'||v.bxOri==='tangential'){delete o.bxPat;delete o.bxP}return eng(o)},
    build(b){const G=grp(b,null);R.ori=chipset(G,'bxOri',BU.ORI,{get:()=>g().bxOri,set:k=>{S.bxOri=k},commit:()=>commit(0),off:k=>(k==='radial'||k==='tangential')&&!BU.usesSrc(g())})},up(){R.ori.refresh()}},
   {h:'Distribution'},
@@ -5776,11 +5810,11 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   bx4:{n:'Engraving',palette:'drafting',mono:true,bxPat:'spiral',bxP:{spiral:{spacing:.05,arms:1}},bxSrc:[[.46,.4,1,1]],bxScr:'square',bxDen:120,bxShape:['line'],bxOri:'tangential',bxMod:'weight',bxLo:.04,bxHi:1},
   bx5:{n:'Pop',palette:'bauhaus',cmBurst:{by:'region'},bxPat:'cloud',bxP:{cloud:{scale:.45,seed:21}},bxScr:'staggered',bxDen:24,bxLo:.15,bxHi:1.15},
   bx6:{n:'Firework',palette:'ember',bloom:1,cmBurst:{by:'source'},bxPat:'rays',bxP:{rays:{rays:26,sharp:8,rayvar:.5,curve:.8,ring:.35,ringr:.85,falloff:1}},bxSrc:[[.3,.3,.26,1],[.72,.26,.2,.9],[.6,.58,.13,.8]],bxScr:'staggered',bxDen:150,bxLo:0,bxHi:1.2,bxBal:.45,bxEmpty:.05},
-  bx7:{n:'Nebula',palette:'ultra',bloom:1.2,bxPat:'cloud',bxP:{cloud:{scale:.8,seed:5}},bxScr:'scattered',bxDen:150,bxMod:'density',bxLo:0,bxHi:.9,bxBal:1.3},
+  bx7:{n:'Nebula',palette:'ultra',bloom:1.2,bxPat:'cloud',bxP:{cloud:{scale:.8,seed:5}},bxScr:'scattered',bxDen:150,bxMod:'density',bxLo:0,bxHi:.9,bxRng:{density:{lo:0,hi:1}},bxCell:.8,bxBal:1.3},
   bx8:{n:'Dusk',palette:'paper',mono:true,bxPat:'gradient',bxP:{gradient:{direction:90}},bxScr:'square',bxDen:40,bxLo:0,bxHi:1,bxEmpty:.3,bxBal:1.5},
   bx9:{n:'Telegram',palette:'news',bxPat:'waves',bxP:{waves:{direction:-15,wavelength:.22,warp:1.2}},bxScr:'staggered',bxDen:46,bxShape:['letter'],bxChars:'UNWRITTEN',bxLo:.1,bxHi:1.1},
   bx10:{n:'Misprint',palette:'process',bxPat:'cloud',bxP:{cloud:{scale:.5,seed:31}},bxScr:'square',bxAng:15,bxDen:40,bxLo:0,bxHi:1.05,bxPl:3,bxPlAng:60,bxPlOff:.3}};
- for(const k in P)PRESETS[k]={...D,...P[k]};
+ for(const k in P){const q={...D,...P[k]},md=q.bxMod||'size';if(!(q.bxRng&&q.bxRng[md])&&(md==='size'||md==='weight'))q.bxRng={...(q.bxRng||{}),[md]:{lo:q.bxLo==null?0:q.bxLo,hi:q.bxHi==null?1.1:q.bxHi}};delete q.bxLo;delete q.bxHi;PRESETS[k]=q}
 })();
 
 /* ===== Living app icon (Rin 12-11 9:36 PM): on every save, send the latest artwork to the native app as a darkened square background. The native side draws the white "un" monogram on top (Mac Dock/Finder icon, iPhone/iPad widget). Darkening is only as much as the white needs: the bright end (90th percentile) of the art is brought to a luminance where white keeps at least 4.5:1 contrast. ===== */
@@ -5855,7 +5889,7 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('Screen density 4',()=>{const r=run(base({bxDen:4,bxPat:'cloud'}));return E(r)||(r.info&&r.info.cells>0&&r.info.cells<80?'':'cells '+(r.info&&r.info.cells))});
  T('Density 400 with glow is capped and says so',()=>{const r=run(base({bxDen:400,bloom:1,bxPat:'cloud'}));return E(r)||(r.info&&r.info.lim&&r.info.capDen<400?'':'no cap')});
  T('Cell size 300% overlaps, valid',()=>{const r=run(base({bxCell:3}));return E(r)||(r.ink<20?'nothing drawn':'')});
- T('Tone range 0–0 shows nothing, valid',()=>{const r=run(base({bxLo:0,bxHi:0}));return E(r)||(r.ink?'cells visible':'')});
+ T('Tone range 0–0 shows nothing, valid',()=>{const r=run(base({bxRng:{size:{lo:0,hi:0}}}));return E(r)||(r.ink?'cells visible':'')});
  T('Letters skip unsupported characters',()=>{const L=BU.chars({bxChars:'漢A😀'});return L.join('')==='A'?'':'got '+L.join('')});
  T('Shape order never changes the art',()=>{const a=run(base({bxShape:['triangle','dot'],bxMix:'tone'})),b=run(base({bxShape:['dot','triangle'],bxMix:'tone'}));return E(a)||(same(a,b)?'differs':'')});
  T('Source outside the canvas',()=>{const r=run(base({bxSrc:[[1.4,-.2,1.5,1]],bxP:{rays:{rays:16,sharp:2,falloff:.3}}}));return E(r)||(r.ink<20?'nothing enters':'')});
@@ -5863,6 +5897,13 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('Mapping never changes geometry',()=>{const h0=(run(base({cmBurst:{by:'intensity'}})).info||{}).gh;for(const by of Object.keys(BU.MAPS)){const h=(run(base({cmBurst:{by}})).info||{}).gh;if(h!==h0)return by+' moved cells'}return h0==null?'no geometry':''});
  T('Hidden source settings are kept',()=>{S=base({bxSrc:[[.2,.2,1,1],[.5,.5,1,1],[.8,.3,1,1]]});S.bxPat='waves';const a=BU.cfg().bxSrc.length;S.bxPat='rays';return a===3&&BU.cfg().bxSrc.length===3?'':'sources lost'});
  T('Saved symbol bursts keep the old renderer',()=>{const r=run(base({rver:'legacy',buSym:['plus','ring']}));return E(r)||(r.info?'new renderer used':r.ink<20?'nothing drawn':'')});
+ /* Rin's Marks review (burst3) */
+ T('Switching Modulation keeps each range',()=>{S=base({bxMod:'size',bxRng:{size:{lo:.2,hi:1.3},opacity:{lo:.1,hi:.7}}});S.bxMod='opacity';const a=BU.rng(BU.cfg(),'opacity'),b=BU.rng(BU.cfg(),'size');S.bxMod='size';const c=BU.rng(BU.cfg(),'size');return a.join()==='0.1,0.7'&&b.join()==='0.2,1.3'&&c.join()==='0.2,1.3'?'':'ranges '+a+' / '+b+' / '+c});
+ T('Reverse flips which shape takes which intensity',()=>{const A=run(base({bxShape:['dot','square'],bxMix:'tone',bxOrder:['dot','square']})),B=run(base({bxShape:['dot','square'],bxMix:'tone',bxOrder:['square','dot']}));S=base({bxShape:['dot','square'],bxMix:'tone',bxOrder:['square','dot']});const o=BU.order(BU.cfg()).join();return E(A)||E(B)||(!same(A,B)?'Reverse changed nothing':o!=='square,dot'?'order '+o:'')});
+ T('A stretched dot rotates; a round dot does not',()=>{S=base({bxShape:['dot'],bxAsp:0});const r=BU.symmetric(BU.cfg());S=base({bxShape:['dot'],bxAsp:1});const e=BU.symmetric(BU.cfg());return r&&!e?'':'round '+r+' ellipse '+e});
+ {const D0={bxShape:['dot'],bxChars:'UNWRITTEN',bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30};
+  const REF={op:[-1525595101,{bxMod:'opacity',bxLo:.2,bxHi:.9}],den:[1758408399,{bxMod:'density',bxLo:.1,bxHi:1.2}],wt:[2123169539,{bxMod:'weight',bxShape:['dot','line'],bxLo:.2,bxHi:1.3}],sz:[680063410,{bxMod:'size',bxShape:['dot','triangle'],bxMix:'tone',bxLo:.1,bxHi:1.2,bxAsp:1,bxOri:'field'}]};
+  T('Saved Burst pieces render pixel-identical',()=>{const bad=[];for(const k in REF){S={...JSON.parse(keep),...JSON.parse(JSON.stringify(D0)),kind:'burst',bxDen:30,rver:'2026-12-12.burst2',bloom:0,sparks:0,mono:false,cmBurst:null,palette:'ember',seed:'ref1',...REF[k][1]};delete S.bxRng;delete S.bxOrder;const c=document.createElement('canvas');c.width=160;c.height=220;const x=c.getContext('2d');draw(x,160,220,1);const d=x.getImageData(0,0,160,220).data;let h=0;for(let i=0;i<d.length;i++)h=(Math.imul(h,31)+d[i])|0;if(h!==REF[k][0])bad.push(k)}return bad.length?'changed: '+bad.join(', '):''})}
  S=JSON.parse(keep);return out};
 {const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__buTests())]}
 
@@ -5979,4 +6020,4 @@ new MutationObserver(sch).observe(B,{subtree:true,attributes:true,attributeFilte
 addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('m-hs'))sch()},true);addEventListener('resize',sch);sch()})();
 
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
+</body>

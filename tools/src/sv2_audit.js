@@ -63,7 +63,7 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('Screen density 4',()=>{const r=run(base({bxDen:4,bxPat:'cloud'}));return E(r)||(r.info&&r.info.cells>0&&r.info.cells<80?'':'cells '+(r.info&&r.info.cells))});
  T('Density 400 with glow is capped and says so',()=>{const r=run(base({bxDen:400,bloom:1,bxPat:'cloud'}));return E(r)||(r.info&&r.info.lim&&r.info.capDen<400?'':'no cap')});
  T('Cell size 300% overlaps, valid',()=>{const r=run(base({bxCell:3}));return E(r)||(r.ink<20?'nothing drawn':'')});
- T('Tone range 0–0 shows nothing, valid',()=>{const r=run(base({bxLo:0,bxHi:0}));return E(r)||(r.ink?'cells visible':'')});
+ T('Tone range 0–0 shows nothing, valid',()=>{const r=run(base({bxRng:{size:{lo:0,hi:0}}}));return E(r)||(r.ink?'cells visible':'')});
  T('Letters skip unsupported characters',()=>{const L=BU.chars({bxChars:'漢A😀'});return L.join('')==='A'?'':'got '+L.join('')});
  T('Shape order never changes the art',()=>{const a=run(base({bxShape:['triangle','dot'],bxMix:'tone'})),b=run(base({bxShape:['dot','triangle'],bxMix:'tone'}));return E(a)||(same(a,b)?'differs':'')});
  T('Source outside the canvas',()=>{const r=run(base({bxSrc:[[1.4,-.2,1.5,1]],bxP:{rays:{rays:16,sharp:2,falloff:.3}}}));return E(r)||(r.ink<20?'nothing enters':'')});
@@ -71,6 +71,13 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('Mapping never changes geometry',()=>{const h0=(run(base({cmBurst:{by:'intensity'}})).info||{}).gh;for(const by of Object.keys(BU.MAPS)){const h=(run(base({cmBurst:{by}})).info||{}).gh;if(h!==h0)return by+' moved cells'}return h0==null?'no geometry':''});
  T('Hidden source settings are kept',()=>{S=base({bxSrc:[[.2,.2,1,1],[.5,.5,1,1],[.8,.3,1,1]]});S.bxPat='waves';const a=BU.cfg().bxSrc.length;S.bxPat='rays';return a===3&&BU.cfg().bxSrc.length===3?'':'sources lost'});
  T('Saved symbol bursts keep the old renderer',()=>{const r=run(base({rver:'legacy',buSym:['plus','ring']}));return E(r)||(r.info?'new renderer used':r.ink<20?'nothing drawn':'')});
+ /* Rin's Marks review (burst3) */
+ T('Switching Modulation keeps each range',()=>{S=base({bxMod:'size',bxRng:{size:{lo:.2,hi:1.3},opacity:{lo:.1,hi:.7}}});S.bxMod='opacity';const a=BU.rng(BU.cfg(),'opacity'),b=BU.rng(BU.cfg(),'size');S.bxMod='size';const c=BU.rng(BU.cfg(),'size');return a.join()==='0.1,0.7'&&b.join()==='0.2,1.3'&&c.join()==='0.2,1.3'?'':'ranges '+a+' / '+b+' / '+c});
+ T('Reverse flips which shape takes which intensity',()=>{const A=run(base({bxShape:['dot','square'],bxMix:'tone',bxOrder:['dot','square']})),B=run(base({bxShape:['dot','square'],bxMix:'tone',bxOrder:['square','dot']}));S=base({bxShape:['dot','square'],bxMix:'tone',bxOrder:['square','dot']});const o=BU.order(BU.cfg()).join();return E(A)||E(B)||(!same(A,B)?'Reverse changed nothing':o!=='square,dot'?'order '+o:'')});
+ T('A stretched dot rotates; a round dot does not',()=>{S=base({bxShape:['dot'],bxAsp:0});const r=BU.symmetric(BU.cfg());S=base({bxShape:['dot'],bxAsp:1});const e=BU.symmetric(BU.cfg());return r&&!e?'':'round '+r+' ellipse '+e});
+ {const D0={bxShape:['dot'],bxChars:'UNWRITTEN',bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30};
+  const REF={op:[-1525595101,{bxMod:'opacity',bxLo:.2,bxHi:.9}],den:[1758408399,{bxMod:'density',bxLo:.1,bxHi:1.2}],wt:[2123169539,{bxMod:'weight',bxShape:['dot','line'],bxLo:.2,bxHi:1.3}],sz:[680063410,{bxMod:'size',bxShape:['dot','triangle'],bxMix:'tone',bxLo:.1,bxHi:1.2,bxAsp:1,bxOri:'field'}]};
+  T('Saved Burst pieces render pixel-identical',()=>{const bad=[];for(const k in REF){S={...JSON.parse(keep),...JSON.parse(JSON.stringify(D0)),kind:'burst',bxDen:30,rver:'2026-12-12.burst2',bloom:0,sparks:0,mono:false,cmBurst:null,palette:'ember',seed:'ref1',...REF[k][1]};delete S.bxRng;delete S.bxOrder;const c=document.createElement('canvas');c.width=160;c.height=220;const x=c.getContext('2d');draw(x,160,220,1);const d=x.getImageData(0,0,160,220).data;let h=0;for(let i=0;i<d.length;i++)h=(Math.imul(h,31)+d[i])|0;if(h!==REF[k][0])bad.push(k)}return bad.length?'changed: '+bad.join(', '):''})}
  S=JSON.parse(keep);return out};
 {const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__buTests())]}
 

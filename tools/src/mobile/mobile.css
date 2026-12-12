@@ -253,3 +253,12 @@ body.ph2 .bench .stabs button[data-st] svg{width:26px!important;height:26px!impo
 .crows .crH{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:color-mix(in srgb,var(--ink) 60%,transparent)!important;margin:20px 0 8px!important}
 .crows .crH:first-child{margin-top:8px!important}
 body.ph2.shOpen .bench .panels{padding-bottom:calc(var(--m-navh,72px) + 16px)!important;scroll-padding-bottom:calc(var(--m-navh,72px) + 16px)!important}
+/* Burst Shape mixing order strip (Rin's Marks review) */
+.buOrd{display:flex;flex-direction:column;gap:8px}
+.buOrdH{display:flex;justify-content:space-between;font-size:13px;color:var(--m-dim,#777)}
+.buOrdR{display:flex;gap:8px;flex-wrap:wrap}
+.buOrdR .buOc{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;touch-action:none;cursor:grab}
+.buOrdR .buOc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:.45}
+.buOrdR .buOc.drag{opacity:.6;cursor:grabbing}
+.buOrd .buRev{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.buOrd .buRev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
