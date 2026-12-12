@@ -2077,6 +2077,50 @@ body.ph2 .phType{padding:0 10px 0 12px!important}
 .stabs button[data-st]{font-size:12px!important}
 }
 
+
+/* viewport pass (iPad landscape + Mac) */
+/* ===== Unwritten. viewport layer: iPad landscape + Mac (deskcap) =====
+   Injected after mobile.css by svb.py. Same tokens and taste as the phone:
+   flat row list with dividers, only the open row gets a container,
+   big filled nav, nothing under 12px. */
+@media(min-width:821px){
+:root{--v-line:rgba(0,0,0,.09);--v-dim:#5c5b57;--v-ink:#1d1d1b}
+
+/* inspector: wider column so tabs and rows breathe (was 360px at iPad landscape) */
+:root body.deskcap .studio{grid-template-columns:minmax(0,1fr) clamp(420px,32vw,470px)!important}
+
+/* nav: groups share the width, each tab fills its half, selected = filled rounded rect */
+body.deskcap .bench .tabs{gap:8px!important;align-items:stretch}
+body.deskcap .bench .tabs .tgrp{flex:1 1 0;min-width:0;padding:6px 4px 4px!important}
+body.deskcap .bench .tabs .tgrp.tgType{flex-grow:1.2}
+body.deskcap .bench .tabs .tgb{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;width:100%}
+body.deskcap .bench .tabs .tgb .tab{flex:1 1 0;min-width:0;border-radius:10px!important;padding:6px 0!important;font-size:12px!important}
+body.deskcap .bench .tabs .tgh{font-size:12px!important}
+body.deskcap .bench .tabs .mtools{align-self:center}
+
+/* rows: flat list, dividers, open row is the only card */
+body.deskcap .crows{gap:0!important}
+body.deskcap .crows .crH{font-size:12px!important;letter-spacing:.07em;color:var(--v-dim)!important;opacity:1!important;margin:20px 4px 8px!important;font-weight:650}
+body.deskcap .crows .crH:first-child{margin-top:6px!important}
+body.deskcap .crow{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--v-line)!important;margin:0!important;transition:background .2s,box-shadow .2s}
+body.deskcap .crH+.crow,body.deskcap .crow:first-child{border-top-color:transparent!important}
+body.deskcap .crow.open,body.deskcap .crow.open+.crow{border-top-color:transparent!important}
+body.deskcap .crow.open{background:#fff!important;border-radius:16px!important;box-shadow:0 0 0 1px var(--v-line),0 8px 24px -14px rgba(0,0,0,.3)!important;margin:6px -8px 10px!important}
+body.deskcap .crow:not(.open) .crHead{padding-left:0!important;padding-right:4px!important}
+body.deskcap .crHead{gap:12px!important;align-items:center!important}
+body.deskcap .crTx b{font-size:15px!important}
+body.deskcap .crQ{font-size:13px!important;color:var(--v-dim)!important}
+body.deskcap .crTags i{font-size:12.5px!important}
+
+/* caption: the title keeps room for its whole name; Expression drops under it when the card is narrow */
+body.deskcap .tedit{flex-wrap:wrap;row-gap:6px}
+body.deskcap .tedit .ptitle{flex:1 1 150px;min-width:150px}
+}
+
+/* every size: a scale's tick numbers never touch the next control's label */
+.tuner{margin-bottom:6px}
+@media(min-width:821px){body.deskcap .tedit .labTools{margin-left:0!important}}
+
 </style>
 </head>
 <body>
@@ -2754,7 +2798,7 @@ function compute0(W,H,t){
 const KD={
  glyphs:{n:'Glyphs',d:'Letters from many alphabets'},
  score:{n:'Score',d:'Music you can see. Art you can hear.',pal:'pastel',marks:{mixed:'Balanced',dotstem:'Dots & stems',bars:'Long bars',waves:'Wave accents',dots:'Only dots',strokes:'Strokes'}},
- burst:{n:'Burst',d:'A halftone burst of symbols around a centre',pal:'news',marks:{squares:'Squares',dots:'Dots',letters:'Letters'}},
+ burst:{n:'Burst',d:'A halftone of nothing.',pal:'news',marks:{squares:'Squares',dots:'Dots',letters:'Letters'}},
  contours:{n:'Contours',d:'Map lines with shading, trails and labels',pal:'field',marks:{map:'Map labels',digits:'Digits',ones:'Only 1s',letters:'Letters',none:'Lines only'}},
  city:{n:'City',d:'An isometric city of coloured blocks',pal:'pastel',marks:{blocks:'Blocks',towers:'Towers',low:'Low rise'}},
  flow:{n:'Flow',d:'Curves flowing over a chart grid',pal:'blueprint',marks:{numbers:'Numbers',plain:'Plain'}},
@@ -3550,10 +3594,10 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const ppr=()=>Math.max(t.clientWidth*1.7,320);
  const set=(v,emit)=>{v=Math.min(mx,Math.max(mn,v));cur=v;const q=Math.round((v-mn)/stp)*stp+mn;if(emit&&+inp.value!==+q.toFixed(6)){inp.value=q;inp.dispatchEvent(new Event('input',{bubbles:true}))}draw()};
  function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
-  const cs=getComputedStyle(t),ink=cs.color,P=ppr(),v=drag||raf?cur:+inp.value,cx=w/2,intS=stp>=1&&span/stp<=40,minorN=intS?Math.round(span/stp):40,dv=span/minorN,mjE=intS?Math.max(1,Math.round(minorN/8)):5;
+  const cs=getComputedStyle(t),ink=cs.color,P=ppr(),v=drag||raf?cur:+inp.value,cx=w/2,intS=stp>=1&&span/stp<=40,_nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));for(const m of [1,2,5,10])if(m*p>=r*0.999)return m*p;return 10*p},dv=intS?stp:_nice(span/40),_v0=Math.ceil(mn/dv-1e-9)*dv,minorN=Math.floor((mx-_v0)/dv+1e-9);let _mj=Math.max(dv,_nice(span/7));if(Math.abs(_mj/dv-Math.round(_mj/dv))>1e-6)_mj=dv*Math.max(1,Math.round(_mj/dv));
   let bands=null;{const L=[];for(let i=0;i<=160;i++){const vv=mn+span*i/160,s2=fmtv(+vv.toFixed(4));if(!L.length||L[L.length-1][2]!==s2)L.push([vv,vv,s2]);else L[L.length-1][1]=vv}if(L.length<8&&L.some(q=>!/\d/.test(q[2]))&&L.filter(q=>/\d/.test(q[2])).length<2){for(let i=0;i<L.length-1;i++){const m=(L[i][1]+L[i+1][0])/2;L[i][1]=m;L[i+1][0]=m}L[0][0]=mn;L[L.length-1][1]=mx;bands=L}}
   x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2)return;_lr=px+tw/2;x.fillText(s,px,y)};
-  for(let k=0;k<=minorN;k++){const val=mn+k*dv,px=cx+(val-v)/span*P;if(px<-20||px>w+20)continue;const maj=!bands&&k%mjE===0,fade=Math.max(0,1-Math.abs(px-cx)/(w*.55));x.globalAlpha=(maj?1:.7)*(.35+.65*fade);const th=maj?16:9;x.fillRect(Math.round(px)-(maj?1:.5),h-th,maj?2:1,th);
+  for(let k=0;k<=minorN;k++){const val=_v0+k*dv,px=cx+(val-v)/span*P;if(px<-20||px>w+20)continue;const maj=!bands&&Math.abs(val/_mj-Math.round(val/_mj))<1e-6,fade=Math.max(0,1-Math.abs(px-cx)/(w*.55));x.globalAlpha=(maj?1:.7)*(.35+.65*fade);const th=maj?16:9;x.fillRect(Math.round(px)-(maj?1:.5),h-th,maj?2:1,th);
    if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}}
   if(bands)for(const [a0,a1,lab] of bands){const px0=cx+(a0-v)/span*P,px1=cx+(a1-v)/span*P,pm=(px0+px1)/2;if(px1<-60||px0>w+60)continue;if(a0>mn){x.globalAlpha=.8;x.fillRect(Math.round(px0)-1,h-18,2,18)}const fade=Math.max(0,1-Math.abs(pm-cx)/(w*.6)),on=v>=a0&&v<=a1;x.globalAlpha=on?1:.45+.3*fade;x.font=`${on?600:500} 11.5px ${cs.fontFamily}`;_lab(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}
   x.globalAlpha=.25;x.fillRect(0,h-1,w,1);x.globalAlpha=1;t.setAttribute('aria-valuenow',inp.value);t.setAttribute('aria-valuetext',fmtv(+inp.value))}
@@ -3919,7 +3963,7 @@ $('dSeed').onclick=()=>{$('seed').scrollIntoView({block:'center'});$('seed').clo
 
 function describe(names){const pal=PALE()?PALE().n:'',tone=`in ${pal} tones`,mk=(KD[S.kind].marks||{})[S.marks]||'';const calm=S.sparsity>.45?'quietly ':S.sparsity<.12?'densely ':'';
  const K={score:({smear:`A graphic score of soft smeared bars in loose phrases, ${tone}.`,ink:`A hand-drawn score: one ink line with shapes and notes hanging off it, ${tone}.`,poster:`A poster-style score of bold circles, half-moons and bars on a grid, ${tone}.`})[S.scStyle||'smear'],
-  burst:`${(()=>{const L=buSyms().map(k=>BUSYM[k].toLowerCase());const t=L.length>2?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L.join(' and ');return t[0].toUpperCase()+t.slice(1)})()} burst ${calm}outward from a single centre, like an old halftone print, ${tone}.`,
+  burst:(()=>{try{return !BU.legacy()}catch(_){return false}})()?(()=>{const A=(Array.isArray(S.bxShape)&&S.bxShape.length?S.bxShape:['dot']).map(k=>(BU.SHN[k]||k).toLowerCase());const t=A.length>2?A.slice(0,-1).join(', ')+' and '+A[A.length-1]:A.join(' and ');const pt=((BU.PAT[S.bxPat]||{}).n||'a shaped field').toLowerCase(),sc=(BU.SCR[S.bxScr]||'square').toLowerCase();return `A halftone of nothing: ${t} on a ${sc} screen, toned by ${pt}, ${tone}.`})():`${(()=>{const L=buSyms().map(k=>BUSYM[k].toLowerCase());const t=L.length>2?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L.join(' and ');return t[0].toUpperCase()+t.slice(1)})()} burst ${calm}outward from a single centre, like an old halftone print, ${tone}.`,
   contours:`Map lines wind across the page${(S.ctSh||[]).length?' between shaded patches':''}${S.ctTr>0?', crossed by dashed trails':''}${S.marks==='none'?'':S.marks==='map'?', marked with map labels':S.marks==='letters'?', dotted with stray letters':S.marks==='ones'?', scattered with little 1s':', scattered with numbers'}, ${tone}.`,
   city:`An isometric city of ${S.marks==='towers'?'tall towers':S.marks==='low'?'low buildings':'coloured blocks'} rises ${calm}from the grid, ${tone}.`,
   chart:`A field-guide chart where ${Math.round(S.chN==null?14:+S.chN)} labelled dots ride a ${({down:'falling',up:'rising',arc:'hill-shaped',scatter:'scattered'})[S.chTrend||'down']} cloud of colour, ${tone}.`,
@@ -4256,7 +4300,7 @@ ensureFont();
  const oL=window.layoutInsp;window.layoutInsp=()=>{oL();place()};place();
  /* keep everything in step */
  function tsync(){const n=typeName();document.querySelectorAll('.tgType .tgh').forEach(h=>h.textContent=n);
-  row.querySelector('.trN').textContent=n;const pr=S.preset&&PRESETS[S.preset]?PRESETS[S.preset].n:'';row.querySelector('.trS').textContent=pr?pr:((KD[S.kind]||{}).d||'');bar.querySelector('.phTN').textContent=n;
+  row.querySelector('.trN').textContent=n;const pr=S.preset&&PRESETS[S.preset]&&(PRESETS[S.preset].kind||'glyphs')===S.kind?PRESETS[S.preset].n:'';row.querySelector('.trS').textContent=pr?pr:((KD[S.kind]||{}).d||'');bar.querySelector('.phTN').textContent=n;
   document.querySelectorAll('canvas.trTh').forEach(c=>{if(c.dataset.pv!=='kind:'+S.kind){c.dataset.pv='kind:'+S.kind}});
   const k=document.querySelector('.tab[aria-selected=true]');row.classList.toggle('on',!!k&&k.dataset.tab==='kind');
   {const dc=document.querySelector('.shDice');if(dc)dc.classList.toggle('noDice',curTab()==='secret')}const has=!!(S.secret&&String(S.secret).trim());tools.querySelector('.secChip em').textContent=has?'· On':'· Add';tools.querySelector('.secChip').classList.toggle('on',has);
@@ -5534,6 +5578,24 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
 /* credits (licensing rule 12-12) */
 (()=>{const ms=$('moreSheet');if(!ms)return;const p=document.createElement('p');p.className='credits';p.textContent='Fonts: Bravura (Steinberg), Noto and other typefaces under the SIL Open Font License 1.1. Icons: Lucide (ISC). Full notices ship with the app in licenses/ and THIRD_PARTY_ASSETS.md.';ms.appendChild(p)})();
 }
+</script>
+<script>
+/* Unwritten. viewport layer: picture-chip grids never leave one lone option on a row.
+   Picks the column count per grid from its real width (every screen size). */
+(()=>{const GAP=8;
+ const vis=c=>getComputedStyle(c).display!=='none';
+ function bal(g){if(getComputedStyle(g).display!=='grid'||!g.clientWidth)return;const n=[...g.children].filter(vis).length;if(n<2)return;
+  const ph=innerWidth<520,w=g.clientWidth,min=ph?88:100,sh=ph?1:.85,fit=m=>Math.max(1,Math.floor((w+GAP)/(m+GAP)));
+  const even=c=>{c=Math.min(c,n);const r=Math.ceil(n/c);return Math.ceil(n/r)};
+  const lone=c=>n>c&&n%c===1;
+  let c=fit(min*sh)>=n?n:even(fit(min));if(lone(c)){const c2=even(fit(min*sh));if(!lone(c2))c=c2;else if(c>2&&!lone(c-1))c=c-1}
+  const v=`repeat(${c},minmax(0,1fr))`;if(g.style.gridTemplateColumns!==v)g.style.gridTemplateColumns=v}
+ const RO=new ResizeObserver(es=>es.forEach(e=>bal(e.target))),seen=new WeakSet();
+ let q=0;const run=()=>{q=0;document.querySelectorAll('.panel .chips.pvs').forEach(g=>{if(!seen.has(g)){seen.add(g);RO.observe(g)}if(g.offsetParent)bal(g)})};
+ const soon=()=>{if(!q)q=requestAnimationFrame(run)};
+ addEventListener('resize',soon);document.addEventListener('click',()=>setTimeout(soon,30),true);
+ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});soon()})();
+
 </script>
 <script>
 (()=>{if(!matchMedia('(max-width:820px)').matches)return;const B=document.body;let q=0;
