@@ -71,7 +71,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  function count(v,W,H,g){return(v.bxScr==='staggered'||v.bxScr==='scattered'?1.155:v.bxScr==='radial'?1.1:1)*W*H/(g*g)}
  /* the drawing */
  function layer(x,W,H,v,C,o,plate,info,LJ){const k=Math.abs(x.getTransform().a)||1,den=clamp(+v.bxDen||60,1,600);let g=W/den;
-  const fx=(+S.bloom>0)||v.bxApp==='soft',cap=(fx?CAPFX:CAP)/Math.max(1,LJ.n);let est=count(v,W,H,g);if(est>cap){g*=Math.sqrt(est/cap);info.lim=true;info.capDen=Math.round(W/g)}
+  const fx=(+S.bloom>0)||v.bxApp==='soft',cap=(fx?CAPFX:CAP)/Math.max(1,LJ.n);let est=count(v,W,H,g);if(est>cap){g*=Math.sqrt(est/cap);info.lim=true;info.capDen=Math.floor(W/g)}
   const seed=(o.sid|0)%100000,sp=screen(v,W,H,g,(+v.bxAng||0)+(plate?plate.ang:0),seed+(plate?plate.i*101:0)),N=sp.X.length,aspH=1,X=new Float32Array(N),Y=new Float32Array(N);
   for(let i=0;i<N;i++){X[i]=sp.X[i]/W;Y[i]=sp.Y[i]/W}
   const tt=o.still?0:(o.t||0),F=field(v,X,Y,N,H/W,tt);let fd=null;
@@ -131,7 +131,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    for(const p of pl.list){const c=document.createElement('canvas');c.width=cw;c.height=chh;const q=c.getContext('2d');q.setTransform(k,0,0,k,0,0);q.lineCap='round';
     if(v.bxApp==='soft')soft(q,W,H,()=>{},qq=>layer(qq,W,H,v,C,o,p,info,L));else{const g=layer(q,W,H,v,C,o,p,info,L);p.g=g}
     const g=p.g||W/(+v.bxDen||60),dx=Math.cos(p.dir)*p.off*g,dy=Math.sin(p.dir)*p.off*g;x.save();x.globalCompositeOperation=pl.light?'multiply':'screen';x.setTransform(1,0,0,1,0,0);x.drawImage(c,dx*k,dy*k);x.restore()}}
-  if(!ov&&!window.UW_DRAFT)BU.last=info;return info}
+  if(!ov&&!window.UW_DRAFT&&(!x.canvas||x.canvas.id==='cv'||window.__buTesting)){const p=BU.last;BU.last=info;if(!p||p.lim!==info.lim||p.capDen!==info.capDen){clearTimeout(BU._rt);BU._rt=setTimeout(()=>{try{window.__buRefresh&&__buRefresh()}catch(_){}},30)}}return info}
  function soft(x,W,H,_,paint){const k=Math.abs(x.getTransform().a)||1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const q=c.getContext('2d');q.setTransform(k,0,0,k,0,0);q.lineCap='round';const g=paint(q)||W/60;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.15;x.drawImage(c,0,0);x.globalAlpha=.85;x.filter=`blur(${Math.max(.5,g*.25*k).toFixed(2)}px)`;x.drawImage(c,0,0);x.restore()}
  return{RLIM,RDEF,rng,order,v3,v4,v5,COMBOK,rcOf,orefOf,SH,SHN,STRETCH,PAT,PP,SCR,COMB,MIX,APP,MOD,ORI,MAPS,DV0,CAP,CAPFX,cfg,pp,usesSrc,symmetric,chars,legacy,draw,mapEff,field,screen,last:null}})();

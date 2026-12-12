@@ -52,3 +52,8 @@ body[data-kind=burst] #presets .chip.sty .stySub{white-space:normal}
 body[data-kind=burst] #presets.styles{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 body[data-kind=burst] #presets .chip.sty .stySub,body[data-kind=burst] #presets .chip.sty span{text-align:left}
 body[data-kind=burst] #presets .chip.sty .stySub{padding:0 10px 2px!important;margin:0!important;text-indent:0!important;display:block;width:auto!important;box-sizing:border-box}
+/* one heading for starting points: keep the info button, drop the duplicate words */
+.lbl:has(.kSpT)>.lt{font-size:0!important;margin-left:6px}
+.lbl:has(.kSpT)>.lt .info{font-size:14px}
+/* source handles sit under the toolbar, never over it */
+body.ph2 .buHandles{z-index:40}
