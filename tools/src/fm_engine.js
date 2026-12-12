@@ -5,10 +5,11 @@ const FM=(()=>{const TAU=Math.PI*2;
  const wv=(f,x)=>f==='cos'?Math.cos(x):f==='tri'?2/Math.PI*Math.asin(Math.sin(x)):f==='sqr'?Math.tanh(Math.sin(x)*10):Math.sin(x);
  const lcm=(a,b)=>a/exGcd(a,b)*b;
  /* closing period of terms cos(f·t): rational frequencies close; any irrational frequency never closes */
- function ratPeriod(fs){const L=fs.filter(f=>f.v!==0);if(!L.length)return null;if(L.some(f=>!f.r))return null;let q=1;for(const f of L){q=lcm(q,f.r[1]);if(q>1e6)return null}let g=0;for(const f of L)g=exGcd(g,Math.round(f.r[0]*q/f.r[1]));if(!g)return null;return TAU*q/g}
+ const NV=v=>{const r=(v&&v.rver)||(typeof S!=='undefined'&&S.rver)||'legacy',i=RVERS.indexOf(r),j=RVERS.indexOf('2026-12-12.fmframe');return(i<0?RVERS.length:i)>=j};let NEWP=false;const MAXT=400;
+ function ratPeriod(fs){const L=fs.filter(f=>f.v!==0);if(!L.length)return NEWP?TAU:null;if(L.some(f=>!f.r))return null;let q=1;for(const f of L){q=lcm(q,f.r[1]);if(q>(NEWP?9e15:1e6))return NEWP?Infinity:null}let g=0;for(const f of L)g=exGcd(g,Math.round(f.r[0]*q/f.r[1]));if(!g)return null;return TAU*q/g}
  const N=(n,o)=>Object.assign({n},o);
  const SYS={
-  lissajous:{n:'Lissajous',geo:'curve',d:'Two waves at right angles.',
+  lissajous:{n:'Lissajous',sn:'Orthogonal oscillations',geo:'curve',d:'Two waves at right angles.',
    P:{a:N('Horizontal frequency',{sym:'a',def:'3',d:'How many times it swings left and right in one cycle.',picks:['1','2','3','5/2','π'],step:1,min:-40,max:40,freq:1}),
       b:N('Vertical frequency',{sym:'b',def:'2',d:'How many times it swings up and down in one cycle.',picks:['1','2','3','4'],step:1,min:-40,max:40,freq:1}),
       ph:N('Phase',{sym:'δ',def:'π/2',d:'How far ahead the side-to-side wave starts. Add ° to type degrees.',picks:['0','π/4','π/2','90°'],step:.05,min:-100,max:100,angle:1}),
@@ -19,70 +20,70 @@ const FM=(()=>{const TAU=Math.PI*2;
    per:V=>ratPeriod([V.a,V.b]),fmax:V=>Math.max(1,Math.abs(V.a.v),Math.abs(V.b.v)),
    pt:(V,F,t)=>[V.A.v*wv(F.fx,V.a.v*t+V.ph.v),wv(F.fy,V.b.v*t)],
    sent:V=>`It swings ${fmtN(V.a)} ${Math.abs(V.a.v)===1?'time':'times'} across for every ${fmtN(V.b)} up and down.`},
-  spiro:{n:'Spirograph',geo:'curve',d:'A wheel rolling inside a ring, with a pen on the wheel.',
+  spiro:{n:'Spirograph',sn:'Hypotrochoid / Epitrochoid',geo:'curve',d:'A wheel rolling inside a ring, with a pen on the wheel.',
    P:{R:N('Ring size',{sym:'R',def:'5',d:'Radius of the fixed ring.',picks:['3','5','7','9'],step:1,min:-60,max:60}),
       r:N('Wheel size',{sym:'r',def:'3',d:'Radius of the rolling wheel. Negative rolls it outside the ring.',picks:['1','2','3','-2'],step:1,min:-60,max:60,nz:'The wheel size can’t be 0: the formula divides by it.'}),
       d:N('Pen distance',{sym:'d',def:'5/2',d:'How far the pen sits from the wheel’s centre.',picks:['1','5/2','4'],step:.25,min:-60,max:60})},
    F:{},eq:[['x = (',{p:'R'},' − ',{p:'r'},')·cos ',{v:'t'},' + ',{p:'d'},'·cos(',{frac:[['(',{p:'R'},' − ',{p:'r'},')'],[{p:'r'}]]},{v:'t'},')'],['y = (',{p:'R'},' − ',{p:'r'},')·sin ',{v:'t'},' − ',{p:'d'},'·sin(',{frac:[['(',{p:'R'},' − ',{p:'r'},')'],[{p:'r'}]]},{v:'t'},')']],
    check:()=>null,
-   per:V=>{const k=V.R.r&&V.r.r?exRat(V.R.r[0]*V.r.r[1]-V.r.r[0]*V.R.r[1],V.R.r[1]*V.r.r[1]):null,kk=k&&V.r.r?exRat(k[0]*V.r.r[1],k[1]*V.r.r[0]):null;return kk?TAU*Math.abs(kk[1]):null},
+   per:V=>{if(NEWP&&V.R.v===V.r.v)return TAU;const k=V.R.r&&V.r.r?exRat(V.R.r[0]*V.r.r[1]-V.r.r[0]*V.R.r[1],V.R.r[1]*V.r.r[1]):null,kk=k&&V.r.r?exRat(k[0]*V.r.r[1],k[1]*V.r.r[0]):null;return kk?TAU*Math.abs(kk[1]):null},
    fmax:V=>Math.max(1,Math.abs((V.R.v-V.r.v)/V.r.v)),
    pt:(V,F,t)=>{const a=V.R.v-V.r.v,k=a/V.r.v;return[a*Math.cos(t)+V.d.v*Math.cos(k*t),a*Math.sin(t)-V.d.v*Math.sin(k*t)]},
    sent:V=>{const k=(V.R.v-V.r.v)/V.r.v;return`The pen turns ${fmtV(Math.abs(k))} times for every trip round the ring.`}},
-  fourier:{n:'Fourier',geo:'curve',d:'Circles riding on circles, each turning at its own speed.',
-   P:Object.fromEntries([1,2,3,4].flatMap(i=>[['A'+i,N('Circle '+i+' size',{sym:'A'+'₁₂₃₄'[i-1],def:['1','1/2','1/3','0'][i-1],d:'Radius of circle '+i+'. 0 removes it.',picks:['0','1/4','1/2','1'],step:.05,min:-10,max:10})],['f'+i,N('Circle '+i+' speed',{sym:'f'+'₁₂₃₄'[i-1],def:['1','-3','5','7'][i-1],d:'Turns per cycle. Negative turns backwards.',picks:['-3','1','2','5'],step:1,min:-40,max:40,freq:1})]])),
-   F:{},eq:[['z = ',...[1,2,3,4].flatMap(i=>[i>1?' + ':'',{p:'A'+i},'·e',{sup:['i·',{p:'f'+i},{v:'t'}]}])]],
-   check:()=>null,
-   per:V=>ratPeriod([1,2,3,4].filter(i=>V['A'+i].v!==0).map(i=>V['f'+i])),fmax:V=>Math.max(1,...[1,2,3,4].map(i=>V['A'+i].v?Math.abs(V['f'+i].v):0)),
-   pt:(V,F,t)=>{let x=0,y=0;for(let i=1;i<=4;i++){const A=V['A'+i].v,f=V['f'+i].v;x+=A*Math.cos(f*t);y+=A*Math.sin(f*t)}return[x,y]},
-   sent:V=>{const n=[1,2,3,4].filter(i=>V['A'+i].v!==0).length;return`${n} ${n===1?'circle turns':'circles ride on each other'}. Each speed is how many turns it makes per cycle.`}},
-  polar:{n:'Polar curve',geo:'curve',d:'Distance from the centre as a function of the angle.',
+  fourier:{n:'Fourier',sn:'Epicycle series',geo:'curve',d:'Circles riding on circles, each turning at its own speed.',
+   P:Object.assign({N:N('Terms',{sym:'N',def:'4',d:'How many circles are in the series.',picks:['2','3','4','6'],step:1,min:1,max:12,int:1,nonneg:1,nz:'There has to be at least one term.'})},Object.fromEntries([...Array(12)].map((_,j)=>j+1).flatMap(i=>{const sb=String(i).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');return[['A'+i,N('Term '+i+' amplitude',{sym:'A'+sb,def:['1','1/2','1/3','0'][i-1]||'0',d:'Radius of circle '+i+'. 0 keeps the term but silences it.',picks:['0','1/4','1/2','1'],step:.05,min:-10,max:10})],['f'+i,N('Term '+i+' frequency',{sym:'f'+sb,def:['1','-3','5','7'][i-1]||String((i%2?1:-1)*(2*i-1)),d:'Turns per cycle. Negative turns backwards.',picks:['-3','1','2','5'],step:1,min:-40,max:40,freq:1})],['p'+i,N('Term '+i+' phase',{sym:'φ'+sb,def:'0',d:'Where circle '+i+' starts its turn. Add ° to type degrees.',picks:['0','π/4','π/2','π'],step:.05,min:-100,max:100,angle:1})]]}))),
+   F:{},eq:[['z = Σ',{sub:['k=1']},{sup:[{p:'N'}]},' ',{x:'terms'}]],
+   check:()=>null,act:V=>[...Array(Math.max(1,Math.min(12,V.N.v|0)))].map((_,j)=>j+1),
+   per:V=>ratPeriod(SYS.fourier.act(V).filter(i=>V['A'+i].v!==0).map(i=>V['f'+i])),fmax:V=>Math.max(1,...SYS.fourier.act(V).map(i=>V['A'+i].v?Math.abs(V['f'+i].v):0)),
+   pt:(V,F,t)=>{let x=0,y=0;const n=Math.max(1,Math.min(12,V.N.v|0));for(let i=1;i<=n;i++){const A=V['A'+i].v,f=V['f'+i].v,p=V['p'+i].v;x+=A*Math.cos(f*t+p);y+=A*Math.sin(f*t+p)}return[x,y]},
+   sent:V=>{const L=SYS.fourier.act(V),n=L.filter(i=>V['A'+i].v!==0).length,sil=L.length-n;return`${n} ${n===1?'circle turns':'circles ride on each other'}${sil?` (${sil} silent)`:''}. Each frequency is how many turns it makes per cycle.`}},
+  polar:{n:'Parametric',sn:'Polar rose',geo:'curve',d:'Distance from the centre as a function of the angle.',
    P:{k:N('Petal ratio',{sym:'k',def:'7/3',d:'How fast the distance changes as the angle turns. Whole numbers make petals.',picks:['3','4','5/2','7/3'],step:.25,min:-40,max:40,freq:1}),
       c:N('Centre offset',{sym:'c',def:'0',d:'Pushes every point outwards from the centre.',picks:['0','1/2','1'],step:.05,min:-3,max:3})},
    F:{f:N('Wave',{def:'cos'})},eq:[['r = ',{p:'c'},' + ',{f:'f'},'(',{p:'k'},{v:'θ'},')']],
    check:()=>null,per:V=>V.k.r?TAU*Math.abs(V.k.r[1]):null,fmax:V=>Math.max(1,Math.abs(V.k.v)),
    pt:(V,F,t)=>{const r=V.c.v+wv(F.f,V.k.v*t);return[r*Math.cos(t),r*Math.sin(t)]},
    sent:V=>Number.isInteger(V.k.v)&&V.k.v?`A rose with ${Math.abs(V.k.v)%2?Math.abs(V.k.v):Math.abs(V.k.v)*2} petals.`:'The distance from the centre rises and falls as the angle turns.'},
-  clifford:{n:'Strange attractor',geo:'points',d:'One rule repeated: each point decides where the next one lands.',
+  clifford:{n:'Strange attractor',sn:'Clifford',geo:'points',d:'One rule repeated: each point decides where the next one lands.',
    P:{a:N('Coefficient a',{sym:'a',def:'-1.4',d:'Scales how the y position feeds the next x.',picks:['-1.7','-1.4','1.5'],step:.01,min:-10,max:10}),b:N('Coefficient b',{sym:'b',def:'1.6',d:'Scales how the x position feeds the next y.',picks:['-1.8','1.6','1.9'],step:.01,min:-10,max:10}),
       c:N('Coefficient c',{sym:'c',def:'1',d:'Weight of the second wave in x.',picks:['-0.4','1','1.3'],step:.01,min:-10,max:10}),d:N('Coefficient d',{sym:'d',def:'0.7',d:'Weight of the second wave in y.',picks:['-1.2','0.7','1.1'],step:.01,min:-10,max:10}),
       n:N('Iterations',{sym:'n',def:'300000',d:'How many times the rule runs. More reveals more of the shape.',picks:['50000','300000','1000000'],step:10000,min:0,max:5000000,int:1,nonneg:1,evalp:1})},
    F:{f1:N('First wave',{def:'sin'}),f2:N('Second wave',{def:'cos'})},
    eq:[['x′ = ',{f:'f1'},'(',{p:'a'},'y) + ',{p:'c'},'·',{f:'f2'},'(',{p:'a'},'x)'],['y′ = ',{f:'f1'},'(',{p:'b'},'x) + ',{p:'d'},'·',{f:'f2'},'(',{p:'b'},'y)'],['repeated ',{p:'n'},' times']],
    check:()=>null,sent:()=>'Each point lands where the last one sends it. The shape is where the points pile up.'},
-  julia:{n:'Fractal',geo:'field',d:'Each point is squared and shifted over and over; colour shows how fast it escapes.',
+  julia:{n:'Fractal',sn:'Julia set',geo:'field',d:'Each point is squared and shifted over and over; colour shows how fast it escapes.',
    P:{p:N('Power',{sym:'p',def:'2',d:'The power each step raises z to. Higher powers add more arms.',picks:['2','3','4'],step:1,min:0,max:12,int:1,nonneg:1,cap:12}),
       cr:N('Real part of c',{sym:'a',def:'-0.8',d:'Shifts each step left or right.',picks:['-0.8','-0.4','0.285'],step:.005,min:-2,max:2}),ci:N('Imaginary part of c',{sym:'b',def:'0.156',d:'Shifts each step up or down.',picks:['0.156','0.6','0.01'],step:.005,min:-2,max:2}),
       n:N('Iteration limit',{sym:'n',def:'150',d:'How many steps before a point counts as trapped. More sharpens the edge.',picks:['60','150','400'],step:10,min:0,max:4000,int:1,nonneg:1,cap:2000,evalp:1}),
       z:N('Zoom',{sym:'×',def:'1',d:'How far in the view is.',picks:['1','2','5'],step:.1,min:.2,max:5000,nz:'Zoom can’t be 0.'})},
-   F:{},eq:[['z ← z',{sup:[{p:'p'}]},' + (',{p:'cr'},' + ',{p:'ci'},'i)'],['up to ',{p:'n'},' steps, zoom ',{p:'z'},'×']],
+   F:{},eq:[['z ← z',{sup:[{p:'p'}]},' + ',{x:'c'}],['up to ',{p:'n'},' steps, zoom ',{p:'z'},'×']],
    check:()=>null,sent:()=>'Points that never escape stay dark. The rest are coloured by how many steps they took to escape.'},
-  voronoi:{n:'Voronoi',geo:'cells',d:'Every point belongs to its nearest seed.',
+  voronoi:{n:'Voronoi',sn:'Distance-based partition',geo:'cells',d:'Every point belongs to its nearest seed.',
    P:{n:N('Seeds',{sym:'n',def:'36',d:'How many cells there are.',picks:['12','36','120'],step:1,min:0,max:1200,int:1,nonneg:1,cap:600}),
       q:N('Distance shape',{sym:'q',def:'2',d:'How distance is measured. 2 is a straight line, 1 is city blocks, high numbers make square cells.',picks:['1','2','6'],step:.1,min:.3,max:20,pos:'The distance shape has to be more than 0.'}),
       L:N('Relaxation',{sym:'L',def:'1',d:'How many times seeds move to the middle of their cells, making them more even.',picks:['0','2','6'],step:1,min:0,max:30,int:1,nonneg:1,cap:12,evalp:1})},
-   C:{pl:N('Seed placement',{def:'random',opts:{random:'Random',spiral:'Spiral',grid:'Grid',jitter:'Jittered grid'},d:'Where the seeds start.'})},
+   C:{pl:N('Seed placement',{def:'random',opts:{random:'Random',spiral:'Spiral',grid:'Grid',jitter:'Jittered grid',custom:'Custom'},d:'Where the seeds start. Custom uses seeds you place on the artwork.'})},
    F:{},eq:[['cell',{sub:['i']},' = { x : ‖x − s',{sub:['i']},'‖',{sub:[{p:'q'}]},' ≤ ‖x − s',{sub:['j']},'‖',{sub:[{p:'q'}]},' }'],['i = 1 … ',{p:'n'},',  s ∼ ',{c:'pl'},',  relaxed ',{p:'L'},'×']],
-   check:()=>null,sent:V=>`${V.n.v} seeds. Each cell is everything closer to its seed than to any other.`},
-  interference:{n:'Interference',geo:'field',d:'Waves from several sources adding together.',
+   check:()=>null,sent:(V,F,v)=>{const n=F&&F.pl==='custom'?((v&&v.fmPts&&v.fmPts.voronoi)||[]).length:V.n.v;return`${n} seeds${F&&F.pl==='custom'?', placed by you':''}. Each cell is everything closer to its seed than to any other.`}},
+  interference:{n:'Interference',sn:'Wave superposition',geo:'field',d:'Waves from several sources adding together.',
    P:{n:N('Sources',{sym:'n',def:'3',d:'How many wave sources there are.',picks:['2','3','5'],step:1,min:0,max:40,int:1,nonneg:1,cap:24}),
       lam:N('Wavelength',{sym:'λ',def:'1/14',d:'Distance between wave crests, as a share of the canvas width.',picks:['1/30','1/14','1/6'],step:.002,min:.004,max:2,nz:'The wavelength can’t be 0: the formula divides by it.'}),
-      ph:N('Phase step',{sym:'φ',def:'0',d:'How far each source is out of step with the last. Add ° for degrees.',picks:['0','π/2','π'],step:.05,min:-100,max:100,angle:1}),
+      ph:N('Phase step',{sym:'φ',def:'0',d:'How far each source is out of step with the last, in source order. Add ° for degrees.',picks:['0','π/2','π'],step:.05,min:-100,max:100,angle:1}),
       R:N('Source spread',{sym:'R',def:'1/3',d:'Radius of the circle the sources sit on, as a share of the width.',picks:['0','1/5','1/3'],step:.01,min:0,max:2})},
-   F:{g:N('Wave',{def:'sin'})},eq:[['f(x) = Σ',{sub:['i=1']},{sup:[{p:'n'}]},' ',{f:'g'},'(2π‖x − s',{sub:['i']},'‖ / ',{p:'lam'},' + i',{p:'ph'},')'],['sources on a circle of radius ',{p:'R'}]],
-   check:()=>null,sent:V=>`${V.n.v} ${V.n.v===1?'source sends':'sources send'} out rings of waves; where crests meet they add up.`}};
+   F:{g:N('Wave',{def:'sin'})},C:{ar:N('Source arrangement',{def:'circle',opts:{circle:'Circle',custom:'Custom'},d:'Where the sources sit. Custom uses sources you place on the artwork.'})},eq:(V,F)=>F.ar==='custom'?[['f(x) = Σ',{sub:['i']},' ',{f:'g'},'(2π‖x − s',{sub:['i']},'‖ / ',{p:'lam'},' + i',{p:'ph'},')'],['s ∼ ',{c:'ar'}]]:[['f(x) = Σ',{sub:['i=1']},{sup:[{p:'n'}]},' ',{f:'g'},'(2π‖x − s',{sub:['i']},'‖ / ',{p:'lam'},' + i',{p:'ph'},')'],['s ∼ ',{c:'ar'},' of radius ',{p:'R'}]],
+   check:()=>null,sent:(V,F,v)=>{const n=F&&F.ar==='custom'?((v&&v.fmPts&&v.fmPts.interference)||[]).length:V.n.v;return`${n} ${n===1?'source sends':'sources send'} out rings of waves; where crests meet they add up.`}}};
  const ORDER=['lissajous','spiro','fourier','polar','clifford','julia','voronoi','interference'];
  function fmtV(v){if(Number.isInteger(v))return String(v);return(+v.toFixed(3)).toString()}
  function fmtN(V){return V.s!=null&&/^-?\d+(\/\d+)?$/.test(String(V.s).trim())?exPretty(V.s):fmtV(V.v)}
- const MD={curve:{rep:'line',w:1.4,taper:0,res:'smooth',corners:12,space:10,dot:1.6,dens:160,var:0,close:'start'},points:{rep:'haze',size:1,exp:.6,frac:1},cells:{rep:'filled',bw:1.2,inset:0,dot:3},field:{rep:'smooth',bands:8,cw:1.2,thr:.5,cell:1}};
- const FMD={fmSys:'lissajous',fmP:{},fmD:{},fmM:{},fmCopies:1,fmTurn:0,fmShrink:0};
+ const MD={curve:{rep:'line',spc:'',w:1.4,taper:0,res:'smooth',corners:12,space:10,dot:1.6,dens:160,var:0,close:'start'},points:{rep:'haze',size:1,exp:.6,frac:1},cells:{rep:'filled',bw:1.2,inset:0,dot:3},field:{rep:'smooth',bands:8,cw:1.2,thr:.5,cell:1}};
+ const FMD={fmSys:'lissajous',fmP:{},fmD:{},fmM:{},fmCopies:1,fmTurn:0,fmShrink:0,fmFrame:{},fmPts:{}};
  /* the one configuration state: exact strings, read for every system */
  function hard(sp,v){if(sp.int&&Math.abs(v-Math.round(v))>1e-9)return`${sp.n} counts whole things, so it needs a whole number.`;if(sp.nonneg&&v<0)return`${sp.n} can’t be negative.`;if(sp.nz&&v===0)return sp.nz;if(sp.pos&&v<=0)return sp.pos;return''}
  function vals(sys,P){const D=SYS[sys],o={},bad={};for(const k in D.P){const sp=D.P[k],st=P&&P[k]!=null?String(P[k]):sp.def;let r=exParse(st);if(!r.ok||hard(sp,r.v)){bad[k]=1;r=exParse(sp.def)}let v=r.v,lim=false;if(sp.int)v=Math.round(v);if(sp.cap!=null&&v>sp.cap){v=sp.cap;lim=true}o[k]={v,raw:r.v,r:sp.int?[v,1]:r.r,s:st,lim}}const F={};for(const k in D.F||{}){const q=P&&P[k];F[k]=WAVE[q]?q:D.F[k].def}for(const k in D.C||{}){const q=P&&P[k];F[k]=D.C[k].opts[q]?q:D.C[k].def}return{V:o,F,bad}}
- function cfg(ov){const v={};for(const k in FMD)v[k]=S[k]==null?(typeof FMD[k]==='object'?{}:FMD[k]):S[k];if(ov)Object.assign(v,ov);if(!SYS[v.fmSys])v.fmSys='lissajous';return v}
+ function cfg(ov){const v={};for(const k in FMD)v[k]=S[k]==null?(typeof FMD[k]==='object'?{}:FMD[k]):S[k];v.rver=S.rver;if(ov)Object.assign(v,ov);if(!SYS[v.fmSys])v.fmSys='lissajous';return v}
  const mk=(v,g)=>({...MD[g],...((v.fmM||{})[g]||{})});
  const dom=(v,s)=>({len:1,turns:8,start:0,...((v.fmD||{})[s]||{})});
- function state(v){const s=v.fmSys,D=SYS[s],{V,F,bad}=vals(s,(v.fmP||{})[s]);const err=D.check(V);const per=D.per?D.per(V):null;return{s,D,V,F,bad,err,per}}
+ function state(v){const s=v.fmSys,D=SYS[s],{V,F,bad}=vals(s,(v.fmP||{})[s]);const err=D.check(V);const nw=NV(v);NEWP=nw;let per;try{per=D.per?D.per(V):null}finally{NEWP=false}let big=false;if(nw&&per&&per/TAU>MAXT){big=per===Infinity?'huge':per/TAU;per=null}const eq=typeof D.eq==='function'?D.eq(V,F):D.eq;return{s,D,V,F,bad,err,per,big,nw,eq}}
  /* limits: drawing work is constrained, preferred values kept */
  const CAP={curve:90000,points:1500000,cells:600,field:2600000};let draft=false;
  const hh=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+0x632be5ab,0xc2b2ae35);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)/4294967296};
@@ -93,9 +94,10 @@ const FM=(()=>{const TAU=Math.PI*2;
   if(m.res==='faceted'){n=Math.max(3,Math.round(m.corners*(I.cl?I.d.len:I.d.turns)))}else{n=Math.ceil(I.span/TAU*420*fm)+1;n=Math.max(240,n)}
   if(draft)n=Math.min(n,Math.max(240,n>>2));if(n>CAP.curve){n=CAP.curve;lim=true}
   const key=JSON.stringify([st.s,(v.fmP||{})[st.s],I.span,I.t0,n]);
-  return cget(key,()=>{const P=new Float64Array(n*2);let R=0;for(let i=0;i<n;i++){const t=I.t0+I.span*i/(n-1),p=st.D.pt(st.V,st.F,t);P[i*2]=p[0];P[i*2+1]=p[1];R=Math.max(R,Math.hypot(p[0],p[1]))}
+  return cget(key+(st.nw?'|n':''),()=>{const P=new Float64Array(n*2);let R=0;const T_=i=>I.t0+I.span*i/(n-1);for(let i=0;i<n;i++){const p=st.D.pt(st.V,st.F,T_(i));P[i*2]=p[0];P[i*2+1]=p[1];const h=Math.hypot(p[0],p[1]);if(Number.isFinite(h))R=Math.max(R,h)}
+   let brk=null;if(st.nw){const sl=[];for(let i=1;i<n;i++){const d=Math.hypot(P[i*2]-P[i*2-2],P[i*2+1]-P[i*2-1]);if(Number.isFinite(d))sl.push(d)}sl.sort((a,b)=>a-b);const med=sl[sl.length>>1]||0,lim=Math.max(med*40,(R||1)*.2);for(let i=1;i<n;i++){const ax=P[i*2-2],ay=P[i*2-1],bx=P[i*2],by=P[i*2+1];let cut=!(Number.isFinite(ax)&&Number.isFinite(ay)&&Number.isFinite(bx)&&Number.isFinite(by));if(!cut&&Math.hypot(bx-ax,by-ay)>lim){const m=st.D.pt(st.V,st.F,(T_(i-1)+T_(i))/2);const d1=Math.hypot(m[0]-ax,m[1]-ay),d2=Math.hypot(bx-m[0],by-m[1]);cut=!(Number.isFinite(d1)&&Number.isFinite(d2))||Math.max(d1,d2)>lim*.9}if(cut){brk=brk||new Uint8Array(n);brk[i]=1}}}
    const K=new Float32Array(n);for(let i=1;i<n-1;i++){const ax=P[i*2]-P[i*2-2],ay=P[i*2+1]-P[i*2-1],bx=P[i*2+2]-P[i*2],by=P[i*2+3]-P[i*2+1],cr=ax*by-ay*bx,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);K[i]=la&&lb?Math.abs(Math.atan2(cr,ax*bx+ay*by))/((la+lb)/2):0}
-   const Ks=Array.from(K).sort((a,b)=>a-b),k95=Ks[Math.floor(n*.95)]||1;for(let i=0;i<n;i++)K[i]=Math.min(1,K[i]/(k95||1));return{P,K,n,R:R||1,lim}})}
+   const Ks=Array.from(K).sort((a,b)=>a-b),k95=Ks[Math.floor(n*.95)]||1;for(let i=0;i<n;i++)K[i]=Math.min(1,K[i]/(k95||1));return{P,K,n,R:R||1,lim,brk}})}
  /* ---------- strange attractor ---------- */
  function orbit(st,v){let n=st.V.n.v,lim=false;if(draft)n=Math.min(n,60000);if(n>CAP.points){n=CAP.points;lim=true}const key=JSON.stringify([st.s,(v.fmP||{})[st.s],n]);
   return cget(key,()=>{const P=new Float32Array(n*2),{a,b,c,d}=st.V,A=a.v,B=b.v,Cc=c.v,Dd=d.v,f1=st.F.f1,f2=st.F.f2;let x=.1,y=0,R=0;for(let i=0;i<n+20;i++){const nx=wv(f1,A*y)+Cc*wv(f2,A*x),ny=wv(f1,B*x)+Dd*wv(f2,B*y);x=nx;y=ny;if(i>=20){const j=i-20;P[j*2]=x;P[j*2+1]=y;const r=Math.hypot(x,y);if(r>R&&Number.isFinite(r))R=r}}return{P,n,R:R||1,lim}})}
@@ -111,31 +113,37 @@ const FM=(()=>{const TAU=Math.PI*2;
  function mapOf(v){const st=state(v),g=st.D.geo,m=S.cmFormula||{},av=mapAvail(v);let by=m.by&&av.includes(m.by)?m.by:mapDefault(g);if(!av.includes(by))by=av[0];const fins=Object.keys(FIN[g]);let fin=m.fin&&fins.includes(m.fin)?m.fin:fins[0];if(fin==='copy'&&v.fmCopies<2)fin=fins[0];return{...m,by,fin,g,out:MAPS[by].ord||(by==='function')?m.out||'cont':'disc'}}
  /* ---------- drawing ---------- */
  function fitScale(W,H,R,copies,shrink){return Math.min(W,H)*.42/R}
+ /* Fixed frame (Rin 12-12 1:30 PM): new pieces keep the frame stored for their system; edits never rescale. Older pieces auto-fit. */
+ function frameR(st,v,R){const f=st.nw&&v.fmFrame&&v.fmFrame[st.s];return f&&f.r>0?f.r:R}
+ function autoR(v){const st=state(v),g=st.D.geo;if(g==='curve')return curvePts(st,v).R;if(g==='points')return orbit(st,v).R;return null}
  function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),st=state(v),g=st.D.geo,pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P=palCols(pp),mp=mapOf(v),col=cmColourer(mp,P,C.ink,pp.bg);
   const info={geo:g,lim:false,err:st.err,bad:st.bad};x.save();x.lineCap='round';x.lineJoin='round';
   try{const sc=x.getTransform().a||1,cx=W/2,cy=H/2,am=o||{};const rot0=(am.live?(am.t||0)*.004:0)+(am.sw?am.sw*.25*Math.sin(am.ph||0):0),brt=1+(am.br?am.br*.05*Math.sin((am.ph||0)*1.3):0);
    if(g==='curve')drawCurve(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt);else if(g==='points')drawPoints(x,W,H,st,v,col,mp,C,pp,rot0,brt,sc,info);else if(g==='cells')drawCells(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt);else drawField(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt)}
   finally{x.restore()}FM.last=info;return info}
  function drawCurve(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt){const G=curvePts(st,v),m=mk(v,'curve'),n=G.n,P=G.P,copies=Math.max(1,v.fmCopies|0),turn=(+v.fmTurn||0)*Math.PI/180,shr=+v.fmShrink||0;info.lim=G.lim;
-  const s=Math.min(W,H),u=s/1000,k0=fitScale(W,H,G.R)*brt,cx=W/2,cy=H/2,rs=(v.fmCopies>1&&turn===0)?TAU/copies:turn;
+  const s=Math.min(W,H),u=s/1000,k0=fitScale(W,H,frameR(st,v,G.R))*brt,cx=W/2,cy=H/2,brk=G.brk;if(st.nw){const kf=fitScale(W,H,frameR(st,v,G.R));info.out=G.R*kf>Math.min(W,H)/2*1.001?(G.R*kf>Math.hypot(W,H)/2?'all':'part'):false;if(info.out==='part'){let o=false;for(let i=0;i<n&&!o;i+=Math.max(1,n>>11)){const px=cx+P[i*2]*kf,py=cy-P[i*2+1]*kf;if(px<0||px>W||py<0||py>H)o=true}info.out=o?'part':false}}const rs=(v.fmCopies>1&&turn===0)?TAU/copies:turn;
   const sid=hash(S.seed+'|fm'),ns=[0,1,2].map(i=>hh(sid,i)*TAU),noise=t=>.5+.5*(Math.sin(t*7+ns[0])*.5+Math.sin(t*13+ns[1])*.3+Math.sin(t*29+ns[2])*.2);
   const scene=opt.scene;
   for(let c=0;c<copies;c++){const a=rot0+c*rs,kk=k0*Math.pow(1-shr,c),ca=Math.cos(a)*kk,sa=Math.sin(a)*kk;const X=i=>cx+P[i*2]*ca-P[i*2+1]*sa,Y=i=>cy-(P[i*2]*sa+P[i*2+1]*ca);
    const inU=i=>{const by=mp.by,fi=mp.fin;const q=by==='function'?fi:by;if(q==='param'||q==='t')return i/(n-1);if(q==='curv')return G.K[i];if(q==='position'||q==='x')return X(i)/W;if(q==='r')return Math.hypot(X(i)-cx,Y(i)-cy)/(s*.5);if(q==='copy')return copies>1?c/(copies-1):0;return i/(n-1)};
    const colAt=i=>{if(mp.by==='copy')return col.cat(c,copies);if(mp.by==='random')return col.cat(Math.floor(hh(sid,c*7919+Math.floor(i/Math.max(8,n/24)))*997),997);return col.ord(inU(i))};
    if(scene&&c===0)scene.push({sys:st.s,n,first:[+P[0].toFixed(5),+P[1].toFixed(5)],mid:[+P[(n>>1)*2].toFixed(5),+P[(n>>1)*2+1].toFixed(5)],rep:m.rep});
-   if(m.rep==='filled'){const p=new Path2D();p.moveTo(X(0),Y(0));for(let i=1;i<n;i++)p.lineTo(X(i),Y(i));const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(cx,cy);p.closePath();let fs;
+   if(m.rep==='filled'){const p=new Path2D();p.moveTo(X(0),Y(0));for(let i=1;i<n;i++){if(brk&&brk[i]){p.closePath();p.moveTo(X(i),Y(i));continue}p.lineTo(X(i),Y(i))}const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(cx,cy);p.closePath();let fs;
     if(mp.by==='random')fs=col.cat(Math.floor(hh(sid,c+3)*997),997);else{const gr=x.createLinearGradient(0,0,W,0),L=24;for(let j=0;j<=L;j++){const t=j/L;gr.addColorStop(t,col.ord(mp.by==='function'&&mp.fin==='r'?Math.abs(t-.5)*2:t))}fs=gr}
     x.fillStyle=fs;x.globalAlpha=.92;x.fill(p,'evenodd');x.globalAlpha=1;continue}
-   if(m.rep==='dotted'||m.rep==='particles'){const r=Math.max(.5,(m.dot||1.6)*u*1.6);let acc=0,lx=X(0),ly=Y(0);const step=m.rep==='dotted'?Math.max(2,(m.space||10)*u*2):0,ev=m.rep==='particles'?Math.max(1,Math.round(n/Math.max(20,(m.dens||160)*(st.per?dom(v,st.s).len:dom(v,st.s).turns)))):1;
-    for(let i=0;i<n;i++){const px=X(i),py=Y(i);let on=false;if(m.rep==='dotted'){acc+=Math.hypot(px-lx,py-ly);lx=px;ly=py;if(i===0||acc>=step){on=true;acc=0}}else on=i%ev===0;if(!on)continue;const rr=r*(1+(m.var||0)*(noise(i/n)-.5)*1.6);x.fillStyle=colAt(i);x.beginPath();x.arc(px,py,Math.max(.4,rr),0,TAU);x.fill()}continue}
+   if(m.rep==='dotted'||m.rep==='particles'){const r=Math.max(.5,(m.dot||1.6)*u*1.6);let acc=0,lx=X(0),ly=Y(0);let step=m.rep==='dotted'?Math.max(2,(m.space||10)*u*2):0,ev=m.rep==='particles'?Math.max(1,Math.round(n/Math.max(20,(m.dens||160)*(st.per?dom(v,st.s).len:dom(v,st.s).turns)))):1;const spc=m.spc||(m.rep==='dotted'?'arc':'t'),arc=spc==='arc';
+    if(st.nw&&m.rep==='dotted'&&!arc){let Ln=0;for(let i=1;i<n;i++){const d=Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1));if(Number.isFinite(d)&&!(brk&&brk[i]))Ln+=d}ev=Math.max(1,Math.round(n/Math.max(1,Ln/step)))}
+    if(st.nw&&m.rep==='particles'&&arc){let Ln=0;for(let i=1;i<n;i++){const d=Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1));if(Number.isFinite(d)&&!(brk&&brk[i]))Ln+=d}step=Ln/Math.max(1,n/ev);}
+    const byArc=st.nw?arc:m.rep==='dotted';
+    for(let i=0;i<n;i++){const px=X(i),py=Y(i);if(!Number.isFinite(px)||!Number.isFinite(py))continue;if(brk&&brk[i]){lx=px;ly=py}let on=false;if(byArc){acc+=Math.hypot(px-lx,py-ly);lx=px;ly=py;if(i===0||acc>=step){on=true;acc=0}}else on=i%ev===0;if(!on)continue;const rr=r*(1+(m.var||0)*(noise(i/n)-.5)*1.6);x.fillStyle=colAt(i);x.beginPath();x.arc(px,py,Math.max(.4,rr),0,TAU);x.fill()}continue}
    const lw=Math.max(.35,(m.w||1.4)*u*1.6),rib=m.rep==='ribbon',chunk=Math.max(2,Math.round(n/Math.max(64,Math.min(1600,n/6))));
    for(let i=0;i<n-1;i+=chunk){const j=Math.min(n-1,i+chunk),mid=(i+j)>>1,tt=mid/(n-1);let wm=1-(m.taper||0)*(1-Math.sin(Math.PI*tt));wm*=1+(m.var||0)*(noise(tt)-.5)*1.6;wm=Math.max(.08,wm);
-    x.strokeStyle=colAt(mid);x.beginPath();x.moveTo(X(i),Y(i));for(let q=i+1;q<=j;q++)x.lineTo(X(q),Y(q));if(rib){x.globalAlpha=.32;x.lineWidth=lw*6*wm;x.stroke();x.globalAlpha=1;x.lineWidth=Math.max(.35,lw*.5);x.stroke()}else{x.lineWidth=lw*wm;x.stroke()}}}}
+    x.strokeStyle=colAt(mid);x.beginPath();x.moveTo(X(i),Y(i));for(let q=i+1;q<=j;q++){if(brk&&brk[q])x.moveTo(X(q),Y(q));else x.lineTo(X(q),Y(q))}if(rib){x.globalAlpha=.32;x.lineWidth=lw*6*wm;x.stroke();x.globalAlpha=1;x.lineWidth=Math.max(.35,lw*.5);x.stroke()}else{x.lineWidth=lw*wm;x.stroke()}}}}
  function blit(x,W,H,img,bw,bh,smooth){const c=document.createElement('canvas');c.width=bw;c.height=bh;c.getContext('2d').putImageData(img,0,0);x.save();x.imageSmoothingEnabled=!!smooth;x.drawImage(c,0,0,W,H);x.restore();return c}
  function drawPoints(x,W,H,st,v,col,mp,C,pp,rot0,brt,sc,info){const G=orbit(st,v),m=mk(v,'points'),copies=Math.max(1,v.fmCopies|0),turn=(+v.fmTurn||0)*Math.PI/180,shr=+v.fmShrink||0,rs=(copies>1&&turn===0)?TAU/copies:turn;info.lim=G.lim;
   let bw=Math.round(W*sc),bh=Math.round(H*sc);const area=bw*bh,cap=draft?400000:2400000;if(area>cap){const f=Math.sqrt(cap/area);bw=Math.round(bw*f);bh=Math.round(bh*f)}
-  const cnt=new Float32Array(bw*bh),tsum=new Float32Array(bw*bh),k0=fitScale(bw,bh,G.R)*brt,cx=bw/2,cy=bh/2,ev=Math.max(1,Math.round(1/Math.max(.02,m.frac||1))),sz=Math.max(0,Math.round(((m.size||1)-1)*bw/700));
+  if(st.nw){const kf=fitScale(bw,bh,frameR(st,v,G.R));info.out=G.R*kf>Math.min(bw,bh)/2*1.001?'part':false}const cnt=new Float32Array(bw*bh),tsum=new Float32Array(bw*bh),k0=fitScale(bw,bh,frameR(st,v,G.R))*brt,cx=bw/2,cy=bh/2,ev=Math.max(1,Math.round(1/Math.max(.02,m.frac||1))),sz=Math.max(0,Math.round(((m.size||1)-1)*bw/700));
   for(let c=0;c<copies;c++){const a=rot0+c*rs,kk=k0*Math.pow(1-shr,c),ca=Math.cos(a)*kk,sa=Math.sin(a)*kk;for(let i=0;i<G.n;i+=ev){const px=G.P[i*2],py=G.P[i*2+1],X=(cx+px*ca-py*sa)|0,Y=(cy-(px*sa+py*ca))|0;if(sz){for(let dy=-sz;dy<=sz;dy++)for(let dx=-sz;dx<=sz;dx++){const xx=X+dx,yy=Y+dy;if(xx<0||yy<0||xx>=bw||yy>=bh)continue;const q=yy*bw+xx;cnt[q]++;tsum[q]+=i/G.n}}else{if(X<0||Y<0||X>=bw||Y>=bh)continue;const q=Y*bw+X;cnt[q]++;tsum[q]+=i/G.n}}}
   let mx=0;for(let i=0;i<cnt.length;i++)if(cnt[i]>mx)mx=cnt[i];const lm=Math.log(1+mx)||1,img=new ImageData(bw,bh),D=img.data,exp=m.exp==null?.6:+m.exp,haze=m.rep!=='points';const memo=new Map();
   for(let q=0;q<cnt.length;q++){const k=cnt[q];if(!k)continue;const dv=Math.log(1+k)/lm;let al=haze?Math.min(1,Math.pow(dv,1.25-exp)*(.35+exp*1.1)):Math.min(1,k*(.2+exp*.8));
@@ -143,17 +151,18 @@ const FM=(()=>{const TAU=Math.PI*2;
    const key=Math.round(Math.max(0,Math.min(1,uu))*255);let cc=memo.get(key);if(!cc){cc=cmRgbOf(col.ord(key/255));memo.set(key,cc)}D[q*4]=cc[0];D[q*4+1]=cc[1];D[q*4+2]=cc[2];D[q*4+3]=Math.round(al*255)}
   blit(x,W,H,img,bw,bh,true)}
  /* ---------- Voronoi ---------- */
- function seeds(st,v,W,H){const n=st.V.n.v,pl=st.F.pl,sid=hash(S.seed+'|fmv'),as=H/W,S0=[];
+ function gen(st,W,H,pl){const n=st.V.n.v,sid=hash(S.seed+'|fmv'),as=H/W,S0=[];
   if(pl==='spiral'){const ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const r=Math.sqrt((i+.5)/n)*.62,a=i*ga;S0.push([.5+r*Math.cos(a)*Math.max(1,1/as)*.85,(.5+r*Math.sin(a)*Math.max(1,as)*.85)*as])}}
   else if(pl==='grid'||pl==='jitter'){const cols=Math.max(1,Math.round(Math.sqrt(n/as))),rows=Math.max(1,Math.ceil(n/cols));let i=0;for(let r=0;r<rows&&i<n;r++)for(let c=0;c<cols&&i<n;c++,i++){const j=pl==='jitter'?.8:0;S0.push([(c+.5+(hh(sid,i*2)-.5)*j)/cols,((r+.5+(hh(sid,i*2+1)-.5)*j)/rows)*as])}}
-  else for(let i=0;i<n;i++)S0.push([hh(sid,i*2),hh(sid,i*2+1)*as]);
+  else for(let i=0;i<n;i++)S0.push([hh(sid,i*2),hh(sid,i*2+1)*as]);return S0}
+ function seeds(st,v,W,H){const as=H/W,cu=st.F.pl==='custom'&&((v.fmPts||{}).voronoi||[]).length?(v.fmPts.voronoi).map(p=>[+p[0],+p[1]]):null,S0=cu||gen(st,W,H,st.F.pl==='custom'?'random':st.F.pl),n=S0.length;
   const L=st.V.L.v,q=st.V.q.v;if(L>0&&n>0){const gw=110,gh=Math.max(20,Math.round(gw*as));for(let it=0;it<L;it++){const sx=new Float64Array(n),sy=new Float64Array(n),sc=new Float64Array(n);for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const px=(i+.5)/gw,py=(j+.5)/gh*as;let b=0,bd=1e9;for(let s=0;s<n;s++){const d=dist(px-S0[s][0],py-S0[s][1],q);if(d<bd){bd=d;b=s}}sx[b]+=px;sy[b]+=py;sc[b]++}for(let s=0;s<n;s++)if(sc[s])S0[s]=[sx[s]/sc[s],sy[s]/sc[s]]}}return S0}
  const dist=(dx,dy,q)=>q===2?dx*dx+dy*dy:q===1?Math.abs(dx)+Math.abs(dy):Math.pow(Math.abs(dx),q)+Math.pow(Math.abs(dy),q);
  function labels(Sd,bw,bh,W,H,q){if(!Sd.length)return new Int32Array(bw*bh);const n=Sd.length,as=H/W,lab=new Int32Array(bw*bh),gc=Math.max(1,Math.round(Math.sqrt(n/as))),gr=Math.max(1,Math.round(gc*as)),bins=[...Array(gc*gr)].map(()=>[]);Sd.forEach((p,i)=>{const bx=Math.min(gc-1,Math.max(0,Math.floor(p[0]*gc))),by=Math.min(gr-1,Math.max(0,Math.floor(p[1]/as*gr)));bins[by*gc+bx].push(i)});
   const ring=n<=48?1e9:3;for(let y=0;y<bh;y++){const py=(y+.5)/bh*as,by=Math.min(gr-1,Math.floor((y+.5)/bh*gr));for(let X=0;X<bw;X++){const px=(X+.5)/bw;let b=-1,bd=1e18;if(ring>1e8){for(let s=0;s<n;s++){const d=dist(px-Sd[s][0],py-Sd[s][1],q);if(d<bd){bd=d;b=s}}}else{const bx=Math.min(gc-1,Math.floor(px*gc));for(let r=0;r<=ring+2;r++){for(let j=by-r;j<=by+r;j++){if(j<0||j>=gr)continue;for(let i=bx-r;i<=bx+r;i++){if(i<0||i>=gc||(Math.abs(j-by)!==r&&Math.abs(i-bx)!==r))continue;for(const s of bins[j*gc+i]){const d=dist(px-Sd[s][0],py-Sd[s][1],q);if(d<bd){bd=d;b=s}}}}if(b>=0&&r>=ring)break}if(b<0)for(let s=0;s<n;s++){const d=dist(px-Sd[s][0],py-Sd[s][1],q);if(d<bd){bd=d;b=s}}}lab[y*bw+X]=b}}return lab}
  function dilate(mask,bw,bh,r){if(r<=0)return mask;let a=mask;for(let pass=0;pass<2;pass++){const o=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){if(!a[y*bw+X])continue;for(let d=-r;d<=r;d++){if(pass===0){const xx=X+d;if(xx>=0&&xx<bw)o[y*bw+xx]=1}else{const yy=y+d;if(yy>=0&&yy<bh)o[yy*bw+X]=1}}}a=o}return a}
  function drawCells(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt){const m=mk(v,'cells');let bw=Math.round(W*sc),bh=Math.round(H*sc);const cap=draft?160000:1600000;if(bw*bh>cap){const f=Math.sqrt(cap/(bw*bh));bw=Math.round(bw*f);bh=Math.round(bh*f)}
-  const key=JSON.stringify(['v',(v.fmP||{}).voronoi,S.seed,bw,bh]);const R=cget(key,()=>{const Sd=seeds(st,v,W,H);return{Sd,lab:labels(Sd,bw,bh,W,H,st.V.q.v)}});const {Sd,lab}=R,n=Sd.length,as=H/W;if(!n){x.fillStyle=pp.bg;x.fillRect(0,0,W,H);return}
+  const key=JSON.stringify(['v',(v.fmP||{}).voronoi,st.F.pl==='custom'?(v.fmPts||{}).voronoi:0,S.seed,bw,bh]);const R=cget(key,()=>{const Sd=seeds(st,v,W,H);return{Sd,lab:labels(Sd,bw,bh,W,H,st.V.q.v)}});const {Sd,lab}=R,n=Sd.length,as=H/W;if(!n){x.fillStyle=pp.bg;x.fillRect(0,0,W,H);return}
   if(opt.scene)opt.scene.push({sys:'voronoi',n,s0:Sd.slice(0,6).map(p=>p.map(q=>+q.toFixed(5)))});
   const area=new Float64Array(n);for(let i=0;i<lab.length;i++)area[lab[i]]++;const rank=[...Array(n).keys()].sort((a,b)=>area[a]-area[b]),ru=new Float64Array(n);rank.forEach((s,i)=>ru[s]=n>1?i/(n-1):0);
   const by=mp.by==='function'?mp.fin:mp.by,sid=hash(S.seed+'|fmc');const cellCol=[...Array(n)].map((_,s)=>{if(mp.by==='random')return col.cat(Math.floor(hh(sid,s)*9973),9973);const u=by==='value'?ru[s]:by==='position'||by==='x'?Sd[s][0]:by==='r'?Math.hypot(Sd[s][0]-.5,(Sd[s][1]-as/2))/.6:by==='idx'?s/Math.max(1,n-1):ru[s];return col.ord(u)}).map(cmRgbOf);
@@ -164,11 +173,12 @@ const FM=(()=>{const TAU=Math.PI*2;
  /* ---------- fields ---------- */
  function fieldVals(st,v,bw,bh,W,H){const s=st.s,V=st.V,out=new Float32Array(bw*bh),it=s==='julia'?new Float32Array(bw*bh):null;
   if(s==='julia'){const p=V.p.v,cr=V.cr.v,ci=V.ci.v,n=V.n.v,z=V.z.v,sp=3/(Math.min(W,H)*z),lp=p>=2?Math.log(p):0;for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){let zr=((X+.5)/bw*W-W/2)*sp,zi=((y+.5)/bh*H-H/2)*sp,k=0,m2=0;for(;k<n;k++){let ar=p===0?1:zr,ai=p===0?0:zi;for(let e=1;e<p;e++){const t=ar*zr-ai*zi;ai=ar*zi+ai*zr;ar=t}zr=ar+cr;zi=ai+ci;m2=zr*zr+zi*zi;if(m2>256)break}const q=y*bw+X;if(k>=n){out[q]=-1;it[q]=-1}else{const mu=lp?k+1-Math.log(Math.log(Math.sqrt(m2)))/lp:k;out[q]=n?Math.max(0,Math.min(1,Math.log(1+Math.max(0,mu))/Math.log(1+n))):0;it[q]=k}}}
-  else{const n=V.n.v,lam=V.lam.v*W,ph=V.ph.v,R=V.R.v*W,g=st.F.g,src=[...Array(n)].map((_,i)=>n===1?[W/2,H/2]:[W/2+R*Math.cos(TAU*i/n-Math.PI/2),H/2+R*Math.sin(TAU*i/n-Math.PI/2)]);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){const px=(X+.5)/bw*W,py=(y+.5)/bh*H;let f=0;for(let i=0;i<n;i++)f+=wv(g,TAU*Math.hypot(px-src[i][0],py-src[i][1])/lam+i*ph);out[y*bw+X]=n?(f/n+1)/2:.5}}
+  else{const cu=st.F.ar==='custom'?((v.fmPts||{}).interference||[]):null,lam=V.lam.v*W,ph=V.ph.v,R=V.R.v*W,g=st.F.g,src=cu?cu.map(p=>[p[0]*W,p[1]*W]):srcCircle(V,W,H),n=src.length;for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){const px=(X+.5)/bw*W,py=(y+.5)/bh*H;let f=0;for(let i=0;i<n;i++)f+=wv(g,TAU*Math.hypot(px-src[i][0],py-src[i][1])/lam+i*ph);out[y*bw+X]=n?(f/n+1)/2:.5}}
   return{out,it}}
+ function srcCircle(V,W,H){const n=V.n.v,R=V.R.v*W;return[...Array(n)].map((_,i)=>n===1?[W/2,H/2]:[W/2+R*Math.cos(TAU*i/n-Math.PI/2),H/2+R*Math.sin(TAU*i/n-Math.PI/2)])}
  function drawField(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt){const m=mk(v,'field'),cell=Math.max(1,+m.cell||1);let bw,bh,smooth=true;if(cell<=1.01){bw=Math.round(W*sc);bh=Math.round(H*sc)}else{bw=Math.max(8,Math.round(W/cell));bh=Math.max(8,Math.round(H/cell));smooth=false}
   let work=bw*bh*(st.s==='julia'?Math.min(st.V.n.v,400)/14:st.V.n.v);const cap=draft?CAP.field/6:CAP.field*3;if(work>cap){const f=Math.sqrt(cap/work);bw=Math.max(8,Math.round(bw*f));bh=Math.max(8,Math.round(bh*f));if(cell<=1.01)info.auto=true}
-  const key=JSON.stringify(['f',st.s,(v.fmP||{})[st.s],bw,bh,W,H]);const F=cget(key,()=>fieldVals(st,v,bw,bh,W,H)),out=F.out;if(opt.scene)opt.scene.push({sys:st.s,bw,bh,v:[0,.25,.5,.75].map(f=>+out[Math.floor(f*out.length)].toFixed(4))});
+  const key=JSON.stringify(['f',st.s,(v.fmP||{})[st.s],st.F.ar==='custom'?(v.fmPts||{}).interference:0,bw,bh,W,H]);const F=cget(key,()=>fieldVals(st,v,bw,bh,W,H)),out=F.out;if(opt.scene)opt.scene.push({sys:st.s,bw,bh,v:[0,.25,.5,.75].map(f=>+out[Math.floor(f*out.length)].toFixed(4))});
   const img=new ImageData(bw,bh),D=img.data,bgc=cmRgbOf(pp.bg),nb=Math.max(2,m.bands|0),rep=m.rep,by=mp.by==='function'?mp.fin:mp.by,memo=new Map(),cx=bw/2,cy=bh/2,thr=m.thr==null?.5:+m.thr;
   const band=u=>Math.min(nb-1,Math.floor(u*nb));let edge=null;if(rep==='contours'){edge=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){const i=y*bw+X,u=out[i];if(u<0)continue;const b=band(u);if((X+1<bw&&out[i+1]>=0&&band(out[i+1])!==b)||(y+1<bh&&out[i+bw]>=0&&band(out[i+bw])!==b))edge[i]=1}const wpx=Math.round(Math.max(0,(m.cw||1)*bw/W*.6));if(wpx>0)edge=dilate(edge,bw,bh,wpx>>1)}
   for(let i=0;i<out.length;i++){let u=out[i],c=bgc;if(u>=0){let uu=u;if(rep==='bands'||rep==='contours')uu=nb>1?band(u)/(nb-1):u;let show=true;if(rep==='contours')show=!!edge[i];if(rep==='threshold'){show=u>=thr;uu=u}
@@ -176,7 +186,9 @@ const FM=(()=>{const TAU=Math.PI*2;
    D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=255}
   x.save();if(brt!==1){x.translate(W/2,H/2);x.scale(brt,brt);x.translate(-W/2,-H/2)}blit(x,W,H,img,bw,bh,smooth);x.restore()}
  /* Domain only means something for curves */
- const domInfo=v=>{const st=state(v);if(st.D.geo!=='curve')return null;const I=curveInfo(st,v);return{cl:I.cl,T:I.T,turns:I.cl?I.T/TAU:null,d:I.d}};
- return{hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},last:null,clear:()=>cache.clear()}})();
+ const domInfo=v=>{const st=state(v);if(st.D.geo!=='curve')return null;const I=curveInfo(st,v);return{cl:I.cl,T:I.T,turns:I.cl?I.T/TAU:null,d:I.d,big:st.big}};
+ /* default placements, for starting a custom set from what is on screen (unrelaxed) */
+ const placed=(v,W,H)=>{const st=state(v);if(st.s==='voronoi')return gen(st,W,H,st.F.pl==='custom'?'random':st.F.pl).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);if(st.s==='interference')return srcCircle(st.V,W,H).map(p=>[+(p[0]/W).toFixed(4),+(p[1]/W).toFixed(4)]);return[]};
+ return{autoR,placed,NV,MAXT,hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},last:null,clear:()=>cache.clear()}})();
 KD.formula={n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}};
 KDRAW.formula=(x,W,H,r,C,o)=>FM.draw(x,W,H,C,o);

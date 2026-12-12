@@ -1843,6 +1843,28 @@ body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;wid
 .tuner .needle::before{top:-5px!important;left:50%!important;margin-left:-5px!important;border:5px solid transparent!important;border-top:6px solid var(--ink)!important;border-bottom:0!important}
 .lbl b.uwTyB{cursor:text;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
 .lbl input.uwTy{font:inherit;font-weight:600;font-size:15px;width:6.5em;min-height:32px;padding:3px 8px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel,#fff);color:var(--ink);text-align:right;margin-left:auto}
+/* 12-12 1:30 PM review: families, input-type inspectors, frame */
+.fmSn{display:block;font-size:12.5px;opacity:.7;font-weight:500;margin:1px 0 2px}
+.eqT.cx{white-space:nowrap}.eqT.cx span[data-fmkey]{font:inherit}
+.eqT .eqTn{font-size:.72em;opacity:.7;margin-left:4px;font-style:normal}
+.eqSr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.fmPad{margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.15);background:rgba(127,127,127,.06)}
+.fmPadC{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;color:var(--ink,#111)}
+.fmReIm{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.fmRI{display:flex;flex-direction:column;gap:4px;font-size:12.5px;flex:1 1 110px}
+.fmRI .eqIn,.fmTR .eqIn{min-height:44px;width:100%;box-sizing:border-box}
+.fmReIm .chip{min-height:44px}
+.fmTerms{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.fmTR{display:grid;grid-template-columns:22px 1fr 1fr 1fr auto;gap:6px;align-items:center}
+.fmTH{font-size:12px;opacity:.65}
+.fmTk{font-size:13px;opacity:.7;text-align:center}
+.fmTR.fmSil .eqIn{opacity:.5}
+.fmTa{display:flex;gap:2px}
+.fmTb{width:32px;min-height:44px;border:0;background:transparent;font-size:17px;color:inherit;border-radius:8px}
+.fmTb:disabled{opacity:.25}
+.fmAdd,.fmPlace,.fmFit{min-height:44px}
+.fmOut .why{font-weight:600}
+@media(max-width:520px){.fmTR{grid-template-columns:18px 1fr 1fr 1fr auto;gap:4px}.fmTb{width:28px}}
 
 /* Burst v2 rows */
 .buWrap,.buLegacyNote{display:none}
@@ -2630,9 +2652,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-12.burst6';
+const RVER='2026-12-12.fmframe';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe'];
 function rverAtLeast(v){const i=RVERS.indexOf(S&&S.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf(v)}
 /* ===== Exact values + colour model engine (Rin 12-11 8:09/8:15 PM). Function declarations so the palette can be built before the app loads S ===== */
 function exGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}
@@ -5104,10 +5126,11 @@ const FM=(()=>{const TAU=Math.PI*2;
  const wv=(f,x)=>f==='cos'?Math.cos(x):f==='tri'?2/Math.PI*Math.asin(Math.sin(x)):f==='sqr'?Math.tanh(Math.sin(x)*10):Math.sin(x);
  const lcm=(a,b)=>a/exGcd(a,b)*b;
  /* closing period of terms cos(f·t): rational frequencies close; any irrational frequency never closes */
- function ratPeriod(fs){const L=fs.filter(f=>f.v!==0);if(!L.length)return null;if(L.some(f=>!f.r))return null;let q=1;for(const f of L){q=lcm(q,f.r[1]);if(q>1e6)return null}let g=0;for(const f of L)g=exGcd(g,Math.round(f.r[0]*q/f.r[1]));if(!g)return null;return TAU*q/g}
+ const NV=v=>{const r=(v&&v.rver)||(typeof S!=='undefined'&&S.rver)||'legacy',i=RVERS.indexOf(r),j=RVERS.indexOf('2026-12-12.fmframe');return(i<0?RVERS.length:i)>=j};let NEWP=false;const MAXT=400;
+ function ratPeriod(fs){const L=fs.filter(f=>f.v!==0);if(!L.length)return NEWP?TAU:null;if(L.some(f=>!f.r))return null;let q=1;for(const f of L){q=lcm(q,f.r[1]);if(q>(NEWP?9e15:1e6))return NEWP?Infinity:null}let g=0;for(const f of L)g=exGcd(g,Math.round(f.r[0]*q/f.r[1]));if(!g)return null;return TAU*q/g}
  const N=(n,o)=>Object.assign({n},o);
  const SYS={
-  lissajous:{n:'Lissajous',geo:'curve',d:'Two waves at right angles.',
+  lissajous:{n:'Lissajous',sn:'Orthogonal oscillations',geo:'curve',d:'Two waves at right angles.',
    P:{a:N('Horizontal frequency',{sym:'a',def:'3',d:'How many times it swings left and right in one cycle.',picks:['1','2','3','5/2','π'],step:1,min:-40,max:40,freq:1}),
       b:N('Vertical frequency',{sym:'b',def:'2',d:'How many times it swings up and down in one cycle.',picks:['1','2','3','4'],step:1,min:-40,max:40,freq:1}),
       ph:N('Phase',{sym:'δ',def:'π/2',d:'How far ahead the side-to-side wave starts. Add ° to type degrees.',picks:['0','π/4','π/2','90°'],step:.05,min:-100,max:100,angle:1}),
@@ -5118,70 +5141,70 @@ const FM=(()=>{const TAU=Math.PI*2;
    per:V=>ratPeriod([V.a,V.b]),fmax:V=>Math.max(1,Math.abs(V.a.v),Math.abs(V.b.v)),
    pt:(V,F,t)=>[V.A.v*wv(F.fx,V.a.v*t+V.ph.v),wv(F.fy,V.b.v*t)],
    sent:V=>`It swings ${fmtN(V.a)} ${Math.abs(V.a.v)===1?'time':'times'} across for every ${fmtN(V.b)} up and down.`},
-  spiro:{n:'Spirograph',geo:'curve',d:'A wheel rolling inside a ring, with a pen on the wheel.',
+  spiro:{n:'Spirograph',sn:'Hypotrochoid / Epitrochoid',geo:'curve',d:'A wheel rolling inside a ring, with a pen on the wheel.',
    P:{R:N('Ring size',{sym:'R',def:'5',d:'Radius of the fixed ring.',picks:['3','5','7','9'],step:1,min:-60,max:60}),
       r:N('Wheel size',{sym:'r',def:'3',d:'Radius of the rolling wheel. Negative rolls it outside the ring.',picks:['1','2','3','-2'],step:1,min:-60,max:60,nz:'The wheel size can’t be 0: the formula divides by it.'}),
       d:N('Pen distance',{sym:'d',def:'5/2',d:'How far the pen sits from the wheel’s centre.',picks:['1','5/2','4'],step:.25,min:-60,max:60})},
    F:{},eq:[['x = (',{p:'R'},' − ',{p:'r'},')·cos ',{v:'t'},' + ',{p:'d'},'·cos(',{frac:[['(',{p:'R'},' − ',{p:'r'},')'],[{p:'r'}]]},{v:'t'},')'],['y = (',{p:'R'},' − ',{p:'r'},')·sin ',{v:'t'},' − ',{p:'d'},'·sin(',{frac:[['(',{p:'R'},' − ',{p:'r'},')'],[{p:'r'}]]},{v:'t'},')']],
    check:()=>null,
-   per:V=>{const k=V.R.r&&V.r.r?exRat(V.R.r[0]*V.r.r[1]-V.r.r[0]*V.R.r[1],V.R.r[1]*V.r.r[1]):null,kk=k&&V.r.r?exRat(k[0]*V.r.r[1],k[1]*V.r.r[0]):null;return kk?TAU*Math.abs(kk[1]):null},
+   per:V=>{if(NEWP&&V.R.v===V.r.v)return TAU;const k=V.R.r&&V.r.r?exRat(V.R.r[0]*V.r.r[1]-V.r.r[0]*V.R.r[1],V.R.r[1]*V.r.r[1]):null,kk=k&&V.r.r?exRat(k[0]*V.r.r[1],k[1]*V.r.r[0]):null;return kk?TAU*Math.abs(kk[1]):null},
    fmax:V=>Math.max(1,Math.abs((V.R.v-V.r.v)/V.r.v)),
    pt:(V,F,t)=>{const a=V.R.v-V.r.v,k=a/V.r.v;return[a*Math.cos(t)+V.d.v*Math.cos(k*t),a*Math.sin(t)-V.d.v*Math.sin(k*t)]},
    sent:V=>{const k=(V.R.v-V.r.v)/V.r.v;return`The pen turns ${fmtV(Math.abs(k))} times for every trip round the ring.`}},
-  fourier:{n:'Fourier',geo:'curve',d:'Circles riding on circles, each turning at its own speed.',
-   P:Object.fromEntries([1,2,3,4].flatMap(i=>[['A'+i,N('Circle '+i+' size',{sym:'A'+'₁₂₃₄'[i-1],def:['1','1/2','1/3','0'][i-1],d:'Radius of circle '+i+'. 0 removes it.',picks:['0','1/4','1/2','1'],step:.05,min:-10,max:10})],['f'+i,N('Circle '+i+' speed',{sym:'f'+'₁₂₃₄'[i-1],def:['1','-3','5','7'][i-1],d:'Turns per cycle. Negative turns backwards.',picks:['-3','1','2','5'],step:1,min:-40,max:40,freq:1})]])),
-   F:{},eq:[['z = ',...[1,2,3,4].flatMap(i=>[i>1?' + ':'',{p:'A'+i},'·e',{sup:['i·',{p:'f'+i},{v:'t'}]}])]],
-   check:()=>null,
-   per:V=>ratPeriod([1,2,3,4].filter(i=>V['A'+i].v!==0).map(i=>V['f'+i])),fmax:V=>Math.max(1,...[1,2,3,4].map(i=>V['A'+i].v?Math.abs(V['f'+i].v):0)),
-   pt:(V,F,t)=>{let x=0,y=0;for(let i=1;i<=4;i++){const A=V['A'+i].v,f=V['f'+i].v;x+=A*Math.cos(f*t);y+=A*Math.sin(f*t)}return[x,y]},
-   sent:V=>{const n=[1,2,3,4].filter(i=>V['A'+i].v!==0).length;return`${n} ${n===1?'circle turns':'circles ride on each other'}. Each speed is how many turns it makes per cycle.`}},
-  polar:{n:'Polar curve',geo:'curve',d:'Distance from the centre as a function of the angle.',
+  fourier:{n:'Fourier',sn:'Epicycle series',geo:'curve',d:'Circles riding on circles, each turning at its own speed.',
+   P:Object.assign({N:N('Terms',{sym:'N',def:'4',d:'How many circles are in the series.',picks:['2','3','4','6'],step:1,min:1,max:12,int:1,nonneg:1,nz:'There has to be at least one term.'})},Object.fromEntries([...Array(12)].map((_,j)=>j+1).flatMap(i=>{const sb=String(i).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');return[['A'+i,N('Term '+i+' amplitude',{sym:'A'+sb,def:['1','1/2','1/3','0'][i-1]||'0',d:'Radius of circle '+i+'. 0 keeps the term but silences it.',picks:['0','1/4','1/2','1'],step:.05,min:-10,max:10})],['f'+i,N('Term '+i+' frequency',{sym:'f'+sb,def:['1','-3','5','7'][i-1]||String((i%2?1:-1)*(2*i-1)),d:'Turns per cycle. Negative turns backwards.',picks:['-3','1','2','5'],step:1,min:-40,max:40,freq:1})],['p'+i,N('Term '+i+' phase',{sym:'φ'+sb,def:'0',d:'Where circle '+i+' starts its turn. Add ° to type degrees.',picks:['0','π/4','π/2','π'],step:.05,min:-100,max:100,angle:1})]]}))),
+   F:{},eq:[['z = Σ',{sub:['k=1']},{sup:[{p:'N'}]},' ',{x:'terms'}]],
+   check:()=>null,act:V=>[...Array(Math.max(1,Math.min(12,V.N.v|0)))].map((_,j)=>j+1),
+   per:V=>ratPeriod(SYS.fourier.act(V).filter(i=>V['A'+i].v!==0).map(i=>V['f'+i])),fmax:V=>Math.max(1,...SYS.fourier.act(V).map(i=>V['A'+i].v?Math.abs(V['f'+i].v):0)),
+   pt:(V,F,t)=>{let x=0,y=0;const n=Math.max(1,Math.min(12,V.N.v|0));for(let i=1;i<=n;i++){const A=V['A'+i].v,f=V['f'+i].v,p=V['p'+i].v;x+=A*Math.cos(f*t+p);y+=A*Math.sin(f*t+p)}return[x,y]},
+   sent:V=>{const L=SYS.fourier.act(V),n=L.filter(i=>V['A'+i].v!==0).length,sil=L.length-n;return`${n} ${n===1?'circle turns':'circles ride on each other'}${sil?` (${sil} silent)`:''}. Each frequency is how many turns it makes per cycle.`}},
+  polar:{n:'Parametric',sn:'Polar rose',geo:'curve',d:'Distance from the centre as a function of the angle.',
    P:{k:N('Petal ratio',{sym:'k',def:'7/3',d:'How fast the distance changes as the angle turns. Whole numbers make petals.',picks:['3','4','5/2','7/3'],step:.25,min:-40,max:40,freq:1}),
       c:N('Centre offset',{sym:'c',def:'0',d:'Pushes every point outwards from the centre.',picks:['0','1/2','1'],step:.05,min:-3,max:3})},
    F:{f:N('Wave',{def:'cos'})},eq:[['r = ',{p:'c'},' + ',{f:'f'},'(',{p:'k'},{v:'θ'},')']],
    check:()=>null,per:V=>V.k.r?TAU*Math.abs(V.k.r[1]):null,fmax:V=>Math.max(1,Math.abs(V.k.v)),
    pt:(V,F,t)=>{const r=V.c.v+wv(F.f,V.k.v*t);return[r*Math.cos(t),r*Math.sin(t)]},
    sent:V=>Number.isInteger(V.k.v)&&V.k.v?`A rose with ${Math.abs(V.k.v)%2?Math.abs(V.k.v):Math.abs(V.k.v)*2} petals.`:'The distance from the centre rises and falls as the angle turns.'},
-  clifford:{n:'Strange attractor',geo:'points',d:'One rule repeated: each point decides where the next one lands.',
+  clifford:{n:'Strange attractor',sn:'Clifford',geo:'points',d:'One rule repeated: each point decides where the next one lands.',
    P:{a:N('Coefficient a',{sym:'a',def:'-1.4',d:'Scales how the y position feeds the next x.',picks:['-1.7','-1.4','1.5'],step:.01,min:-10,max:10}),b:N('Coefficient b',{sym:'b',def:'1.6',d:'Scales how the x position feeds the next y.',picks:['-1.8','1.6','1.9'],step:.01,min:-10,max:10}),
       c:N('Coefficient c',{sym:'c',def:'1',d:'Weight of the second wave in x.',picks:['-0.4','1','1.3'],step:.01,min:-10,max:10}),d:N('Coefficient d',{sym:'d',def:'0.7',d:'Weight of the second wave in y.',picks:['-1.2','0.7','1.1'],step:.01,min:-10,max:10}),
       n:N('Iterations',{sym:'n',def:'300000',d:'How many times the rule runs. More reveals more of the shape.',picks:['50000','300000','1000000'],step:10000,min:0,max:5000000,int:1,nonneg:1,evalp:1})},
    F:{f1:N('First wave',{def:'sin'}),f2:N('Second wave',{def:'cos'})},
    eq:[['x′ = ',{f:'f1'},'(',{p:'a'},'y) + ',{p:'c'},'·',{f:'f2'},'(',{p:'a'},'x)'],['y′ = ',{f:'f1'},'(',{p:'b'},'x) + ',{p:'d'},'·',{f:'f2'},'(',{p:'b'},'y)'],['repeated ',{p:'n'},' times']],
    check:()=>null,sent:()=>'Each point lands where the last one sends it. The shape is where the points pile up.'},
-  julia:{n:'Fractal',geo:'field',d:'Each point is squared and shifted over and over; colour shows how fast it escapes.',
+  julia:{n:'Fractal',sn:'Julia set',geo:'field',d:'Each point is squared and shifted over and over; colour shows how fast it escapes.',
    P:{p:N('Power',{sym:'p',def:'2',d:'The power each step raises z to. Higher powers add more arms.',picks:['2','3','4'],step:1,min:0,max:12,int:1,nonneg:1,cap:12}),
       cr:N('Real part of c',{sym:'a',def:'-0.8',d:'Shifts each step left or right.',picks:['-0.8','-0.4','0.285'],step:.005,min:-2,max:2}),ci:N('Imaginary part of c',{sym:'b',def:'0.156',d:'Shifts each step up or down.',picks:['0.156','0.6','0.01'],step:.005,min:-2,max:2}),
       n:N('Iteration limit',{sym:'n',def:'150',d:'How many steps before a point counts as trapped. More sharpens the edge.',picks:['60','150','400'],step:10,min:0,max:4000,int:1,nonneg:1,cap:2000,evalp:1}),
       z:N('Zoom',{sym:'×',def:'1',d:'How far in the view is.',picks:['1','2','5'],step:.1,min:.2,max:5000,nz:'Zoom can’t be 0.'})},
-   F:{},eq:[['z ← z',{sup:[{p:'p'}]},' + (',{p:'cr'},' + ',{p:'ci'},'i)'],['up to ',{p:'n'},' steps, zoom ',{p:'z'},'×']],
+   F:{},eq:[['z ← z',{sup:[{p:'p'}]},' + ',{x:'c'}],['up to ',{p:'n'},' steps, zoom ',{p:'z'},'×']],
    check:()=>null,sent:()=>'Points that never escape stay dark. The rest are coloured by how many steps they took to escape.'},
-  voronoi:{n:'Voronoi',geo:'cells',d:'Every point belongs to its nearest seed.',
+  voronoi:{n:'Voronoi',sn:'Distance-based partition',geo:'cells',d:'Every point belongs to its nearest seed.',
    P:{n:N('Seeds',{sym:'n',def:'36',d:'How many cells there are.',picks:['12','36','120'],step:1,min:0,max:1200,int:1,nonneg:1,cap:600}),
       q:N('Distance shape',{sym:'q',def:'2',d:'How distance is measured. 2 is a straight line, 1 is city blocks, high numbers make square cells.',picks:['1','2','6'],step:.1,min:.3,max:20,pos:'The distance shape has to be more than 0.'}),
       L:N('Relaxation',{sym:'L',def:'1',d:'How many times seeds move to the middle of their cells, making them more even.',picks:['0','2','6'],step:1,min:0,max:30,int:1,nonneg:1,cap:12,evalp:1})},
-   C:{pl:N('Seed placement',{def:'random',opts:{random:'Random',spiral:'Spiral',grid:'Grid',jitter:'Jittered grid'},d:'Where the seeds start.'})},
+   C:{pl:N('Seed placement',{def:'random',opts:{random:'Random',spiral:'Spiral',grid:'Grid',jitter:'Jittered grid',custom:'Custom'},d:'Where the seeds start. Custom uses seeds you place on the artwork.'})},
    F:{},eq:[['cell',{sub:['i']},' = { x : ‖x − s',{sub:['i']},'‖',{sub:[{p:'q'}]},' ≤ ‖x − s',{sub:['j']},'‖',{sub:[{p:'q'}]},' }'],['i = 1 … ',{p:'n'},',  s ∼ ',{c:'pl'},',  relaxed ',{p:'L'},'×']],
-   check:()=>null,sent:V=>`${V.n.v} seeds. Each cell is everything closer to its seed than to any other.`},
-  interference:{n:'Interference',geo:'field',d:'Waves from several sources adding together.',
+   check:()=>null,sent:(V,F,v)=>{const n=F&&F.pl==='custom'?((v&&v.fmPts&&v.fmPts.voronoi)||[]).length:V.n.v;return`${n} seeds${F&&F.pl==='custom'?', placed by you':''}. Each cell is everything closer to its seed than to any other.`}},
+  interference:{n:'Interference',sn:'Wave superposition',geo:'field',d:'Waves from several sources adding together.',
    P:{n:N('Sources',{sym:'n',def:'3',d:'How many wave sources there are.',picks:['2','3','5'],step:1,min:0,max:40,int:1,nonneg:1,cap:24}),
       lam:N('Wavelength',{sym:'λ',def:'1/14',d:'Distance between wave crests, as a share of the canvas width.',picks:['1/30','1/14','1/6'],step:.002,min:.004,max:2,nz:'The wavelength can’t be 0: the formula divides by it.'}),
-      ph:N('Phase step',{sym:'φ',def:'0',d:'How far each source is out of step with the last. Add ° for degrees.',picks:['0','π/2','π'],step:.05,min:-100,max:100,angle:1}),
+      ph:N('Phase step',{sym:'φ',def:'0',d:'How far each source is out of step with the last, in source order. Add ° for degrees.',picks:['0','π/2','π'],step:.05,min:-100,max:100,angle:1}),
       R:N('Source spread',{sym:'R',def:'1/3',d:'Radius of the circle the sources sit on, as a share of the width.',picks:['0','1/5','1/3'],step:.01,min:0,max:2})},
-   F:{g:N('Wave',{def:'sin'})},eq:[['f(x) = Σ',{sub:['i=1']},{sup:[{p:'n'}]},' ',{f:'g'},'(2π‖x − s',{sub:['i']},'‖ / ',{p:'lam'},' + i',{p:'ph'},')'],['sources on a circle of radius ',{p:'R'}]],
-   check:()=>null,sent:V=>`${V.n.v} ${V.n.v===1?'source sends':'sources send'} out rings of waves; where crests meet they add up.`}};
+   F:{g:N('Wave',{def:'sin'})},C:{ar:N('Source arrangement',{def:'circle',opts:{circle:'Circle',custom:'Custom'},d:'Where the sources sit. Custom uses sources you place on the artwork.'})},eq:(V,F)=>F.ar==='custom'?[['f(x) = Σ',{sub:['i']},' ',{f:'g'},'(2π‖x − s',{sub:['i']},'‖ / ',{p:'lam'},' + i',{p:'ph'},')'],['s ∼ ',{c:'ar'}]]:[['f(x) = Σ',{sub:['i=1']},{sup:[{p:'n'}]},' ',{f:'g'},'(2π‖x − s',{sub:['i']},'‖ / ',{p:'lam'},' + i',{p:'ph'},')'],['s ∼ ',{c:'ar'},' of radius ',{p:'R'}]],
+   check:()=>null,sent:(V,F,v)=>{const n=F&&F.ar==='custom'?((v&&v.fmPts&&v.fmPts.interference)||[]).length:V.n.v;return`${n} ${n===1?'source sends':'sources send'} out rings of waves; where crests meet they add up.`}}};
  const ORDER=['lissajous','spiro','fourier','polar','clifford','julia','voronoi','interference'];
  function fmtV(v){if(Number.isInteger(v))return String(v);return(+v.toFixed(3)).toString()}
  function fmtN(V){return V.s!=null&&/^-?\d+(\/\d+)?$/.test(String(V.s).trim())?exPretty(V.s):fmtV(V.v)}
- const MD={curve:{rep:'line',w:1.4,taper:0,res:'smooth',corners:12,space:10,dot:1.6,dens:160,var:0,close:'start'},points:{rep:'haze',size:1,exp:.6,frac:1},cells:{rep:'filled',bw:1.2,inset:0,dot:3},field:{rep:'smooth',bands:8,cw:1.2,thr:.5,cell:1}};
- const FMD={fmSys:'lissajous',fmP:{},fmD:{},fmM:{},fmCopies:1,fmTurn:0,fmShrink:0};
+ const MD={curve:{rep:'line',spc:'',w:1.4,taper:0,res:'smooth',corners:12,space:10,dot:1.6,dens:160,var:0,close:'start'},points:{rep:'haze',size:1,exp:.6,frac:1},cells:{rep:'filled',bw:1.2,inset:0,dot:3},field:{rep:'smooth',bands:8,cw:1.2,thr:.5,cell:1}};
+ const FMD={fmSys:'lissajous',fmP:{},fmD:{},fmM:{},fmCopies:1,fmTurn:0,fmShrink:0,fmFrame:{},fmPts:{}};
  /* the one configuration state: exact strings, read for every system */
  function hard(sp,v){if(sp.int&&Math.abs(v-Math.round(v))>1e-9)return`${sp.n} counts whole things, so it needs a whole number.`;if(sp.nonneg&&v<0)return`${sp.n} can’t be negative.`;if(sp.nz&&v===0)return sp.nz;if(sp.pos&&v<=0)return sp.pos;return''}
  function vals(sys,P){const D=SYS[sys],o={},bad={};for(const k in D.P){const sp=D.P[k],st=P&&P[k]!=null?String(P[k]):sp.def;let r=exParse(st);if(!r.ok||hard(sp,r.v)){bad[k]=1;r=exParse(sp.def)}let v=r.v,lim=false;if(sp.int)v=Math.round(v);if(sp.cap!=null&&v>sp.cap){v=sp.cap;lim=true}o[k]={v,raw:r.v,r:sp.int?[v,1]:r.r,s:st,lim}}const F={};for(const k in D.F||{}){const q=P&&P[k];F[k]=WAVE[q]?q:D.F[k].def}for(const k in D.C||{}){const q=P&&P[k];F[k]=D.C[k].opts[q]?q:D.C[k].def}return{V:o,F,bad}}
- function cfg(ov){const v={};for(const k in FMD)v[k]=S[k]==null?(typeof FMD[k]==='object'?{}:FMD[k]):S[k];if(ov)Object.assign(v,ov);if(!SYS[v.fmSys])v.fmSys='lissajous';return v}
+ function cfg(ov){const v={};for(const k in FMD)v[k]=S[k]==null?(typeof FMD[k]==='object'?{}:FMD[k]):S[k];v.rver=S.rver;if(ov)Object.assign(v,ov);if(!SYS[v.fmSys])v.fmSys='lissajous';return v}
  const mk=(v,g)=>({...MD[g],...((v.fmM||{})[g]||{})});
  const dom=(v,s)=>({len:1,turns:8,start:0,...((v.fmD||{})[s]||{})});
- function state(v){const s=v.fmSys,D=SYS[s],{V,F,bad}=vals(s,(v.fmP||{})[s]);const err=D.check(V);const per=D.per?D.per(V):null;return{s,D,V,F,bad,err,per}}
+ function state(v){const s=v.fmSys,D=SYS[s],{V,F,bad}=vals(s,(v.fmP||{})[s]);const err=D.check(V);const nw=NV(v);NEWP=nw;let per;try{per=D.per?D.per(V):null}finally{NEWP=false}let big=false;if(nw&&per&&per/TAU>MAXT){big=per===Infinity?'huge':per/TAU;per=null}const eq=typeof D.eq==='function'?D.eq(V,F):D.eq;return{s,D,V,F,bad,err,per,big,nw,eq}}
  /* limits: drawing work is constrained, preferred values kept */
  const CAP={curve:90000,points:1500000,cells:600,field:2600000};let draft=false;
  const hh=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+0x632be5ab,0xc2b2ae35);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)/4294967296};
@@ -5192,9 +5215,10 @@ const FM=(()=>{const TAU=Math.PI*2;
   if(m.res==='faceted'){n=Math.max(3,Math.round(m.corners*(I.cl?I.d.len:I.d.turns)))}else{n=Math.ceil(I.span/TAU*420*fm)+1;n=Math.max(240,n)}
   if(draft)n=Math.min(n,Math.max(240,n>>2));if(n>CAP.curve){n=CAP.curve;lim=true}
   const key=JSON.stringify([st.s,(v.fmP||{})[st.s],I.span,I.t0,n]);
-  return cget(key,()=>{const P=new Float64Array(n*2);let R=0;for(let i=0;i<n;i++){const t=I.t0+I.span*i/(n-1),p=st.D.pt(st.V,st.F,t);P[i*2]=p[0];P[i*2+1]=p[1];R=Math.max(R,Math.hypot(p[0],p[1]))}
+  return cget(key+(st.nw?'|n':''),()=>{const P=new Float64Array(n*2);let R=0;const T_=i=>I.t0+I.span*i/(n-1);for(let i=0;i<n;i++){const p=st.D.pt(st.V,st.F,T_(i));P[i*2]=p[0];P[i*2+1]=p[1];const h=Math.hypot(p[0],p[1]);if(Number.isFinite(h))R=Math.max(R,h)}
+   let brk=null;if(st.nw){const sl=[];for(let i=1;i<n;i++){const d=Math.hypot(P[i*2]-P[i*2-2],P[i*2+1]-P[i*2-1]);if(Number.isFinite(d))sl.push(d)}sl.sort((a,b)=>a-b);const med=sl[sl.length>>1]||0,lim=Math.max(med*40,(R||1)*.2);for(let i=1;i<n;i++){const ax=P[i*2-2],ay=P[i*2-1],bx=P[i*2],by=P[i*2+1];let cut=!(Number.isFinite(ax)&&Number.isFinite(ay)&&Number.isFinite(bx)&&Number.isFinite(by));if(!cut&&Math.hypot(bx-ax,by-ay)>lim){const m=st.D.pt(st.V,st.F,(T_(i-1)+T_(i))/2);const d1=Math.hypot(m[0]-ax,m[1]-ay),d2=Math.hypot(bx-m[0],by-m[1]);cut=!(Number.isFinite(d1)&&Number.isFinite(d2))||Math.max(d1,d2)>lim*.9}if(cut){brk=brk||new Uint8Array(n);brk[i]=1}}}
    const K=new Float32Array(n);for(let i=1;i<n-1;i++){const ax=P[i*2]-P[i*2-2],ay=P[i*2+1]-P[i*2-1],bx=P[i*2+2]-P[i*2],by=P[i*2+3]-P[i*2+1],cr=ax*by-ay*bx,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);K[i]=la&&lb?Math.abs(Math.atan2(cr,ax*bx+ay*by))/((la+lb)/2):0}
-   const Ks=Array.from(K).sort((a,b)=>a-b),k95=Ks[Math.floor(n*.95)]||1;for(let i=0;i<n;i++)K[i]=Math.min(1,K[i]/(k95||1));return{P,K,n,R:R||1,lim}})}
+   const Ks=Array.from(K).sort((a,b)=>a-b),k95=Ks[Math.floor(n*.95)]||1;for(let i=0;i<n;i++)K[i]=Math.min(1,K[i]/(k95||1));return{P,K,n,R:R||1,lim,brk}})}
  /* ---------- strange attractor ---------- */
  function orbit(st,v){let n=st.V.n.v,lim=false;if(draft)n=Math.min(n,60000);if(n>CAP.points){n=CAP.points;lim=true}const key=JSON.stringify([st.s,(v.fmP||{})[st.s],n]);
   return cget(key,()=>{const P=new Float32Array(n*2),{a,b,c,d}=st.V,A=a.v,B=b.v,Cc=c.v,Dd=d.v,f1=st.F.f1,f2=st.F.f2;let x=.1,y=0,R=0;for(let i=0;i<n+20;i++){const nx=wv(f1,A*y)+Cc*wv(f2,A*x),ny=wv(f1,B*x)+Dd*wv(f2,B*y);x=nx;y=ny;if(i>=20){const j=i-20;P[j*2]=x;P[j*2+1]=y;const r=Math.hypot(x,y);if(r>R&&Number.isFinite(r))R=r}}return{P,n,R:R||1,lim}})}
@@ -5210,31 +5234,37 @@ const FM=(()=>{const TAU=Math.PI*2;
  function mapOf(v){const st=state(v),g=st.D.geo,m=S.cmFormula||{},av=mapAvail(v);let by=m.by&&av.includes(m.by)?m.by:mapDefault(g);if(!av.includes(by))by=av[0];const fins=Object.keys(FIN[g]);let fin=m.fin&&fins.includes(m.fin)?m.fin:fins[0];if(fin==='copy'&&v.fmCopies<2)fin=fins[0];return{...m,by,fin,g,out:MAPS[by].ord||(by==='function')?m.out||'cont':'disc'}}
  /* ---------- drawing ---------- */
  function fitScale(W,H,R,copies,shrink){return Math.min(W,H)*.42/R}
+ /* Fixed frame (Rin 12-12 1:30 PM): new pieces keep the frame stored for their system; edits never rescale. Older pieces auto-fit. */
+ function frameR(st,v,R){const f=st.nw&&v.fmFrame&&v.fmFrame[st.s];return f&&f.r>0?f.r:R}
+ function autoR(v){const st=state(v),g=st.D.geo;if(g==='curve')return curvePts(st,v).R;if(g==='points')return orbit(st,v).R;return null}
  function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),st=state(v),g=st.D.geo,pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P=palCols(pp),mp=mapOf(v),col=cmColourer(mp,P,C.ink,pp.bg);
   const info={geo:g,lim:false,err:st.err,bad:st.bad};x.save();x.lineCap='round';x.lineJoin='round';
   try{const sc=x.getTransform().a||1,cx=W/2,cy=H/2,am=o||{};const rot0=(am.live?(am.t||0)*.004:0)+(am.sw?am.sw*.25*Math.sin(am.ph||0):0),brt=1+(am.br?am.br*.05*Math.sin((am.ph||0)*1.3):0);
    if(g==='curve')drawCurve(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt);else if(g==='points')drawPoints(x,W,H,st,v,col,mp,C,pp,rot0,brt,sc,info);else if(g==='cells')drawCells(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt);else drawField(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt)}
   finally{x.restore()}FM.last=info;return info}
  function drawCurve(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt){const G=curvePts(st,v),m=mk(v,'curve'),n=G.n,P=G.P,copies=Math.max(1,v.fmCopies|0),turn=(+v.fmTurn||0)*Math.PI/180,shr=+v.fmShrink||0;info.lim=G.lim;
-  const s=Math.min(W,H),u=s/1000,k0=fitScale(W,H,G.R)*brt,cx=W/2,cy=H/2,rs=(v.fmCopies>1&&turn===0)?TAU/copies:turn;
+  const s=Math.min(W,H),u=s/1000,k0=fitScale(W,H,frameR(st,v,G.R))*brt,cx=W/2,cy=H/2,brk=G.brk;if(st.nw){const kf=fitScale(W,H,frameR(st,v,G.R));info.out=G.R*kf>Math.min(W,H)/2*1.001?(G.R*kf>Math.hypot(W,H)/2?'all':'part'):false;if(info.out==='part'){let o=false;for(let i=0;i<n&&!o;i+=Math.max(1,n>>11)){const px=cx+P[i*2]*kf,py=cy-P[i*2+1]*kf;if(px<0||px>W||py<0||py>H)o=true}info.out=o?'part':false}}const rs=(v.fmCopies>1&&turn===0)?TAU/copies:turn;
   const sid=hash(S.seed+'|fm'),ns=[0,1,2].map(i=>hh(sid,i)*TAU),noise=t=>.5+.5*(Math.sin(t*7+ns[0])*.5+Math.sin(t*13+ns[1])*.3+Math.sin(t*29+ns[2])*.2);
   const scene=opt.scene;
   for(let c=0;c<copies;c++){const a=rot0+c*rs,kk=k0*Math.pow(1-shr,c),ca=Math.cos(a)*kk,sa=Math.sin(a)*kk;const X=i=>cx+P[i*2]*ca-P[i*2+1]*sa,Y=i=>cy-(P[i*2]*sa+P[i*2+1]*ca);
    const inU=i=>{const by=mp.by,fi=mp.fin;const q=by==='function'?fi:by;if(q==='param'||q==='t')return i/(n-1);if(q==='curv')return G.K[i];if(q==='position'||q==='x')return X(i)/W;if(q==='r')return Math.hypot(X(i)-cx,Y(i)-cy)/(s*.5);if(q==='copy')return copies>1?c/(copies-1):0;return i/(n-1)};
    const colAt=i=>{if(mp.by==='copy')return col.cat(c,copies);if(mp.by==='random')return col.cat(Math.floor(hh(sid,c*7919+Math.floor(i/Math.max(8,n/24)))*997),997);return col.ord(inU(i))};
    if(scene&&c===0)scene.push({sys:st.s,n,first:[+P[0].toFixed(5),+P[1].toFixed(5)],mid:[+P[(n>>1)*2].toFixed(5),+P[(n>>1)*2+1].toFixed(5)],rep:m.rep});
-   if(m.rep==='filled'){const p=new Path2D();p.moveTo(X(0),Y(0));for(let i=1;i<n;i++)p.lineTo(X(i),Y(i));const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(cx,cy);p.closePath();let fs;
+   if(m.rep==='filled'){const p=new Path2D();p.moveTo(X(0),Y(0));for(let i=1;i<n;i++){if(brk&&brk[i]){p.closePath();p.moveTo(X(i),Y(i));continue}p.lineTo(X(i),Y(i))}const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(cx,cy);p.closePath();let fs;
     if(mp.by==='random')fs=col.cat(Math.floor(hh(sid,c+3)*997),997);else{const gr=x.createLinearGradient(0,0,W,0),L=24;for(let j=0;j<=L;j++){const t=j/L;gr.addColorStop(t,col.ord(mp.by==='function'&&mp.fin==='r'?Math.abs(t-.5)*2:t))}fs=gr}
     x.fillStyle=fs;x.globalAlpha=.92;x.fill(p,'evenodd');x.globalAlpha=1;continue}
-   if(m.rep==='dotted'||m.rep==='particles'){const r=Math.max(.5,(m.dot||1.6)*u*1.6);let acc=0,lx=X(0),ly=Y(0);const step=m.rep==='dotted'?Math.max(2,(m.space||10)*u*2):0,ev=m.rep==='particles'?Math.max(1,Math.round(n/Math.max(20,(m.dens||160)*(st.per?dom(v,st.s).len:dom(v,st.s).turns)))):1;
-    for(let i=0;i<n;i++){const px=X(i),py=Y(i);let on=false;if(m.rep==='dotted'){acc+=Math.hypot(px-lx,py-ly);lx=px;ly=py;if(i===0||acc>=step){on=true;acc=0}}else on=i%ev===0;if(!on)continue;const rr=r*(1+(m.var||0)*(noise(i/n)-.5)*1.6);x.fillStyle=colAt(i);x.beginPath();x.arc(px,py,Math.max(.4,rr),0,TAU);x.fill()}continue}
+   if(m.rep==='dotted'||m.rep==='particles'){const r=Math.max(.5,(m.dot||1.6)*u*1.6);let acc=0,lx=X(0),ly=Y(0);let step=m.rep==='dotted'?Math.max(2,(m.space||10)*u*2):0,ev=m.rep==='particles'?Math.max(1,Math.round(n/Math.max(20,(m.dens||160)*(st.per?dom(v,st.s).len:dom(v,st.s).turns)))):1;const spc=m.spc||(m.rep==='dotted'?'arc':'t'),arc=spc==='arc';
+    if(st.nw&&m.rep==='dotted'&&!arc){let Ln=0;for(let i=1;i<n;i++){const d=Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1));if(Number.isFinite(d)&&!(brk&&brk[i]))Ln+=d}ev=Math.max(1,Math.round(n/Math.max(1,Ln/step)))}
+    if(st.nw&&m.rep==='particles'&&arc){let Ln=0;for(let i=1;i<n;i++){const d=Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1));if(Number.isFinite(d)&&!(brk&&brk[i]))Ln+=d}step=Ln/Math.max(1,n/ev);}
+    const byArc=st.nw?arc:m.rep==='dotted';
+    for(let i=0;i<n;i++){const px=X(i),py=Y(i);if(!Number.isFinite(px)||!Number.isFinite(py))continue;if(brk&&brk[i]){lx=px;ly=py}let on=false;if(byArc){acc+=Math.hypot(px-lx,py-ly);lx=px;ly=py;if(i===0||acc>=step){on=true;acc=0}}else on=i%ev===0;if(!on)continue;const rr=r*(1+(m.var||0)*(noise(i/n)-.5)*1.6);x.fillStyle=colAt(i);x.beginPath();x.arc(px,py,Math.max(.4,rr),0,TAU);x.fill()}continue}
    const lw=Math.max(.35,(m.w||1.4)*u*1.6),rib=m.rep==='ribbon',chunk=Math.max(2,Math.round(n/Math.max(64,Math.min(1600,n/6))));
    for(let i=0;i<n-1;i+=chunk){const j=Math.min(n-1,i+chunk),mid=(i+j)>>1,tt=mid/(n-1);let wm=1-(m.taper||0)*(1-Math.sin(Math.PI*tt));wm*=1+(m.var||0)*(noise(tt)-.5)*1.6;wm=Math.max(.08,wm);
-    x.strokeStyle=colAt(mid);x.beginPath();x.moveTo(X(i),Y(i));for(let q=i+1;q<=j;q++)x.lineTo(X(q),Y(q));if(rib){x.globalAlpha=.32;x.lineWidth=lw*6*wm;x.stroke();x.globalAlpha=1;x.lineWidth=Math.max(.35,lw*.5);x.stroke()}else{x.lineWidth=lw*wm;x.stroke()}}}}
+    x.strokeStyle=colAt(mid);x.beginPath();x.moveTo(X(i),Y(i));for(let q=i+1;q<=j;q++){if(brk&&brk[q])x.moveTo(X(q),Y(q));else x.lineTo(X(q),Y(q))}if(rib){x.globalAlpha=.32;x.lineWidth=lw*6*wm;x.stroke();x.globalAlpha=1;x.lineWidth=Math.max(.35,lw*.5);x.stroke()}else{x.lineWidth=lw*wm;x.stroke()}}}}
  function blit(x,W,H,img,bw,bh,smooth){const c=document.createElement('canvas');c.width=bw;c.height=bh;c.getContext('2d').putImageData(img,0,0);x.save();x.imageSmoothingEnabled=!!smooth;x.drawImage(c,0,0,W,H);x.restore();return c}
  function drawPoints(x,W,H,st,v,col,mp,C,pp,rot0,brt,sc,info){const G=orbit(st,v),m=mk(v,'points'),copies=Math.max(1,v.fmCopies|0),turn=(+v.fmTurn||0)*Math.PI/180,shr=+v.fmShrink||0,rs=(copies>1&&turn===0)?TAU/copies:turn;info.lim=G.lim;
   let bw=Math.round(W*sc),bh=Math.round(H*sc);const area=bw*bh,cap=draft?400000:2400000;if(area>cap){const f=Math.sqrt(cap/area);bw=Math.round(bw*f);bh=Math.round(bh*f)}
-  const cnt=new Float32Array(bw*bh),tsum=new Float32Array(bw*bh),k0=fitScale(bw,bh,G.R)*brt,cx=bw/2,cy=bh/2,ev=Math.max(1,Math.round(1/Math.max(.02,m.frac||1))),sz=Math.max(0,Math.round(((m.size||1)-1)*bw/700));
+  if(st.nw){const kf=fitScale(bw,bh,frameR(st,v,G.R));info.out=G.R*kf>Math.min(bw,bh)/2*1.001?'part':false}const cnt=new Float32Array(bw*bh),tsum=new Float32Array(bw*bh),k0=fitScale(bw,bh,frameR(st,v,G.R))*brt,cx=bw/2,cy=bh/2,ev=Math.max(1,Math.round(1/Math.max(.02,m.frac||1))),sz=Math.max(0,Math.round(((m.size||1)-1)*bw/700));
   for(let c=0;c<copies;c++){const a=rot0+c*rs,kk=k0*Math.pow(1-shr,c),ca=Math.cos(a)*kk,sa=Math.sin(a)*kk;for(let i=0;i<G.n;i+=ev){const px=G.P[i*2],py=G.P[i*2+1],X=(cx+px*ca-py*sa)|0,Y=(cy-(px*sa+py*ca))|0;if(sz){for(let dy=-sz;dy<=sz;dy++)for(let dx=-sz;dx<=sz;dx++){const xx=X+dx,yy=Y+dy;if(xx<0||yy<0||xx>=bw||yy>=bh)continue;const q=yy*bw+xx;cnt[q]++;tsum[q]+=i/G.n}}else{if(X<0||Y<0||X>=bw||Y>=bh)continue;const q=Y*bw+X;cnt[q]++;tsum[q]+=i/G.n}}}
   let mx=0;for(let i=0;i<cnt.length;i++)if(cnt[i]>mx)mx=cnt[i];const lm=Math.log(1+mx)||1,img=new ImageData(bw,bh),D=img.data,exp=m.exp==null?.6:+m.exp,haze=m.rep!=='points';const memo=new Map();
   for(let q=0;q<cnt.length;q++){const k=cnt[q];if(!k)continue;const dv=Math.log(1+k)/lm;let al=haze?Math.min(1,Math.pow(dv,1.25-exp)*(.35+exp*1.1)):Math.min(1,k*(.2+exp*.8));
@@ -5242,17 +5272,18 @@ const FM=(()=>{const TAU=Math.PI*2;
    const key=Math.round(Math.max(0,Math.min(1,uu))*255);let cc=memo.get(key);if(!cc){cc=cmRgbOf(col.ord(key/255));memo.set(key,cc)}D[q*4]=cc[0];D[q*4+1]=cc[1];D[q*4+2]=cc[2];D[q*4+3]=Math.round(al*255)}
   blit(x,W,H,img,bw,bh,true)}
  /* ---------- Voronoi ---------- */
- function seeds(st,v,W,H){const n=st.V.n.v,pl=st.F.pl,sid=hash(S.seed+'|fmv'),as=H/W,S0=[];
+ function gen(st,W,H,pl){const n=st.V.n.v,sid=hash(S.seed+'|fmv'),as=H/W,S0=[];
   if(pl==='spiral'){const ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const r=Math.sqrt((i+.5)/n)*.62,a=i*ga;S0.push([.5+r*Math.cos(a)*Math.max(1,1/as)*.85,(.5+r*Math.sin(a)*Math.max(1,as)*.85)*as])}}
   else if(pl==='grid'||pl==='jitter'){const cols=Math.max(1,Math.round(Math.sqrt(n/as))),rows=Math.max(1,Math.ceil(n/cols));let i=0;for(let r=0;r<rows&&i<n;r++)for(let c=0;c<cols&&i<n;c++,i++){const j=pl==='jitter'?.8:0;S0.push([(c+.5+(hh(sid,i*2)-.5)*j)/cols,((r+.5+(hh(sid,i*2+1)-.5)*j)/rows)*as])}}
-  else for(let i=0;i<n;i++)S0.push([hh(sid,i*2),hh(sid,i*2+1)*as]);
+  else for(let i=0;i<n;i++)S0.push([hh(sid,i*2),hh(sid,i*2+1)*as]);return S0}
+ function seeds(st,v,W,H){const as=H/W,cu=st.F.pl==='custom'&&((v.fmPts||{}).voronoi||[]).length?(v.fmPts.voronoi).map(p=>[+p[0],+p[1]]):null,S0=cu||gen(st,W,H,st.F.pl==='custom'?'random':st.F.pl),n=S0.length;
   const L=st.V.L.v,q=st.V.q.v;if(L>0&&n>0){const gw=110,gh=Math.max(20,Math.round(gw*as));for(let it=0;it<L;it++){const sx=new Float64Array(n),sy=new Float64Array(n),sc=new Float64Array(n);for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const px=(i+.5)/gw,py=(j+.5)/gh*as;let b=0,bd=1e9;for(let s=0;s<n;s++){const d=dist(px-S0[s][0],py-S0[s][1],q);if(d<bd){bd=d;b=s}}sx[b]+=px;sy[b]+=py;sc[b]++}for(let s=0;s<n;s++)if(sc[s])S0[s]=[sx[s]/sc[s],sy[s]/sc[s]]}}return S0}
  const dist=(dx,dy,q)=>q===2?dx*dx+dy*dy:q===1?Math.abs(dx)+Math.abs(dy):Math.pow(Math.abs(dx),q)+Math.pow(Math.abs(dy),q);
  function labels(Sd,bw,bh,W,H,q){if(!Sd.length)return new Int32Array(bw*bh);const n=Sd.length,as=H/W,lab=new Int32Array(bw*bh),gc=Math.max(1,Math.round(Math.sqrt(n/as))),gr=Math.max(1,Math.round(gc*as)),bins=[...Array(gc*gr)].map(()=>[]);Sd.forEach((p,i)=>{const bx=Math.min(gc-1,Math.max(0,Math.floor(p[0]*gc))),by=Math.min(gr-1,Math.max(0,Math.floor(p[1]/as*gr)));bins[by*gc+bx].push(i)});
   const ring=n<=48?1e9:3;for(let y=0;y<bh;y++){const py=(y+.5)/bh*as,by=Math.min(gr-1,Math.floor((y+.5)/bh*gr));for(let X=0;X<bw;X++){const px=(X+.5)/bw;let b=-1,bd=1e18;if(ring>1e8){for(let s=0;s<n;s++){const d=dist(px-Sd[s][0],py-Sd[s][1],q);if(d<bd){bd=d;b=s}}}else{const bx=Math.min(gc-1,Math.floor(px*gc));for(let r=0;r<=ring+2;r++){for(let j=by-r;j<=by+r;j++){if(j<0||j>=gr)continue;for(let i=bx-r;i<=bx+r;i++){if(i<0||i>=gc||(Math.abs(j-by)!==r&&Math.abs(i-bx)!==r))continue;for(const s of bins[j*gc+i]){const d=dist(px-Sd[s][0],py-Sd[s][1],q);if(d<bd){bd=d;b=s}}}}if(b>=0&&r>=ring)break}if(b<0)for(let s=0;s<n;s++){const d=dist(px-Sd[s][0],py-Sd[s][1],q);if(d<bd){bd=d;b=s}}}lab[y*bw+X]=b}}return lab}
  function dilate(mask,bw,bh,r){if(r<=0)return mask;let a=mask;for(let pass=0;pass<2;pass++){const o=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){if(!a[y*bw+X])continue;for(let d=-r;d<=r;d++){if(pass===0){const xx=X+d;if(xx>=0&&xx<bw)o[y*bw+xx]=1}else{const yy=y+d;if(yy>=0&&yy<bh)o[yy*bw+X]=1}}}a=o}return a}
  function drawCells(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt){const m=mk(v,'cells');let bw=Math.round(W*sc),bh=Math.round(H*sc);const cap=draft?160000:1600000;if(bw*bh>cap){const f=Math.sqrt(cap/(bw*bh));bw=Math.round(bw*f);bh=Math.round(bh*f)}
-  const key=JSON.stringify(['v',(v.fmP||{}).voronoi,S.seed,bw,bh]);const R=cget(key,()=>{const Sd=seeds(st,v,W,H);return{Sd,lab:labels(Sd,bw,bh,W,H,st.V.q.v)}});const {Sd,lab}=R,n=Sd.length,as=H/W;if(!n){x.fillStyle=pp.bg;x.fillRect(0,0,W,H);return}
+  const key=JSON.stringify(['v',(v.fmP||{}).voronoi,st.F.pl==='custom'?(v.fmPts||{}).voronoi:0,S.seed,bw,bh]);const R=cget(key,()=>{const Sd=seeds(st,v,W,H);return{Sd,lab:labels(Sd,bw,bh,W,H,st.V.q.v)}});const {Sd,lab}=R,n=Sd.length,as=H/W;if(!n){x.fillStyle=pp.bg;x.fillRect(0,0,W,H);return}
   if(opt.scene)opt.scene.push({sys:'voronoi',n,s0:Sd.slice(0,6).map(p=>p.map(q=>+q.toFixed(5)))});
   const area=new Float64Array(n);for(let i=0;i<lab.length;i++)area[lab[i]]++;const rank=[...Array(n).keys()].sort((a,b)=>area[a]-area[b]),ru=new Float64Array(n);rank.forEach((s,i)=>ru[s]=n>1?i/(n-1):0);
   const by=mp.by==='function'?mp.fin:mp.by,sid=hash(S.seed+'|fmc');const cellCol=[...Array(n)].map((_,s)=>{if(mp.by==='random')return col.cat(Math.floor(hh(sid,s)*9973),9973);const u=by==='value'?ru[s]:by==='position'||by==='x'?Sd[s][0]:by==='r'?Math.hypot(Sd[s][0]-.5,(Sd[s][1]-as/2))/.6:by==='idx'?s/Math.max(1,n-1):ru[s];return col.ord(u)}).map(cmRgbOf);
@@ -5263,11 +5294,12 @@ const FM=(()=>{const TAU=Math.PI*2;
  /* ---------- fields ---------- */
  function fieldVals(st,v,bw,bh,W,H){const s=st.s,V=st.V,out=new Float32Array(bw*bh),it=s==='julia'?new Float32Array(bw*bh):null;
   if(s==='julia'){const p=V.p.v,cr=V.cr.v,ci=V.ci.v,n=V.n.v,z=V.z.v,sp=3/(Math.min(W,H)*z),lp=p>=2?Math.log(p):0;for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){let zr=((X+.5)/bw*W-W/2)*sp,zi=((y+.5)/bh*H-H/2)*sp,k=0,m2=0;for(;k<n;k++){let ar=p===0?1:zr,ai=p===0?0:zi;for(let e=1;e<p;e++){const t=ar*zr-ai*zi;ai=ar*zi+ai*zr;ar=t}zr=ar+cr;zi=ai+ci;m2=zr*zr+zi*zi;if(m2>256)break}const q=y*bw+X;if(k>=n){out[q]=-1;it[q]=-1}else{const mu=lp?k+1-Math.log(Math.log(Math.sqrt(m2)))/lp:k;out[q]=n?Math.max(0,Math.min(1,Math.log(1+Math.max(0,mu))/Math.log(1+n))):0;it[q]=k}}}
-  else{const n=V.n.v,lam=V.lam.v*W,ph=V.ph.v,R=V.R.v*W,g=st.F.g,src=[...Array(n)].map((_,i)=>n===1?[W/2,H/2]:[W/2+R*Math.cos(TAU*i/n-Math.PI/2),H/2+R*Math.sin(TAU*i/n-Math.PI/2)]);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){const px=(X+.5)/bw*W,py=(y+.5)/bh*H;let f=0;for(let i=0;i<n;i++)f+=wv(g,TAU*Math.hypot(px-src[i][0],py-src[i][1])/lam+i*ph);out[y*bw+X]=n?(f/n+1)/2:.5}}
+  else{const cu=st.F.ar==='custom'?((v.fmPts||{}).interference||[]):null,lam=V.lam.v*W,ph=V.ph.v,R=V.R.v*W,g=st.F.g,src=cu?cu.map(p=>[p[0]*W,p[1]*W]):srcCircle(V,W,H),n=src.length;for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){const px=(X+.5)/bw*W,py=(y+.5)/bh*H;let f=0;for(let i=0;i<n;i++)f+=wv(g,TAU*Math.hypot(px-src[i][0],py-src[i][1])/lam+i*ph);out[y*bw+X]=n?(f/n+1)/2:.5}}
   return{out,it}}
+ function srcCircle(V,W,H){const n=V.n.v,R=V.R.v*W;return[...Array(n)].map((_,i)=>n===1?[W/2,H/2]:[W/2+R*Math.cos(TAU*i/n-Math.PI/2),H/2+R*Math.sin(TAU*i/n-Math.PI/2)])}
  function drawField(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt){const m=mk(v,'field'),cell=Math.max(1,+m.cell||1);let bw,bh,smooth=true;if(cell<=1.01){bw=Math.round(W*sc);bh=Math.round(H*sc)}else{bw=Math.max(8,Math.round(W/cell));bh=Math.max(8,Math.round(H/cell));smooth=false}
   let work=bw*bh*(st.s==='julia'?Math.min(st.V.n.v,400)/14:st.V.n.v);const cap=draft?CAP.field/6:CAP.field*3;if(work>cap){const f=Math.sqrt(cap/work);bw=Math.max(8,Math.round(bw*f));bh=Math.max(8,Math.round(bh*f));if(cell<=1.01)info.auto=true}
-  const key=JSON.stringify(['f',st.s,(v.fmP||{})[st.s],bw,bh,W,H]);const F=cget(key,()=>fieldVals(st,v,bw,bh,W,H)),out=F.out;if(opt.scene)opt.scene.push({sys:st.s,bw,bh,v:[0,.25,.5,.75].map(f=>+out[Math.floor(f*out.length)].toFixed(4))});
+  const key=JSON.stringify(['f',st.s,(v.fmP||{})[st.s],st.F.ar==='custom'?(v.fmPts||{}).interference:0,bw,bh,W,H]);const F=cget(key,()=>fieldVals(st,v,bw,bh,W,H)),out=F.out;if(opt.scene)opt.scene.push({sys:st.s,bw,bh,v:[0,.25,.5,.75].map(f=>+out[Math.floor(f*out.length)].toFixed(4))});
   const img=new ImageData(bw,bh),D=img.data,bgc=cmRgbOf(pp.bg),nb=Math.max(2,m.bands|0),rep=m.rep,by=mp.by==='function'?mp.fin:mp.by,memo=new Map(),cx=bw/2,cy=bh/2,thr=m.thr==null?.5:+m.thr;
   const band=u=>Math.min(nb-1,Math.floor(u*nb));let edge=null;if(rep==='contours'){edge=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++){const i=y*bw+X,u=out[i];if(u<0)continue;const b=band(u);if((X+1<bw&&out[i+1]>=0&&band(out[i+1])!==b)||(y+1<bh&&out[i+bw]>=0&&band(out[i+bw])!==b))edge[i]=1}const wpx=Math.round(Math.max(0,(m.cw||1)*bw/W*.6));if(wpx>0)edge=dilate(edge,bw,bh,wpx>>1)}
   for(let i=0;i<out.length;i++){let u=out[i],c=bgc;if(u>=0){let uu=u;if(rep==='bands'||rep==='contours')uu=nb>1?band(u)/(nb-1):u;let show=true;if(rep==='contours')show=!!edge[i];if(rep==='threshold'){show=u>=thr;uu=u}
@@ -5275,8 +5307,10 @@ const FM=(()=>{const TAU=Math.PI*2;
    D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=255}
   x.save();if(brt!==1){x.translate(W/2,H/2);x.scale(brt,brt);x.translate(-W/2,-H/2)}blit(x,W,H,img,bw,bh,smooth);x.restore()}
  /* Domain only means something for curves */
- const domInfo=v=>{const st=state(v);if(st.D.geo!=='curve')return null;const I=curveInfo(st,v);return{cl:I.cl,T:I.T,turns:I.cl?I.T/TAU:null,d:I.d}};
- return{hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},last:null,clear:()=>cache.clear()}})();
+ const domInfo=v=>{const st=state(v);if(st.D.geo!=='curve')return null;const I=curveInfo(st,v);return{cl:I.cl,T:I.T,turns:I.cl?I.T/TAU:null,d:I.d,big:st.big}};
+ /* default placements, for starting a custom set from what is on screen (unrelaxed) */
+ const placed=(v,W,H)=>{const st=state(v);if(st.s==='voronoi')return gen(st,W,H,st.F.pl==='custom'?'random':st.F.pl).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);if(st.s==='interference')return srcCircle(st.V,W,H).map(p=>[+(p[0]/W).toFixed(4),+(p[1]/W).toFixed(4)]);return[]};
+ return{autoR,placed,NV,MAXT,hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},last:null,clear:()=>cache.clear()}})();
 KD.formula={n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}};
 KDRAW.formula=(x,W,H,r,C,o)=>FM.draw(x,W,H,C,o);
 
@@ -5310,7 +5344,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    if(s.v){par.appendChild(mk('i','eqV',esc(s.v)));return}
    if(s.sup||s.sub){const e=mk(s.sup?'sup':'sub');(s.sup||s.sub).forEach(q=>seg(q,e));par.appendChild(e);return}
    if(s.frac){const f=mk('span','eqFr'),a=mk('span','eqNu'),b=mk('span','eqDe');s.frac[0].forEach(q=>seg(q,a));s.frac[1].forEach(q=>seg(q,b));f.appendChild(a);f.appendChild(b);par.appendChild(f);return}
-   const id=s.p||s.f||s.c,b=mk('button','eqT '+(s.p?'num':s.f?'fn':'ch'));b.type='button';if(s.p)b.setAttribute('role','spinbutton');b.dataset.id=id;const k=M.key(id);if(k)b.dataset.fmkey=k;par.appendChild(b);
+   const id=s.p||s.f||s.c||s.x,b=mk('button','eqT '+(s.p?'num':s.f?'fn':s.x?'cx':'ch'));b.type='button';if(s.p)b.setAttribute('role','spinbutton');b.dataset.id=id;const k=M.key(id);if(k)b.dataset.fmkey=k;par.appendChild(b);
    b.addEventListener('pointerdown',e=>down(e,b,id));b.addEventListener('click',e=>{e.stopPropagation();if(b._drag){b._drag=0;return}select(id)});b.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();nudge(id,1)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();nudge(id,-1)}})}
   function build(){const L=M.lines();const s2=JSON.stringify(L);if(s2===sig)return;sig=s2;lines.innerHTML='';for(const ln of L){const d=mk('div','eqL');ln.forEach(s=>seg(s,d));lines.appendChild(d)}if(sel&&!M.spec(sel))sel=null;if(!sel){const f=lines.querySelector('.eqT');sel=f?f.dataset.id:null}}
   function nudge(id,dir){const sp=M.spec(id);if(!sp||sp.kind!=='num')return;const r=exParse(M.get(id));const v0=r.ok?r.v:0;let v=Math.max(sp.min,Math.min(sp.max,v0+dir*(sp.step||1)));M.set(id,fmtStep(v,sp.step||1,sp.int),{record:500});delete drafts[id];refresh()}
@@ -5320,15 +5354,16 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
   function select(id,quiet){sel=id;paint();if(!quiet)ins.scrollIntoView&&0}
   function paint(){lines.querySelectorAll('.eqT').forEach(b=>{const id=b.dataset.id,sp=M.spec(id);if(!sp)return;const v=M.get(id);b.dataset.val=v;b.classList.toggle('on',id===sel);b.classList.toggle('bad',!!drafts[id]&&!drafts[id].ok);
-    if(sp.kind==='fn'){b.innerHTML=esc((FM.WAVE[v]||{n:v}).n)}else if(sp.kind==='choice'){b.textContent=sp.opts[v]||v}else b.textContent=exPretty(drafts[id]&&drafts[id].txt!=null?drafts[id].txt:v);b.title=sp.n;b.setAttribute('aria-label',sp.n+(sp.kind==='num'?'':', '+b.textContent));if(sp.kind==='num'){b.setAttribute('aria-valuetext',exPretty(v));const r=exParse(v);if(r.ok)b.setAttribute('aria-valuenow',+r.v.toFixed(6))}});
+    if(sp.custom){b.innerHTML=M.tok(id)}else if(sp.kind==='fn'){b.innerHTML=esc((FM.WAVE[v]||{n:v}).n)}else if(sp.kind==='choice'){b.textContent=sp.opts[v]||v}else b.textContent=exPretty(drafts[id]&&drafts[id].txt!=null?drafts[id].txt:v);b.title=sp.n;b.setAttribute('aria-label',sp.n+(sp.kind==='num'?'':', '+(sp.custom?M.tokText(id):b.textContent)));if(sp.kind==='num'){b.setAttribute('aria-valuetext',exPretty(v));const r=exParse(v);if(r.ok)b.setAttribute('aria-valuenow',+r.v.toFixed(6))}});
    sent.textContent=M.sentence();renderIns()}
   let insSig='';
-  function renderIns(){if(!sel){ins.innerHTML='';insSig='';return}const sp=M.spec(sel);if(!sp){ins.innerHTML='';return}const v=M.get(sel),s2=sel+'|'+v+'|'+JSON.stringify(drafts[sel]||null)+'|'+(M.note?M.note(sel):'');
+  function renderIns(){if(!sel){ins.innerHTML='';insSig='';return}const sp=M.spec(sel);if(!sp){ins.innerHTML='';return}
+   if(sp.custom){const k=sel+'|custom|'+(M.sigOf?M.sigOf(sel):'');if(insSig!==k){insSig=k;ins.innerHTML='';ins.appendChild(mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.sym?` <span class="eqSym">${esc(sp.sym)}</span>`:''}`));if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));M.build(sel,ins,refresh)}else M.update(sel,ins);return}const v=M.get(sel),s2=sel+'|'+v+'|'+JSON.stringify(drafts[sel]||null)+'|'+(M.note?M.note(sel):'');
    if(s2===insSig)return;const keepFocus=document.activeElement&&ins.contains(document.activeElement)&&document.activeElement.classList.contains('eqIn');insSig=s2;
    if(keepFocus){const st=ins.querySelector('.eqSt');const d=drafts[sel];st.className='eqSt'+(d&&!d.ok?' '+d.kind:'');st.textContent=d&&!d.ok?d.msg:(M.note?M.note(sel):'');ins.querySelectorAll('.eqPk').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));return}
    ins.innerHTML='';const hd=mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.sym?` <span class="eqSym">${esc(sp.sym)}</span>`:''}`);ins.appendChild(hd);if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));
-   const pk=mk('div','chips eqPks');const opts=sp.kind==='fn'?Object.keys(FM.WAVE):sp.kind==='choice'?Object.keys(sp.opts):sp.picks||[];
-   for(const o of opts){const b=mk('button','chip eqPk');b.type='button';b.dataset.v=o;b.setAttribute('aria-pressed',o===v);b.innerHTML=sp.kind==='fn'?wIcon(o)+`<span>${esc(FM.WAVE[o].n)}</span>`:`<span>${esc(sp.kind==='choice'?sp.opts[o]:exPretty(o))}</span>`;b.onclick=e=>{e.stopPropagation();const ck=sp.kind==='num'?M.check(sel,o):{ok:true};if(!ck.ok){drafts[sel]={...ck,txt:o};paint();return}delete drafts[sel];M.set(sel,o,{record:0});refresh()};pk.appendChild(b)}ins.appendChild(pk);
+   const pk=mk('div','chips eqPks');if(sp.kind==='choice')pk.dataset.choice=sel;const opts=sp.kind==='fn'?Object.keys(FM.WAVE):sp.kind==='choice'?Object.keys(sp.opts):sp.picks||[];
+   for(const o of opts){const b=mk('button','chip eqPk');b.type='button';b.dataset.v=o;b.setAttribute('aria-pressed',o===v);b.innerHTML=sp.kind==='fn'?wIcon(o)+`<span>${esc(FM.WAVE[o].n)}</span>`:`<span>${esc(sp.kind==='choice'?sp.opts[o]:exPretty(o))}</span>`;b.onclick=e=>{e.stopPropagation();const ck=sp.kind==='num'?M.check(sel,o):{ok:true};if(!ck.ok){drafts[sel]={...ck,txt:o};paint();return}delete drafts[sel];M.set(sel,o,{record:0});refresh()};pk.appendChild(b)}ins.appendChild(pk);if(M.extra)M.extra(sel,ins);
    if(sp.kind==='num'){const row=mk('div','eqTy'),inp=mk('input','eqIn'),mi=mk('button','eqStep','−'),pl=mk('button','eqStep','+');mi.type=pl.type='button';mi.setAttribute('aria-label','Decrease '+sp.n);pl.setAttribute('aria-label','Increase '+sp.n);mi.onclick=e=>{e.stopPropagation();nudge(sel,-1)};pl.onclick=e=>{e.stopPropagation();nudge(sel,1)};row.appendChild(mi);inp.type='text';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('inputmode','decimal');inp.setAttribute('aria-label',sp.n);inp.value=exPretty(drafts[sel]&&drafts[sel].txt!=null?drafts[sel].txt:v);row.appendChild(inp);row.appendChild(pl);
     const kp=mk('div','eqKeys');for(const k of KEYS){const b=mk('button','eqK',esc(k));b.type='button';b.onpointerdown=e=>e.preventDefault();b.onclick=e=>{e.stopPropagation();const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+k+inp.value.slice(z);inp.setSelectionRange(a+k.length,a+k.length);inp.focus();inp.dispatchEvent(new Event('input'))};kp.appendChild(b)}
     let typed=0;const st=mk('p','eqSt');ins.appendChild(row);ins.appendChild(kp);ins.appendChild(st);const id=sel;
@@ -5351,32 +5386,98 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const st=()=>FM.state(g()),geo=()=>st().D.geo;
  const mkv=(gg)=>FM.mk(g(),gg);
  /* ---------- equation model ---------- */
- const model={lines:()=>st().D.eq,key:id=>{const s=g().fmSys;return'fmP.'+s+'.'+id},
-  spec:id=>{const D=st().D;if(D.P[id])return{kind:'num',...D.P[id]};if(D.F&&D.F[id])return{kind:'fn',...D.F[id],d:D.F[id].d||'Which wave shape this slot uses.'};if(D.C&&D.C[id])return{kind:'choice',...D.C[id]};return null},
+ /* fixed frame: before the first change to the maths, store the frame the piece is shown in (new pieces only) */
+ const cvWH=()=>{const c=document.getElementById('cv');return c&&c.width?[c.width,c.height]:[1000,1300]};
+ function frz(){const v=g();S.rver=RVER;const st0=FM.state({...v,rver:RVER});if(!['curve','points'].includes(st0.D.geo))return;const F=S.fmFrame||{};if(F[v.fmSys]&&F[v.fmSys].r>0)return;const r=FM.autoR(v);if(r>0)S.fmFrame={...F,[v.fmSys]:{r:+r.toPrecision(8),cx:0,cy:0}}}
+ function fitNow(){const v=g(),F={...(S.fmFrame||{})};delete F[v.fmSys];S.fmFrame=F;S.rver=RVER;const r=FM.autoR(g());if(r>0)S.fmFrame={...F,[v.fmSys]:{r:+r.toPrecision(8),cx:0,cy:0}};commit(0)}
+ const pts=sys=>((g().fmPts||{})[sys]||[]).map(p=>p.slice());
+ const setPts=(sys,L)=>{S.fmPts={...(S.fmPts||{}),[sys]:L}};
+ const PTSYS={voronoi:{c:'pl',n:'seed',N:'Seeds',max:120},interference:{c:'ar',n:'source',N:'Sources',max:24}};
+ const ensurePts=sys=>{if(pts(sys).length)return;const[W,H]=cvWH();setPts(sys,FM.placed(g(),W,H))};
+ const XS0={c:{kind:'cplx',custom:1,n:'Constant c',sym:'c',d:'The complex number added at every step. Drag it on the plane: inside the dark map the Julia set stays in one piece; near the map’s edge is where the detail is.'},
+  terms:{kind:'terms',custom:1,n:'Terms',sym:'Aₖ·e^{i(fₖt+φₖ)}',d:'Each term is a circle: its amplitude is the radius, its frequency the turns per cycle, its phase where it starts. Amplitude 0 keeps the term but silences it.'}};
+ const XS=new Proxy({},{get:(o,id)=>{const sy=g().fmSys;return(sy==='julia'&&id==='c')||(sy==='fourier'&&id==='terms')?XS0[id]:undefined}});
+ const sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');
+ const model={lines:()=>st().eq,key:id=>{if(XS[id])return null;const s=g().fmSys;return'fmP.'+s+'.'+id},
+  tok:id=>{const s=g().fmSys,gv=k=>model.get(k),sp=(k,t)=>`<span data-fmkey="fmP.${s}.${k}" data-val="${esc(gv(k))}">${t}</span>`;if(id==='c'){const ci=exParse(gv('ci'));return'('+sp('cr',esc(exPretty(gv('cr'))))+(ci.ok&&ci.v<0?' − ':' + ')+sp('ci',esc(exPretty(String(gv('ci')).replace(/^-/,''))))+'i)'}
+   if(id==='terms'){const n=Math.max(1,Math.min(12,(exParse(gv('N')).v|0)||4));let h=`A<sub>k</sub>·e<sup>i(f<sub>k</sub>t + φ<sub>k</sub>)</sup> <small class="eqTn">${n} ${n===1?'term':'terms'}</small><span class="eqSr">`+sp('N',n);for(let i=1;i<=12;i++)h+=sp('A'+i,'A'+i)+sp('f'+i,'f'+i)+sp('p'+i,'p'+i);return h+'</span>'}return''},
+  tokText:id=>id==='c'?`${exPretty(model.get('cr'))} + ${exPretty(model.get('ci'))}i`:id==='terms'?(model.get('N')+' terms'):'',
+  sigOf:id=>id==='terms'?model.get('N'):'',
+  spec:id=>{const D=st().D;if(XS[id])return XS[id];if(D.P[id])return{kind:'num',...D.P[id]};if(D.F&&D.F[id])return{kind:'fn',...D.F[id],d:D.F[id].d||'Which wave shape this slot uses.'};if(D.C&&D.C[id])return{kind:'choice',...D.C[id]};return null},
   get:id=>{const s=g().fmSys,D=FM.SYS[s],P=(g().fmP||{})[s]||{};if(P[id]!=null)return String(P[id]);if(D.P[id])return D.P[id].def;if(D.F&&D.F[id])return D.F[id].def;if(D.C&&D.C[id])return D.C[id].def;return''},
   check:(id,t)=>{const s=g().fmSys,D=FM.SYS[s],sp=D.P[id];if(!sp)return{ok:true};const r=exParse(t);if(!r.ok)return r;const h=FM.hard(sp,r.v);if(h)return{ok:false,kind:'invalid',msg:h};return{ok:true}},
-  set:(id,val,o)=>{const s=g().fmSys;setIn('fmP',s,id,exStore(val));S.rver=RVER;S.preset='';try{save()}catch(_){}req();if(o&&(o.scrub||o.typing))return;try{recordSoon(o&&o.record!=null?o.record:400)}catch(_){}clearTimeout(model._t);model._t=setTimeout(refresh,60)},
-  sentence:()=>{const S0=st();return S0.D.sent(S0.V)},
-  note:id=>{const S0=st();if(id&&S0.V[id]&&S0.V[id].lim){const sp=S0.D.P[id];return`Drawn with ${FM.fmtV(sp.cap)} so it stays smooth. Your ${FM.fmtV(S0.V[id].raw)} stays saved.`}const L=FM.last;if(!L)return'';if(L.lim)return'Drawing is limited here so it stays smooth. Your value is kept.';if(L.auto)return'Drawn at a lower resolution while this many steps are calculated. Your value is kept.';return''}};
+  set:(id,val,o)=>{const s=g().fmSys;frz();if(PTSYS[s]&&id===PTSYS[s].c&&val==='custom')ensurePts(s);setIn('fmP',s,id,exStore(val));S.rver=RVER;S.preset='';try{save()}catch(_){}req();if(o&&(o.scrub||o.typing))return;try{recordSoon(o&&o.record!=null?o.record:400)}catch(_){}clearTimeout(model._t);model._t=setTimeout(refresh,60)},
+  sentence:()=>{const S0=st();return S0.D.sent(S0.V,S0.F,g())},
+  note:id=>{const S0=st();if(S0.s==='voronoi'&&S0.F.pl==='custom'&&(id==='n'||id==='L'))return id==='n'?`Custom placement: the count follows your ${pts('voronoi').length} seeds.`:'Relaxation moves the cells away from where you placed the seeds; the handles show your positions.';if(S0.s==='interference'&&S0.F.ar==='custom'&&(id==='n'||id==='R'))return`Custom placement: you placed ${pts('interference').length} sources on the artwork.`;if(id&&S0.V[id]&&S0.V[id].lim){const sp=S0.D.P[id];return`Drawn with ${FM.fmtV(sp.cap)} so it stays smooth. Your ${FM.fmtV(S0.V[id].raw)} stays saved.`}const L=FM.last;if(!L)return'';if(L.lim)return'Drawing is limited here so it stays smooth. Your value is kept.';if(L.auto)return'Drawn at a lower resolution while this many steps are calculated. Your value is kept.';return''}};
+ /* ---------- Julia: complex-plane pad (Rin 12-12 1:30 PM). The art is the z-plane; c moves on its own plane ---------- */
+ let mand=null;const PX0=-2.2,PX1=1.0,PY=1.25;
+ function mandel(w,h){if(mand&&mand.width===w)return mand;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),img=x.createImageData(w,h),D=img.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cr=PX0+(i+.5)/w*(PX1-PX0),ci=PY-(j+.5)/h*2*PY;let zr=0,zi=0,k=0;for(;k<60;k++){const t=zr*zr-zi*zi+cr;zi=2*zr*zi+ci;zr=t;if(zr*zr+zi*zi>4)break}const q=(j*w+i)*4,a=k>=60?120:Math.round(70*Math.pow(k/60,.5));D[q]=D[q+1]=D[q+2]=0;D[q+3]=a}x.putImageData(img,0,0);mand=c;return c}
+ function padDraw(pad){const x=pad.getContext('2d'),w=pad.width,h=pad.height,ink=getComputedStyle(pad).color||'#111';x.clearRect(0,0,w,h);x.drawImage(mandel(w>>1,h>>1),0,0,w,h);x.strokeStyle=ink;x.globalAlpha=.25;x.lineWidth=1;const X=v=>(v-PX0)/(PX1-PX0)*w,Y=v=>(PY-v)/(2*PY)*h;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),h);x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();x.globalAlpha=.6;x.font=`${Math.round(h/14)}px system-ui,sans-serif`;x.fillStyle=ink;x.fillText('Re',w-x.measureText('Re').width-6,Y(0)-6);x.fillText('Im',X(0)+6,h/14+4);x.globalAlpha=1;
+  const cr=exParse(model.get('cr')),ci=exParse(model.get('ci'));if(!cr.ok||!ci.ok)return;const px=X(cr.v),py=Y(ci.v),r=Math.max(7,w/30);x.beginPath();x.arc(px,py,r,0,TAU);x.lineWidth=5;x.strokeStyle='#fff';x.stroke();x.lineWidth=2.5;x.strokeStyle=ink;x.stroke();x.beginPath();x.arc(px,py,r*.35,0,TAU);x.fillStyle=ink;x.fill()}
+ function buildC(ins,rf){const box=mk('div','fmPad'),pad=mk('canvas','fmPadC');pad.width=560;pad.height=Math.round(560*2*PY/(PX1-PX0));pad.setAttribute('role','application');pad.setAttribute('aria-label','Complex plane for c. Drag to move c.');box.appendChild(pad);ins.appendChild(box);
+  const row=mk('div','fmReIm');const fld=(k,lab)=>{const L=mk('label','fmRI');L.innerHTML=`<span>${lab}</span>`;const i=mk('input','eqIn');i.type='text';i.autocomplete='off';i.spellcheck=false;i.setAttribute('inputmode','decimal');i.dataset.k=k;i.setAttribute('aria-label',lab);i.addEventListener('input',()=>{const t=i.value.replace(/−/g,'-'),ck=model.check(k,t);i.classList.toggle('bad',!ck.ok);if(ck.ok){model.set(k,t.trim(),{typing:1});padDraw(pad);rf.typed=1}});i.addEventListener('blur',()=>{if(rf.typed){rf.typed=0;try{recordSoon(0)}catch(_){}}i.classList.remove('bad');i.value=exPretty(model.get(k))});i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()});L.appendChild(i);row.appendChild(L);return i};
+  fld('cr','Real part');fld('ci','Imaginary part');const rs=mk('button','chip fmReset','Reset');rs.type='button';rs.onclick=e=>{e.stopPropagation();const D=FM.SYS.julia.P;model.set('cr',D.cr.def,{scrub:1});model.set('ci',D.ci.def,{scrub:1});try{recordSoon(0)}catch(_){}rf()};row.appendChild(rs);ins.appendChild(row);
+  const note=mk('p','eqSt');note.textContent='Typed values stay exact until you drag. Dragging rounds to 3 decimals.';ins.appendChild(note);
+  let dr=null;const at=e=>{const r=pad.getBoundingClientRect();return[PX0+(e.clientX-r.left)/r.width*(PX1-PX0),PY-(e.clientY-r.top)/r.height*2*PY]};
+  const mv=e=>{if(!dr)return;e.preventDefault();const[a,b]=at(e);dr.m=1;if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_SCRUB=1;window.UW_DRAFT=1;FM.draft=true;model.set('cr',String(+a.toFixed(3)),{scrub:1});model.set('ci',String(+b.toFixed(3)),{scrub:1});padDraw(pad);upC(ins)};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dr={m:0};pad.setPointerCapture(e.pointerId);mv(e)});pad.addEventListener('pointermove',mv);
+  const end=()=>{if(!dr)return;const m=dr.m;dr=null;window.UW_SCRUB=0;window.UW_DRAFT=0;FM.draft=false;if(window.uwGest)uwGest('');try{req()}catch(_){}if(m)try{record()}catch(_){}rf()};pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+  upC(ins)}
+ function upC(ins){const pad=ins.querySelector('.fmPadC');if(pad)padDraw(pad);ins.querySelectorAll('.fmReIm input').forEach(i=>{if(document.activeElement!==i)i.value=exPretty(model.get(i.dataset.k))})}
+ /* ---------- Fourier: term table ---------- */
+ function fN(){return Math.max(1,Math.min(12,(exParse(model.get('N')).v|0)||4))}
+ function termOp(op,i){frz();const s='fourier',P={...((g().fmP||{})[s]||{})},n=fN(),get=k=>P[k]!=null?String(P[k]):FM.SYS.fourier.P[k].def,T=[];for(let k=1;k<=12;k++)T.push({A:get('A'+k),f:get('f'+k),p:get('p'+k)});
+  if(op==='add'){if(n>=12)return;T.splice(n,0,{A:'1/4',f:String(n%2?n+1:-(n+1)),p:'0'});T.length=12;P.N=String(n+1)}else if(op==='del'){if(n<=1)return;const[q]=T.splice(i,1);T.push(q);P.N=String(n-1)}else if(op==='up'||op==='down'){const j=op==='up'?i-1:i+1;if(j<0||j>=n)return;[T[i],T[j]]=[T[j],T[i]]}
+  T.forEach((t,k)=>{P['A'+(k+1)]=t.A;P['f'+(k+1)]=t.f;P['p'+(k+1)]=t.p});S.fmP={...(S.fmP||{}),[s]:P};S.rver=RVER;S.preset='';try{save()}catch(_){}req();try{recordSoon(0)}catch(_){}}
+ function buildT(ins,rf){const tb=mk('div','fmTerms');ins.appendChild(tb);const add=mk('button','chip fmAdd','Add term');add.type='button';add.onclick=e=>{e.stopPropagation();termOp('add');rf()};ins.appendChild(add);const st0=mk('p','eqSt');ins.appendChild(st0);ins._st=st0;
+  const n=fN(),hd=mk('div','fmTR fmTH','<span>k</span><span>Amplitude</span><span>Frequency</span><span>Phase</span><span></span>');tb.appendChild(hd);
+  for(let k=1;k<=n;k++){const r=mk('div','fmTR');r.appendChild(mk('span','fmTk',String(k)));for(const c of ['A','f','p']){const id=c+k,i=mk('input','eqIn');i.type='text';i.autocomplete='off';i.spellcheck=false;i.setAttribute('inputmode','decimal');i.dataset.k=id;i.setAttribute('aria-label',FM.SYS.fourier.P[id].n);i.value=exPretty(model.get(id));
+    i.addEventListener('input',()=>{const t=i.value.replace(/−/g,'-'),ck=model.check(id,t);i.classList.toggle('bad',!ck.ok);st0.textContent=ck.ok?'':(ck.kind==='incomplete'?'Keep typing. The art keeps the last complete value.':ck.msg);if(ck.ok){model.set(id,t.trim(),{typing:1});rf.typed=1;r.classList.toggle('fmSil',c==='A'?exParse(t).v===0:r.classList.contains('fmSil'))}});i.addEventListener('blur',()=>{if(rf.typed){rf.typed=0;try{recordSoon(0)}catch(_){}}i.classList.remove('bad');i.value=exPretty(model.get(id))});i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()});r.appendChild(i)}
+   r.classList.toggle('fmSil',exParse(model.get('A'+k)).v===0);const ac=mk('span','fmTa');for(const[op,lab,t]of[['up','↑','Move term '+k+' up'],['down','↓','Move term '+k+' down'],['del','×','Remove term '+k]]){const b=mk('button','fmTb',lab);b.type='button';b.setAttribute('aria-label',t);b.disabled=(op==='up'&&k===1)||(op==='down'&&k===n)||(op==='del'&&n<=1);b.onclick=e=>{e.stopPropagation();termOp(op,k-1);rf()};ac.appendChild(b)}r.appendChild(ac);tb.appendChild(r)}
+  add.disabled=n>=12;st0.textContent='Order matters only for colour by parameter; the curve is the sum.'}
+ function upT(ins){ins.querySelectorAll('.fmTerms input').forEach(i=>{if(document.activeElement!==i)i.value=exPretty(model.get(i.dataset.k))})}
+ model.build=(id,ins,rf)=>{if(id==='c')buildC(ins,rf);else if(id==='terms')buildT(ins,rf)};model.update=(id,ins)=>{if(id==='c')upC(ins);else if(id==='terms')upT(ins)};
+ /* ---------- point sets on the artwork: Voronoi seeds, Interference sources (reuses Burst's editor look) ---------- */
+ model.extra=(id,ins)=>{const s=g().fmSys,P=PTSYS[s];if(!P||id!==P.c)return;const b=mk('button','chip fmPlace');b.type='button';b.textContent=`Place ${P.n}s on the artwork`;b.onclick=e=>{e.stopPropagation();ped(true)};ins.appendChild(b);const st0=FM.state(g());const cu=st0.F[P.c]==='custom',has=pts(s).length;const p=mk('p','eqSt');p.textContent=cu?`${pts(s).length} ${P.n}s placed by you. Choosing another arrangement keeps them; Custom brings them back.`:has?`Your ${has} placed ${P.n}s are kept. Choose Custom to use them again.`:`Moving a ${P.n} on the artwork switches to Custom, starting from these positions.`;ins.appendChild(p)};
+ let ped0=null,pSel=0;const pl=mk('div','buHandles fmHandles');pl.hidden=true;document.body.appendChild(pl);const peb=mk('div','buEdit fmEdit');peb.hidden=true;peb.innerHTML='<div class="buEdTop"><b></b><button type="button" class="chip buEdDone">Done</button></div><div class="chips buEdAct"></div><div class="buEdS"><div class="why"></div></div>';document.body.appendChild(peb);
+ const pAdd=mk('button','chip');pAdd.type='button';const pDup=mk('button','chip','Duplicate');pDup.type='button';const pDel=mk('button','chip','Remove');pDel.type='button';peb.querySelector('.buEdAct').append(pAdd,pDup,pDel);
+ const toCustom=()=>{const s=g().fmSys,P=PTSYS[s];frz();ensurePts(s);if(FM.state(g()).F[P.c]!=='custom')setIn('fmP',s,P.c,'custom')};
+ const pCommit=()=>{S.rver=RVER;S.preset='';try{save()}catch(_){}req();try{record()}catch(_){}refresh();pHandles()};
+ pAdd.onclick=e=>{e.stopPropagation();const s=g().fmSys;toCustom();const L=pts(s);if(L.length>=PTSYS[s].max)return;const[W,H]=cvWH();L.push([.5,+(H/W/2).toFixed(4)]);setPts(s,L);pSel=L.length-1;pCommit()};
+ pDup.onclick=e=>{e.stopPropagation();const s=g().fmSys;toCustom();const L=pts(s);if(!L.length||L.length>=PTSYS[s].max)return;const q=L[Math.min(pSel,L.length-1)];L.splice(pSel+1,0,[+(q[0]+.04).toFixed(4),+(q[1]+.04).toFixed(4)]);setPts(s,L);pSel++;pCommit()};
+ pDel.onclick=e=>{e.stopPropagation();const s=g().fmSys;toCustom();const L=pts(s);if(L.length<=1)return;L.splice(Math.min(pSel,L.length-1),1);setPts(s,L);pSel=Math.max(0,pSel-1);pCommit()};
+ peb.querySelector('.buEdDone').onclick=e=>{e.stopPropagation();ped(false)};addEventListener('keydown',e=>{if(ped0&&e.key==='Escape'){e.stopPropagation();ped(false)}},true);
+ function ped(on){if(on){if(ped0)return;ped0={open:[...open]};B.classList.add('bu-edit');peb.hidden=false;pHandles()}else{if(!ped0)return;ped0=null;B.classList.remove('bu-edit');peb.hidden=true;pl.hidden=true;pl.innerHTML='';refresh()}}
+ function pHandles(){const s=g().fmSys,P=PTSYS[s],cvs=document.getElementById('cv');if(!ped0||!P||S.kind!=='formula'||!cvs){pl.hidden=true;pl.innerHTML='';if(ped0&&(!P||S.kind!=='formula'))ped(false);return}pl.hidden=false;const r=cvs.getBoundingClientRect(),st0=FM.state(g()),cu=st0.F[P.c]==='custom'&&pts(s).length;const[W,H]=cvWH();const L=cu?pts(s):FM.placed(g(),W,H);
+  peb.querySelector('.buEdTop b').textContent=P.N;pAdd.textContent='Add '+P.n;pAdd.disabled=L.length>=P.max;pDup.disabled=L.length>=P.max;pDel.disabled=L.length<=1;
+  peb.querySelector('.why').textContent=(cu?`${L.length} ${P.n}s placed by you. `:`These are the ${st0.F[P.c]==='custom'?'starting':FM.SYS[s].C[P.c].opts[st0.F[P.c]].toLowerCase()} positions; moving one switches to Custom. `)+(s==='voronoi'&&st0.V.L.v>0?'Relaxation then moves the cells away from these positions. ':'')+(s==='interference'?'The phase step follows source order. ':'')+'Every change is already saved and undoable; Done just closes this.';
+  {const tb=document.querySelector('.phBar');const top=B.classList.contains('ph2')&&tb?Math.round(tb.getBoundingClientRect().bottom+6):0;pl.style.clipPath=top?`inset(${top}px 0 0 0)`:''}
+  const hs=[...pl.querySelectorAll('.buH')];while(hs.length>L.length)hs.pop().remove();while(hs.length<L.length){const h=mk('button','buH');h.type='button';h.addEventListener('pointerdown',pDown);pl.appendChild(h);hs.push(h)}if(pSel>=L.length)pSel=L.length-1;const pad=22,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  hs.forEach((h,i)=>{const X=r.left+L[i][0]*r.width,Y=r.top+L[i][1]*r.width,out=X<r.left||X>r.right||Y<r.top||Y>r.bottom,x=out?cl(X,r.left+pad,r.right-pad):X,y=out?cl(Y,r.top+pad,r.bottom-pad):Y;h.dataset.i=i;h.style.left=x+'px';h.style.top=y+'px';h.classList.toggle('sel',i===pSel);h.classList.toggle('out',out);h.style.setProperty('--ang',Math.atan2(Y-y,X-x)+'rad');h.textContent=L.length>40?'':i+1;h.setAttribute('aria-label',`${P.N.slice(0,-1)} ${i+1}${out?', outside the artwork':''}. Drag to move.`)})}
+ let pdr=null;function pDown(e){e.preventDefault();e.stopPropagation();const i=+e.currentTarget.dataset.i;pSel=i;const s=g().fmSys;toCustom();const L=pts(s);pdr={i,id:e.pointerId,x0:e.clientX,y0:e.clientY,s0:L[i].slice(),m:false};e.currentTarget.setPointerCapture(e.pointerId);B.classList.add('bu-drag');pHandles()}
+ pl.addEventListener('pointermove',e=>{if(!pdr||e.pointerId!==pdr.id)return;const r=document.getElementById('cv').getBoundingClientRect();if(Math.hypot(e.clientX-pdr.x0,e.clientY-pdr.y0)>2)pdr.m=true;if(!pdr.m)return;const s=g().fmSys,L=pts(s);L[pdr.i]=[+(pdr.s0[0]+(e.clientX-pdr.x0)/r.width).toFixed(4),+(pdr.s0[1]+(e.clientY-pdr.y0)/r.width).toFixed(4)];if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_SCRUB=1;window.UW_DRAFT=1;FM.draft=true;setPts(s,L);S.preset='';req();pHandles()});
+ const pUp=()=>{if(!pdr)return;const d=pdr;pdr=null;if(window.uwGest)uwGest('');B.classList.remove('bu-drag');window.UW_SCRUB=0;window.UW_DRAFT=0;FM.draft=false;pCommit()};pl.addEventListener('pointerup',pUp);pl.addEventListener('pointercancel',pUp);addEventListener('resize',()=>pHandles());{const sg=document.getElementById('stage');if(sg)sg.addEventListener('transitionend',()=>pHandles())}
+ window.__fmAPI={frz,fitNow,termOp,ped,pts,setPts,toCustom,get pSel(){return pSel},set pSel(v){pSel=v}};
  /* ---------- system card + Change sheet ---------- */
- const card=mk('div','fmSys');card.innerHTML=`<canvas width="176" height="132" aria-hidden="true"></canvas><div class="fmSysT"><span class="fmSysK">Mathematical system</span><b></b><span class="fmSysD"></span><span class="fmSysG"></span></div><button type="button" class="fmChg">Change</button>`;
+ const card=mk('div','fmSys');card.innerHTML=`<canvas width="176" height="132" aria-hidden="true"></canvas><div class="fmSysT"><span class="fmSysK">Mathematical family</span><b></b><small class="fmSn"></small><span class="fmSysD"></span><span class="fmSysG"></span></div><button type="button" class="fmChg">Change</button>`;
  const strip=mk('div','fmAdapt');strip.innerHTML=`<span>Marks adapt to <b></b></span><button type="button" class="fmChg">Change</button>`;
- const sheet=mk('div','fmSheet');sheet.hidden=true;sheet.innerHTML=`<div class="fmShIn" role="dialog" aria-label="Mathematical system"><div class="fmShHd"><b>Mathematical system</b><button type="button" class="fmDone">Done</button></div><p class="fmShP">Each system keeps its own numbers. Switching back brings them back.</p><div class="fmShL"></div></div>`;document.body.appendChild(sheet);
- const openSheet=on=>{sheet.hidden=!on;if(on){const L=sheet.querySelector('.fmShL');L.innerHTML='';let last='';for(const k of FM.ORDER){const D=FM.SYS[k];if(D.geo!==last){last=D.geo;L.appendChild(mk('div','fmShG',esc(FM.GEO[D.geo].n)))}const b=mk('button','fmShI');b.type='button';b.setAttribute('aria-pressed',g().fmSys===k);b.innerHTML=`<canvas width="132" height="100"></canvas><span><b>${esc(D.n)}</b><span>${esc(D.d)}</span></span>`;b.onclick=e=>{e.stopPropagation();S.fmSys=k;commit(0);openSheet(false)};L.appendChild(b);setTimeout(()=>cv(b.querySelector('canvas'),sysPv(k)),0)}}};
+ const sheet=mk('div','fmSheet');sheet.hidden=true;sheet.innerHTML=`<div class="fmShIn" role="dialog" aria-label="Mathematical family"><div class="fmShHd"><b>Mathematical family</b><button type="button" class="fmDone">Done</button></div><p class="fmShP">Each family starts with one system (the smaller line). Each keeps its own numbers; switching back brings them back.</p><div class="fmShL"></div></div>`;document.body.appendChild(sheet);
+ const openSheet=on=>{sheet.hidden=!on;if(on){const L=sheet.querySelector('.fmShL');L.innerHTML='';let last='';for(const k of FM.ORDER){const D=FM.SYS[k];if(D.geo!==last){last=D.geo;L.appendChild(mk('div','fmShG',esc(FM.GEO[D.geo].n)))}const b=mk('button','fmShI');b.type='button';b.setAttribute('aria-pressed',g().fmSys===k);b.innerHTML=`<canvas width="132" height="100"></canvas><span><b>${esc(D.n)}</b><small class="fmSn">${esc(D.sn||'')}</small><span>${esc(D.d)}</span></span>`;b.onclick=e=>{e.stopPropagation();S.fmSys=k;S.rver=RVER;commit(0);openSheet(false)};L.appendChild(b);setTimeout(()=>cv(b.querySelector('canvas'),sysPv(k)),0)}}};
  sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('.fmDone'))openSheet(false)});card.querySelector('.fmChg').onclick=strip.querySelector('.fmChg').onclick=e=>{e.stopPropagation();openSheet(true)};
  /* ---------- rows ---------- */
  const R={};let eqc=null;
  const curveOnly=v=>FM.state(v).D.geo!=='curve',ptsCurve=v=>!['curve','points'].includes(FM.state(v).D.geo);
  const pct=q=>Math.round(q*100)+'%';
- const layout=[{node:card,up(v){const S0=FM.state(v);card.dataset.fmkey='fmSys';card.dataset.val=v.fmSys;card.querySelector('b').textContent=S0.D.n;card.querySelector('.fmSysD').textContent=S0.D.d;card.querySelector('.fmSysG').textContent=FM.GEO[S0.D.geo].n;const c=card.querySelector('canvas'),sig=JSON.stringify(v)+S.palette+S.seed+JSON.stringify(S.cmFormula||{})+(S.cBg||'');if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,eng({}))}}},
+ const layout=[{node:card,up(v){const S0=FM.state(v);card.dataset.fmkey='fmSys';card.dataset.val=v.fmSys;card.querySelector('b').textContent=S0.D.n;card.querySelector('.fmSn').textContent=S0.D.sn||'';card.querySelector('.fmSysD').textContent=S0.D.d;card.querySelector('.fmSysG').textContent=FM.GEO[S0.D.geo].n;const c=card.querySelector('canvas'),sig=JSON.stringify(v)+S.palette+S.seed+JSON.stringify(S.cmFormula||{})+(S.cBg||'');if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,eng({}))}}},
   {h:'Relationship'},
-  {id:'eq',n:'Equation',q:'What relationship makes it?',tags:v=>{const S0=FM.state(v);return Object.keys(S0.D.P).slice(0,3).map(k=>`${S0.D.P[k].sym} = ${exPretty(S0.V[k].s)}`)},pv:()=>eng({}),build(b){eqc=EQ(b,model)},up(){eqc.refresh()}},
-  {id:'dom',n:'Domain',q:'How much of it is drawn?',hide:curveOnly,tags:v=>{const d=FM.domInfo(v);if(!d)return[];return d.cl?[pct(d.d.len)+' of a cycle','closes after '+FM.fmtV(+d.turns.toFixed(2))+' turns']:[FM.fmtV(d.d.turns)+' turns','never closes']},pv:v=>PV.dom(v),
-   build(b){const G=grp(b,null);R.domN=G.querySelector('.why');R.len=tuner(G,null,'Length',.02,1,.01,pct,()=>FM.dom(g(),g().fmSys).len,q=>setIn('fmD',g().fmSys,'len',q),commit);R.lenG=G;
-    const G2=grp(b,null);R.turns=tuner(G2,null,'Length in turns',1,300,1,q=>q+' turns',()=>FM.dom(g(),g().fmSys).turns,q=>setIn('fmD',g().fmSys,'turns',q),commit);R.turnsG=G2;
-    const G3=grp(b,null);R.start=tuner(G3,null,'Start',0,1,.01,pct,()=>FM.dom(g(),g().fmSys).start,q=>setIn('fmD',g().fmSys,'start',q),commit);G3.querySelector('.why').textContent='Where along the cycle the drawing begins.'},
+  {id:'eq',n:'Equation',q:'What relationship makes it?',tags:v=>{const S0=FM.state(v);return Object.keys(S0.D.P).slice(0,3).map(k=>`${S0.D.P[k].sym} = ${exPretty(S0.V[k].s)}`)},pv:()=>eng({}),build(b){eqc=EQ(b,model);const G=grp(b,'Frame');R.frB=mk('button','chip fmFit','Fit to canvas');R.frB.type='button';R.frB.onclick=e=>{e.stopPropagation();fitNow()};G.insertBefore(R.frB,G.querySelector('.why'));R.frG=G;R.frW=G.querySelector('.why')},
+   up(v){eqc.refresh();const S0=FM.state(v),geo0=S0.D.geo,nw=FM.NV(v);R.frG.hidden=!['curve','points'].includes(geo0);if(R.frG.hidden)return;const L=FM.last||{},fr=(v.fmFrame||{})[v.fmSys];R.frG.classList.toggle('fmOut',!!L.out);R.frW.textContent=!nw?'This piece was made before fixed frames, so it refits as you edit. Your next change fixes the frame where it is.':(L.out==='all'?'The result is outside the canvas. ':L.out?'Part of the result is outside the canvas. ':'')+(fr?'The frame is fixed: changing the maths never rescales the drawing, so you see what each change really does. Fit to canvas reframes it once.':'The frame fits the result now and stays fixed from your first change.')}},
+  {id:'dom',n:'Domain',q:'How much of it is drawn?',hide:curveOnly,tags:v=>{const d=FM.domInfo(v);if(!d)return[];return d.cl?[pct(d.d.len)+' of a cycle','closes after '+FM.fmtV(+d.turns.toFixed(2))+' turns']:[FM.fmtV(d.d.turns)+' turns',d.big?'closes beyond the limit':'never closes']},pv:v=>PV.dom(v),
+   build(b){const G=grp(b,null);R.domN=G.querySelector('.why');R.len=tuner(G,null,'Length',.02,1,.01,pct,()=>FM.dom(g(),g().fmSys).len,q=>{frz();setIn('fmD',g().fmSys,'len',q)},commit);R.lenG=G;
+    const G2=grp(b,null);R.turns=tuner(G2,null,'Length in turns',1,300,1,q=>q+' turns',()=>FM.dom(g(),g().fmSys).turns,q=>{frz();setIn('fmD',g().fmSys,'turns',q)},commit);R.turnsG=G2;
+    const G3=grp(b,null);R.start=tuner(G3,null,'Start',0,1,.01,pct,()=>FM.dom(g(),g().fmSys).start,q=>{frz();setIn('fmD',g().fmSys,'start',q)},commit);G3.querySelector('.why').textContent='Where along the cycle the drawing begins.'},
    up(v){const d=FM.domInfo(v);if(!d)return;const s=v.fmSys;R.len.inp.dataset.key='fmD.'+s+'.len';R.turns.inp.dataset.key='fmD.'+s+'.turns';R.start.inp.dataset.key='fmD.'+s+'.start';R.lenG.hidden=!d.cl;R.turnsG.hidden=d.cl;
-    R.domN.textContent=d.cl?`This curve closes after ${FM.fmtV(+d.turns.toFixed(3))} turns of t, so 100% is one full cycle. Drawing more would only retrace it.`:'One of its numbers is irrational, so it never closes. Length is counted in turns of t instead.';R.len.refresh();R.turns.refresh();R.start.refresh()}},
+    const S0=FM.state(v),deg=S0.nw&&d.cl&&Math.abs(d.turns-1)<1e-9&&S0.D.fmax(S0.V)<=1&&!(S0.D.per&&(()=>{return false})());R.domN.textContent=d.big?(d.big==='huge'?`This curve does close, but only after an astronomically long stretch, far beyond the drawing limit. Length is counted in turns of t instead.`:`This curve closes after ${FM.fmtV(Math.round(d.big))} turns of t, beyond the drawing limit of ${FM.MAXT}. That is a drawing limit, not the maths: Length is counted in turns of t instead.`):d.cl?`This curve closes after ${FM.fmtV(+d.turns.toFixed(3))} ${+d.turns.toFixed(3)===1?'turn':'turns'} of t, so 100% is one full cycle. Drawing more would only retrace it.`:'One of its numbers is irrational, so it never closes. Length is counted in turns of t instead.';R.len.refresh();R.turns.refresh();R.start.refresh()}},
   {id:'rep',n:'Repetition',q:'How many copies, and how are they turned?',hide:ptsCurve,tags:v=>v.fmCopies>1?[v.fmCopies+' copies',(+v.fmTurn?v.fmTurn+'° apart':'evenly spaced'),...(+v.fmShrink?['shrink '+pct(+v.fmShrink)]:[])]:['One copy'],pv:v=>PV.rep(v),
    build(b){const G=grp(b,null);R.cp=tuner(G,'fmCopies','Copies',1,40,1,q=>q===1?'1 (none)':String(q),()=>g().fmCopies,q=>{S.fmCopies=q},commit);const G2=grp(b,null);R.tn=tuner(G2,'fmTurn','Turn between copies',0,180,.5,q=>q?q+'°':'Even spread',()=>g().fmTurn,q=>{S.fmTurn=q},commit);R.tnG=G2;
     const G3=grp(b,null);R.sh=tuner(G3,'fmShrink','Shrink each copy',0,.5,.005,q=>q?pct(q):'None',()=>g().fmShrink,q=>{S.fmShrink=q},commit);R.shG=G3;G3.querySelector('.why').textContent='Copies turn the finished shape. The maths isn’t solved again.'},
@@ -5414,7 +5515,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
   {id:'mrep',n:'Representation',q:'What is the result drawn as?',tags:v=>{const gg=FM.state(v).D.geo;return[REPS[gg][FM.mk(v,gg).rep]]},pv:v=>PV.mrep(v),
    build(b){R.rep={};for(const gg in REPS){const G=grp(b,null);R.rep[gg]={G,c:chipset(G,'fmM.'+gg+'.rep',REPS[gg],{pv:k=>repPv(gg,k),sig:k=>gg+k+JSON.stringify(g().fmP)+g().fmSys,get:mGet(gg,'rep'),set:mSet(gg,'rep'),commit})}}},
    up(v){const gg=FM.state(v).D.geo;for(const q in R.rep){R.rep[q].G.hidden=q!==gg;if(q===gg)R.rep[q].c.refresh()}const G=R.rep[gg].G,why=G.querySelector('.why');const st0=FM.state(v);
-    why.textContent=gg==='curve'&&FM.mk(v,'curve').rep==='filled'?(st0.per&&FM.dom(v,st0.s).len>=.999?'The curve closes, so its loops fill. Overlaps alternate filled and empty.':'This curve is open here, so Closing method decides how its ends join.'):''}},
+    why.textContent=gg==='curve'&&FM.mk(v,'curve').rep==='filled'?((st0.per&&FM.dom(v,st0.s).len>=.999?'The curve closes, so its loops fill. ':'This curve is open here, so Closing method decides how its ends join. ')+'Fill rule: even-odd. A region is filled when a line from it to the outside crosses the curve an odd number of times, so overlaps alternate filled and empty.'+(FM.last&&FM.last.brk?' Where the curve breaks, each piece fills on its own.':'')):''}},
   {h:'Appearance'},
   {id:'mscale',n:'Scale & weight',q:'How heavy are the marks?',hide:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);return gg==='curve'&&m.rep==='filled'},
    tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'||m.rep==='particles'?['Dot '+(+m.dot).toFixed(1)]:['Weight '+(+m.w).toFixed(1)];if(gg==='points')return['Size '+m.size];if(gg==='cells')return m.rep==='seeds'?['Seed '+m.dot]:['Boundary '+(+m.bw).toFixed(1)];return m.rep==='contours'?['Line '+(+m.cw).toFixed(1)]:['—']},pv:v=>PV.scale(v),
@@ -5438,16 +5539,17 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'?['Spacing '+m.space]:m.rep==='particles'?[m.dens+' per cycle']:[m.res==='faceted'?m.corners+' corners per cycle':'Smooth'];if(gg==='points')return[pct(m.frac)+' of points drawn'];return[m.cell>1?'Cells '+m.cell+'px':'Smooth']},pv:v=>PV.samp(v),
    build(b){const G=grp(b,'Path resolution');R.res=chipset(G,'fmM.curve.res',{smooth:'Smooth',faceted:'Faceted'},{get:mGet('curve','res'),set:mSet('curve','res'),commit});R.resG=G;
     const G2=grp(b,null);R.cor=tuner(G2,'fmM.curve.corners','Corners per cycle',3,240,1,String,mGet('curve','corners'),mSet('curve','corners'),commit);R.corG=G2;G2.querySelector('.why').textContent='Straight segments instead of a smooth curve. This changes the artwork, so it’s yours to set.';
+    const G0=grp(b,'Spacing');R.spc=chipset(G0,'fmM.curve.spc',{arc:'Even along the curve',t:'Even in t'},{get:()=>{const m=mkv('curve');return m.spc||(m.rep==='dotted'?'arc':'t')},set:q=>{setIn('fmM','curve','spc',q);S.rver=RVER},commit});R.spcG=G0;R.spcW=G0.querySelector('.why');
     const G3=grp(b,null);R.sp=tuner(G3,'fmM.curve.space','Mark spacing',2,60,1,String,mGet('curve','space'),mSet('curve','space'),commit);R.spG=G3;
-    const G4=grp(b,null);R.dn=tuner(G4,'fmM.curve.dens','Particles per cycle',20,2000,10,String,mGet('curve','dens'),mSet('curve','dens'),commit);R.dnG=G4;G4.querySelector('.why').textContent='Particles sit at equal steps of t, so they bunch where the curve moves slowly.';
-    const G5=grp(b,null);R.fr=tuner(G5,'fmM.points.frac','Points drawn',.02,1,.01,pct,mGet('points','frac'),mSet('points','frac'),commit);R.frG=G5;G5.querySelector('.why').textContent='Draws only some of the calculated points. Iterations, in the equation, change the shape itself.';
+    const G4=grp(b,null);R.dn=tuner(G4,'fmM.curve.dens','Particles per cycle',20,2000,10,String,mGet('curve','dens'),mSet('curve','dens'),commit);R.dnG=G4;G4.querySelector('.why').textContent='How many particles one full cycle holds.';
+    const G5=grp(b,null);R.fr=tuner(G5,'fmM.points.frac','Points drawn',.02,1,.01,pct,mGet('points','frac'),mSet('points','frac'),commit);R.frG5=G5;G5.querySelector('.why').textContent='Draws only some of the calculated points. Iterations, in the equation, change the shape itself.';
     const G6=grp(b,null);R.ce=tuner(G6,'fmM.field.cell','Cell size',1,24,1,q=>q===1?'Smooth':q+'px',mGet('field','cell'),mSet('field','cell'),commit);R.ceG=G6;G6.querySelector('.why').textContent='Samples the field in square cells. Smooth matches the screen and export automatically.'},
-   up(v){const gg=FM.state(v).D.geo,m=FM.mk(v,gg),ln=gg==='curve'&&['line','ribbon','filled'].includes(m.rep);R.resG.hidden=!ln;R.corG.hidden=!(ln&&m.res==='faceted');R.spG.hidden=!(gg==='curve'&&m.rep==='dotted');R.dnG.hidden=!(gg==='curve'&&m.rep==='particles');R.frG.hidden=gg!=='points';R.ceG.hidden=gg!=='field';[R.res,R.cor,R.sp,R.dn,R.fr,R.ce].forEach(t=>t.refresh())}},
+   up(v){const gg=FM.state(v).D.geo,m=FM.mk(v,gg),ln=gg==='curve'&&['line','ribbon','filled'].includes(m.rep);R.resG.hidden=!ln;R.corG.hidden=!(ln&&m.res==='faceted');R.spG.hidden=!(gg==='curve'&&m.rep==='dotted');{const pd=gg==='curve'&&(m.rep==='dotted'||m.rep==='particles');R.spcG.hidden=!pd;if(pd){const sp0=m.spc||(m.rep==='dotted'?'arc':'t');R.spcW.textContent=(sp0==='arc'?'Marks sit at equal distances along the curve, so they look evenly spread.':'Marks sit at equal steps of t, so they bunch where the curve moves slowly and spread where it moves fast: you see its speed.')+(FM.NV(v)?'':' Older pieces keep their original spacing until you change this.')}R.spc.refresh()}R.dnG.hidden=!(gg==='curve'&&m.rep==='particles');R.frG5.hidden=gg!=='points';R.ceG.hidden=gg!=='field';[R.res,R.cor,R.sp,R.dn,R.fr,R.ce].forEach(t=>t.refresh())}},
   {id:'mvar',n:'Variation',q:'How much do the marks vary?',hide:v=>{const gg=FM.state(v).D.geo;return gg!=='curve'||FM.mk(v,'curve').rep==='filled'},tags:v=>{const m=FM.mk(v,'curve');return[m.var?pct(m.var):'None']},pv:v=>PV.vary(v),
    build(b){const G=grp(b,null);R.var=tuner(G,'fmM.curve.var','Weight variation',0,1,.01,q=>q?pct(q):'None',mGet('curve','var'),mSet('curve','var'),commit);G.querySelector('.why').textContent='Lets the line thicken and thin along its length. The seed decides where.'},up(){R.var.refresh()}}];
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-fmrows')||(matchMedia('(max-width:820px)').matches?'[]':'["eq","mrep"]')));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-fmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const pL=document.querySelector('.panel[data-panel="layout"]'),pM=document.querySelector('.panel[data-panel="marks"]');const mL=mount(pL,'fmWrap',layout,ctx),mM=mount(pM,'fmWrap',marks,ctx);
- function refresh(){if(S.kind!=='formula')return;const v=g();refreshRows(mL.rows,v,open);refreshRows(mM.rows,v,open)}
+ function refresh(){if(S.kind!=='formula'){if(ped0)ped(false);return}const v=g();refreshRows(mL.rows,v,open);refreshRows(mM.rows,v,open);pHandles()}
  window.__fmRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.fmWrap'))soon()});[pL,pM].forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
@@ -5967,7 +6069,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* Formula starting points: configuration only (Rin: every starting point reproducible with visible controls) */
 (()=>{const P={
  formula0:{n:'Harmonograph',palette:'paper',fmSys:'lissajous',fmP:{lissajous:{a:'3',b:'2+π/300',ph:'π/2',A:'1',fx:'sin',fy:'sin'}},fmD:{lissajous:{turns:16,start:0}},fmM:{curve:{rep:'line',w:.7,taper:0,res:'smooth',var:0}},fmCopies:1},
- formula1:{n:'Toy wheel',palette:'pastel',pwBase:'pastel',pwCon:.3,fmSys:'spiro',fmP:{spiro:{R:'13',r:'8',d:'5'}},fmD:{spiro:{len:1,start:0}},fmM:{curve:{rep:'line',w:1.2,taper:0,res:'smooth',var:0}},fmCopies:5,fmTurn:4.5,fmShrink:.1},
+ formula1:{n:'Toy wheel',palette:'bauhaus',pwBase:'bauhaus',pwCon:0,fmSys:'spiro',fmP:{spiro:{R:'13',r:'8',d:'5'}},fmD:{spiro:{len:1,start:0}},fmM:{curve:{rep:'line',w:1.2,taper:0,res:'smooth',var:0}},fmCopies:5,fmTurn:4.5,fmShrink:.1},
  formula2:{n:'Epicycles',palette:'tide',fmSys:'fourier',fmP:{fourier:{A1:'1',f1:'1',A2:'0.55',f2:'6',A3:'0.3',f3:'-14',A4:'0',f4:'1'}},fmD:{fourier:{len:1,start:0}},fmM:{curve:{rep:'ribbon',w:2,taper:.6,res:'smooth',var:0}},fmCopies:1},
  formula3:{n:'Stained glass',palette:'bauhaus',fmSys:'voronoi',fmP:{voronoi:{n:'40',q:'2',L:'3',pl:'random'}},fmM:{cells:{rep:'filled',bw:4,inset:0}}},
  formula4:{n:'Chaos garden',palette:'neon',fmSys:'clifford',fmP:{clifford:{a:'-1.4',b:'1.6',c:'1.0',d:'0.7',n:'600000',f1:'sin',f2:'cos'}},fmM:{points:{rep:'haze',size:1,exp:.7,frac:1}},fmCopies:1},
@@ -5975,7 +6077,8 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  formula6:{n:'Mosaic floor',palette:'tide',fmSys:'interference',fmP:{interference:{n:'5',lam:'1/10',ph:'0',R:'1/5',g:'sin'}},fmM:{field:{rep:'bands',bands:4,cell:1}}},
  formula7:{n:'Rosette',palette:'bleach',fmSys:'polar',fmP:{polar:{k:'5',c:'0',f:'cos'}},fmD:{polar:{len:1,start:0}},fmM:{curve:{rep:'line',w:.6,taper:0,res:'smooth',var:0}},fmCopies:14,fmTurn:1.5,fmShrink:.035},
  formula8:{n:'Microcosm',palette:'tide',fmSys:'julia',fmP:{julia:{p:'2',cr:'-0.8',ci:'0.156',n:'150',z:'1'}},fmM:{field:{rep:'bands',bands:6,cell:1}}}};
- for(const k in P)PRESETS[k]={kind:'formula',...P[k]};
+ /* gallery order, most inviting first (Rin 12-12 1:32 PM); keys stay formula0..8 */
+ const ORD=['formula3','formula4','formula2','formula8','formula5','formula1','formula7','formula6','formula0'];for(const k of ORD)PRESETS[k]={kind:'formula',...P[k]};
 })();
 
 /* Burst starting points (Rin 12-12; spec type-burst.md Revision 12-12): configuration only, reproducible with visible controls. The four symbol-burst presets are retired as starting points; saved pieces made with them still render as before. */
@@ -6043,7 +6146,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
 /* Formula renderer acceptance tests (Rin 12-11 10:25 PM): internal configurations, kept separate from the curated starting points. Run window.__fmTests() or app/check_presets.mjs */
 window.__fmTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=220;
  const base=o=>({...JSON.parse(keep),kind:'formula',fmSys:'lissajous',fmP:{},fmD:{},fmM:{},fmCopies:1,fmTurn:0,fmShrink:0,cmFormula:null,...o});
- const run=st=>{S=JSON.parse(JSON.stringify(st));const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');let err=null,info=null;try{info=FM.draw(x,W0,H0,kindCols(PALE()),{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1})}catch(e){err=e.message}const d=x.getImageData(0,0,W0,H0).data,bg=[d[0],d[1],d[2]];let ink=0;const cols=new Set();for(let i=0;i<d.length;i+=4){if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>24)ink++;cols.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3))}return{err,info,ink,cols:cols.size,st:FM.state(S)}};
+ const run=st=>{S=JSON.parse(JSON.stringify(st));const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');let err=null,info=null;try{info=FM.draw(x,W0,H0,kindCols(PALE()),{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1})}catch(e){err=e.message}const d=x.getImageData(0,0,W0,H0).data,bg=[d[0],d[1],d[2]];let ink=0;const cols=new Set();for(let i=0;i<d.length;i+=4){if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>24)ink++;cols.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3))}let hs=0;for(let i=0;i<d.length;i++)hs=(Math.imul(hs,31)+d[i])|0;return{err,info,ink,cols:cols.size,st:FM.state(S),hs}};
  const T=(name,st,check)=>{let ok=false,why='';try{const r=run(st);if(r.err){why='draw threw: '+r.err}else{const w=check(r);ok=!w;why=w||''}}catch(e){why=e.message}out.push({name,ok,why})};
  T('Exact closure (R 7, r 4, d 3)',base({fmSys:'spiro',fmP:{spiro:{R:'7',r:'4',d:'3'}}}),r=>r.st.per&&isFinite(r.st.per)&&Math.abs(r.st.per-2*Math.PI*4)<1e-9?'':'period was '+r.st.per);
  T('Degenerate b = 0 is valid',base({fmP:{lissajous:{b:'0'}}}),r=>r.st.bad.b?'b = 0 was rejected':r.ink<20?'nothing drawn':'');
@@ -6055,6 +6158,21 @@ window.__fmTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('Continuous OKLab mapping',base({palette:'tide',cmFormula:{by:'param',out:'cont'},fmM:{curve:{w:3}}}),r=>r.cols<16?'only '+r.cols+' colours':'');
  T('40 copies',base({fmSys:'spiro',fmCopies:40,fmShrink:.02}),r=>r.ink<20?'nothing drawn':'');
  {let ok=false,why='';try{const st=JSON.parse(JSON.stringify(base({fmP:{lissajous:{a:'7/2',ph:'degrees(90)'}}})));const s2=FM.state(st);ok=KEEP.includes('fmP')&&st.fmP.lissajous.a==='7/2'&&s2.V.a.r&&s2.V.a.r[0]===7&&s2.V.a.r[1]===2&&st.fmP.lissajous.ph==='degrees(90)';if(!ok)why='exact value lost'}catch(e){why=e.message}out.push({name:'Exact values survive reload',ok,why})}
+ const NW={rver:RVER};
+ T('Degenerate: a = 0 and b = 0 close after one turn, no error',base({...NW,fmP:{lissajous:{a:'0',b:'0'}}}),r=>r.st.per&&Math.abs(r.st.per-2*Math.PI)<1e-9?'':'period was '+r.st.per);
+ T('b = 0 draws a flat horizontal line, not an error',base({...NW,fmP:{lissajous:{b:'0'}}}),r=>r.st.bad.b?'rejected':r.ink<10?'nothing drawn':'');
+ T('A long rational period is "beyond the limit", not "never"',base({...NW,fmP:{lissajous:{a:'1001/1000',b:'1'}}}),r=>Math.round(r.st.big)===1000?'':'big was '+r.st.big+', per '+r.st.per);
+ T('An irrational ratio never closes',base({...NW,fmP:{lissajous:{a:'π'}}}),r=>r.st.per||r.st.big?'treated as closing':'');
+ T('Older pieces keep the 1e6 rule',base({rver:'legacy',fmP:{lissajous:{a:'1001/1000',b:'1'}}}),r=>r.st.big?'legacy changed':'');
+ T('Fixed frame: widening the curve does not rescale it',base({...NW,fmFrame:{lissajous:{r:1.2}},fmP:{lissajous:{A:'3'}}}),r=>r.info&&r.info.out?'':'no outside note: edit was refitted');
+ T('Older pieces still auto-fit',base({rver:'legacy',fmFrame:{lissajous:{r:1.2}},fmP:{lissajous:{A:'3'}}}),r=>r.info&&r.info.out?'legacy used the fixed frame':'');
+ {const F={A1:'1',f1:'1',A2:'0.55',f2:'6',A3:'0.3',f3:'-14',A4:'0',f4:'1'};let a,b;try{a=run(base({fmSys:'fourier',fmP:{fourier:F}}));b=run(base({fmSys:'fourier',fmP:{fourier:{...F,N:'4',p1:'0',p2:'0',p3:'0',p4:'0'}}}))}catch(e){}out.push({name:'Fourier: 4 saved terms read as phase 0, unchanged',ok:!!a&&!!b&&a.hs===b.hs,why:a&&b&&a.hs!==b.hs?'render changed':''})}
+ {let a,b;try{a=run(base({...NW,fmSys:'fourier',fmP:{fourier:{N:'2'}}}));b=run(base({...NW,fmSys:'fourier',fmP:{fourier:{N:'2',p2:'π/2'}}}))}catch(e){}out.push({name:'Fourier: a term phase changes the curve',ok:!!a&&!!b&&a.hs!==b.hs,why:a&&b&&a.hs===b.hs?'phase ignored':''})}
+ {let a,b;try{a=run(base({...NW,fmSys:'julia',fmP:{julia:{cr:'-0.8',ci:'0.156'}}}));b=run(base({...NW,fmSys:'julia',fmP:{julia:{cr:'0.285',ci:'0.01'}}}))}catch(e){}out.push({name:'Julia: moving c changes the set',ok:!!a&&!!b&&a.hs!==b.hs,why:''})}
+ {let a,b;try{const P=[[.2,.3],[.8,.3],[.5,.9]];a=run(base({...NW,fmSys:'voronoi',fmP:{voronoi:{pl:'custom',L:'0'}},fmPts:{voronoi:P}}));b=run(base({...NW,fmSys:'voronoi',fmP:{voronoi:{pl:'custom',L:'0'}},fmPts:{voronoi:[[.2,.3],[.8,.3],[.5,.6]]}}))}catch(e){}out.push({name:'Voronoi: placed seeds are used',ok:!!a&&!!b&&a.hs!==b.hs&&a.ink>20,why:''})}
+ {let a,b;try{a=run(base({...NW,fmSys:'interference',fmP:{interference:{ar:'custom'}},fmPts:{interference:[[.3,.4],[.7,.6]]}}));b=run(base({...NW,fmSys:'interference',fmP:{interference:{ar:'custom'}},fmPts:{interference:[[.3,.4],[.7,.9]]}}))}catch(e){}out.push({name:'Interference: placed sources are used',ok:!!a&&!!b&&a.hs!==b.hs,why:''})}
+ {let a,b;try{a=run(base({...NW,fmM:{curve:{rep:'dotted'}}}));b=run(base({...NW,fmM:{curve:{rep:'dotted',spc:'t'}}}))}catch(e){}out.push({name:'Sampling: even in t differs from even along the curve',ok:!!a&&!!b&&a.hs!==b.hs,why:''})}
+ {let a,b;try{a=run(base({fmM:{curve:{rep:'dotted'}}}));b=run(base({...NW,fmM:{curve:{rep:'dotted'}}}))}catch(e){}out.push({name:'Sampling: dotted default unchanged for new pieces',ok:!!a&&!!b&&a.hs===b.hs,why:''})}
  S=JSON.parse(keep);return out};
 /* Burst renderer acceptance tests (board BurstF), internal configurations separate from the starting points */
 window.__buTests=async function(){window.__buTesting=1;const keep=JSON.stringify(S),out=[],W0=160,H0=220;
