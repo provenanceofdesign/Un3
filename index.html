@@ -1783,6 +1783,7 @@ body[data-kind=score] .panel[data-panel=marks]>:not(.svWrap):not(.svKeep),body[d
 .svSPbox>.grp{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;width:100%!important}
 .svSPG>.lbl{margin-bottom:6px}
 body[data-kind=score] .svRow .crBody .grp:not([hidden]){display:block!important}
+.svPer{display:flex;flex-direction:column;gap:8px}.svPerRow[hidden]{display:none}.svPerL{font-size:13px;font-weight:600;margin:2px 0 4px}
 
 </style>
 <style id="uwFonts">
@@ -2340,7 +2341,8 @@ function lut(p){const lk=p.bg+p.s.join()+p.n;if(lutC[lk])return lutC[lk];const s
 
 /* ---------- composition ---------- */
 let G=null,T=0;
-function compute(W,H,t){
+function compute(W,H,t){const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}
+function compute0(W,H,t){
  const cw=S.cell,ch=Math.round(S.cell*1.12),cols=Math.max(4,Math.floor(W/cw)),rows=Math.max(4,Math.floor(H/ch));
  const base=hash(S.seed),r=rng(base),n=makeNoise(rng(base^0x9e3779b9)),nz=makeNoise(rng(base^0x51ed27));
  const asp=(cols*cw)/(rows*ch),sc=S.scale,wp=S.warp;
@@ -2427,7 +2429,7 @@ const KD={
  chart:{n:'Chart',d:'A data chart with glowing colour clouds and labelled dots',pal:'spectrum',marks:{dots:'Dots'}},
  diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}}
 };
-function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length)return S.buSym;return[({dots:'dot',letters:'letters'})[S.marks]||'square']}
+function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length){const o=Object.keys(BUSYM).filter(k=>S.buSym.includes(k));return o.length?o:S.buSym}return[({dots:'dot',letters:'letters'})[S.marks]||'square']}
 function buShape(x,k,s){x.beginPath();const P=(a)=>{x.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)x.lineTo(a[i],a[i+1]);x.closePath()},st=(o,i,m)=>{const a=[];for(let q=0;q<m*2;q++){const r=q%2?i:o,t=-Math.PI/2+q*Math.PI/m;a.push(Math.cos(t)*r*s,Math.sin(t)*r*s)}P(a)};
  if(k==='dot')x.arc(0,0,s*.55,0,6.2832);else if(k==='square')x.rect(-s/2,-s/2,s,s);else if(k==='bar')x.rect(-s*.6,-s*.13,s*1.2,s*.26);
  else if(k==='plus'||k==='cross'){if(k==='cross')x.rotate(.7854);const a=s*.56,b=s*.17;x.rect(-a,-b,a*2,b*2);x.rect(-b,-a,b*2,a-b);x.rect(-b,b,b*2,a-b)}
@@ -3965,7 +3967,7 @@ ensureFont();
  hp.querySelectorAll('.hpSeg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;render()});
  hp.querySelector('.hpSave').onclick=()=>{const sv=$('saveFav');sv&&sv.click()};hp.querySelector('.hpLatest').onclick=()=>histJump(hist.length-1);
  addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){if(!pv.hidden){pvOn(false);e.preventDefault()}else if(!hp.hidden){hpOpen(false);e.preventDefault()}}else if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){pvOn(pv.hidden)}});
- const NM={svSP:'Scaffolding settings',svSys:'Notation system',svNot:'Notation',svAbs:'Abstract marks',svBal:'Balance',svApCfg:'Appearance configuration',svApT:'Appearance',svApN:'Notation appearance',svApA:'Abstract mark appearance',svSzN:'Notation size',svSzA:'Abstract mark size',svVar:'Size variation',svLn:'Line appearance',svLnW:'Line weight',svLnA:'Line strength',svForm:'Form',svFormC:'Form constrains',svArr:'Arrangement',svScf:'Scaffolding',svPl:'Placement',svAtt:'Attached amount',svOrN:'Notation orientation',svOrA:'Abstract mark orientation',svEmpty:'Empty space',svDen:'Density',svPhr:'Phrasing',seed:'Seed',kind:'Type',scripts:'Writing systems',cell:'Letter size',palette:'Colour',pwBase:'Colour',pwVar:'Colour variation',pwHue:'Hue',pwWarm:'Warmth',pwViv:'Vividness',pwCon:'Contrast',font:'Font',mix:'How alphabets mix',field:'Arrangement',mask:'Form',sparsity:'Empty space',scale:'Detail',warp:'Warp',contrast:'Sharpness',bloom:'Glow',sparks:'Highlights',secret:'Secret message',secretWeave:'Show the letters',marks:'Marks',panX:'Position',panY:'Position',move:'Movement',amt:'Strength'};
+ const NM={svSP:'Scaffolding settings',svSys:'Notation system',svNot:'Notation',svAbs:'Abstract marks',svBal:'Balance',svApCfg:'Appearance configuration',svApT:'Appearance',svApN:'Notation appearance',svApA:'Abstract mark appearance',svSzN:'Notation size',svSzA:'Abstract mark size',svVar:'Size variation',svLn:'Line appearance',svLnW:'Line weight',svLnA:'Line strength',svForm:'Form',svFormC:'Form constrains',svArr:'Arrangement',svScf:'Scaffolding',svPl:'Placement',svAtt:'Attached amount',svOrN:'Notation orientation',svOrA:'Abstract mark orientation',svEmpty:'Empty space',svDen:'Density',svPhr:'Phrasing',svAsp:'Aspect ratio',svPropVar:'Proportion variety',svLvT:'Appearance level',svLvN:'Notation appearance level',svLvA:'Abstract appearance level',svPoolT:'Mixed appearances',svPoolN:'Mixed notation appearances',svPoolA:'Mixed shape appearances',svPerN:'Notation appearance per category',svPerA:'Shape appearance per material',seed:'Seed',kind:'Type',scripts:'Writing systems',cell:'Letter size',palette:'Colour',pwBase:'Colour',pwVar:'Colour variation',pwHue:'Hue',pwWarm:'Warmth',pwViv:'Vividness',pwCon:'Contrast',font:'Font',mix:'How alphabets mix',field:'Arrangement',mask:'Form',sparsity:'Empty space',scale:'Detail',warp:'Warp',contrast:'Sharpness',bloom:'Glow',sparks:'Highlights',secret:'Secret message',secretWeave:'Show the letters',marks:'Marks',panX:'Position',panY:'Position',move:'Movement',amt:'Strength'};
  const nm=k=>{if(NM[k])return NM[k];const e=$(k),g=e&&e.closest('.grp'),l=g&&g.querySelector('.lbl');if(l){const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(t)return t}return k};
  const cap=v=>{v=String(v);return v.charAt(0).toUpperCase()+v.slice(1)};
  const fv=(k,v)=>{if(v===undefined||v===null||v==='')return'none';if(k==='scripts'&&Array.isArray(v))return v.map(c=>SETS[c]?SETS[c].n:c).join(', ');if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'?Math.round(v)+'px':Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*100)/100);if(typeof v==='boolean')return v?'On':'Off';if(k==='palette'&&PAL[v])return PAL[v].n||cap(v);if(k==='pwBase'&&typeof MOODS!=='undefined'&&MOODS[v])return MOODS[v].n||cap(v);if(k==='kind'&&KD[v])return KD[v].n||cap(v);const s=cap(v);return s.length>18?s.slice(0,17)+'…':s};
@@ -4064,7 +4066,8 @@ ensureFont();
 
 /* ===== Score v2 engine: Rin's composition model (specs/type-score.md, 12-11) ===== */
 const SV=(()=>{const TAU=Math.PI*2;
-const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'together',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased'};
+const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'together',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased',svAsp:0,svPropVar:0,svLvT:'uniform',svLvN:'uniform',svLvA:'uniform',svPoolT:['clean','outline'],svPoolN:['standard','outline'],svPoolA:['flat','outline'],svPerN:{},svPerA:{}};
+const PROP={'-2':'1:4','-1':'1:2','0':'1:1','1':'2:1','2':'4:1'},ASPF=q=>{const a=Math.pow(2,q);return a>=1?(Math.round(a*10)/10)+':1':'1:'+(Math.round(10/a)/10)},STRETCH=new Set(['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds']),LVL={uniform:'Uniform',mixed:'Mixed',per:'Per material'};
 const SYS={modern:{n:'Modern',d:'Today’s staff notation'},medieval:{n:'Medieval',d:'Square chant notes on four red lines'},mensural:{n:'Mensural',d:'Renaissance diamond notes'},graphic:{n:'Graphic',d:'Clusters, glissandi and gestures'},pianoroll:{n:'Piano roll',d:'Notes as bars on pitch lanes'}};
 const NOTC={
  notes:{n:'Notes & beamed notes',d:'Quarters, halves, eighths and beamed groups',G:'Core',g:['noteQuarterUp','noteHalfUp','note8thUp','note16thUp','noteWhole','noteheadBlack','@beam','@beam'],w:4,m:'base'},
@@ -4113,6 +4116,10 @@ const effScf=v=>{const no=ARRNO[v.svArr];return no&&no.includes(v.svScf)?ARRFB[v
 const spv=(v,sc)=>{const d=SCF[sc].p,st=(v.svSP||{})[sc]||{},o={};for(const k in d)o[k]=st[k]==null?d[k].v:st[k];if(sc==='staff'&&v.svSys==='medieval')o.lines=4;return o};
 const effNot=v=>{if(v.svSys==='graphic'||v.svSys==='pianoroll')return v.svNot.length?['_sys']:[];const al=SYSG[v.svSys];if(!al)return v.svNot.filter(k=>NOTC[k]);const r=v.svNot.filter(k=>al[k]);return r.length||!v.svNot.length?r:['notes']};
 const fams=v=>({n:effNot(v).length>0,a:v.svAbs.filter(k=>ABS[k]).length>0});
+const pool=(L,h)=>L&&L.length?L[Math.min(L.length-1,(h*L.length)|0)]:undefined;
+const apFor=(v,fam,mat,h)=>{const f=fams(v);if(v.svApCfg==='together'&&f.n&&f.a){const t=v.svLvT==='mixed'?(pool(Object.keys(APT).filter(k=>v.svPoolT.includes(k)),h)||v.svApT):v.svApT;return fam==='n'?(t==='clean'?'standard':t):(t==='clean'?'flat':t)}
+ if(fam==='n'){const lv=v.svLvN;if(lv==='mixed')return pool(Object.keys(APN).filter(k=>v.svPoolN.includes(k)),h)||v.svApN;if(lv==='per')return(v.svPerN||{})[mat]||v.svApN;return v.svApN}
+ const lv=v.svLvA;if(lv==='mixed')return pool(Object.keys(APA).filter(k=>v.svPoolA.includes(k)),h)||v.svApA;if(lv==='per')return(v.svPerA||{})[mat]||v.svApA;return v.svApA};
 const effAp=v=>{const f=fams(v);if(v.svApCfg==='together'&&f.n&&f.a){const t=v.svApT;return{n:t==='clean'?'standard':t,a:t==='clean'?'flat':t}}return{n:v.svApN,a:v.svApA}};
 /* ---------- geometry helpers ---------- */
 const TC=document.createElement('canvas').getContext('2d');
@@ -4204,7 +4211,10 @@ function procN(x,kind,F,col,ap,bg,h,h2,v){const sp=F/4,lw0=Math.max(.8,sp*.13)*(
  if(kind==='@box'){const w=sp*(4+h2*4),hh=sp*3;x.beginPath();x.rect(-w/2,-hh/2,w,hh);stroke();x.beginPath();x.arc(-w/4+h*w/2,0,sp*.5,0,TAU);x.fill();return}
  if(kind==='@dotline'){const w=sp*7,n=5;for(let i=0;i<n;i++){x.beginPath();x.arc(-w/2+i*w/(n-1),Math.sin(i+h*6)*sp,sp*.45,0,TAU);ap==='outline'?stroke():x.fill()}x.beginPath();x.moveTo(-w/2,Math.sin(h*6)*sp);for(let i=1;i<n;i++)x.lineTo(-w/2+i*w/(n-1),Math.sin(i+h*6)*sp);x.lineWidth=lw0*.6;stroke();return}
  if(kind==='@roll'){const w=sp*(2+h2*9),hh=sp*.95;x.beginPath();x.roundRect(0,-hh/2,w,hh,hh*.3);if(ap==='outline'){stroke();x.save();x.globalAlpha*=.3;x.fill();x.restore()}else{x.fill();if(ap==='hand')stroke()}return}}
-function shape(k,s,h){const P=[],circ=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return o};
+function shape(k,s,h,asp,pv){const A=Math.pow(2,(+asp||0)+(pv==null?0:(pv-.5)*2.6));
+ if(k==='bars'){const t=s*.42,L=t*Math.max(A,1/A),r=t/2,cir=(cx,cy,a0,a1)=>{const o=[];for(let i=0;i<=10;i++){const a=a0+(a1-a0)*i/10;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return o};const P=[...cir(L/2-r,0,-Math.PI/2,Math.PI/2),...cir(-L/2+r,0,Math.PI/2,Math.PI*1.5)];return[{pts:A>=1?P:P.map(p=>[p[1],p[0]]),closed:1,len:L}]}
+ const P0=shape0(k,s,h);if(!STRETCH.has(k)||Math.abs(A-1)<1e-6)return P0;const sx=Math.sqrt(A),sy=1/Math.sqrt(A);return P0.map(q=>({...q,pts:q.pts.map(p=>[p[0]*sx,p[1]*sy])}))}
+function shape0(k,s,h){const P=[],circ=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return o};
  if(k==='circles')P.push({pts:circ(0,0,s/2,0,TAU,44),closed:1});
  else if(k==='semicircles')P.push({pts:circ(0,s/6,s/2,Math.PI,TAU,26),closed:1});
  else if(k==='bars'){const L=s*(2.2+3.6*h),t=s*.4,r=t/2;P.push({pts:[...circ(L/2-r,0,r,-Math.PI/2,Math.PI/2,10),...circ(-L/2+r,0,r,Math.PI/2,Math.PI*1.5,10)],closed:1,len:L})}
@@ -4219,7 +4229,7 @@ function shape(k,s,h){const P=[],circ=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=0
  return P}
 const dens=(pts,st)=>{const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];o.push(a);if(i===pts.length-1&&!b)break;const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(d/st);for(let j=1;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return o};
 const tracep=(x,pts,cl)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(cl)x.closePath()};
-function drawShape(x,k,s,col,c2,ap,bg,h,id,sc){const P=shape(k,s,h),lw=Math.max(1,s*.075),line=P[0]&&P[0].line;x.lineCap='round';x.lineJoin='round';
+function drawShape(x,k,s,col,c2,ap,bg,h,id,sc,pr,pv){const P=shape(k,s,h,pr,pv),lw=Math.max(1,s*.075),line=P[0]&&P[0].line;x.lineCap='round';x.lineJoin='round';
  for(const q of P){let pts=q.pts;
   if(ap==='soft'){const bb=pts.reduce((m,p)=>[Math.min(m[0],p[0]),Math.max(m[1],p[0])],[1e9,-1e9]),g=x.createLinearGradient(bb[0],0,bb[1],0);g.addColorStop(0,col);g.addColorStop(.5,col);g.addColorStop(1,c2||col);x.save();x.filter=`blur(${Math.max(.6,s*.09*(sc||1)).toFixed(1)}px)`;x.globalAlpha*=.92;if(line){x.strokeStyle=g;x.lineWidth=s*.22;tracep(x,pts,0);x.stroke()}else{x.fillStyle=g;tracep(x,pts,1);x.fill()}x.restore();continue}
   if(ap==='hand'){const pp=dens(pts,s*.12).map((p,i)=>[p[0]+(hr(id,i,710)-.5)*s*.06,p[1]+(hr(id,i,711)-.5)*s*.06]),pp2=dens(pts,s*.12).map((p,i)=>[p[0]+(hr(id,i,712)-.5)*s*.07,p[1]+(hr(id,i,713)-.5)*s*.07]);x.strokeStyle=col;x.fillStyle=col;
@@ -4246,7 +4256,7 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
  // scaffold
  if(!opt.noScaffold&&sc!=='none'){x.save();if(fm&&(fc==='scaffold'||fc==='both'))x.clip(fm.p);drawLines(x,G,v,v.svSys==='medieval'&&sc==='staff'?acc:ink,u*(opt.lineBoost||1),sid);x.restore()}
  if(opt.noMarks)return;
- const F=fams(v),nl=effNot(v),al=v.svAbs.filter(k=>ABS[k]),ap=effAp(v);if(!F.n&&!F.a)return;
+ const F=fams(v),nl0=effNot(v),nl=[...Object.keys(NOTC),'_sys'].filter(k=>nl0.includes(k)),al=Object.keys(ABS).filter(k=>v.svAbs.includes(k)),ap=effAp(v),pvar=+v.svPropVar||0;if(!F.n&&!F.a)return;
  const {A,deco}=arrange(v,W,H,mbox,G,sid,o),keepE=emptyField(v,W,H,sid),thr=.08+.92*Math.max(0,Math.min(1,+v.svDen));
  // decorations: lifeline, voice strands
  for(const d of deco){x.save();x.lineCap='round';x.lineJoin='round';if(d.type==='life'){x.strokeStyle=ink;x.lineWidth=Math.max(1.2,4.2*u);const hand=ap.a==='hand'||ap.n==='hand';x.beginPath();d.pts.forEach((p,i)=>{const j=hand?(hr(sid,i,720)-.5)*2.2*u:0;i?x.lineTo(p[0],p[1]+j):x.moveTo(p[0],p[1]+j)});x.stroke()}else{x.strokeStyle=P[d.voice%P.length];x.globalAlpha=.42;x.lineWidth=Math.max(1,2.4*u);x.beginPath();d.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}x.restore()}
@@ -4264,21 +4274,22 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
   const h=hr(sid,key,735),h2=hr(sid,key,736),hl=o.hl&&hr(sid,key,737)<.14*(o.hk||1);
   if(fam==='n'){const cat=pickN(h),list=cat==='_sys'?(v.svSys==='graphic'?['@cluster','@gliss','@feather','@scribble','@box','@dotline']:['@roll']):(SYSG[v.svSys]&&SYSG[v.svSys][cat])||NOTC[cat].g,name=list[(h2*list.length)|0],mode=cat==='_sys'?'box':NOTC[cat].m;
    let F0=4*(att||sc==='staff'?unitN:s*.014)*Math.pow(2,(+v.svSzN-.5)*1.7)*varF(hr(sid,key,738),h2,.55)*(a.acc?1.3:1);if(att)F0=Math.min(F0,unitN*4*2.2);if(a.cell)F0=Math.min(F0,a.cell*1.1);
-   marks.push({fam,px,py,rot,F:F0,name,mode,col:hl?acc:a.voice!=null?P[a.voice%P.length]:(v.svSys==='pianoroll'?P[(h*P.length)|0]:ink),h,h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
+   marks.push({fam,px,py,rot,F:F0,name,mode,ap:apFor(v,'n',cat,hr(sid,key,741)),col:hl?acc:a.voice!=null?P[a.voice%P.length]:(v.svSys==='pianoroll'?P[(h*P.length)|0]:ink),h,h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
   else{const kk=al[(h*al.length)|0];let sz=s*(.016+.1*Math.pow(+v.svSzA,1.35))*varF(hr(sid,key,739),h2,1)*(a.acc?1.3:1);if(att&&G.unit)sz=Math.min(sz,G.unit*7);if(a.cell)sz=Math.min(sz,a.cell*.8);
-   const ci=(hr(sid,key,740)*P.length)|0;marks.push({fam,px,py,rot:(kk==='bars'||kk==='waves'||kk==='zigzags')&&orient==='upright'?0:rot,sz,kk,col:hl?acc:a.voice!=null?P[a.voice%P.length]:P[ci],c2:P[(ci+1+(h2*(P.length-1)|0))%P.length],h,h2,k:idx,teth:a.teth,key,a:a.a})}}
+   const ci=(hr(sid,key,740)*P.length)|0;marks.push({fam,ap:apFor(v,'a',kk,hr(sid,key,742)),pv:pvar?hr(sid,key,743)*pvar+(1-pvar)*.5:null,px,py,rot:(kk==='bars'||kk==='waves'||kk==='zigzags')&&orient==='upright'?0:rot,sz,kk,col:hl?acc:a.voice!=null?P[a.voice%P.length]:P[ci],c2:P[(ci+1+(h2*(P.length-1)|0))%P.length],h,h2,k:idx,teth:a.teth,key,a:a.a})}}
  // collision: keep earlier ranks, drop overlaps
  const kept=[],cs2=Math.max(6,s*.03),grid=new Map(),rad=mk=>mk.fam==='n'?mk.F*.16:mk.sz*(mk.kk==='bars'?.35:.45);
  for(const mk of marks){const r=rad(mk),ci=(mk.px/cs2)|0,cj=(mk.py/cs2)|0,R=Math.ceil((r*2+1)/cs2)+1;let hit=false;for(let i=ci-R;i<=ci+R&&!hit;i++)for(let j=cj-R;j<=cj+R&&!hit;j++){const L=grid.get(i+','+j);if(L)for(const q of L){if(Math.hypot(q.px-mk.px,q.py-mk.py)<(r+rad(q))*.92){hit=true;break}}}if(hit)continue;kept.push(mk);const k2=ci+','+cj;let L=grid.get(k2);if(!L)grid.set(k2,L=[]);L.push(mk)}
  // draw tethers, shapes, then notation
  const live=o.live?o.t:0;for(const mk of kept)if(mk.teth){x.save();x.strokeStyle=ink;x.globalAlpha=.55;x.lineWidth=Math.max(.7,1.3*u);x.beginPath();x.moveTo(mk.teth[0],mk.teth[1]);x.lineTo(mk.px,mk.py);x.stroke();x.restore()}
  const mov=(mk)=>{const d=live?Math.sin(live*.12+(mk.key%97)*1.7)*s*.012:0,ca=Math.cos(mk.a||0),sa=Math.sin(mk.a||0);return[mk.px+ca*d,mk.py+sa*d,1+(o.br||0)*.35*Math.sin((o.ph||0)+mk.k),(o.sw||0)*.5*Math.sin((o.ph||0)+mk.k*.7)]};
- for(const mk of kept)if(mk.fam==='a'){const [px,py,bs,sr]=mov(mk);x.save();x.translate(px,py);x.rotate(mk.rot+sr);drawShape(x,mk.kk,mk.sz*bs,mk.col,mk.c2,ap.a,bg,mk.h,mk.key,scl);x.restore()}
+ if(opt.scene)for(const mk of kept)opt.scene.push({fam:mk.fam,mat:mk.fam==='a'?mk.kk:mk.name,x:+mk.px.toFixed(2),y:+mk.py.toFixed(2),size:+(mk.fam==='a'?mk.sz:mk.F).toFixed(2),ratio:mk.fam==='a'&&STRETCH.has(mk.kk)?+Math.pow(2,(+v.svAsp||0)+(mk.pv==null?0:(mk.pv-.5)*2.6)).toFixed(3):1,rot:+mk.rot.toFixed(3),ap:mk.ap,col:mk.col});
+ for(const mk of kept)if(mk.fam==='a'){const [px,py,bs,sr]=mov(mk);x.save();x.translate(px,py);x.rotate(mk.rot+sr);drawShape(x,mk.kk,mk.sz*bs,mk.col,mk.c2,mk.ap,bg,mk.h,mk.key,scl,v.svAsp,mk.pv);x.restore()}
  const NF=typeof noteFX==='function'&&!opt.still;
- for(const mk of kept)if(mk.fam==='n'){const [px,py,bs,sr]=mov(mk),fn=()=>{x.rotate(mk.rot+sr);const F0=mk.F*bs;if(mk.name[0]==='@')procN(x,mk.name,F0,mk.col,ap.n,bg,mk.h,mk.h2,v);else glyph(x,mk.name,F0,mk.mode,mk.col,ap.n,bg,mk.h)};
+ for(const mk of kept)if(mk.fam==='n'){const [px,py,bs,sr]=mov(mk),fn=()=>{x.rotate(mk.rot+sr);const F0=mk.F*bs;if(mk.name[0]==='@')procN(x,mk.name,F0,mk.col,mk.ap,bg,mk.h,mk.h2,v);else glyph(x,mk.name,F0,mk.mode,mk.col,mk.ap,bg,mk.h)};
   if(NF)noteFX(mk.k,sid,px,py,mk.F*.3,mk.col,fn,x,H);else{x.save();x.translate(px,py);fn();x.restore()}}
 }
-return{SVD,SYS,NOTC,SYSG,ABS,APT,APN,APA,VARS,LNS,FORMS,FORMC,ARR,PHR,PL,OR,SCF,LINEY,PLL,ARRNO,ARRFB,cfg,effScf,spv,effNot,fams,effAp,draw,formOf,shape,drawShape,glyph,procN}})();
+return{ASPF,PROP,STRETCH,LVL,apFor,SVD,SYS,NOTC,SYSG,ABS,APT,APN,APA,VARS,LNS,FORMS,FORMC,ARR,PHR,PL,OR,SCF,LINEY,PLL,ARRNO,ARRFB,cfg,effScf,spv,effNot,fams,effAp,draw,formOf,shape,drawShape,glyph,procN}})();
 KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
 
 /* ===== Score v2 rows: Marks + Composition (Rin 12-11 spec) ===== */
@@ -4335,15 +4346,32 @@ KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
   {id:'bal',n:'Balance',q:'How much of each?',hide:v=>{const f=V.fams(v);return!(f.n&&f.a)},tags:v=>[Math.round(v.svBal*100)+'% notation'],pv:v=>(x,W,H,C)=>{const n=10;for(let i=0;i<n;i++){const isN=i<Math.round(v.svBal*n);x.save();x.translate(W*(i+.5)/n,H*.55);if(isN)V.glyph(x,'noteheadBlack',H*.42,'base',C.ink,'standard',pal().bg,.5);else{x.fillStyle=palC(i);x.beginPath();x.arc(0,0,H*.09,0,TAU);x.fill()}x.restore()}},
    build(b){const G=grp(b,null,'svBalG');R.bal=tuner(G,'svBal','Notation ↔ Shapes',0,1,.01,q=>Math.round(q*100)+'% / '+Math.round((1-q)*100)+'%',()=>g().svBal,q=>{S.svBal=q});R.balQ=chipset(G,null,{n:'Notation-led',e:'Even',a:'Shapes-led'},{get:()=>{const q=g().svBal;return q>.7?'n':q<.3?'a':Math.abs(q-.5)<.05?'e':''},set:k=>{S.svBal={n:.75,e:.5,a:.25}[k]}});G.querySelector('.why').textContent='How many of the marks are notation versus shapes. It counts marks; it doesn’t make either bigger.'},up(){R.bal.refresh();R.balQ.refresh()}},
   {h:'Appearance'},
-  {id:'app',n:'Appearance',q:'How are the marks drawn?',tags:v=>{const f=V.fams(v),both=f.n&&f.a;if(both&&v.svApCfg==='together')return[V.APT[v.svApT],'Together'];const o=[];if(f.n)o.push(V.APN[v.svApN]+(both?' notes':''));if(f.a)o.push(V.APA[v.svApA]+(both?' shapes':''));return o},pv:v=>{const a=V.effAp(v),f=V.fams(v);return(x,W,H,C)=>{if(f.n){x.save();x.translate(W*(f.a?.3:.5),H*.62);V.glyph(x,'noteQuarterUp',H*.62,'base',C.ink,a.n,pal().bg,.5);x.restore()}if(f.a){x.save();x.translate(W*(f.n?.68:.5),H*.5);V.drawShape(x,v.svAbs[0]||'circles',H*.42,palC(0),palC(1),a.a,pal().bg,.3,5,1);x.restore()}}},
+  {id:'app',n:'Appearance',q:'How are the marks drawn?',tags:v=>{const f=V.fams(v),both=f.n&&f.a,L=V.LVL;if(both&&v.svApCfg==='together')return v.svLvT==='mixed'?['Together','Mixed: '+v.svPoolT.filter(k=>V.APT[k]).map(k=>V.APT[k]).join(', ')]:[V.APT[v.svApT],'Together'];const o=[],one=(fam,lv,un,poolK,P)=>lv==='mixed'?'Mixed '+fam:lv==='per'?'Per material '+fam:P[un]+' '+fam;if(f.n)o.push(both?one('notes',v.svLvN,v.svApN,'svPoolN',V.APN):v.svLvN==='uniform'?V.APN[v.svApN]:V.LVL[v.svLvN]);if(f.a)o.push(both?one('shapes',v.svLvA,v.svApA,'svPoolA',V.APA):v.svLvA==='uniform'?V.APA[v.svApA]:V.LVL[v.svLvA]);return o},
+   pv:v=>{const f=V.fams(v),sh=v.svAbs.slice(0,3);return(x,W,H,C)=>{const nN=f.n?(f.a?1:3):0,items=[...Array(nN)].map((_,i)=>['n',i]).concat(f.a?(f.n?sh.slice(0,2):sh).map((k,i)=>['a',k,i]):[]),n=items.length;items.forEach((it,i)=>{x.save();x.translate(W*(i+.5)/n,H*.55);if(it[0]==='n'){x.translate(0,H*.1);V.glyph(x,'noteQuarterUp',H*.56,'base',C.ink,V.apFor(v,'n','notes',(i+.3)/3),pal().bg,.5)}else V.drawShape(x,it[1],Math.min(H*.42,W/n*.6),palC(it[2]),palC(it[2]+1),V.apFor(v,'a',it[1],(it[2]+.3)/3),pal().bg,.3,5+i,1,'natural');x.restore()})}},
    build(b){const G1=grp(b,'Appearance configuration');R.apc=chipset(G1,'svApCfg',{together:'Together',independent:'Independently'},{get:()=>g().svApCfg,set:k=>{S.svApCfg=k}});R.apcG=G1;G1.querySelector('.why').textContent='Together uses one shared style. Independently gives notes and shapes their own; your separate picks are kept either way.';
-    const G2=grp(b,'Style');R.apt=chipset(G2,'svApT',V.APT,{pv:k=>(x,W,H,C)=>{const a=k==='clean'?['standard','flat']:[k,k];x.save();x.translate(W*.3,H*.62);V.glyph(x,'noteQuarterUp',H*.6,'base',C.ink,a[0],pal().bg,.5);x.restore();x.translate(W*.68,H*.5);V.drawShape(x,'circles',H*.42,palC(0),palC(1),a[1],pal().bg,.3,5,1)},get:()=>g().svApT,set:k=>{S.svApT=k}});R.aptG=G2;
-    const G3=grp(b,'Notation');R.apn=chipset(G3,'svApN',V.APN,{pv:k=>(x,W,H,C)=>{x.translate(W*.42,H*.66);V.glyph(x,'noteHalfUp',H*.6,'base',C.ink,k,pal().bg,.5);x.translate(W*.22,0);V.glyph(x,'noteQuarterUp',H*.6,'base',C.ink,k,pal().bg,.5)},get:()=>g().svApN,set:k=>{S.svApN=k}});R.apnG=G3;G3.querySelector('.why').textContent='Filled and hollow noteheads mean different lengths, so every style keeps them apart.';
-    const G4=grp(b,'Abstract marks');R.apa=chipset(G4,'svApA',V.APA,{pv:k=>(x,W,H,C)=>{x.save();x.translate(W*.3,H*.5);V.drawShape(x,'circles',H*.48,palC(0),palC(1),k,pal().bg,.3,5,1);x.restore();x.translate(W*.7,H*.5);V.drawShape(x,'bars',H*.2,palC(1),palC(2),k,pal().bg,.4,6,1)},get:()=>g().svApA,set:k=>{S.svApA=k}});R.apaG=G4},
-   up(v){const f=V.fams(v),both=f.n&&f.a,tog=both&&v.svApCfg==='together';tg(R.apcG,both);tg(R.aptG,tog);tg(R.apnG,!tog&&f.n);tg(R.apaG,!tog&&f.a);[R.apc,R.apt,R.apn,R.apa].forEach(c=>c.refresh())}},
-  {id:'size',n:'Mark size',q:'How large are the marks?',tags:v=>{const f=V.fams(v),o=[];if(f.n)o.push((f.a?'Notes ':'')+lvl(v.svSzN));if(f.a)o.push((f.n?'Shapes ':'')+lvl(v.svSzA));o.push(V.VARS[v.svVar]);return o},pv:v=>(x,W,H,C)=>{const f=V.fams(v),k=[.7,1,1.4];const va=v.svVar==='even'?[1,1,1]:v.svVar==='some'?[.8,1,1.25]:[.5,1,1.9];if(f.n)va.forEach((q,i)=>{x.save();x.translate(W*(.1+i*.13),H*.7);V.glyph(x,'noteheadBlack',H*(.25+.5*v.svSzN)*q,'base',C.ink,'standard',pal().bg,.5);x.restore()});if(f.a)va.forEach((q,i)=>{x.fillStyle=palC(i);x.beginPath();x.arc(W*(.58+i*.14),H*.55,H*(.05+.16*v.svSzA)*q,0,TAU);x.fill()})},
-   build(b){const G=grp(b,null);R.szN=tuner(G,'svSzN','Notation size',0,1,.01,lvl,()=>g().svSzN,q=>{S.svSzN=q});const G2=grp(b,null);R.szA=tuner(G2,'svSzA','Abstract mark size',0,1,.01,lvl,()=>g().svSzA,q=>{S.svSzA=q});R.szNG=G;R.szAG=G2;const G3=grp(b,'Variation');R.var=chipset(G3,'svVar',V.VARS,{get:()=>g().svVar,set:k=>{S.svVar=k}});G3.querySelector('.why').textContent='Variety within each family. Line spacing caps the biggest marks that sit on lines.'},
-   up(v){const f=V.fams(v);tg(R.szNG,f.n);tg(R.szAG,f.a);R.szN.refresh();R.szA.refresh();R.var.refresh()}},
+    const tPv=k=>(x,W,H,C)=>{const a=k==='clean'?['standard','flat']:[k,k];x.save();x.translate(W*.3,H*.62);V.glyph(x,'noteQuarterUp',H*.6,'base',C.ink,a[0],pal().bg,.5);x.restore();x.translate(W*.68,H*.5);V.drawShape(x,'circles',H*.42,palC(0),palC(1),a[1],pal().bg,.3,5,1)};
+    const nPv=k=>(x,W,H,C)=>{x.translate(W*.42,H*.66);V.glyph(x,'noteHalfUp',H*.6,'base',C.ink,k,pal().bg,.5);x.translate(W*.22,0);V.glyph(x,'noteQuarterUp',H*.6,'base',C.ink,k,pal().bg,.5)};
+    const aPv=k=>(x,W,H,C)=>{x.save();x.translate(W*.3,H*.5);V.drawShape(x,'circles',H*.48,palC(0),palC(1),k,pal().bg,.3,5,1);x.restore();x.translate(W*.7,H*.5);V.drawShape(x,'bars',H*.2,palC(1),palC(2),k,pal().bg,.4,6,1)};
+    const fam=(F,title,lvK,unK,poolK,mixK,perK,OPT,pv,mats,matName)=>{const G=grp(b,title);const o={G};
+     o.lv=chipset(G,lvK,V.LVL,{get:()=>g()[lvK],set:k=>{S[lvK]=k},off:k=>k==='per'&&F==='T'?'Per material needs Independently':''});
+     const Gu=grp(b,null);o.un=chipset(Gu,unK,OPT,{pv,get:()=>g()[unK],set:k=>{S[unK]=k}});o.Gu=Gu;
+     const Gm=grp(b,null);o.pool=chipset(Gm,poolK,OPT,{pv,get:()=>g()[poolK],set:k=>{const L=(g()[poolK]||[]).filter(q=>OPT[q]),i=L.indexOf(k);if(i>=0){if(L.length<=1){try{toast('Keep at least one appearance')}catch(_){}return}L.splice(i,1)}else L.push(k);S[poolK]=L}});Gm.querySelector('.why').textContent='Each picked appearance gets an equal chance. The seed decides which mark gets which.';o.Gm=Gm;
+     o.Gp=null;if(perK){const Gp=grp(b,null);o.Gp=Gp;o.per={};const host=mk('div','svPer');Gp.insertBefore(host,Gp.querySelector('.why'));Gp.querySelector('.why').textContent='Each material keeps its own appearance, even while it’s switched off.';
+      for(const m of mats){const row=mk('div','svPerRow');row.dataset.m=m;row.appendChild(mk('div','svPerL',esc(matName(m))));const cs=mk('div','chips');for(const k in OPT){const bt=mk('button','chip');bt.type='button';bt.dataset.k=k;bt.dataset.key=perK+'.'+m;bt.innerHTML=`<span>${esc(OPT[k])}</span>`;bt.onclick=e=>{e.stopPropagation();S[perK]={...(S[perK]||{}),[m]:k};commit()};cs.appendChild(bt)}row.appendChild(cs);host.appendChild(row);o.per[m]={row,cs}}}
+     return o};
+    R.apT=fam('T','Style',  'svLvT','svApT','svPoolT','svMixT',null,V.APT,tPv,[],null);
+    R.apN=fam('N','Notation','svLvN','svApN','svPoolN','svMixN','svPerN',V.APN,nPv,Object.keys(V.NOTC),m=>V.NOTC[m].n);
+    R.apA=fam('A','Abstract marks','svLvA','svApA','svPoolA','svMixA','svPerA',V.APA,aPv,Object.keys(V.ABS),m=>V.ABS[m]);
+    R.apN.G.querySelector('.why').textContent='Filled and hollow noteheads mean different lengths, so every style keeps them apart.'},
+   up(v){const f=V.fams(v),both=f.n&&f.a,tog=both&&v.svApCfg==='together';tg(R.apcG,both);R.apc.refresh();
+    const show=(o,on,lv,mats,per)=>{tg(o.G,on);tg(o.Gu,on&&lv==='uniform');tg(o.Gm,on&&lv==='mixed');if(o.Gp)tg(o.Gp,on&&lv==='per');if(!on)return;o.lv.refresh();o.un.refresh();o.pool.refresh();if(o.per&&lv==='per')for(const m in o.per){const r=o.per[m];r.row.hidden=!mats.includes(m);const cur=(per||{})[m]||(o===R.apN?v.svApN:v.svApA);r.cs.querySelectorAll('.chip').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.k===cur))}};
+    show(R.apT,tog,v.svLvT==='per'?'uniform':v.svLvT,[]);show(R.apN,!tog&&f.n,v.svLvN,V.effNot(v).filter(k=>V.NOTC[k]),v.svPerN);show(R.apA,!tog&&f.a,v.svLvA,v.svAbs,v.svPerA)}},
+  {id:'size',n:'Mark size',q:'How large are the marks?',tags:v=>{const f=V.fams(v),o=[];if(f.n)o.push((f.a?'Notes ':'')+lvl(v.svSzN));if(f.a)o.push((f.n?'Shapes ':'')+lvl(v.svSzA));if(f.a&&v.svAbs.some(k=>V.STRETCH.has(k))&&Math.abs(v.svAsp)>.01)o.push(V.ASPF(+v.svAsp));o.push(V.VARS[v.svVar]);return o},pv:v=>(x,W,H,C)=>{const f=V.fams(v),va=v.svVar==='even'?[1,1,1]:v.svVar==='some'?[.8,1,1.25]:[.5,1,1.9];if(f.n)va.forEach((q,i)=>{x.save();x.translate(W*(.1+i*.13),H*.7);V.glyph(x,'noteheadBlack',H*(.25+.5*v.svSzN)*q,'base',C.ink,'standard',pal().bg,.5);x.restore()});if(f.a){const sh=v.svAbs.find(k=>V.STRETCH.has(k))||v.svAbs[0];va.forEach((q,i)=>{x.save();x.translate(W*(.58+i*.14),H*.52);V.drawShape(x,sh,H*(.08+.28*v.svSzA)*q*(sh==='bars'?.6:1),palC(i),palC(i+1),'flat',pal().bg,.3,i,1,v.svAsp);x.restore()})}},
+   build(b){const G=grp(b,null);R.szN=tuner(G,'svSzN','Notation size',0,1,.01,lvl,()=>g().svSzN,q=>{S.svSzN=q});const G2=grp(b,null);R.szA=tuner(G2,'svSzA','Abstract mark size',0,1,.01,lvl,()=>g().svSzA,q=>{S.svSzA=q});R.szNG=G;R.szAG=G2;
+    const G4=grp(b,null);R.asp=tuner(G4,'svAsp','Aspect ratio',-2.6,2.6,.01,V.ASPF,()=>g().svAsp,q=>{S.svAsp=q});R.prop=chipset(G4,null,V.PROP,{pv:k=>(x,W,H,C)=>{x.save();x.translate(W*.3,H*.5);V.drawShape(x,'bars',H*.2,palC(0),palC(1),'flat',pal().bg,.4,1,1,+k);x.restore();x.translate(W*.72,H*.5);V.drawShape(x,'circles',H*.36,palC(1),palC(2),'flat',pal().bg,.4,2,1,+k)},get:()=>{const q=+g().svAsp;const m=Object.keys(V.PROP).find(k=>Math.abs(+k-q)<.03);return m==null?'':m},set:k=>{S.svAsp=+k}});R.propG=G4;
+    const G5=grp(b,null);R.pvar=tuner(G5,'svPropVar','Proportion variety',0,1,.01,q=>q<.05?'None':q<.5?'Some':'Lots',()=>g().svPropVar,q=>{S.svPropVar=q});R.pvarG=G5;
+    const G3=grp(b,'Variation');R.var=chipset(G3,'svVar',V.VARS,{get:()=>g().svVar,set:k=>{S.svVar=k}});G3.querySelector('.why').textContent='Variety within each family. Line spacing caps the biggest marks that sit on lines.'},
+   up(v){const f=V.fams(v),st=f.a&&v.svAbs.some(k=>V.STRETCH.has(k));tg(R.szNG,f.n);tg(R.szAG,f.a);tg(R.propG,st);tg(R.pvarG,st);R.szN.refresh();R.szA.refresh();R.var.refresh();if(st){R.asp.refresh();R.prop.refresh();R.pvar.refresh();const no=v.svAbs.filter(k=>!V.STRETCH.has(k)).map(k=>V.ABS[k]);R.propG.querySelector('.why').textContent='Width to height of each shape in its own frame, before Orientation turns it.'+(no.length?` ${no.join(', ')} keep their own proportions.`:'')}}},
   {id:'line',n:'Line appearance',q:'How are the lines drawn?',hide:v=>V.effScf(v)==='none',tags:v=>v.svLn==='invisible'?['Invisible']:[V.LNS[v.svLn],(+v.svLnW).toFixed(1)+'×',Math.round(v.svLnA*100)+'%'],pv:v=>pvLine(v.svLn,v.svLnW,v.svLnA),
    build(b){const G=grp(b,'Style');R.ln=chipset(G,'svLn',V.LNS,{pv:k=>pvLine(k,1.2,.9),get:()=>g().svLn,set:k=>{S.svLn=k}});R.lnG=G;const G2=grp(b,null);R.lnW=tuner(G2,'svLnW','Weight',.25,6,.05,q=>q.toFixed(1)+'×',()=>g().svLnW,q=>{S.svLnW=q});const G3=grp(b,null);R.lnA=tuner(G3,'svLnA','Strength',0,1,.01,q=>Math.round(q*100)+'%',()=>g().svLnA,q=>{S.svLnA=q});R.lnWG=G2;R.lnAG=G3},
    up(v){R.ln.refresh();const inv=v.svLn==='invisible';tg(R.lnWG,!inv);tg(R.lnAG,!inv);R.lnG.querySelector('.why').textContent=inv?'Invisible lines still place the marks. Only the drawing goes away.':'';R.lnW.refresh();R.lnA.refresh()}}],
@@ -4357,7 +4385,7 @@ KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
    build(b){const G=grp(b,null);R.scf=chipset(G,'svScf',Object.fromEntries(Object.entries(V.SCF).map(([k,o])=>[k,o.n])),{pv:SCFPV,get:()=>V.effScf(g()),set:k=>{S.svScf=k},off:k=>{const v=g(),no=V.ARRNO[v.svArr];return no&&no.includes(k)?`${V.SCF[k].n} doesn’t work with ${V.ARR[v.svArr][0]}`:''}});R.scfG=G;R.scfP={};
     const W=grp(b,'Scaffolding settings','svSPG');const host=mk('div','svSP');host.id='svSP';W.insertBefore(host,W.querySelector('.why'));R.spG=W;
     for(const sc in V.SCF){const box=mk('div','svSPbox');box.dataset.sc=sc;host.appendChild(box);R.scfP[sc]={box,c:{}};for(const pk in V.SCF[sc].p){const d=V.SCF[sc].p[pk],G2=grp(box,d.o?d.l:null);G2.dataset.pk=pk;
-      R.scfP[sc].c[pk]=d.o?chipset(G2,null,d.o,{get:()=>V.spv(g(),sc)[pk],set:k=>setSP(sc,pk,k)}):tuner(G2,null,d.l,d.mn,d.mx,d.st,d.f,()=>V.spv(g(),sc)[pk],q=>setSP(sc,pk,q))}}},
+      R.scfP[sc].c[pk]=d.o?chipset(G2,null,d.o,{get:()=>V.spv(g(),sc)[pk],set:k=>setSP(sc,pk,k)}):tuner(G2,null,d.l,d.mn,d.mx,d.st,d.f,()=>V.spv(g(),sc)[pk],q=>setSP(sc,pk,q));{const c=R.scfP[sc].c[pk];if(c.inp)c.inp.dataset.key='svSP.'+sc+'.'+pk;else c.box.dataset.key='svSP.'+sc+'.'+pk}}}},
    up(v){R.scf.refresh();const e=V.effScf(v);R.scfG.querySelector('.why').textContent=e!==v.svScf?`${V.ARR[v.svArr][0]} can’t use ${V.SCF[v.svScf].n}, so it shows ${V.SCF[e].n}. Your ${V.SCF[v.svScf].n} comes back when you change Arrangement.`:'';
     tg(R.spG,e!=='none');for(const sc in R.scfP){const o=R.scfP[sc];o.box.hidden=sc!==e;if(sc!==e)continue;for(const pk in o.c){o.c[pk].refresh();const G2=o.c[pk].G||o.c[pk].box.parentNode;if(sc==='staff'&&pk==='ssp')G2.hidden=V.spv(v,'staff').count<2;if(sc==='staff'&&pk==='lines'){const med=v.svSys==='medieval';G2.classList.toggle('gated',med);G2.querySelector('.why').textContent=med?'Medieval chant uses 4 lines. Your number comes back with another system.':''}}}
     R.spG.querySelector('.lbl').textContent=V.SCF[e].n+' settings'}},
@@ -4384,7 +4412,7 @@ KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
    r.el=el;r.body=el.querySelector('.crBody');r.build(r.body);el.querySelector('.crHead').onclick=e=>{e.stopPropagation();const on=!open.has(r.id);if(on&&B.classList.contains('ph2'))ROWS[r.tab].forEach(o=>o.id&&open.delete(o.id));on?open.add(r.id):open.delete(r.id);saveOpen();refresh();try{dashLayout()}catch(_){}};rows.push(r)}}
  const sn=$('scNote');if(sn)sn.closest('.grp').classList.add('svKeep');
  let rt=0;function refresh(){if(S.kind!=='score')return;const v=g();for(const r of rows){const vis=!(r.hide&&r.hide(v));r.el.hidden=!vis;if(!vis)continue;const o=open.has(r.id);r.el.classList.toggle('open',o);r.el.querySelector('.crHead').setAttribute('aria-expanded',o);
-   r.el.querySelector('.crTags').innerHTML=r.tags(v).map(t=>`<i>${esc(String(t))}</i>`).join('');const c=r.el.querySelector('.crPv'),sig=JSON.stringify(v)+S.palette+S.seed;if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,r.pv(v))}if(o)try{r.up(v)}catch(e){console.warn(r.id,e)}}}
+   r.el.querySelector('.crTags').innerHTML=r.tags(v).map(t=>`<i>${esc(String(t))}</i>`).join('');const c=r.el.querySelector('.crPv'),sig=JSON.stringify(v)+S.palette+S.seed;if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,r.pv(v))}try{r.up(v)}catch(e){console.warn(r.id,e)}}}
  window.__svRefresh=refresh;
  const soon=()=>{clearTimeout(rt);rt=setTimeout(refresh,50)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',soon);document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('.svRow'))soon()});setTimeout(refresh,300);setTimeout(refresh,1500);
@@ -4392,17 +4420,54 @@ KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
 })();
 
 /* Score starting points in the new model (Rin: Smear, Ink, Poster, Pulse, Silence, Polyphony) */
-(()=>{const base={kind:'score',marks:'mixed',sparsity:0.2,scale:2.4,warp:0,cell:12,scripts:['latin'],mix:'zones',field:'flow',mask:'none',contours:0,contrast:1.5,font:'clean'};
+(()=>{const base={kind:'score'};
  const P={
- score0:{n:'Smear',palette:'pastel',svNot:['notes'],svAbs:['bars'],svApCfg:'independent',svApN:'standard',svApA:'soft',svBal:.22,svSzA:.42,svSzN:.4,svVar:'dramatic',svArr:'rows',svScf:'staff',svSP:{staff:{count:5,lines:5,lsp:.8}},svLnA:.3,svPl:'mixed',svAtt:.55,svPhr:'phrased',svDen:.7,svEmpty:.12},
+ score0:{n:'Smear',palette:'pastel',svNot:['notes'],svAbs:['bars'],svAsp:2.5,svPropVar:.3,svApCfg:'independent',svApN:'standard',svApA:'soft',svBal:.22,svSzA:.42,svSzN:.4,svVar:'dramatic',svArr:'rows',svScf:'staff',svSP:{staff:{count:5,lines:5,lsp:.8}},svLnA:.3,svPl:'mixed',svAtt:.55,svPhr:'phrased',svDen:.7,svEmpty:.12},
  score1:{n:'Ink',palette:'paper',svNot:['notes','rests','curves'],svAbs:['circles','triangles','stripes'],svApCfg:'together',svApT:'hand',svBal:.55,svSzA:.38,svVar:'some',svArr:'lifeline',svScf:'staff',svSP:{staff:{count:2,lines:5,lsp:.9}},svLnA:.5,svLn:'sketch',svPl:'free',svPhr:'clustered',svDen:.6,svEmpty:.1},
- score2:{n:'Poster',palette:'bauhaus',svNot:['notes','clefs','dynamics'],svAbs:['circles','semicircles','bars','arches','squares','stripes','triangles'],svApCfg:'together',svApT:'clean',svBal:.22,svSzA:.85,svSzN:.6,svVar:'dramatic',svArr:'grid',svScf:'staff',svSP:{staff:{count:4,lines:5,lsp:.9}},svLnA:.2,svPl:'free',svPhr:'phrased',svDen:.55,svEmpty:.15},
- score3:{n:'Pulse',palette:'news',svNot:['notes','artic'],svAbs:['bars','circles'],svApCfg:'together',svApT:'clean',svBal:.5,svSzA:.3,svVar:'even',svArr:'rows',svScf:'dotgrid',svSP:{dotgrid:{rows:7,cols:16,sp:.9}},svLnA:.6,svPl:'on',svPhr:'offbeat',svDen:.85,svEmpty:.05},
+ score2:{n:'Poster',palette:'bauhaus',svNot:['notes','clefs','dynamics'],svAbs:['circles','semicircles','bars','arches','squares','stripes','triangles'],svPropVar:.25,svApCfg:'together',svApT:'clean',svBal:.22,svSzA:.85,svSzN:.6,svVar:'dramatic',svArr:'grid',svScf:'staff',svSP:{staff:{count:4,lines:5,lsp:.9}},svLnA:.2,svPl:'free',svPhr:'phrased',svDen:.55,svEmpty:.15},
+ score3:{n:'Pulse',palette:'news',svNot:['notes','artic'],svAbs:['bars'],svAsp:-2,svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.5,svSzA:.3,svVar:'even',svArr:'rows',svScf:'dotgrid',svSP:{dotgrid:{rows:7,cols:16,sp:.9}},svLnA:.6,svPl:'on',svPhr:'offbeat',svDen:.85,svEmpty:.05},
  score4:{n:'Silence',palette:'paper',svNot:['notes','rests','fermatas'],svAbs:['circles'],svApCfg:'together',svApT:'clean',svBal:.75,svSzA:.3,svSzN:.55,svVar:'some',svArr:'scattered',svScf:'staff',svSP:{staff:{count:3,lines:5,lsp:.8}},svLnA:.22,svPl:'on',svPhr:'phrased',svDen:.22,svEmpty:.55},
  score5:{n:'Polyphony',palette:'tide',svNot:['notes','curves','accidentals'],svAbs:['waves','circles'],svApCfg:'independent',svApN:'standard',svApA:'outline',svBal:.65,svSzA:.35,svVar:'some',svArr:'voices',svScf:'staff',svSP:{staff:{count:3,lines:5}},svLnA:.3,svPl:'mixed',svAtt:.5,svOrN:'follow',svOrA:'follow',svPhr:'phrased',svDen:.45,svEmpty:.1}};
  const ks=Object.keys(PRESETS),out={};let done=false;for(const k of ks){if(/^score\d/.test(k)){if(!done){for(const q in P)out[q]={...base,...P[q]};done=true}continue}out[k]=PRESETS[k]}
  for(const k of Object.keys(PRESETS))delete PRESETS[k];Object.assign(PRESETS,out);
+ /* starting points are configuration: drop values no control of that medium can reach (they had no effect on the art) */
+ for(const k in PRESETS){const p=PRESETS[k],kd=p.kind||'glyphs';delete p.flStyle;if(kd!=='glyphs')['scripts','mix','field','mask'].forEach(q=>delete p[q]);if(['burst','city','aurora','chart','diagram'].includes(kd))delete p.marks;if(kd==='diagram')delete p.sparsity}
 })();
+
+/* Starting points are configuration (Rin 12-11 7:05 PM, revised 7:14 PM). Three layers:
+   1 configuration equivalence: rebuild from visible controls; every value the starting point sets must come back identical
+   2 deterministic scene: the generated scene as data must match (Score: each mark's material, position, size, ratio, rotation, appearance, colour)
+   3 image: same renderer, size, fonts and seed; pixels must match. Run window.__presetAudit() or app/check_presets.mjs */
+window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeout(r,ms)),keep=JSON.stringify(S),g0=G,t0=T,LK=lookGet(),res=[];
+ const MAPID={fontk:'font',kindk:'kind'},SKIP=new Set(['presets','palette','scNote','move','sMsg','secretTxt','speed']),NOCFG=new Set(['n','preset',...Object.keys(LK)]);
+ const W0=160,H0=220,render=st=>{S=JSON.parse(JSON.stringify(st));T=0;const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');G=(S.kind||'glyphs')==='glyphs'?compute(W0,H0,0):null;draw(x,W0,H0,1);return x.getImageData(0,0,W0,H0).data};
+ const scene=st=>{S=JSON.parse(JSON.stringify(st));if(S.kind==='score'){const out=[],c=document.createElement('canvas').getContext('2d');SV.draw(c,W0,H0,kindCols(PAL[S.palette]),{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1,scene:out});return JSON.stringify(out)}if((S.kind||'glyphs')==='glyphs'){const g=compute(W0,H0,0);return JSON.stringify(g&&g.cells?g.cells.slice(0,4000):g&&Object.keys(g))}return null};
+ const canon=v=>Array.isArray(v)?JSON.stringify(v.slice().sort()):JSON.stringify(v);
+ const sub=(a,b)=>{if(a&&typeof a==='object'&&!Array.isArray(a)){if(!b||typeof b!=='object')return false;return Object.keys(a).every(k=>sub(a[k],b[k]))}return canon(a)===canon(b)};
+ const vis=(el,pn)=>{for(let e=el.tagName==='INPUT'?el.parentElement:el;e&&e!==pn;e=e.parentElement){if(e.hidden&&!e.classList.contains('panel'))return false;if(e.classList.contains('crBody')||e.classList.contains('ddm'))continue;if(getComputedStyle(e).display==='none')return false}return true};
+ const setP=(o,path,v)=>{const p=path.split('.');if(p.length===1){o[p[0]]=v;return}let t=o[p[0]]={...(o[p[0]]||{})};for(let i=1;i<p.length-1;i++)t=t[p[i]]={...(t[p[i]]||{})};t[p[p.length-1]]=v};
+ const PN=['kind','marks','layout'].map(k=>document.querySelector(`.panel[data-panel="${k}"]`)).filter(Boolean);
+ for(const pk of Object.keys(PRESETS)){if(only&&!only.includes(pk))continue;
+  const A=presetApply(pk,JSON.parse(keep));for(const k in LK)A[k]=LK[k];A.preset=pk;A.secret='';
+  S=JSON.parse(JSON.stringify(A));try{sync()}catch(e){}await wait(160);
+  const hid=PN.map(p=>p.hidden);PN.forEach(p=>p.hidden=false);
+  const rd={},xy=$('xyPad'),xyOn=xy&&PN.some(p=>p.contains(xy))&&vis(xy,xy.closest('.panel'));
+  for(const pn of PN){
+   pn.querySelectorAll('input[type=range]').forEach(i=>{const k=i.dataset.key||i.id;if(!k||SKIP.has(k))return;if(vis(i,pn)||(xyOn&&(k==='scale'||k==='warp')))setP(rd,k,+i.value)});
+   pn.querySelectorAll('input[type=checkbox][id]').forEach(i=>{if(vis(i,pn)&&!SKIP.has(i.id))rd[i.id]=i.checked});
+   pn.querySelectorAll('input[type=text][id],textarea[id]').forEach(i=>{if(vis(i,pn)&&!SKIP.has(i.id))rd[i.id]=i.value});
+   pn.querySelectorAll('.ddwrap[id]').forEach(d=>{if(!vis(d,pn)||SKIP.has(d.id))return;const o=d.querySelector('.ddo[aria-selected=true]');if(o)rd[MAPID[d.id]||d.id]=o.dataset.k});
+   pn.querySelectorAll('.chips[id]:not(.ddwrap),.chips[data-key]').forEach(c=>{const id=c.id,k=c.dataset.key||MAPID[id]||id;if(!k||SKIP.has(id)||!vis(c,pn))return;const on=[...c.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.k);if(MULTI.has(id)){rd[k]=on.filter(q=>q!=='_none');return}if(on.length)setP(rd,k,on[0])});
+   pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)})}
+  PN.forEach((p,i)=>p.hidden=hid[i]);
+  const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}
+  for(const k in rd)Bst[k]=typeof rd[k]==='object'&&!Array.isArray(rd[k])?{...(typeof Bst[k]==='object'?Bst[k]:{}),...rd[k]}:rd[k];Bst.seed=$('seed').value||A.seed;
+  const P=PRESETS[pk],cfgBad=Object.keys(P).filter(k=>!NOCFG.has(k)&&!sub(P[k],Bst[k])).map(k=>k+'='+JSON.stringify(P[k])+' / controls '+JSON.stringify(Bst[k]));
+  let sc1=null,sc2=null,scBad=false;try{sc1=scene(A);sc2=scene(Bst);scBad=sc1!==sc2}catch(e){scBad=true}
+  let a,b,crash='',d=0;try{a=render(A)}catch(e){crash='original: '+e.message}try{b=render(Bst)}catch(e){crash+=' rebuilt: '+e.message}
+  if(!crash)for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>6)d++;
+  res.push({preset:pk,name:P.n,kind:P.kind||'glyphs',config:!cfgBad.length,scene:sc1==null?'n/a':!scBad,image:!crash&&d===0,ok:!cfgBad.length&&!scBad&&!crash&&d===0,pixels:crash?-1:d,keys:cfgBad.concat(scBad?['scene keys: '+KEEP.filter(k=>!(k in LK)&&JSON.stringify(A[k])!==JSON.stringify(Bst[k])).map(k=>k+'='+JSON.stringify(A[k])+'/'+JSON.stringify(Bst[k])).join('; ')]:[],crash?['('+crash+')']:[])})}
+ S=JSON.parse(keep);G=g0;T=t0;try{sync()}catch(e){}req();return res};
 
 /* credits (licensing rule 12-12) */
 (()=>{const ms=$('moreSheet');if(!ms)return;const p=document.createElement('p');p.className='credits';p.textContent='Fonts: Bravura (Steinberg), Noto and other typefaces under the SIL Open Font License 1.1. Icons: Lucide (ISC). Full notices ship with the app in licenses/ and THIRD_PARTY_ASSETS.md.';ms.appendChild(p)})();
