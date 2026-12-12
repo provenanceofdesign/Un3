@@ -49,3 +49,8 @@ body[data-cbg=clear] #cv{background-color:#fff;background-image:linear-gradient(
 body.fxRows .panel[data-panel="effects"]>.fgrp{display:none!important}
 body.fxRows .panel[data-panel="effects"]>.crows{grid-column:1/-1;width:100%}
 body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;width:auto!important;grid-column:auto!important}
+/* ruler v2 (12-12 2:36 AM review): ink needle with a notch, tap-to-type value */
+.tuner .needle{top:12px!important;width:3px!important;margin-left:-1.5px!important;background:var(--ink)!important;border-radius:1.5px!important;transform:none!important}
+.tuner .needle::before{top:-5px!important;left:50%!important;margin-left:-5px!important;border:5px solid transparent!important;border-top:6px solid var(--ink)!important;border-bottom:0!important}
+.lbl b.uwTyB{cursor:text;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
+.lbl input.uwTy{font:inherit;font-weight:600;font-size:15px;width:6.5em;min-height:32px;padding:3px 8px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel,#fff);color:var(--ink);text-align:right;margin-left:auto}

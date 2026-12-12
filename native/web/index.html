@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Unwritten.</title>
-<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">
 <meta name="claude:search" content="Unwritten. is a generative text-art tool that weaves letters and symbols from many writing systems (Latin, Greek, Cyrillic, CJK, kana, Hangul, Arabic, Hebrew, Devanagari, runes, braille, box drawing, math) into seeded compositions. You pick scripts, a field such as flow, ridges, rings or cells, a mask, contour lines and a palette, then copy the text or export a PNG. It looks like a dark minimal creative-coding tool, similar to an ASCII art generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -1838,6 +1838,11 @@ body[data-cbg=clear] #cv{background-color:#fff;background-image:linear-gradient(
 body.fxRows .panel[data-panel="effects"]>.fgrp{display:none!important}
 body.fxRows .panel[data-panel="effects"]>.crows{grid-column:1/-1;width:100%}
 body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;width:auto!important;grid-column:auto!important}
+/* ruler v2 (12-12 2:36 AM review): ink needle with a notch, tap-to-type value */
+.tuner .needle{top:12px!important;width:3px!important;margin-left:-1.5px!important;background:var(--ink)!important;border-radius:1.5px!important;transform:none!important}
+.tuner .needle::before{top:-5px!important;left:50%!important;margin-left:-5px!important;border:5px solid transparent!important;border-top:6px solid var(--ink)!important;border-bottom:0!important}
+.lbl b.uwTyB{cursor:text;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
+.lbl input.uwTy{font:inherit;font-weight:600;font-size:15px;width:6.5em;min-height:32px;padding:3px 8px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel,#fff);color:var(--ink);text-align:right;margin-left:auto}
 
 /* Burst v2 rows */
 .buWrap,.buLegacyNote{display:none}
@@ -2156,6 +2161,21 @@ body.ph2 .bench .stabs .tgb{gap:4px!important}
 body.ph2 .bench .stabs button[data-st]{flex:1 1 auto!important;min-height:56px!important;font-size:14px!important;font-weight:620!important;padding:6px 6px!important;gap:3px!important}
 body.ph2 .bench .stabs button[data-st] svg{width:26px!important;height:26px!important}
 }
+/* 12-12 2:36 AM review: no duplication */
+.crow.open .crTags{display:none!important}
+.crow{position:relative}
+.crow.one>.crBody>.grp>.lbl{display:none!important}
+.crow.one>.crHead .crTx{padding-right:88px}
+.crow>.crVal{position:absolute;right:56px;height:26px;line-height:26px;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink);z-index:2;white-space:nowrap}
+.crow>input.uwTy.crVal{height:34px;line-height:normal;margin-top:-4px;font-size:16px;width:6em}
+.crow>.crVal.uwTyB{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:4px;cursor:text}
+/* 12-12 2:36 AM review, layout: one left edge for collapsed and open rows (the open card only adds a background); quieter section labels; last row never cut */
+.crow:not(.open) .crHead{padding-left:0!important;padding-right:0!important}
+.crow.open{margin:6px -12px 10px!important;box-shadow:none!important;border-radius:16px!important}
+.crow.open>.crBody{padding-left:12px!important;padding-right:12px!important}
+.crows .crH{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:color-mix(in srgb,var(--ink) 60%,transparent)!important;margin:20px 0 8px!important}
+.crows .crH:first-child{margin-top:8px!important}
+body.ph2.shOpen .bench .panels{padding-bottom:calc(var(--m-navh,72px) + 16px)!important;scroll-padding-bottom:calc(var(--m-navh,72px) + 16px)!important}
 
 
 /* viewport pass (iPad landscape + Mac) */
@@ -3614,7 +3634,7 @@ function sync(){pwSync();setTimeout(()=>{try{gate()}catch(_){}},0);if(typeof chW
  chips('mix',MIX,k=>MIX[k],k=>S.mix===k,k=>{S.mix=k;S.preset=''},null,'mix');
  chips('field',FIELDS,k=>FIELDS[k],k=>S.field===k,k=>{S.field=k;S.preset=''},null,'field');
  chips('mask',MASKS,k=>MASKS[k],k=>S.mask===k,k=>{S.mask=k;S.preset=''},null,'mask');
- chips('kindk',KD,k=>KD[k].n,k=>S.kind===k,k=>{if(S.kind===k)return;const LK=lookGet();tmSave();S.kind=k;S.preset='';const q=KD[k];S.marks=q.marks?Object.keys(q.marks)[0]:'';if(k==='contours'&&!(S.ctSh||[]).length){S.ctSh=['dots','hatch','haze','peaks'];if(!S.ctTr)S.ctTr=3}T=0;tmLoad(k);lookSet(LK)},null,'kind');
+ chips('kindk',KD,k=>KD[k].n,k=>S.kind===k,k=>{if(S.kind===k)return;const LK=lookGet();tmSave();S.kind=k;S.preset='';const q=KD[k];S.marks=q.marks?Object.keys(q.marks)[0]:'';if(k==='contours'&&!(S.ctSh||[]).length){S.ctSh=['dots','hatch','haze','peaks'];if(!S.ctTr)S.ctTr=3}T=0;if(!tmLoad(k))lookSet(LK)},null,'kind');
  const KM=KD[S.kind].marks;if(KM&&!KM[S.marks])S.marks=Object.keys(KM)[0];if(KM)chips('marks',KM,k=>KM[k],k=>S.marks===k,k=>{S.marks=k;S.preset=''});
  if(!S.move)S.move='drift';if(S.amt==null)S.amt=.5;chips('move',MOVES,k=>moveName(k),k=>S.move===k,k=>{S.move=k;PH=0;if(!S.drift)setDrift(true)},null,'move');motionSync();
  chips('bgShape',BGSHAPE,k=>BGSHAPE[k],k=>(S.bgShape||'staff')===k,k=>{S.bgShape=k},null,'bgShape');chips('bgDash',BGDASH,k=>BGDASH[k],k=>(S.bgDash||'solid')===k,k=>{S.bgDash=k},null,'bgDash');chips('bgCol',BGCOL,k=>BGCOL[k],k=>(S.bgCol||'ink')===k,k=>{S.bgCol=k},null,'bgCol');
@@ -3679,7 +3699,7 @@ $('palette').addEventListener('click',e=>{const pw=e.target.closest('[data-pw]')
 {let touched=false,st=0;const pe=$('palette');pe.addEventListener('pointerdown',e=>{if(e.target.closest('.pmood'))touched=true},{passive:true});pe.addEventListener('scroll',e=>{const r=e.target;if(!touched||!r.classList||!r.classList.contains('pmood'))return;clearTimeout(st);st=setTimeout(()=>{touched=false;if(!document.body.classList.contains('ph2'))return;const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;r.querySelectorAll('.sw[data-k]').forEach(b=>{const c=b.offsetLeft-r.offsetLeft+b.offsetWidth/2,d=Math.abs(c-mid);if(d<bd){bd=d;best=b}});if(best&&best.dataset.k!==S.pwBase)pickMood(best.dataset.k)},220)},true)}
 PWK.forEach(k=>{const el=$(k);if(el)el.addEventListener('input',()=>{if(S.palette!=='__w'&&S.pwBase!==S.palette)S.pwBase=S.palette;pwSync();palHead();req()})});
 /* ---- tuner: a draggable tick scale under a fixed needle, replaces the slider track ---- */
-function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='tuner';t.tabIndex=0;t.setAttribute('role','slider');t.setAttribute('aria-label',(inp.closest('.grp').querySelector('.lt,.lbl')||{}).textContent||inp.id);
+function makeTuner0(inp,fmtv){const t=document.createElement('div');t.className='tuner';t.tabIndex=0;t.setAttribute('role','slider');t.setAttribute('aria-label',(inp.closest('.grp').querySelector('.lt,.lbl')||{}).textContent||inp.id);
  const cv2=document.createElement('canvas'),nd=document.createElement('i');nd.className='needle';t.append(cv2,nd);inp.after(t);inp.classList.add('tunsrc');
  const mn=+inp.min,mx=+inp.max,stp=+inp.step||((mx-mn)/100),span=mx-mn;let vel=0,raf=0,drag=null,cur=+inp.value;
  const ppr=()=>Math.max(t.clientWidth*1.7,320);
@@ -3744,8 +3764,8 @@ const L2SKIP=new Set(['kind','seed','skin','drift','speed','typeMem','preset',..
 const lookGet=()=>Object.fromEntries(LOOKK.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
 const lookSet=L=>{for(const k in L)if(L[k]!==undefined)S[k]=L[k];if(S.palette==='__w')pwBuild()};
 let TMEM={};try{TMEM=JSON.parse(localStorage.getItem('glyphloom-typemem')||'{}')||{}}catch(e){}
-function tmSave(){const o={};for(const k of Object.keys(DV))if(!L2SKIP.has(k)&&!PRESET_SKIP.has(k))o[k]=Array.isArray(S[k])?S[k].slice():S[k];['marks','preset','scripts','mix','field','scale','warp','sparsity','mask','cell','font','panX','panY'].forEach(k=>{if(S[k]!==undefined)o[k]=Array.isArray(S[k])?S[k].slice():S[k]});TMEM[S.kind]=o;try{localStorage.setItem('glyphloom-typemem',JSON.stringify(TMEM))}catch(e){}}
-function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;for(const q in o)S[q]=Array.isArray(o[q])?o[q].slice():o[q];return true}
+function tmSave(){const o={};for(const k of Object.keys(DV))if(!L2SKIP.has(k)&&!PRESET_SKIP.has(k))o[k]=Array.isArray(S[k])?S[k].slice():S[k];['marks','preset','scripts','mix','field','scale','warp','sparsity','mask','cell','font','panX','panY'].forEach(k=>{if(S[k]!==undefined)o[k]=Array.isArray(S[k])?S[k].slice():S[k]});try{o.__look=lookGet()}catch(_){}o.__seed=S.seed;if(S.kind==='burst'&&!o.bxPat)o.bxPat='rays';TMEM[S.kind]=o;try{localStorage.setItem('glyphloom-typemem',JSON.stringify(TMEM))}catch(e){}}
+function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;for(const q in o){if(q.startsWith('__'))continue;S[q]=Array.isArray(o[q])?o[q].slice():o[q]}if(o.__look)try{lookSet(o.__look)}catch(_){}if(o.__seed!=null)S.seed=o.__seed;return true}
 function surpriseAll(){window.__sur=1;const R=a=>a[Math.floor(Math.random()*a.length)],ks=Object.keys(PRESETS).filter(p=>(PRESETS[p].kind||'glyphs')!==S.kind);tmSave();presetApply(R(ks));S.seed=randSeed();T=0;
  try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}sync();req();try{record()}catch(_){}if(document.body.classList.contains('ph2'))try{shSet('')}catch(_){}toast('New type, look and arrangement. Undo goes back')}
 function diceAll(){S.seed=randSeed();T=0;['marks','layout','colour','effects'].forEach(k=>diceMod(k,true));toast('Shuffled everything but the kind. Undo goes back')}
@@ -4167,7 +4187,7 @@ function histUI(){dockSync();$('back').disabled=hPar(hi)<0;$('fwd').disabled=hKi
 function record(){const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});window.__sur=0;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}))}hi=hist.length-1;
  {const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);for(let i=0;i<HM.length-80;i++)delete HM[i].th;hmSave();window.__hpRender&&window.__hpRender()}catch(_){}},700)}hmSave();
  try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
-function recordSoon(ms){clearTimeout(recT);if(ms)recT=setTimeout(record,ms);else record()}
+function recordSoon(ms){clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}if(ms)recT=setTimeout(record,ms);else record()}
 function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}
  try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
 $('back').onclick=()=>histGo(-1);$('fwd').onclick=()=>histGo(1);
@@ -4762,6 +4782,63 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
 return{ASPF,PROP,STRETCH,LVL,apFor,SVD,SYS,NOTC,SYSG,ABS,APT,APN,APA,VARS,LNS,FORMS,FORMC,ARR,PHR,PL,OR,SCF,LINEY,PLL,ARRNO,ARRFB,cfg,effScf,spv,effNot,fams,effAp,draw,formOf,shape,drawShape,glyph,procN}})();
 KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
 
+/* ===== Ruler v2 (Rin 12-12 2:36 AM): the ruler scrubs under a fixed needle; hard end caps; thin full-range bar with a position dot;
+   the default gets a long tick and an always-visible label (double-tap resets to it); tap the value to type an exact number.
+   One state: ruler, value and tags all show the same quantized value; history records once, on release. ===== */
+function uwDefOf(inp){if(inp.dataset.def!=null&&inp.dataset.def!=='')return +inp.dataset.def;const k=inp.dataset.key||inp.id;if(!k)return null;
+ try{const p=k.split('.');let v;if(p.length===1)v=DV[k];else if(p[0]==='fmM')v=((FM.MD||{})[p[1]]||{})[p[2]];return typeof v==='number'&&isFinite(v)?v:null}catch(_){return null}}
+function uwNum(s){const m=String(s).replace(/−/g,'-').match(/-?\d+(?:[.,]\d+)?/);return m?+m[0].replace(',','.'):NaN}
+function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='tuner';t.tabIndex=0;t.setAttribute('role','slider');
+ const G=inp.closest('.grp');let L=inp.previousElementSibling;if(!L||!L.classList.contains('lbl'))L=(inp.id&&G&&G.querySelector('label.lbl[for="'+inp.id+'"]'))||null;
+ t.setAttribute('aria-label',(L&&(L.querySelector('.lt,span')||L).textContent.trim())||inp.id);
+ const cv2=document.createElement('canvas'),nd=document.createElement('i');nd.className='needle';t.append(cv2,nd);inp.after(t);inp.classList.add('tunsrc');
+ const mn=+inp.min,mx=+inp.max,stp=+inp.step||((mx-mn)/100),span=mx-mn;let vel=0,raf=0,drag=null,cur=+inp.value,lastTap=0;
+ const Q=v=>{v=Math.min(mx,Math.max(mn,v));return +(Math.round((v-mn)/stp)*stp+mn).toFixed(6)};
+ const ppr=()=>Math.max(t.clientWidth*1.7,320);
+ const def=()=>{const d=uwDefOf(inp);return d!=null&&d>=mn-1e-9&&d<=mx+1e-9?d:null};
+ const set=(v,emit)=>{v=Math.min(mx,Math.max(mn,v));cur=v;const q=Q(v);if(emit&&+inp.value!==q){inp.value=q;inp.dispatchEvent(new Event('input',{bubbles:true}))}draw()};
+ const begin=()=>{window.UW_SCRUB=1;window.UW_DRAFT=1};
+ const finish=()=>{window.UW_SCRUB=0;window.UW_DRAFT=0;cur=+inp.value;draw();try{req()}catch(_){}try{record()}catch(_){}};
+ let bands;
+ function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  const cs=getComputedStyle(t),ink=cs.color,TK='#5c5c58',P=ppr(),v=Q(drag||raf?cur:+inp.value),cx=w/2,X=val=>cx+(val-v)/span*P,FF=cs.fontFamily;
+  const intS=stp>=1&&span/stp<=40,_nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));for(const m of [1,2,5,10])if(m*p>=r*0.999)return m*p;return 10*p},dv=intS?stp:_nice(span/40),_v0=Math.ceil(mn/dv-1e-9)*dv,minorN=Math.floor((mx-_v0)/dv+1e-9);let _mj=Math.max(dv,_nice(span/10));if(Math.abs(_mj/dv-Math.round(_mj/dv))>1e-6)_mj=dv*Math.max(1,Math.round(_mj/dv));
+  if(bands===undefined){bands=null;const B=[];for(let i=0;i<=160;i++){const vv=mn+span*i/160,s2=fmtv(+vv.toFixed(4));if(!B.length||B[B.length-1][2]!==s2)B.push([vv,vv,s2]);else B[B.length-1][1]=vv}if(B.length<8&&B.some(q=>!/\d/.test(q[2]))&&B.filter(q=>/\d/.test(q[2])).length<2){for(let i=0;i<B.length-1;i++){const m=(B[i][1]+B[i+1][0])/2;B[i][1]=m;B[i+1][0]=m}B[0][0]=mn;B[B.length-1][1]=mx;bands=B}}
+  const base=h-1,LY=h-22,boxes=[];const place=(s,px,force,weight)=>{x.font=`${weight||500} 13px ${FF}`;const tw=x.measureText(s).width,a=px-tw/2,b=px+tw/2;if(!force){if(a<2||b>w-2||Math.abs(px-cx)<tw/2+10)return;if(boxes.some(q=>a<q[1]+8&&b>q[0]-8))return}boxes.push([a,b]);x.fillText(s,Math.min(w-2-tw/2,Math.max(2+tw/2,px)),LY)};
+  x.textAlign='center';x.textBaseline='alphabetic';
+  /* outside the range: a faint tint, no ticks */
+  const p0=X(mn),p1=X(mx);x.fillStyle=ink;x.globalAlpha=.05;if(p0>0)x.fillRect(0,12,p0,h-12);if(p1<w)x.fillRect(p1,12,w-p1,h-12);
+  /* default: long tick + label that never hides */
+  const dd=bands?null:def();let dpx=null;if(dd!=null){dpx=X(dd);if(dpx>-40&&dpx<w+40){x.globalAlpha=1;x.fillStyle=ink;x.fillRect(Math.round(dpx)-1,h-19,2,19);x.globalAlpha=.9;{const ds=fmtv(+dd.toFixed(4));x.font=`650 13px ${FF}`;if(Math.abs(dpx-cx)>x.measureText(ds).width/2+8)place(ds,dpx,true,650)}}}
+  if(!bands)for(let k=0;k<=minorN;k++){const val=_v0+k*dv,px=X(val);if(px<-20||px>w+20)continue;if(dpx!=null&&Math.abs(val-dd)<dv*1e-3)continue;const maj=Math.abs(val/_mj-Math.round(val/_mj))<1e-6;x.fillStyle=TK;x.globalAlpha=maj?1:.75;const th=maj?15:8;x.fillRect(Math.round(px)-(maj?1:.5),base-th,maj?2:1,th);
+   if(maj){x.fillStyle=ink;x.globalAlpha=.75;place(fmtv(+val.toFixed(4)),px)}}
+  if(bands)for(const [a0,a1,lab] of bands){const px0=X(a0),px1=X(a1),pm=(px0+px1)/2;if(px1<-60||px0>w+60)continue;if(a0>mn){x.fillStyle=TK;x.globalAlpha=1;x.fillRect(Math.round(px0)-1,base-18,2,18)}const on=v>=a0&&v<=a1;x.fillStyle=ink;x.globalAlpha=on?1:.75;x.font=`${on?650:500} 13px ${FF}`;const tw=x.measureText(lab).width,px=Math.min(Math.max(pm,px0+tw/2+6),px1-tw/2-6);x.fillText(lab,px,LY)}
+  /* hard end caps */
+  x.fillStyle=ink;x.globalAlpha=1;for(const pc of [p0,p1])if(pc>-4&&pc<w+4)x.fillRect(Math.round(pc)-1.5,h-30,3,30);
+  x.globalAlpha=.3;x.fillRect(Math.max(0,p0),base,Math.min(w,p1)-Math.max(0,p0),1);
+  /* full-range bar with position dot */
+  const bx0=8,bx1=w-8,by=4,f=(v-mn)/span;x.globalAlpha=.22;x.fillRect(bx0,by-1,bx1-bx0,2);if(dd!=null){x.globalAlpha=.6;x.fillRect(Math.round(bx0+(bx1-bx0)*(dd-mn)/span)-.5,by-3,1,6)}x.globalAlpha=1;x.beginPath();x.arc(bx0+(bx1-bx0)*f,by,3.5,0,7);x.fill();
+  x.globalAlpha=1;t.setAttribute('aria-valuenow',inp.value);t.setAttribute('aria-valuetext',fmtv(+inp.value))}
+ inp._tun=()=>{if(!drag&&!raf)cur=+inp.value;draw()};
+ t.addEventListener('pointerdown',e=>{if(raf){cancelAnimationFrame(raf);raf=0;finish()}drag={x:e.clientX,y:e.clientY,v:cur,lt:performance.now(),lx:e.clientX,lock:e.pointerType==='mouse'?'h':'',id:e.pointerId};vel=0;begin();if(drag.lock){t.setPointerCapture(e.pointerId);t.classList.add('on')}});
+ t.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.lock){const ax=Math.abs(e.clientX-drag.x),ay=Math.abs(e.clientY-drag.y);if(ay>6&&ay>ax){drag=null;window.UW_SCRUB=0;window.UW_DRAFT=0;return}if(ax<6)return;drag.lock='h';drag.x=e.clientX;drag.lx=e.clientX;try{t.setPointerCapture(drag.id)}catch(_){}t.classList.add('on')}const P=ppr(),now=performance.now(),dx=e.clientX-drag.lx;vel=.8*vel+.2*(dx/Math.max(1,now-drag.lt));drag.lx=e.clientX;drag.lt=now;set(drag.v-(e.clientX-drag.x)/P*span,true)});
+ const up=e=>{if(!drag)return;if(e.type==='pointercancel'){drag=null;t.classList.remove('on');finish();return}const moved=!!drag.lock&&Math.abs(e.clientX-drag.x)>3||drag.lock&&e.pointerType!=='mouse';drag=null;t.classList.remove('on');
+  if(!moved){const now=performance.now(),dd=def();if(now-lastTap<340&&dd!=null){lastTap=0;set(dd,true);finish();return}lastTap=now;const r=t.getBoundingClientRect();set(cur+(e.clientX-r.left-r.width/2)/ppr()*span,true);finish();return}
+  let v2=-vel*span/ppr()*16;const step=()=>{if(Math.abs(v2)<span/5000||cur<=mn||cur>=mx){raf=0;finish();return}set(cur+v2,true);v2*=.9;raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
+ t.addEventListener('dblclick',e=>{const dd=def();if(dd!=null){e.preventDefault();set(dd,true);finish()}});
+ t.addEventListener('wheel',e=>{const hz=Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!hz&&!e.shiftKey)return;e.preventDefault();set(cur+(hz?e.deltaX:e.deltaY)/ppr()*span,true);try{recordSoon(700)}catch(_){}},{passive:false});
+ t.addEventListener('keydown',e=>{const k=e.key,m=e.shiftKey?10:1;let d=0;if(k==='ArrowRight'||k==='ArrowUp')d=stp*m;else if(k==='ArrowLeft'||k==='ArrowDown')d=-stp*m;else if(k==='Home'){set(mn,true);e.preventDefault();return}else if(k==='End'){set(mx,true);e.preventDefault();return}else if((k==='Backspace'||k==='Delete'||k==='0')&&def()!=null){e.preventDefault();set(def(),true);try{record()}catch(_){}return}else return;e.preventDefault();set(+inp.value+d,true);try{recordSoon(500)}catch(_){}});
+ /* tap the value to type an exact number (only when the shown number maps linearly to the value) */
+ const vb=L&&L.querySelector('b');
+ if(vb&&!vb._ty){vb._ty=1;const fac=(()=>{const a=mn+span*.37,b=mn+span*.81,fa=uwNum(fmtv(+a.toFixed(4)))/a,fb=uwNum(fmtv(+b.toFixed(4)))/b;return isFinite(fa)&&isFinite(fb)&&fa&&Math.abs(fa-fb)/Math.abs(fa)<.03?fa:0})();
+  if(fac){vb.classList.add('uwTyB');vb.setAttribute('role','button');vb.tabIndex=0;vb.title='Type a value';
+   const open=e=>{e.preventDefault();e.stopPropagation();if(vb.hidden)return;const f=document.createElement('input');f.className='uwTy';f.type='text';f.setAttribute('inputmode','decimal');f.setAttribute('enterkeyhint','done');f.autocomplete='off';f.setAttribute('aria-label','Exact value');const n=uwNum(vb.textContent);f.value=isFinite(n)?String(n):'';const suf=vb.textContent.replace(/^[^\d−-]*-?[\d.,]+/,'').trim();f.placeholder=suf;if(vb.classList.contains('crVal')){f.classList.add('crVal');f.style.top=vb.style.top}vb.hidden=true;vb.after(f);f.focus();f.select();let done=0;
+    const close=ok=>{if(done)return;done=1;const n2=uwNum(f.value);f.remove();vb.hidden=false;if(ok&&isFinite(n2)){set(n2/fac,true);cur=+inp.value;draw();try{record()}catch(_){}}};
+    f.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();close(true)}else if(ev.key==='Escape'){ev.preventDefault();close(false)}});f.addEventListener('blur',()=>close(true));f.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()})};
+   vb.addEventListener('click',open);vb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open(e)})}}
+ new ResizeObserver(draw).observe(t);draw()}
+
 /* ===== Score v2 rows: Marks + Composition (Rin 12-11 spec) ===== */
 (()=>{const B=document.body,V=SV,TAU=Math.PI*2;
  for(const k in V.SVD){if(!KEEP.includes(k))KEEP.push(k);DV[k]=Array.isArray(V.SVD[k])?V.SVD[k].slice():(typeof V.SVD[k]==='object'?{}:V.SVD[k])}
@@ -5151,7 +5228,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
 (()=>{const B=document.body,{mk,cv,grp,chipset,tuner,mount,refreshRows,EQ}=UWR,TAU=Math.PI*2;
  for(const k in FM.FMD){if(!KEEP.includes(k))KEEP.push(k);DV[k]=typeof FM.FMD[k]==='object'?{}:FM.FMD[k]}
  const g=()=>FM.cfg();const O0={sid:7,t:0,ph:0,br:0,sw:0,live:false,hl:false};
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else{clearTimeout(commit._t);commit._t=setTimeout(refresh,140)}};
+ const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const setIn=(key,sub,k,val)=>{const o={...(S[key]||{})};o[sub]={...(o[sub]||{}),[k]:val};S[key]=o};
  const eng=ov=>(x,W,H,C)=>FM.draw(x,W,H,C,O0,ov);
  const sysPv=k=>eng({fmSys:k});
@@ -5178,13 +5255,13 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const layout=[{node:card,up(v){const S0=FM.state(v);card.dataset.fmkey='fmSys';card.dataset.val=v.fmSys;card.querySelector('b').textContent=S0.D.n;card.querySelector('.fmSysD').textContent=S0.D.d;card.querySelector('.fmSysG').textContent=FM.GEO[S0.D.geo].n;const c=card.querySelector('canvas'),sig=JSON.stringify(v)+S.palette+S.seed+JSON.stringify(S.cmFormula||{})+(S.cBg||'');if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,eng({}))}}},
   {h:'Relationship'},
   {id:'eq',n:'Equation',q:'What relationship makes it?',tags:v=>{const S0=FM.state(v);return Object.keys(S0.D.P).slice(0,3).map(k=>`${S0.D.P[k].sym} = ${exPretty(S0.V[k].s)}`)},pv:()=>eng({}),build(b){eqc=EQ(b,model)},up(){eqc.refresh()}},
-  {id:'dom',n:'Domain',q:'How much of it is drawn?',hide:curveOnly,tags:v=>{const d=FM.domInfo(v);if(!d)return[];return d.cl?[pct(d.d.len)+' of a cycle','closes after '+FM.fmtV(+d.turns.toFixed(2))+' turns']:[FM.fmtV(d.d.turns)+' turns','never closes']},pv:()=>eng({}),
+  {id:'dom',n:'Domain',q:'How much of it is drawn?',hide:curveOnly,tags:v=>{const d=FM.domInfo(v);if(!d)return[];return d.cl?[pct(d.d.len)+' of a cycle','closes after '+FM.fmtV(+d.turns.toFixed(2))+' turns']:[FM.fmtV(d.d.turns)+' turns','never closes']},pv:v=>PV.dom(v),
    build(b){const G=grp(b,null);R.domN=G.querySelector('.why');R.len=tuner(G,null,'Length',.02,1,.01,pct,()=>FM.dom(g(),g().fmSys).len,q=>setIn('fmD',g().fmSys,'len',q),commit);R.lenG=G;
     const G2=grp(b,null);R.turns=tuner(G2,null,'Length in turns',1,300,1,q=>q+' turns',()=>FM.dom(g(),g().fmSys).turns,q=>setIn('fmD',g().fmSys,'turns',q),commit);R.turnsG=G2;
     const G3=grp(b,null);R.start=tuner(G3,null,'Start',0,1,.01,pct,()=>FM.dom(g(),g().fmSys).start,q=>setIn('fmD',g().fmSys,'start',q),commit);G3.querySelector('.why').textContent='Where along the cycle the drawing begins.'},
    up(v){const d=FM.domInfo(v);if(!d)return;const s=v.fmSys;R.len.inp.dataset.key='fmD.'+s+'.len';R.turns.inp.dataset.key='fmD.'+s+'.turns';R.start.inp.dataset.key='fmD.'+s+'.start';R.lenG.hidden=!d.cl;R.turnsG.hidden=d.cl;
     R.domN.textContent=d.cl?`This curve closes after ${FM.fmtV(+d.turns.toFixed(3))} turns of t, so 100% is one full cycle. Drawing more would only retrace it.`:'One of its numbers is irrational, so it never closes. Length is counted in turns of t instead.';R.len.refresh();R.turns.refresh();R.start.refresh()}},
-  {id:'rep',n:'Repetition',q:'How many copies, and how are they turned?',hide:ptsCurve,tags:v=>v.fmCopies>1?[v.fmCopies+' copies',(+v.fmTurn?v.fmTurn+'° apart':'evenly spaced'),...(+v.fmShrink?['shrink '+pct(+v.fmShrink)]:[])]:['One copy'],pv:()=>eng({}),
+  {id:'rep',n:'Repetition',q:'How many copies, and how are they turned?',hide:ptsCurve,tags:v=>v.fmCopies>1?[v.fmCopies+' copies',(+v.fmTurn?v.fmTurn+'° apart':'evenly spaced'),...(+v.fmShrink?['shrink '+pct(+v.fmShrink)]:[])]:['One copy'],pv:v=>PV.rep(v),
    build(b){const G=grp(b,null);R.cp=tuner(G,'fmCopies','Copies',1,40,1,q=>q===1?'1 (none)':String(q),()=>g().fmCopies,q=>{S.fmCopies=q},commit);const G2=grp(b,null);R.tn=tuner(G2,'fmTurn','Turn between copies',0,180,.5,q=>q?q+'°':'Even spread',()=>g().fmTurn,q=>{S.fmTurn=q},commit);R.tnG=G2;
     const G3=grp(b,null);R.sh=tuner(G3,'fmShrink','Shrink each copy',0,.5,.005,q=>q?pct(q):'None',()=>g().fmShrink,q=>{S.fmShrink=q},commit);R.shG=G3;G3.querySelector('.why').textContent='Copies turn the finished shape. The maths isn’t solved again.'},
    up(v){R.cp.refresh();R.tn.refresh();R.sh.refresh();R.tnG.hidden=R.shG.hidden=v.fmCopies<2}}];
@@ -5193,15 +5270,38 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const REPS={curve:C_REP,points:P_REP,cells:V_REP,field:F_REP};
  const repPv=(gg,k)=>eng({fmM:{...(g().fmM||{}),[gg]:{...mkv(gg),rep:k}}});
  const mGet=(gg,k)=>()=>mkv(gg)[k],mSet=(gg,k)=>q=>setIn('fmM',gg,k,q);
+ /* header previews explain the property on a neutral sample, never the current maths (12-12 2:36 AM review) */
+ const PV={ink:(x,C,lw)=>{x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineWidth=lw;x.lineCap='round';x.lineJoin='round'},
+  wave:(x,W,H,C,wf)=>{const n=60;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,y=t=>H/2+Math.sin(t*TAU*1.25)*H*.26;x.lineWidth=Math.max(.4,wf((t0+t1)/2));x.beginPath();x.moveTo(W*.1+t0*W*.8,y(t0));x.lineTo(W*.1+t1*W*.8,y(t1));x.stroke()}},
+  loop:t=>[Math.sin(t*2+.6)*.36,Math.sin(t*3)*.34],
+  dom:v=>(x,W,H,C)=>{const d=FM.domInfo(v),D=FM.dom(v,v.fmSys),fr=d?(d.cl?Math.min(1,D.len):Math.min(1,d.d.turns/60)):1,st=D.start||0,r=H*.34;PV.ink(x,C,2.4);x.globalAlpha=.25;x.setLineDash([3,4]);x.beginPath();x.arc(W/2,H/2,r,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1;const a0=-Math.PI/2+st*TAU,a1=a0+fr*TAU;x.beginPath();x.arc(W/2,H/2,r,a0,a1);x.stroke();x.beginPath();x.arc(W/2+Math.cos(a1)*r,H/2+Math.sin(a1)*r,3.5,0,TAU);x.fill()},
+  rep:v=>(x,W,H,C)=>{const n=Math.max(1,Math.min(24,v.fmCopies|0||1)),tn=(+v.fmTurn||180/n)*Math.PI/180,sh=+v.fmShrink||0;PV.ink(x,C,1.4);for(let i=0;i<n;i++){const k=Math.pow(1-sh,i);x.beginPath();x.ellipse(W/2,H/2,H*.42*k,H*.13*k,i*tn,0,TAU);x.stroke()}},
+  mrep:v=>(x,W,H,C)=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg!=='curve')return repPv(gg,m.rep)(x,W,H,C);PV.ink(x,C,2);const P=t=>{const q=PV.loop(t);return[W/2+q[0]*H*1.5,H/2+q[1]*H*1.1]},N=m.rep==='particles'?140:m.rep==='dotted'?40:160;
+   if(m.rep==='dotted'||m.rep==='particles'){for(let i=0;i<N;i++){const t=m.rep==='particles'?(i*.618%1)*TAU:i/N*TAU,[a,b]=P(t);x.beginPath();x.arc(a,b,m.rep==='dotted'?2.6:1.2,0,TAU);x.fill()}return}
+   x.beginPath();for(let i=0;i<=N;i++){const[a,b]=P(i/N*TAU);i?x.lineTo(a,b):x.moveTo(a,b)}x.closePath();if(m.rep==='filled'){x.globalAlpha=.85;x.fill('evenodd')}else x.stroke()},
+  scale:v=>(x,W,H,C)=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);PV.ink(x,C,1);if(gg==='points'){const r=(m.size||1)*1.1;for(let j=0;j<5;j++)for(let i=0;i<9;i++){x.beginPath();x.arc(W*(i+.5)/9,H*(j+.5)/5,r,0,TAU);x.fill()}return}
+   if(gg==='cells'){x.lineWidth=Math.max(.3,m.bw||0);if(m.bw)for(let i=1;i<4;i++){x.beginPath();x.moveTo(W*i/4+(i-2)*6,0);x.lineTo(W*i/4-(i-2)*6,H);x.stroke()}x.beginPath();x.moveTo(0,H*.5);x.lineTo(W,H*.45);if(m.bw)x.stroke();for(let i=0;i<4;i++){x.beginPath();x.arc(W*(i+.5)/4,H*.27,(m.dot||1)*.7,0,TAU);x.fill()}return}
+   const w=gg==='field'?m.cw:(m.w||1);PV.wave(x,W,H,C,()=>w*1.2)},
+  app:v=>(x,W,H,C)=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);PV.ink(x,C,1);
+   if(gg==='curve'){const w=(m.w||1.4)*1.6+2,tp=+m.taper||0;PV.wave(x,W,H,C,t=>w*(1-tp+tp*Math.sin(t*Math.PI)));return}
+   if(gg==='points'){for(let i=0;i<400;i++){const a=i*2.399,r=Math.sqrt(i/400)*H*.42;x.globalAlpha=.15+.85*(m.exp||0)*(1-r/(H*.42));x.fillRect(W/2+Math.cos(a)*r*1.4,H/2+Math.sin(a)*r,1.6,1.6)}x.globalAlpha=1;return}
+   if(gg==='cells'){const gp=(m.inset||0);for(let j=0;j<2;j++)for(let i=0;i<4;i++){const cw=W/4,ch=H/2;x.globalAlpha=.35+.15*((i+j)%3);x.fillRect(i*cw+gp/2,j*ch+gp/2,cw-gp,ch-gp)}x.globalAlpha=1;return}
+   const nb=m.rep==='bands'?(m.bands||6):0;for(let i=0;i<W;i+=2){let t=i/W;if(nb)t=Math.floor(t*nb)/(nb-1||1);if(m.rep==='threshold')t=i/W>(m.thr??.5)?1:0;x.globalAlpha=Math.min(1,t);x.fillRect(i,0,2,H)}x.globalAlpha=1},
+  samp:v=>(x,W,H,C)=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);PV.ink(x,C,2.2);const r=H*.36;
+   if(gg==='curve'){if(m.rep==='dotted'||m.rep==='particles'){const n=m.rep==='dotted'?Math.max(6,Math.min(60,Math.round(TAU*r/(m.space||8)))):Math.max(8,Math.min(200,Math.round((m.dens||200)/6)));for(let i=0;i<n;i++){const a=i/n*TAU;x.beginPath();x.arc(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r,m.rep==='dotted'?2.4:1.3,0,TAU);x.fill()}return}
+    const n=m.res==='faceted'?Math.max(3,Math.min(36,m.corners|0||12)):120;x.beginPath();for(let i=0;i<=n;i++){const a=-Math.PI/2+i/n*TAU;i?x.lineTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r):x.moveTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r)}x.stroke();return}
+   if(gg==='points'){const n=Math.round(300*(m.frac||1));for(let i=0;i<n;i++){const a=i*2.399,rr=Math.sqrt(i/300)*H*.42;x.fillRect(W/2+Math.cos(a)*rr*1.4,H/2+Math.sin(a)*rr,1.6,1.6)}return}
+   const c=Math.max(1,m.cell||1)*2;for(let yy=0;yy<H;yy+=c)for(let xx=0;xx<W;xx+=c){const t=.5+.5*Math.sin((xx+c/2)/W*TAU*1.2+(yy+c/2)/H*2.5);x.globalAlpha=t;x.fillRect(xx,yy,c,c)}x.globalAlpha=1},
+  vary:v=>(x,W,H,C)=>{const m=FM.mk(v,'curve'),w=(m.w||1.4)*1.6+2,va=+m.var||0;PV.ink(x,C,1);PV.wave(x,W,H,C,t=>w*(1+va*.9*Math.sin(t*TAU*3.1+1.3)*Math.cos(t*TAU*1.7)))}};
  const marks=[{node:strip,up(v){const S0=FM.state(v);strip.querySelector('b').textContent=`${S0.D.n} · ${FM.GEO[S0.D.geo].n}`}},
   {h:'Representation'},
-  {id:'mrep',n:'Representation',q:'What is the result drawn as?',tags:v=>{const gg=FM.state(v).D.geo;return[REPS[gg][FM.mk(v,gg).rep]]},pv:()=>eng({}),
+  {id:'mrep',n:'Representation',q:'What is the result drawn as?',tags:v=>{const gg=FM.state(v).D.geo;return[REPS[gg][FM.mk(v,gg).rep]]},pv:v=>PV.mrep(v),
    build(b){R.rep={};for(const gg in REPS){const G=grp(b,null);R.rep[gg]={G,c:chipset(G,'fmM.'+gg+'.rep',REPS[gg],{pv:k=>repPv(gg,k),sig:k=>gg+k+JSON.stringify(g().fmP)+g().fmSys,get:mGet(gg,'rep'),set:mSet(gg,'rep'),commit})}}},
    up(v){const gg=FM.state(v).D.geo;for(const q in R.rep){R.rep[q].G.hidden=q!==gg;if(q===gg)R.rep[q].c.refresh()}const G=R.rep[gg].G,why=G.querySelector('.why');const st0=FM.state(v);
     why.textContent=gg==='curve'&&FM.mk(v,'curve').rep==='filled'?(st0.per&&FM.dom(v,st0.s).len>=.999?'The curve closes, so its loops fill. Overlaps alternate filled and empty.':'This curve is open here, so Closing method decides how its ends join.'):''}},
   {h:'Appearance'},
   {id:'mscale',n:'Scale & weight',q:'How heavy are the marks?',hide:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);return gg==='curve'&&m.rep==='filled'},
-   tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'||m.rep==='particles'?['Dot '+(+m.dot).toFixed(1)]:['Weight '+(+m.w).toFixed(1)];if(gg==='points')return['Size '+m.size];if(gg==='cells')return m.rep==='seeds'?['Seed '+m.dot]:['Boundary '+(+m.bw).toFixed(1)];return m.rep==='contours'?['Line '+(+m.cw).toFixed(1)]:['—']},pv:()=>eng({}),
+   tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'||m.rep==='particles'?['Dot '+(+m.dot).toFixed(1)]:['Weight '+(+m.w).toFixed(1)];if(gg==='points')return['Size '+m.size];if(gg==='cells')return m.rep==='seeds'?['Seed '+m.dot]:['Boundary '+(+m.bw).toFixed(1)];return m.rep==='contours'?['Line '+(+m.cw).toFixed(1)]:['—']},pv:v=>PV.scale(v),
    build(b){const G=grp(b,null);R.w=tuner(G,'fmM.curve.w','Line weight',.2,12,.1,q=>q.toFixed(1),mGet('curve','w'),mSet('curve','w'),commit);R.wG=G;
     const G2=grp(b,null);R.dot=tuner(G2,'fmM.curve.dot','Dot size',.3,8,.1,q=>q.toFixed(1),mGet('curve','dot'),mSet('curve','dot'),commit);R.dotG=G2;
     const G3=grp(b,null);R.ps=tuner(G3,'fmM.points.size','Point size',1,4,1,q=>String(q),mGet('points','size'),mSet('points','size'),commit);R.psG=G3;
@@ -5210,7 +5310,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
     const G6=grp(b,null);R.cw=tuner(G6,'fmM.field.cw','Contour weight',.3,8,.1,q=>q.toFixed(1),mGet('field','cw'),mSet('field','cw'),commit);R.cwG=G6;R.fNo=grp(b,null);R.fNo.querySelector('.why').textContent='Smooth, Bands and Threshold have no line weight.'},
    up(v){const gg=FM.state(v).D.geo,m=FM.mk(v,gg);const sh=(G,on)=>G.hidden=!on;sh(R.wG,gg==='curve'&&(m.rep==='line'||m.rep==='ribbon'));sh(R.dotG,gg==='curve'&&(m.rep==='dotted'||m.rep==='particles'));sh(R.psG,gg==='points');sh(R.bwG,gg==='cells'&&m.rep!=='seeds');sh(R.sdG,gg==='cells'&&m.rep==='seeds');sh(R.cwG,gg==='field'&&m.rep==='contours');sh(R.fNo,gg==='field'&&m.rep!=='contours');[R.w,R.dot,R.ps,R.bw,R.sd,R.cw].forEach(t=>t.refresh())}},
   {id:'mapp',n:'Appearance',q:'How are they treated?',hide:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg),st0=FM.state(v);if(gg==='curve')return m.rep==='dotted'||m.rep==='particles'||(m.rep==='filled'&&st0.per&&FM.dom(v,st0.s).len>=.999);if(gg==='cells')return m.rep!=='filled';if(gg==='field')return m.rep==='smooth';return false},
-   tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='filled'?[m.close==='centre'?'Close through centre':'Close back to start']:[m.taper?'Taper '+pct(m.taper):'No taper'];if(gg==='points')return['Exposure '+pct(m.exp)];if(gg==='cells')return[m.inset?'Gap '+(+m.inset).toFixed(1):'No gap'];return m.rep==='threshold'?['Level '+pct(m.thr)]:[m.bands+' bands']},pv:()=>eng({}),
+   tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='filled'?[m.close==='centre'?'Close through centre':'Close back to start']:[m.taper?'Taper '+pct(m.taper):'No taper'];if(gg==='points')return['Exposure '+pct(m.exp)];if(gg==='cells')return[m.inset?'Gap '+(+m.inset).toFixed(1):'No gap'];return m.rep==='threshold'?['Level '+pct(m.thr)]:[m.bands+' bands']},pv:v=>PV.app(v),
    build(b){const G=grp(b,null);R.tp=tuner(G,'fmM.curve.taper','Taper',0,1,.01,q=>q?pct(q):'None',mGet('curve','taper'),mSet('curve','taper'),commit);R.tpG=G;G.querySelector('.why').textContent='Thins the line toward both ends.';
     const G2=grp(b,'Closing method');R.cl=chipset(G2,'fmM.curve.close',{start:'Back to start',centre:'Through centre'},{get:mGet('curve','close'),set:mSet('curve','close'),commit});R.clG=G2;G2.querySelector('.why').textContent='A filled region needs a closed outline. This joins the open ends.';
     const G3=grp(b,null);R.ex=tuner(G3,'fmM.points.exp','Exposure',0,1,.01,pct,mGet('points','exp'),mSet('points','exp'),commit);R.exG=G3;G3.querySelector('.why').textContent='How brightly piled-up points glow.';
@@ -5219,7 +5319,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
     const G6=grp(b,null);R.th=tuner(G6,'fmM.field.thr','Threshold level',0,1,.01,pct,mGet('field','thr'),mSet('field','thr'),commit);R.thG=G6;G6.querySelector('.why').textContent='Values above this level are drawn; the rest stay background.'},
    up(v){const gg=FM.state(v).D.geo,m=FM.mk(v,gg);R.tpG.hidden=!(gg==='curve'&&(m.rep==='line'||m.rep==='ribbon'));R.clG.hidden=!(gg==='curve'&&m.rep==='filled');R.exG.hidden=gg!=='points';R.insG.hidden=!(gg==='cells'&&m.rep==='filled');R.bnG.hidden=!(gg==='field'&&(m.rep==='bands'||m.rep==='contours'));R.thG.hidden=!(gg==='field'&&m.rep==='threshold');[R.tp,R.cl,R.ex,R.ins,R.bn,R.th].forEach(t=>t.refresh())}},
   {id:'msamp',n:'Sampling',q:'Which positions become marks?',hide:v=>FM.state(v).D.geo==='cells',
-   tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'?['Spacing '+m.space]:m.rep==='particles'?[m.dens+' per cycle']:[m.res==='faceted'?m.corners+' corners per cycle':'Smooth'];if(gg==='points')return[pct(m.frac)+' of points drawn'];return[m.cell>1?'Cells '+m.cell+'px':'Smooth']},pv:()=>eng({}),
+   tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'?['Spacing '+m.space]:m.rep==='particles'?[m.dens+' per cycle']:[m.res==='faceted'?m.corners+' corners per cycle':'Smooth'];if(gg==='points')return[pct(m.frac)+' of points drawn'];return[m.cell>1?'Cells '+m.cell+'px':'Smooth']},pv:v=>PV.samp(v),
    build(b){const G=grp(b,'Path resolution');R.res=chipset(G,'fmM.curve.res',{smooth:'Smooth',faceted:'Faceted'},{get:mGet('curve','res'),set:mSet('curve','res'),commit});R.resG=G;
     const G2=grp(b,null);R.cor=tuner(G2,'fmM.curve.corners','Corners per cycle',3,240,1,String,mGet('curve','corners'),mSet('curve','corners'),commit);R.corG=G2;G2.querySelector('.why').textContent='Straight segments instead of a smooth curve. This changes the artwork, so it’s yours to set.';
     const G3=grp(b,null);R.sp=tuner(G3,'fmM.curve.space','Mark spacing',2,60,1,String,mGet('curve','space'),mSet('curve','space'),commit);R.spG=G3;
@@ -5227,7 +5327,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
     const G5=grp(b,null);R.fr=tuner(G5,'fmM.points.frac','Points drawn',.02,1,.01,pct,mGet('points','frac'),mSet('points','frac'),commit);R.frG=G5;G5.querySelector('.why').textContent='Draws only some of the calculated points. Iterations, in the equation, change the shape itself.';
     const G6=grp(b,null);R.ce=tuner(G6,'fmM.field.cell','Cell size',1,24,1,q=>q===1?'Smooth':q+'px',mGet('field','cell'),mSet('field','cell'),commit);R.ceG=G6;G6.querySelector('.why').textContent='Samples the field in square cells. Smooth matches the screen and export automatically.'},
    up(v){const gg=FM.state(v).D.geo,m=FM.mk(v,gg),ln=gg==='curve'&&['line','ribbon','filled'].includes(m.rep);R.resG.hidden=!ln;R.corG.hidden=!(ln&&m.res==='faceted');R.spG.hidden=!(gg==='curve'&&m.rep==='dotted');R.dnG.hidden=!(gg==='curve'&&m.rep==='particles');R.frG.hidden=gg!=='points';R.ceG.hidden=gg!=='field';[R.res,R.cor,R.sp,R.dn,R.fr,R.ce].forEach(t=>t.refresh())}},
-  {id:'mvar',n:'Variation',q:'How much do the marks vary?',hide:v=>{const gg=FM.state(v).D.geo;return gg!=='curve'||FM.mk(v,'curve').rep==='filled'},tags:v=>{const m=FM.mk(v,'curve');return[m.var?pct(m.var):'None']},pv:()=>eng({}),
+  {id:'mvar',n:'Variation',q:'How much do the marks vary?',hide:v=>{const gg=FM.state(v).D.geo;return gg!=='curve'||FM.mk(v,'curve').rep==='filled'},tags:v=>{const m=FM.mk(v,'curve');return[m.var?pct(m.var):'None']},pv:v=>PV.vary(v),
    build(b){const G=grp(b,null);R.var=tuner(G,'fmM.curve.var','Weight variation',0,1,.01,q=>q?pct(q):'None',mGet('curve','var'),mSet('curve','var'),commit);G.querySelector('.why').textContent='Lets the line thicken and thin along its length. The seed decides where.'},up(){R.var.refresh()}}];
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-fmrows')||'["eq","mrep"]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-fmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const pL=document.querySelector('.panel[data-panel="layout"]'),pM=document.querySelector('.panel[data-panel="marks"]');const mL=mount(pL,'fmWrap',layout,ctx),mM=mount(pM,'fmWrap',marks,ctx);
@@ -5362,7 +5462,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  for(const k in BU.DV0){if(!KEEP.includes(k))KEEP.push(k);DV[k]=typeof BU.DV0[k]==='object'?JSON.parse(JSON.stringify(BU.DV0[k])):BU.DV0[k]}
  try{MULTI.add('bxShape')}catch(_){}
  const g=()=>BU.cfg(),pct=q=>Math.round(q*100)+'%',isNew=()=>S.kind==='burst'&&!BU.legacy();
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else{clearTimeout(commit._t);commit._t=setTimeout(refresh,120)}};
+ const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const O0={sid:7,t:0,ph:0,still:1};
  const eng=ov=>(x,W,H,C)=>BU.draw(x,W,H,C,O0,{bxDen:Math.min(36,+g().bxDen||60),bloom:0,...(ov||{})},{still:1});
  /* row previews: each row draws only its own property, on a fixed neutral sample (uniform tone or a left-to-right ramp) */
@@ -5370,11 +5470,16 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const setP=(pat,key,val)=>{const P={...(S.bxP||{})};P[pat]={...(P[pat]||{}),[key]:val};S.bxP=P};
  const R={};
  /* shape icons (drawn, never a system font) */
- const icon=(sh,app)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.strokeStyle=C.ink;x.lineWidth=2.4;const cx=W/2,cy=H/2,s=H*.26,st=app==='outline';const poly=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(cx+a,cy+b):x.moveTo(cx+a,cy+b));x.closePath();st?x.stroke():x.fill()};
-  if(app==='soft')x.filter='blur(3px)';
+ const shp=(x,C,sh,app,cx,cy,s,lw)=>{x.save();x.fillStyle=C.ink;x.strokeStyle=C.ink;x.lineWidth=lw||2.4;const st=app==='outline';const poly=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(cx+a,cy+b):x.moveTo(cx+a,cy+b));x.closePath();st?x.stroke():x.fill()};
+  if(app==='soft')x.filter=`blur(${Math.max(1.5,s*.14).toFixed(1)}px)`;
   if(sh==='dot'){x.beginPath();x.arc(cx,cy,s,0,TAU);st?x.stroke():x.fill()}else if(sh==='square')poly([[-s,-s],[s,-s],[s,s],[-s,s]]);else if(sh==='diamond')poly([[0,-s*1.2],[s*1.2,0],[0,s*1.2],[-s*1.2,0]]);else if(sh==='triangle')poly([[0,-s*1.15],[s*1.1,s*.8],[-s*1.1,s*.8]]);
-  else if(sh==='line'){x.fillRect(cx-W*.3,cy-s*.35,W*.6,s*.7)}else if(sh==='cross'){x.lineWidth=s*.45;x.beginPath();x.moveTo(cx-s,cy);x.lineTo(cx+s,cy);x.moveTo(cx,cy-s);x.lineTo(cx,cy+s);x.stroke()}
-  else{x.font=`700 ${Math.round(H*.55)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';const t=(BU.chars(g()).slice(0,2).join('')||'A');st?(x.lineWidth=1.4,x.strokeText(t,cx,cy)):x.fillText(t,cx,cy)}x.filter='none'};
+  else if(sh==='line'){st?x.strokeRect(cx-s*1.2,cy-s*.35,s*2.4,s*.7):x.fillRect(cx-s*1.2,cy-s*.35,s*2.4,s*.7)}else if(sh==='cross'){x.lineWidth=s*.45;x.beginPath();x.moveTo(cx-s,cy);x.lineTo(cx+s,cy);x.moveTo(cx,cy-s);x.lineTo(cx,cy+s);x.stroke()}
+  else{x.font=`700 ${Math.round(s*2.1)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';const t=(BU.chars(g())[0]||'A');st?(x.lineWidth=1.4,x.strokeText(t,cx,cy)):x.fillText(t,cx,cy)}x.restore()};
+ const icon=(sh,app)=>(x,W,H,C)=>shp(x,C,sh,app,W/2,H/2,H*.26);
+ /* header previews explain the property, never the current art (12-12 2:36 AM review) */
+ const shapesPv=L=>(x,W,H,C)=>{const n=Math.min(4,L.length),s=n===1?H*.3:n===2?H*.24:n===3?H*.19:H*.15;for(let i=0;i<n;i++)shp(x,C,L[i],'solid',W*(i+.5)/n,H/2,s)};
+ const appPv=app=>(x,W,H,C)=>shp(x,C,'dot',app,W/2,H/2,H*.34,3);
+ const sizePv=(cell,sh)=>(x,W,H,C)=>{const p=H/3,ox=(W-Math.floor(W/p)*p)/2;x.save();x.strokeStyle=C.ink;x.globalAlpha=.4;x.lineWidth=1;x.setLineDash([3,3]);for(let gx=ox;gx<=W+.5;gx+=p){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}for(let gy=0;gy<=H+.5;gy+=p){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke()}x.restore();x.globalAlpha=.85;for(let gy=p/2;gy<H;gy+=p)for(let gx=ox+p/2;gx<W;gx+=p)shp(x,C,sh==='line'||sh==='cross'||sh==='letter'?'dot':sh,'solid',gx,gy,p*cell/2*(sh==='dot'?1:.8));x.globalAlpha=1};
  const fieldPv=pat=>(x,W,H,C)=>{const v={...g(),bxPat:pat},n=40,m=Math.round(n*H/W),X=new Float32Array(n*m),Y=new Float32Array(n*m);let i=0;for(let j=0;j<m;j++)for(let q=0;q<n;q++){X[i]=(q+.5)/n;Y[i]=(j+.5)/n;i++}const F=BU.field(v,X,Y,n*m,H/W,0),cw=W/n;i=0;for(let j=0;j<m;j++)for(let q=0;q<n;q++){x.globalAlpha=F.T[i++];x.fillStyle=C.ink;x.fillRect(q*cw,j*cw,cw+.5,cw+.5)}x.globalAlpha=1};
  /* multi-select chips for Cell shape (canonical order; at least one) */
  function multi(G,id,opts,cfg){const box=mk('div','chips pvs');box.id=id;box.dataset.key=id;G.insertBefore(box,G.querySelector('.why'));const btn={};
@@ -5386,22 +5491,22 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   cloud:[['scale','Scale',.1,3,.05,q=>q.toFixed(2)],['seed','Seed',0,99,1,q=>q+'']],grain:[['rough','Roughness',.2,4,.1,q=>q.toFixed(1)],['seed','Seed',0,99,1,q=>q+'']]};
  let selSrc=0;
  const marks=[{h:'Cells'},
-  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>icon(v.bxShape[0],v.bxApp),
+  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>shapesPv(v.bxShape),
    build(b){const G=grp(b,null);R.shape=multi(G,'bxShape',BU.SHN,{get:()=>g().bxShape,set:L=>{S.bxShape=L},commit:()=>commit(0),pv:k=>icon(k,g().bxApp),sig:()=>g().bxApp+g().bxChars});G.querySelector('.why').textContent='Pick one or more. Rings are Dots with the Outline appearance.';
     const G2=grp(b,'Characters');R.chG=G2;const inp=mk('input');inp.type='text';inp.id='bxChars';inp.maxLength=40;inp.autocomplete='off';inp.oninput=()=>{S.bxChars=inp.value;commit(700,true)};inp.onblur=()=>{try{record()}catch(_){}};G2.insertBefore(inp,G2.querySelector('.why'));R.chI=inp;G2.querySelector('.why').textContent='Letters use a bundled font (JetBrains Mono). Characters it can’t draw are skipped.'},
    up(v){R.shape.refresh();R.chG.hidden=!v.bxShape.includes('letter');if(document.activeElement!==R.chI)R.chI.value=v.bxChars||''}},
   {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix]],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
    build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why')},
    up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Light cells take the first shape, dark cells the last (in the order listed above).':v.bxMix==='source'?'Each source owns a shape.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.')}},
-  {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>icon(v.bxShape[0],v.bxApp),
+  {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>appPv(v.bxApp),
    build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0),off:k=>k==='soft'&&g().bxShape.every(s=>s==='letter')})},up(){R.app.refresh()}},
   {h:'Tone'},
-  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell),...(v.bxShape.some(s=>BU.STRETCH[s])&&v.bxAsp?['Proportions '+(v.bxAsp>0?'1:'+Math.pow(2,v.bxAsp).toFixed(1):Math.pow(2,-v.bxAsp).toFixed(1)+':1')]:[])],pv:v=>eng({...UNI,bxDen:7,bxCell:v.bxCell}),
+  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell),...(v.bxShape.some(s=>BU.STRETCH[s])&&v.bxAsp?['Proportions '+(v.bxAsp>0?'1:'+Math.pow(2,v.bxAsp).toFixed(1):Math.pow(2,-v.bxAsp).toFixed(1)+':1')]:[])],pv:v=>sizePv(v.bxCell,v.bxShape[0]),
    build(b){const G=grp(b,null);R.cell=tuner(G,'bxCell','Cell size',.2,3,.05,q=>pct(q),()=>g().bxCell,q=>{S.bxCell=q},commit);G.querySelector('.why').textContent='A share of the screen spacing. Over 100% cells overlap.';
     const G2=grp(b,null);R.asp=tuner(G2,'bxAsp','Proportions',-2,2,.25,q=>q===0?'1:1':q>0?Math.pow(2,q).toFixed(1)+':1 wide':'1:'+Math.pow(2,-q).toFixed(1)+' tall',()=>g().bxAsp,q=>{S.bxAsp=q},commit);R.aspG=G2;G2.querySelector('.why').textContent='Stretches Squares, Lines, Diamonds and Triangles.'},
    up(v){R.cell.refresh();R.asp.refresh();R.aspG.hidden=!v.bxShape.some(s=>BU.STRETCH[s])}},
-  {id:'btone',n:'Tone range',q:'How small and how large can cells get?',tags:v=>[pct(v.bxLo)+' to '+pct(v.bxHi)],pv:v=>eng({...RAMP,bxDen:12,bxLo:v.bxLo,bxHi:v.bxHi}),
-   build(b){const G=grp(b,null);R.lo=tuner(G,'bxLo','Lightest cells',0,1.5,.01,pct,()=>g().bxLo,q=>{S.bxLo=q},commit);R.hi=tuner(G,'bxHi','Darkest cells',0,1.5,.01,pct,()=>g().bxHi,q=>{S.bxHi=q},commit);G.querySelector('.why').textContent='What the faintest and strongest cells look like. 0 to 0 shows nothing, which is allowed.'},up(){R.lo.refresh();R.hi.refresh()}},
+  {id:'btone',n:'Tone range',q:'How small and how large can cells get?',tags:v=>[(v.bxLo>v.bxHi?'Inverted · ':'')+pct(v.bxLo)+' → '+pct(v.bxHi)],pv:v=>eng({...RAMP,bxDen:12,bxLo:v.bxLo,bxHi:v.bxHi}),
+   build(b){const G=grp(b,null);R.lo=tuner(G,'bxLo','Low intensity',0,1.5,.01,pct,()=>g().bxLo,q=>{S.bxLo=q},commit);R.hi=tuner(G,'bxHi','High intensity',0,1.5,.01,pct,()=>g().bxHi,q=>{S.bxHi=q},commit);G.querySelector('.why').textContent='What a cell looks like where the tone is weakest, and where it is strongest. Set Low above High to invert the tone. 0% to 0% shows nothing, which is allowed.'},up(){R.lo.refresh();R.hi.refresh()}},
   {id:'bmod',n:'Modulation',q:'Which property shows intensity?',tags:v=>[BU.MOD[v.bxMod]],pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod}),
    build(b){const G=grp(b,null);R.mod=chipset(G,'bxMod',BU.MOD,{get:()=>g().bxMod,set:k=>{S.bxMod=k},commit:()=>commit(0),off:k=>k==='weight'&&!(g().bxShape.some(s=>s==='line'||s==='cross')||g().bxApp==='outline')});R.modW=G.querySelector('.why')},
    up(v){R.mod.refresh();R.modW.textContent={size:'Classic halftone: stronger tone, bigger cell.',opacity:'Same size; tone shows through ink strength.',weight:'Engraving: tone sets line thickness. Needs Lines, Crosses or Outline.',density:'Stipple: cells appear or not.'}[v.bxMod]+(v.bxMod!=='weight'&&!(v.bxShape.some(s=>s==='line'||s==='cross')||v.bxApp==='outline')?' Weight needs Lines, Crosses or Outline.':'')}}];
@@ -5412,7 +5517,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    build(b){const G=grp(b,null);R.pat=chipset(G,'bxPat',Object.fromEntries(Object.entries(BU.PAT).map(([k,o])=>[k,o.n])),{get:()=>g().bxPat,set:k=>{S.bxPat=k},commit:()=>commit(0),pv:k=>fieldPv(k),sig:k=>JSON.stringify(S.bxP||{})+JSON.stringify(S.bxSrc||[])});R.patW=G.querySelector('.why');
     R.pp={};for(const pat in PATK){const G2=grp(b,null,'bxPP');R.pp[pat]={G:G2,t:PATK[pat].map(([k,lab,mn,mx,st,f])=>tuner(G2,'bxP.'+pat+'.'+k,lab,mn,mx,st,f,()=>BU.pp({...g(),bxPat:pat})[k],q=>setP(pat,k,q),commit))}}},
    up(v){R.pat.refresh();R.patW.textContent=BU.PAT[v.bxPat].d+(BU.PAT[v.bxPat].src?'':' It has no sources; their settings are kept for later.');for(const pat in R.pp){R.pp[pat].G.hidden=pat!==v.bxPat;if(pat===v.bxPat)R.pp[pat].t.forEach(t=>t.refresh())}}},
-  {id:'bsrc',n:'Sources',q:'Where does it radiate from?',hide:v=>!BU.usesSrc(v),tags:v=>[v.bxSrc.length+(v.bxSrc.length===1?' source':' sources'),...(v.bxSrc.length>1?[BU.COMB[v.bxComb]]:[])],pv:v=>fieldPv(v.bxPat),
+  {id:'bsrc',n:'Sources',q:'Where does it radiate from?',hide:v=>!BU.usesSrc(v),tags:v=>[v.bxSrc.length+(v.bxSrc.length===1?' source':' sources'),...(v.bxSrc.length>1?[BU.COMB[v.bxComb]]:[])],pv:v=>(x,W,H,C)=>{x.strokeStyle=C.ink;x.fillStyle=C.ink;x.globalAlpha=.25;x.lineWidth=1;x.strokeRect(.5,.5,W-1,H-1);for(const q of v.bxSrc){const px=q[0]*W,py=q[1]*H,r=Math.max(4,Math.min(H*.45,(q[2]||1)*H*.22));x.globalAlpha=.18+.3*Math.min(1,q[3]||1);x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.globalAlpha=1;x.beginPath();x.arc(px,py,3.5,0,TAU);x.fill()}},
    build(b){const G=grp(b,null);R.srcL=mk('div','chips buSrcL');R.srcL.dataset.fmkey='bxSrc';G.insertBefore(R.srcL,G.querySelector('.why'));
     const add=mk('button','chip');add.type='button';add.textContent='Add source';add.onclick=e=>{e.stopPropagation();const L=g().bxSrc.map(s=>s.slice());if(L.length>=8)return;L.push([.2+.6*((L.length*.37)%1),.2+.5*((L.length*.61)%1),.5,1]);S.bxSrc=L;selSrc=L.length-1;commit(0)};
     const del=mk('button','chip');del.type='button';del.textContent='Remove';del.onclick=e=>{e.stopPropagation();const L=g().bxSrc.map(s=>s.slice());if(L.length<2)return;L.splice(selSrc,1);S.bxSrc=L;selSrc=Math.max(0,selSrc-1);commit(0)};R.srcDel=del;
@@ -5514,7 +5619,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const LK=['palMeth','palCur','palMine','mpal','cmFormula','cmScore','cmBurst','cOpa','cBg','cBgI'];for(const k of LK)if(!LOOKK.includes(k))LOOKK.push(k);
  if(!S.mpal||!S.mpal.gen)S.mpal=mpalDefaults();if(S.cOpa==null)S.cOpa=1;if(!S.cBg)S.cBg='solid';
  const panel=document.querySelector('.panel[data-panel="colour"]');if(!panel)return;
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}try{pwSync()}catch(_){}try{sync()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else{clearTimeout(commit._t);commit._t=setTimeout(refresh,140)}};
+ const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}try{pwSync()}catch(_){}try{sync()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const base=()=>S.palette==='__w'?S.pwBase:S.palette;
  const meth=()=>{const b=base();if(b==='__m')return'math';const p=PAL[b];return p&&p.custom?'custom':'curated'};
  const rebuildM=()=>{PAL.__m=mpalBuild(S.mpal);if(base()==='__m'&&S.palette==='__w')try{pwBuild()}catch(_){}};
@@ -5718,6 +5823,22 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  S=JSON.parse(keep);return out};
 {const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__buTests())]}
 
+/* one state while scrubbing (12-12 2:36 AM review): scrub the Cell size ruler; tag == ruler value == state, and release adds exactly one history entry */
+window.__scrubTest=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait=ms=>new Promise(r=>setTimeout(r,ms));let why='';
+ try{S={...S,kind:'burst',rver:RVER,bxCell:1};try{sync()}catch(_){}try{window.__buRefresh&&__buRefresh()}catch(_){}await fr();
+  const row=document.querySelector('.crow[data-row=bsize]'),inp=row&&row.querySelector('input[data-key=bxCell]'),tun=inp&&inp.nextElementSibling;if(!tun||!tun.classList.contains('tuner'))return[{name:'Scrub: tag = ruler = state',ok:false,why:'no Cell size ruler'}];
+  const lab=()=>{const b=(inp.previousElementSibling&&inp.previousElementSibling.querySelector('b'))||row.querySelector('.crVal');return b?b.textContent:''},pc=q=>Math.round(q*100)+'%';
+  const ev=(t,x)=>tun.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:10,pointerId:7,pointerType:'touch'}));
+  const h0=hist.length;ev('pointerdown',200);for(let i=1;i<=12;i++){ev('pointermove',200-i*9);await wait(20)}await fr();
+  const mid=[row.querySelector('.crTags').textContent,lab(),pc(BU.cfg().bxCell),pc(+inp.value)];if(new Set(mid).size!==1)why='mid-scrub mismatch '+mid.join(' / ');
+  if(!why&&hist.length!==h0)why='history recorded during the scrub';
+  ev('pointerup',200-12*9);await wait(1500);await fr();
+  const end=[row.querySelector('.crTags').textContent,lab(),pc(BU.cfg().bxCell),pc(+inp.value)];if(!why&&new Set(end).size!==1)why='after release mismatch '+end.join(' / ');
+  if(!why&&hist.length!==h0+1)why=(hist.length-h0)+' history entries for one scrub';
+ }catch(e){why=e.message}finally{S=JSON.parse(keep);try{sync()}catch(_){}try{window.__buRefresh&&__buRefresh()}catch(_){}}
+ return[{name:'Scrub: tag = ruler = state, one history entry',ok:!why,why}]};
+{const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__scrubTest())]}
+
 /* credits (licensing rule 12-12) */
 (()=>{const ms=$('moreSheet');if(!ms)return;const p=document.createElement('p');p.className='credits';p.textContent='Fonts: Bravura (Steinberg), Noto and other typefaces under the SIL Open Font License 1.1. Icons: Lucide (ISC). Full notices ship with the app in licenses/ and THIRD_PARTY_ASSETS.md.';ms.appendChild(p)})();
 }
@@ -5765,8 +5886,18 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  setTimeout(()=>{if(!row.classList.contains('open'))return;let P=row.parentElement;while(P&&P!==document.body){const o=getComputedStyle(P).overflowY;if((o==='auto'||o==='scroll')&&P.scrollHeight>P.clientHeight+2)break;P=P.parentElement}if(!P||P===document.body)return;const pr=P.getBoundingClientRect(),rr=row.getBoundingClientRect();
   const fits=rr.bottom<=pr.bottom-8&&rr.top>=pr.top;if(fits)return;const want=P.scrollTop+rr.top-pr.top-8,room=P.scrollHeight-P.clientHeight;if(want>room){const pb=parseFloat(getComputedStyle(P).paddingBottom)||0;P.style.setProperty('padding-bottom',(pb+want-room)+'px','important');P.dataset.vpPad='1'}P.scrollTo({top:P.scrollTop+rr.top-pr.top-8,behavior:'smooth'})},80)},true)})();
 /* while a tuner is being dragged, heavy mediums draw a lighter draft; the full render follows on release */
-(()=>{window.UW_DRAFT=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.tuner'))window.UW_DRAFT=1},true);
- const end=()=>{if(!window.UW_DRAFT)return;window.UW_DRAFT=0;try{req()}catch(_){}};document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();
+/* draft renders while scrubbing are now handled by the ruler itself (ruler.js) */
+
+/* 12-12 2:36 AM review, no duplication: an open row hides its header tags; a one-control row drops the control label and shows its value at the right of the row header */
+(()=>{const vis=e=>!!e&&e.getClientRects().length>0;let q=0;
+ const run=()=>{q=0;document.querySelectorAll('.crow').forEach(r=>{const body=r.querySelector(':scope>.crBody');let L=null;
+  if(r.classList.contains('open')&&body&&vis(r)){const gs=[...body.querySelectorAll(':scope>.grp')].filter(vis),ts=[...body.querySelectorAll('.tuner')].filter(vis);
+   if(gs.length===1&&ts.length===1&&![...gs[0].querySelectorAll('.chips,.eq,textarea,select')].some(vis)){const inp=ts[0].previousElementSibling;L=inp&&inp.previousElementSibling;if(!L||!L.classList.contains('lbl'))L=gs[0].querySelector('.lbl')}}
+  const ov=r._ov;
+  if(L){const b=ov?ov.b:L.querySelector('b');if(!b)return;if(!ov){r._ov={b,home:L};b.classList.add('crVal');r.appendChild(b)}r.classList.add('one');const tb=r.querySelector('.crTx>b');if(tb){const y=tb.getBoundingClientRect().top-r.getBoundingClientRect().top+(tb.offsetHeight-26)/2;b.style.top=Math.round(y)+'px'}}
+  else if(ov){r._ov=null;ov.b.classList.remove('crVal');ov.b.style.top='';ov.home.appendChild(ov.b);r.classList.remove('one')}})};
+ const kick=()=>{if(!q)q=requestAnimationFrame(run)};
+ new MutationObserver(kick).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',kick);setTimeout(kick,500)})();
 
 </script>
 <script>
@@ -5780,4 +5911,4 @@ new MutationObserver(sch).observe(B,{subtree:true,attributes:true,attributeFilte
 addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('m-hs'))sch()},true);addEventListener('resize',sch);sch()})();
 
 </script>
-</body>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>

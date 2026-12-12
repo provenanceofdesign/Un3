@@ -51,6 +51,10 @@ RP("phToast=m=>{let msg=m,u=null;","phToast=m=>{return true;let msg=m,u=null;")
 RP("if(v===S.cell)return;S.cell=v;","if(v===S.cell)return;S.cell=v;try{uwGest('Pinch · '+((S.kind||'glyphs')==='glyphs'?'Letter size ':'Mark size ')+v+'px')}catch(_){}")
 RP("panned=true;const u=st.clientHeight||1;","panned=true;try{uwGest('Two-finger drag · Move')}catch(_){}const u=st.clientHeight||1;")
 RP("if(P.size<2&&(moved||panned)){const sz=S.cell!==c1;","if(P.size<2)try{uwGest(null)}catch(_){}if(P.size<2&&(moved||panned)){const sz=S.cell!==c1;")
+# medium memory (Rin 12-12 2:36 AM): switching back restores that medium exactly, look and seed included; the look carries over only the first time a medium is opened
+RP("TMEM[S.kind]=o;","try{o.__look=lookGet()}catch(_){}o.__seed=S.seed;if(S.kind==='burst'&&!o.bxPat)o.bxPat='rays';TMEM[S.kind]=o;")
+RP("for(const q in o)S[q]=Array.isArray(o[q])?o[q].slice():o[q];return true}","for(const q in o){if(q.startsWith('__'))continue;S[q]=Array.isArray(o[q])?o[q].slice():o[q]}if(o.__look)try{lookSet(o.__look)}catch(_){}if(o.__seed!=null)S.seed=o.__seed;return true}")
+RP("T=0;tmLoad(k);lookSet(LK)},null,'kind');","T=0;if(!tmLoad(k))lookSet(LK)},null,'kind');")
 # smoothness pass 12-12: the tap paints first, the artwork renders right after; slow renders are spaced out (stale ones dropped)
 RP("function req(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}","let _rd=0,_re=0;function req(){if(pending)return;pending=true;requestAnimationFrame(()=>{const wait=_rd>40?Math.max(0,_re+_rd*.5-performance.now()):0;setTimeout(()=>{pending=false;const t=performance.now();render();_re=performance.now();_rd=_re-t;window.__rd=_rd},wait)})}")
 # tuner ticks on round numbers (viewport pass 12-12): no more 8.375 / 15.75 labels
@@ -59,10 +63,14 @@ RP("for(let k=0;k<=minorN;k++){const val=mn+k*dv,px=cx+(val-v)/span*P;if(px<-20|
 RP("PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true}","PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true,mcfg:d.pal.mcfg||undefined}")
 RP("const PAL={",open('rver.js').read()+open('cm_engine.js').read()+"\nconst PAL={")
 RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{const p=PRESETS[k];if(!p.scripts)return(KD[p.kind]||{n:''}).n+' starting point';return `")
+
+# ruler v2 + one state while scrubbing (Rin 12-12 2:36 AM)
+RP("function makeTuner(inp,fmtv){","function makeTuner0(inp,fmtv){")
+RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
-ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)

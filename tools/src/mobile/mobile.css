@@ -238,3 +238,18 @@ body.ph2 .bench .stabs .tgb{gap:4px!important}
 body.ph2 .bench .stabs button[data-st]{flex:1 1 auto!important;min-height:56px!important;font-size:14px!important;font-weight:620!important;padding:6px 6px!important;gap:3px!important}
 body.ph2 .bench .stabs button[data-st] svg{width:26px!important;height:26px!important}
 }
+/* 12-12 2:36 AM review: no duplication */
+.crow.open .crTags{display:none!important}
+.crow{position:relative}
+.crow.one>.crBody>.grp>.lbl{display:none!important}
+.crow.one>.crHead .crTx{padding-right:88px}
+.crow>.crVal{position:absolute;right:56px;height:26px;line-height:26px;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink);z-index:2;white-space:nowrap}
+.crow>input.uwTy.crVal{height:34px;line-height:normal;margin-top:-4px;font-size:16px;width:6em}
+.crow>.crVal.uwTyB{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:4px;cursor:text}
+/* 12-12 2:36 AM review, layout: one left edge for collapsed and open rows (the open card only adds a background); quieter section labels; last row never cut */
+.crow:not(.open) .crHead{padding-left:0!important;padding-right:0!important}
+.crow.open{margin:6px -12px 10px!important;box-shadow:none!important;border-radius:16px!important}
+.crow.open>.crBody{padding-left:12px!important;padding-right:12px!important}
+.crows .crH{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:color-mix(in srgb,var(--ink) 60%,transparent)!important;margin:20px 0 8px!important}
+.crows .crH:first-child{margin-top:8px!important}
+body.ph2.shOpen .bench .panels{padding-bottom:calc(var(--m-navh,72px) + 16px)!important;scroll-padding-bottom:calc(var(--m-navh,72px) + 16px)!important}

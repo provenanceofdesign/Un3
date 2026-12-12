@@ -40,5 +40,15 @@
  setTimeout(()=>{if(!row.classList.contains('open'))return;let P=row.parentElement;while(P&&P!==document.body){const o=getComputedStyle(P).overflowY;if((o==='auto'||o==='scroll')&&P.scrollHeight>P.clientHeight+2)break;P=P.parentElement}if(!P||P===document.body)return;const pr=P.getBoundingClientRect(),rr=row.getBoundingClientRect();
   const fits=rr.bottom<=pr.bottom-8&&rr.top>=pr.top;if(fits)return;const want=P.scrollTop+rr.top-pr.top-8,room=P.scrollHeight-P.clientHeight;if(want>room){const pb=parseFloat(getComputedStyle(P).paddingBottom)||0;P.style.setProperty('padding-bottom',(pb+want-room)+'px','important');P.dataset.vpPad='1'}P.scrollTo({top:P.scrollTop+rr.top-pr.top-8,behavior:'smooth'})},80)},true)})();
 /* while a tuner is being dragged, heavy mediums draw a lighter draft; the full render follows on release */
-(()=>{window.UW_DRAFT=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.tuner'))window.UW_DRAFT=1},true);
- const end=()=>{if(!window.UW_DRAFT)return;window.UW_DRAFT=0;try{req()}catch(_){}};document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();
+/* draft renders while scrubbing are now handled by the ruler itself (ruler.js) */
+
+/* 12-12 2:36 AM review, no duplication: an open row hides its header tags; a one-control row drops the control label and shows its value at the right of the row header */
+(()=>{const vis=e=>!!e&&e.getClientRects().length>0;let q=0;
+ const run=()=>{q=0;document.querySelectorAll('.crow').forEach(r=>{const body=r.querySelector(':scope>.crBody');let L=null;
+  if(r.classList.contains('open')&&body&&vis(r)){const gs=[...body.querySelectorAll(':scope>.grp')].filter(vis),ts=[...body.querySelectorAll('.tuner')].filter(vis);
+   if(gs.length===1&&ts.length===1&&![...gs[0].querySelectorAll('.chips,.eq,textarea,select')].some(vis)){const inp=ts[0].previousElementSibling;L=inp&&inp.previousElementSibling;if(!L||!L.classList.contains('lbl'))L=gs[0].querySelector('.lbl')}}
+  const ov=r._ov;
+  if(L){const b=ov?ov.b:L.querySelector('b');if(!b)return;if(!ov){r._ov={b,home:L};b.classList.add('crVal');r.appendChild(b)}r.classList.add('one');const tb=r.querySelector('.crTx>b');if(tb){const y=tb.getBoundingClientRect().top-r.getBoundingClientRect().top+(tb.offsetHeight-26)/2;b.style.top=Math.round(y)+'px'}}
+  else if(ov){r._ov=null;ov.b.classList.remove('crVal');ov.b.style.top='';ov.home.appendChild(ov.b);r.classList.remove('one')}})};
+ const kick=()=>{if(!q)q=requestAnimationFrame(run)};
+ new MutationObserver(kick).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',kick);setTimeout(kick,500)})();

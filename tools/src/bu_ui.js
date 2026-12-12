@@ -3,7 +3,7 @@
  for(const k in BU.DV0){if(!KEEP.includes(k))KEEP.push(k);DV[k]=typeof BU.DV0[k]==='object'?JSON.parse(JSON.stringify(BU.DV0[k])):BU.DV0[k]}
  try{MULTI.add('bxShape')}catch(_){}
  const g=()=>BU.cfg(),pct=q=>Math.round(q*100)+'%',isNew=()=>S.kind==='burst'&&!BU.legacy();
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else{clearTimeout(commit._t);commit._t=setTimeout(refresh,120)}};
+ const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const O0={sid:7,t:0,ph:0,still:1};
  const eng=ov=>(x,W,H,C)=>BU.draw(x,W,H,C,O0,{bxDen:Math.min(36,+g().bxDen||60),bloom:0,...(ov||{})},{still:1});
  /* row previews: each row draws only its own property, on a fixed neutral sample (uniform tone or a left-to-right ramp) */
@@ -11,11 +11,16 @@
  const setP=(pat,key,val)=>{const P={...(S.bxP||{})};P[pat]={...(P[pat]||{}),[key]:val};S.bxP=P};
  const R={};
  /* shape icons (drawn, never a system font) */
- const icon=(sh,app)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.strokeStyle=C.ink;x.lineWidth=2.4;const cx=W/2,cy=H/2,s=H*.26,st=app==='outline';const poly=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(cx+a,cy+b):x.moveTo(cx+a,cy+b));x.closePath();st?x.stroke():x.fill()};
-  if(app==='soft')x.filter='blur(3px)';
+ const shp=(x,C,sh,app,cx,cy,s,lw)=>{x.save();x.fillStyle=C.ink;x.strokeStyle=C.ink;x.lineWidth=lw||2.4;const st=app==='outline';const poly=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(cx+a,cy+b):x.moveTo(cx+a,cy+b));x.closePath();st?x.stroke():x.fill()};
+  if(app==='soft')x.filter=`blur(${Math.max(1.5,s*.14).toFixed(1)}px)`;
   if(sh==='dot'){x.beginPath();x.arc(cx,cy,s,0,TAU);st?x.stroke():x.fill()}else if(sh==='square')poly([[-s,-s],[s,-s],[s,s],[-s,s]]);else if(sh==='diamond')poly([[0,-s*1.2],[s*1.2,0],[0,s*1.2],[-s*1.2,0]]);else if(sh==='triangle')poly([[0,-s*1.15],[s*1.1,s*.8],[-s*1.1,s*.8]]);
-  else if(sh==='line'){x.fillRect(cx-W*.3,cy-s*.35,W*.6,s*.7)}else if(sh==='cross'){x.lineWidth=s*.45;x.beginPath();x.moveTo(cx-s,cy);x.lineTo(cx+s,cy);x.moveTo(cx,cy-s);x.lineTo(cx,cy+s);x.stroke()}
-  else{x.font=`700 ${Math.round(H*.55)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';const t=(BU.chars(g()).slice(0,2).join('')||'A');st?(x.lineWidth=1.4,x.strokeText(t,cx,cy)):x.fillText(t,cx,cy)}x.filter='none'};
+  else if(sh==='line'){st?x.strokeRect(cx-s*1.2,cy-s*.35,s*2.4,s*.7):x.fillRect(cx-s*1.2,cy-s*.35,s*2.4,s*.7)}else if(sh==='cross'){x.lineWidth=s*.45;x.beginPath();x.moveTo(cx-s,cy);x.lineTo(cx+s,cy);x.moveTo(cx,cy-s);x.lineTo(cx,cy+s);x.stroke()}
+  else{x.font=`700 ${Math.round(s*2.1)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';const t=(BU.chars(g())[0]||'A');st?(x.lineWidth=1.4,x.strokeText(t,cx,cy)):x.fillText(t,cx,cy)}x.restore()};
+ const icon=(sh,app)=>(x,W,H,C)=>shp(x,C,sh,app,W/2,H/2,H*.26);
+ /* header previews explain the property, never the current art (12-12 2:36 AM review) */
+ const shapesPv=L=>(x,W,H,C)=>{const n=Math.min(4,L.length),s=n===1?H*.3:n===2?H*.24:n===3?H*.19:H*.15;for(let i=0;i<n;i++)shp(x,C,L[i],'solid',W*(i+.5)/n,H/2,s)};
+ const appPv=app=>(x,W,H,C)=>shp(x,C,'dot',app,W/2,H/2,H*.34,3);
+ const sizePv=(cell,sh)=>(x,W,H,C)=>{const p=H/3,ox=(W-Math.floor(W/p)*p)/2;x.save();x.strokeStyle=C.ink;x.globalAlpha=.4;x.lineWidth=1;x.setLineDash([3,3]);for(let gx=ox;gx<=W+.5;gx+=p){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}for(let gy=0;gy<=H+.5;gy+=p){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke()}x.restore();x.globalAlpha=.85;for(let gy=p/2;gy<H;gy+=p)for(let gx=ox+p/2;gx<W;gx+=p)shp(x,C,sh==='line'||sh==='cross'||sh==='letter'?'dot':sh,'solid',gx,gy,p*cell/2*(sh==='dot'?1:.8));x.globalAlpha=1};
  const fieldPv=pat=>(x,W,H,C)=>{const v={...g(),bxPat:pat},n=40,m=Math.round(n*H/W),X=new Float32Array(n*m),Y=new Float32Array(n*m);let i=0;for(let j=0;j<m;j++)for(let q=0;q<n;q++){X[i]=(q+.5)/n;Y[i]=(j+.5)/n;i++}const F=BU.field(v,X,Y,n*m,H/W,0),cw=W/n;i=0;for(let j=0;j<m;j++)for(let q=0;q<n;q++){x.globalAlpha=F.T[i++];x.fillStyle=C.ink;x.fillRect(q*cw,j*cw,cw+.5,cw+.5)}x.globalAlpha=1};
  /* multi-select chips for Cell shape (canonical order; at least one) */
  function multi(G,id,opts,cfg){const box=mk('div','chips pvs');box.id=id;box.dataset.key=id;G.insertBefore(box,G.querySelector('.why'));const btn={};
@@ -27,22 +32,22 @@
   cloud:[['scale','Scale',.1,3,.05,q=>q.toFixed(2)],['seed','Seed',0,99,1,q=>q+'']],grain:[['rough','Roughness',.2,4,.1,q=>q.toFixed(1)],['seed','Seed',0,99,1,q=>q+'']]};
  let selSrc=0;
  const marks=[{h:'Cells'},
-  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>icon(v.bxShape[0],v.bxApp),
+  {id:'bshape',n:'Cell shape',q:'What is each cell?',tags:v=>[v.bxShape.map(k=>BU.SHN[k]).join(', ')],pv:v=>shapesPv(v.bxShape),
    build(b){const G=grp(b,null);R.shape=multi(G,'bxShape',BU.SHN,{get:()=>g().bxShape,set:L=>{S.bxShape=L},commit:()=>commit(0),pv:k=>icon(k,g().bxApp),sig:()=>g().bxApp+g().bxChars});G.querySelector('.why').textContent='Pick one or more. Rings are Dots with the Outline appearance.';
     const G2=grp(b,'Characters');R.chG=G2;const inp=mk('input');inp.type='text';inp.id='bxChars';inp.maxLength=40;inp.autocomplete='off';inp.oninput=()=>{S.bxChars=inp.value;commit(700,true)};inp.onblur=()=>{try{record()}catch(_){}};G2.insertBefore(inp,G2.querySelector('.why'));R.chI=inp;G2.querySelector('.why').textContent='Letters use a bundled font (JetBrains Mono). Characters it can’t draw are skipped.'},
    up(v){R.shape.refresh();R.chG.hidden=!v.bxShape.includes('letter');if(document.activeElement!==R.chI)R.chI.value=v.bxChars||''}},
   {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix]],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
    build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why')},
    up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Light cells take the first shape, dark cells the last (in the order listed above).':v.bxMix==='source'?'Each source owns a shape.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.')}},
-  {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>icon(v.bxShape[0],v.bxApp),
+  {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>appPv(v.bxApp),
    build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0),off:k=>k==='soft'&&g().bxShape.every(s=>s==='letter')})},up(){R.app.refresh()}},
   {h:'Tone'},
-  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell),...(v.bxShape.some(s=>BU.STRETCH[s])&&v.bxAsp?['Proportions '+(v.bxAsp>0?'1:'+Math.pow(2,v.bxAsp).toFixed(1):Math.pow(2,-v.bxAsp).toFixed(1)+':1')]:[])],pv:v=>eng({...UNI,bxDen:7,bxCell:v.bxCell}),
+  {id:'bsize',n:'Cell size',q:'How big is a cell, relative to its spacing?',tags:v=>[pct(v.bxCell),...(v.bxShape.some(s=>BU.STRETCH[s])&&v.bxAsp?['Proportions '+(v.bxAsp>0?'1:'+Math.pow(2,v.bxAsp).toFixed(1):Math.pow(2,-v.bxAsp).toFixed(1)+':1')]:[])],pv:v=>sizePv(v.bxCell,v.bxShape[0]),
    build(b){const G=grp(b,null);R.cell=tuner(G,'bxCell','Cell size',.2,3,.05,q=>pct(q),()=>g().bxCell,q=>{S.bxCell=q},commit);G.querySelector('.why').textContent='A share of the screen spacing. Over 100% cells overlap.';
     const G2=grp(b,null);R.asp=tuner(G2,'bxAsp','Proportions',-2,2,.25,q=>q===0?'1:1':q>0?Math.pow(2,q).toFixed(1)+':1 wide':'1:'+Math.pow(2,-q).toFixed(1)+' tall',()=>g().bxAsp,q=>{S.bxAsp=q},commit);R.aspG=G2;G2.querySelector('.why').textContent='Stretches Squares, Lines, Diamonds and Triangles.'},
    up(v){R.cell.refresh();R.asp.refresh();R.aspG.hidden=!v.bxShape.some(s=>BU.STRETCH[s])}},
-  {id:'btone',n:'Tone range',q:'How small and how large can cells get?',tags:v=>[pct(v.bxLo)+' to '+pct(v.bxHi)],pv:v=>eng({...RAMP,bxDen:12,bxLo:v.bxLo,bxHi:v.bxHi}),
-   build(b){const G=grp(b,null);R.lo=tuner(G,'bxLo','Lightest cells',0,1.5,.01,pct,()=>g().bxLo,q=>{S.bxLo=q},commit);R.hi=tuner(G,'bxHi','Darkest cells',0,1.5,.01,pct,()=>g().bxHi,q=>{S.bxHi=q},commit);G.querySelector('.why').textContent='What the faintest and strongest cells look like. 0 to 0 shows nothing, which is allowed.'},up(){R.lo.refresh();R.hi.refresh()}},
+  {id:'btone',n:'Tone range',q:'How small and how large can cells get?',tags:v=>[(v.bxLo>v.bxHi?'Inverted · ':'')+pct(v.bxLo)+' → '+pct(v.bxHi)],pv:v=>eng({...RAMP,bxDen:12,bxLo:v.bxLo,bxHi:v.bxHi}),
+   build(b){const G=grp(b,null);R.lo=tuner(G,'bxLo','Low intensity',0,1.5,.01,pct,()=>g().bxLo,q=>{S.bxLo=q},commit);R.hi=tuner(G,'bxHi','High intensity',0,1.5,.01,pct,()=>g().bxHi,q=>{S.bxHi=q},commit);G.querySelector('.why').textContent='What a cell looks like where the tone is weakest, and where it is strongest. Set Low above High to invert the tone. 0% to 0% shows nothing, which is allowed.'},up(){R.lo.refresh();R.hi.refresh()}},
   {id:'bmod',n:'Modulation',q:'Which property shows intensity?',tags:v=>[BU.MOD[v.bxMod]],pv:v=>eng({...RAMP,bxDen:12,bxMod:v.bxMod}),
    build(b){const G=grp(b,null);R.mod=chipset(G,'bxMod',BU.MOD,{get:()=>g().bxMod,set:k=>{S.bxMod=k},commit:()=>commit(0),off:k=>k==='weight'&&!(g().bxShape.some(s=>s==='line'||s==='cross')||g().bxApp==='outline')});R.modW=G.querySelector('.why')},
    up(v){R.mod.refresh();R.modW.textContent={size:'Classic halftone: stronger tone, bigger cell.',opacity:'Same size; tone shows through ink strength.',weight:'Engraving: tone sets line thickness. Needs Lines, Crosses or Outline.',density:'Stipple: cells appear or not.'}[v.bxMod]+(v.bxMod!=='weight'&&!(v.bxShape.some(s=>s==='line'||s==='cross')||v.bxApp==='outline')?' Weight needs Lines, Crosses or Outline.':'')}}];
@@ -53,7 +58,7 @@
    build(b){const G=grp(b,null);R.pat=chipset(G,'bxPat',Object.fromEntries(Object.entries(BU.PAT).map(([k,o])=>[k,o.n])),{get:()=>g().bxPat,set:k=>{S.bxPat=k},commit:()=>commit(0),pv:k=>fieldPv(k),sig:k=>JSON.stringify(S.bxP||{})+JSON.stringify(S.bxSrc||[])});R.patW=G.querySelector('.why');
     R.pp={};for(const pat in PATK){const G2=grp(b,null,'bxPP');R.pp[pat]={G:G2,t:PATK[pat].map(([k,lab,mn,mx,st,f])=>tuner(G2,'bxP.'+pat+'.'+k,lab,mn,mx,st,f,()=>BU.pp({...g(),bxPat:pat})[k],q=>setP(pat,k,q),commit))}}},
    up(v){R.pat.refresh();R.patW.textContent=BU.PAT[v.bxPat].d+(BU.PAT[v.bxPat].src?'':' It has no sources; their settings are kept for later.');for(const pat in R.pp){R.pp[pat].G.hidden=pat!==v.bxPat;if(pat===v.bxPat)R.pp[pat].t.forEach(t=>t.refresh())}}},
-  {id:'bsrc',n:'Sources',q:'Where does it radiate from?',hide:v=>!BU.usesSrc(v),tags:v=>[v.bxSrc.length+(v.bxSrc.length===1?' source':' sources'),...(v.bxSrc.length>1?[BU.COMB[v.bxComb]]:[])],pv:v=>fieldPv(v.bxPat),
+  {id:'bsrc',n:'Sources',q:'Where does it radiate from?',hide:v=>!BU.usesSrc(v),tags:v=>[v.bxSrc.length+(v.bxSrc.length===1?' source':' sources'),...(v.bxSrc.length>1?[BU.COMB[v.bxComb]]:[])],pv:v=>(x,W,H,C)=>{x.strokeStyle=C.ink;x.fillStyle=C.ink;x.globalAlpha=.25;x.lineWidth=1;x.strokeRect(.5,.5,W-1,H-1);for(const q of v.bxSrc){const px=q[0]*W,py=q[1]*H,r=Math.max(4,Math.min(H*.45,(q[2]||1)*H*.22));x.globalAlpha=.18+.3*Math.min(1,q[3]||1);x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.globalAlpha=1;x.beginPath();x.arc(px,py,3.5,0,TAU);x.fill()}},
    build(b){const G=grp(b,null);R.srcL=mk('div','chips buSrcL');R.srcL.dataset.fmkey='bxSrc';G.insertBefore(R.srcL,G.querySelector('.why'));
     const add=mk('button','chip');add.type='button';add.textContent='Add source';add.onclick=e=>{e.stopPropagation();const L=g().bxSrc.map(s=>s.slice());if(L.length>=8)return;L.push([.2+.6*((L.length*.37)%1),.2+.5*((L.length*.61)%1),.5,1]);S.bxSrc=L;selSrc=L.length-1;commit(0)};
     const del=mk('button','chip');del.type='button';del.textContent='Remove';del.onclick=e=>{e.stopPropagation();const L=g().bxSrc.map(s=>s.slice());if(L.length<2)return;L.splice(selSrc,1);S.bxSrc=L;selSrc=Math.max(0,selSrc-1);commit(0)};R.srcDel=del;

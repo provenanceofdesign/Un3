@@ -3,7 +3,7 @@
  const LK=['palMeth','palCur','palMine','mpal','cmFormula','cmScore','cmBurst','cOpa','cBg','cBgI'];for(const k of LK)if(!LOOKK.includes(k))LOOKK.push(k);
  if(!S.mpal||!S.mpal.gen)S.mpal=mpalDefaults();if(S.cOpa==null)S.cOpa=1;if(!S.cBg)S.cBg='solid';
  const panel=document.querySelector('.panel[data-panel="colour"]');if(!panel)return;
- const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}try{pwSync()}catch(_){}try{sync()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else{clearTimeout(commit._t);commit._t=setTimeout(refresh,140)}};
+ const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}try{pwSync()}catch(_){}try{sync()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  const base=()=>S.palette==='__w'?S.pwBase:S.palette;
  const meth=()=>{const b=base();if(b==='__m')return'math';const p=PAL[b];return p&&p.custom?'custom':'curated'};
  const rebuildM=()=>{PAL.__m=mpalBuild(S.mpal);if(base()==='__m'&&S.palette==='__w')try{pwBuild()}catch(_){}};

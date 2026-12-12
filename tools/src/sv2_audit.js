@@ -73,3 +73,19 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('Saved symbol bursts keep the old renderer',()=>{const r=run(base({rver:'legacy',buSym:['plus','ring']}));return E(r)||(r.info?'new renderer used':r.ink<20?'nothing drawn':'')});
  S=JSON.parse(keep);return out};
 {const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__buTests())]}
+
+/* one state while scrubbing (12-12 2:36 AM review): scrub the Cell size ruler; tag == ruler value == state, and release adds exactly one history entry */
+window.__scrubTest=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait=ms=>new Promise(r=>setTimeout(r,ms));let why='';
+ try{S={...S,kind:'burst',rver:RVER,bxCell:1};try{sync()}catch(_){}try{window.__buRefresh&&__buRefresh()}catch(_){}await fr();
+  const row=document.querySelector('.crow[data-row=bsize]'),inp=row&&row.querySelector('input[data-key=bxCell]'),tun=inp&&inp.nextElementSibling;if(!tun||!tun.classList.contains('tuner'))return[{name:'Scrub: tag = ruler = state',ok:false,why:'no Cell size ruler'}];
+  const lab=()=>{const b=(inp.previousElementSibling&&inp.previousElementSibling.querySelector('b'))||row.querySelector('.crVal');return b?b.textContent:''},pc=q=>Math.round(q*100)+'%';
+  const ev=(t,x)=>tun.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:10,pointerId:7,pointerType:'touch'}));
+  const h0=hist.length;ev('pointerdown',200);for(let i=1;i<=12;i++){ev('pointermove',200-i*9);await wait(20)}await fr();
+  const mid=[row.querySelector('.crTags').textContent,lab(),pc(BU.cfg().bxCell),pc(+inp.value)];if(new Set(mid).size!==1)why='mid-scrub mismatch '+mid.join(' / ');
+  if(!why&&hist.length!==h0)why='history recorded during the scrub';
+  ev('pointerup',200-12*9);await wait(1500);await fr();
+  const end=[row.querySelector('.crTags').textContent,lab(),pc(BU.cfg().bxCell),pc(+inp.value)];if(!why&&new Set(end).size!==1)why='after release mismatch '+end.join(' / ');
+  if(!why&&hist.length!==h0+1)why=(hist.length-h0)+' history entries for one scrub';
+ }catch(e){why=e.message}finally{S=JSON.parse(keep);try{sync()}catch(_){}try{window.__buRefresh&&__buRefresh()}catch(_){}}
+ return[{name:'Scrub: tag = ruler = state, one history entry',ok:!why,why}]};
+{const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__scrubTest())]}
