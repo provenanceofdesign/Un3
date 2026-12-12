@@ -57,3 +57,6 @@ body[data-kind=burst] #presets .chip.sty .stySub{padding:0 10px 2px!important;ma
 .lbl:has(.kSpT)>.lt .info{font-size:14px}
 /* source handles sit under the toolbar, never over it */
 body.ph2 .buHandles{z-index:40}
+.lbl .lt .buSub{display:block;font-size:12.5px;opacity:.65;font-weight:400;margin-top:1px}
+.svOffL{opacity:.45}.svOffT{opacity:.35;pointer-events:none}
+.chip.buSrcC.drag{z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.2)}

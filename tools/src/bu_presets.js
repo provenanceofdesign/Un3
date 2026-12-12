@@ -14,6 +14,6 @@
   bx9:{n:'Telegram',palette:'news',bxPat:'waves',bxP:{waves:{direction:-15,wavelength:.22,warp:1.2}},bxScr:'staggered',bxDen:46,bxShape:['letter'],bxChars:'UNWRITTEN',bxLo:.1,bxHi:1.1},
   bx10:{n:'Misprint',palette:'process',bxPat:'cloud',bxP:{cloud:{scale:.5,seed:31}},bxScr:'square',bxAng:15,bxDen:40,bxLo:0,bxHi:1.05,bxPl:3,bxPlAng:60,bxPlOff:.3}};
  /* Plates are deferred (Rin 12-12): Misprint depends on them, so it is held back, not deleted. The engine still renders saved plate pieces. */
- const HELD=['bx10'];
+ const HELD=[];
  for(const k in P){const q={...D,...P[k]},md=q.bxMod||'size';if(!(q.bxRng&&q.bxRng[md])&&(md==='size'||md==='weight'))q.bxRng={...(q.bxRng||{}),[md]:{lo:q.bxLo==null?0:q.bxLo,hi:q.bxHi==null?1.1:q.bxHi}};delete q.bxLo;delete q.bxHi;if(HELD.includes(k)){(window.UW_HELD=window.UW_HELD||{})[k]=q;delete PRESETS[k];continue}PRESETS[k]=q}
 })();
