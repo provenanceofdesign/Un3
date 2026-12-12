@@ -6,7 +6,7 @@
 :root{--v-line:rgba(0,0,0,.09);--v-dim:#5c5b57;--v-ink:#1d1d1b}
 
 /* inspector: wider column so tabs and rows breathe (was 360px at iPad landscape) */
-:root body.deskcap .studio{grid-template-columns:minmax(0,1fr) clamp(400px,31vw,460px)!important}
+:root body.deskcap .studio{grid-template-columns:minmax(0,1fr) clamp(420px,32vw,470px)!important}
 
 /* nav: groups share the width, each tab fills its half, selected = filled rounded rect */
 body.deskcap .bench .tabs{gap:8px!important;align-items:stretch}
@@ -30,7 +30,12 @@ body.deskcap .crHead{gap:12px!important;align-items:center!important}
 body.deskcap .crTx b{font-size:15px!important}
 body.deskcap .crQ{font-size:13px!important;color:var(--v-dim)!important}
 body.deskcap .crTags i{font-size:12.5px!important}
+
+/* caption: the title keeps room for its whole name; Expression drops under it when the card is narrow */
+body.deskcap .tedit{flex-wrap:wrap;row-gap:6px}
+body.deskcap .tedit .ptitle{flex:1 1 150px;min-width:150px}
 }
 
 /* every size: a scale's tick numbers never touch the next control's label */
 .tuner{margin-bottom:6px}
+@media(min-width:821px){body.deskcap .tedit .labTools{margin-left:0!important}}
