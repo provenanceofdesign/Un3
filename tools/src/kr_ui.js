@@ -9,7 +9,7 @@
  setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
  const STRUCT=new Set(['dgLay','dgNodes','dgN','dgDir']),FORM=new Set(['marks','cyProp']);
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
- const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
+ const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&k==='marks')S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  /* control specs: C chips, T ruler, G multi-select (array key), O on/off of one item in an array key */
  const C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
  const ONOFF={on:'On',off:'Off'},num=v=>String(Math.round(v));

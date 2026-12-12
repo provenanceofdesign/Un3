@@ -3248,10 +3248,10 @@ function auStarsDraw(x,W,H,o,byL){const sid=o.sid,t=o.t||0,AS=S.auStars==null?.5
   const gr=x.createLinearGradient(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl,hx,hy),[R,G,B]=rgb(top);gr.addColorStop(0,`rgba(${R},${G},${B},0)`);gr.addColorStop(1,`rgba(${R},${G},${B},${.9*fade})`);x.strokeStyle=gr;x.lineWidth=1.6*u;x.beginPath();x.moveTo(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl);x.lineTo(hx,hy);x.stroke();x.fillStyle=`rgba(${R},${G},${B},${fade})`;x.beginPath();x.arc(hx,hy,1.6*u,0,6.283185);x.fill()}x.restore()}}
 function auroraDraw(x,W,H,r,C,o){const AX=auroraBegin(x,W,H,o),a=AX.a,G=AX.glow,sid=o.sid,n=vnz(r),t=o.t||0,drift=t*.035;
  const AR=S.auRay==null?1:+S.auRay,AG=S.auGap==null?.5:+S.auGap,AT=S.auStr==null?.5:+S.auStr,NC=+S.auCur?Math.max(1,Math.min(3,Math.round(+S.auCur))):1+Math.round(o.d*4),HZc=Math.max(0,Math.min(.6,+S.auHz||0)),CWd=S.auW?Math.max(.2,+S.auW):1,step=Math.max(1,W/650),rw=step*2.2,fq=.5+o.sc*.35,amp=H*(.05+.07*Math.min(2,o.w));
- for(let c=0;c<NC;c++){const R=q=>hr(sid,c*97+5,q),base=(1-HZc)*H*(.32+.42*(NC>1?(+S.auCur?.1+c/(NC-1)*.5+R(1)*.1:c/(NC-1)*.8+R(1)*.2):R(1))),hi=o.hl&&R(9)<.12*o.hk,gl=G.length,ci=Math.max(0,gl-2-(c%2&&gl>2?1:0)),c0=hi&&hexOk(PALE().a)?PALE().a:G[ci],c1=G[(ci+1)%gl],c2=G[0];
+ for(let c=0;c<NC;c++){const R=q=>hr(sid,c*97+5,q),base=(1-HZc)*H*(.32+.42*(NC>1?(+S.auCur?.04+c/(NC-1)*.62+R(1)*.06:c/(NC-1)*.8+R(1)*.2):R(1))),hi=o.hl&&R(9)<.12*o.hk,gl=G.length,ci=+S.auCur&&c>0?Math.max(0,gl-2-Math.min(gl-2,c*2)):Math.max(0,gl-2-(c%2&&gl>2?1:0)),c0=hi&&hexOk(PALE().a)?PALE().a:G[ci],c1=G[(ci+1)%gl],c2=G[0];
   const gr=a.createLinearGradient(0,.1,0,-1);gr.addColorStop(0,AX.rgba(c0,0));gr.addColorStop(.06,AX.rgba(c0,.35));gr.addColorStop(.09,AX.rgba(c0,.95));gr.addColorStop(.22,AX.rgba(c0,.5));gr.addColorStop(.55,AX.rgba(c1,.2));gr.addColorStop(1,AX.rgba(c2,0));
   const hb=H*(.1+.08*o.sc)*AR*(.7+.6*R(2)),lo=.36+AG*.3;a.fillStyle=gr;
-  for(let px=-40;px<W+40;px+=step){const u=px/W,e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(e<.01)continue;
+  for(let px=-40;px<W+40;px+=step){const u=px/W,e=(+S.auCur?(q=>.3+.7*q):(q=>q))(sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c)));if(e<.01)continue;
    const py=base+amp*((fbm2(n,u*fq+c*3.3+drift,c*1.7)-.5)*2.4+.35*Math.sin(u*fq*7+c*2+(o.sw?o.sw*1.5*Math.sin(o.ph+u*5):0))),
     hh=hb*(.55+fbm2(n,u*2.2+c*2.2+drift*1.3,4+c)*.9)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+c):1)*(.25+.75*e),
     str=Math.pow(fbm2(n,u*55+c*11+drift*4,c*.7+t*.02),.6+AT*3)*(1+AT*1.3),al=Math.min(1,(.04+str*.55)*e*(step/rw)*1.6);
@@ -3519,6 +3519,11 @@ contours(x,W,H,r,C,o){const n=vnz(r),sc=o.sc*.9+1,lv=S.ctLv!=null?Math.max(2,Mat
    x.font=`800 ${sz}px Inter`;const w=x.measureText(txt).width+(cmp||tp<.62?0:sz*.4),px=W*(.06+.88*R(1)),py=H*(.06+.88*R(2)),m=fs*.9,bb=[px-w/2-m,py-sz/2-m,px+w/2+m,py+sz/2+m];
    if(bx.some(q=>bb[0]<q[2]&&bb[2]>q[0]&&bb[1]<q[3]&&bb[3]>q[1]))continue;bx.push(bb);got++;const hi=o.hl&&R(6)<.25*o.hk;x.fillStyle=hi?C.acc:ink;x.strokeStyle=x.fillStyle;
    if(cmp||tp<.62)x.fillText(txt,px,py);else{const tw2=x.measureText(txt).width;x.fillText(txt,px-sz*.2,py);x.lineWidth=Math.max(1,sz*.07);x.beginPath();x.arc(px-sz*.2+tw2/2+sz*.24,py-sz*.26,sz*.13,0,6.2832);x.stroke()}}return}
+ if((mk==='digits'||mk==='ones')&&rverAtLeast('2026-12-12.six')){/* Elevation numbers (v six): each label sits on a contour line, reads that line's height, turns along it */
+  const fs=Math.max(10,o.cs*1.05),cnt=Math.max(3,Math.round((2+o.d*16)*Math.sqrt(W*H)/1000)),bx=[],bg=PALE().bg,step=20*Math.max(1,Math.round(12/lv));x.font=`600 ${fs}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';
+  for(let k=0,got=0;k<cnt*60&&got<cnt;k++){const px=W*(.05+.9*hr(sid,k,301)),py=H*(.05+.9*hr(sid,k,302)),v=f(px,py),L=Math.round((v-.15)*lv/.7);if(L<1||L>=lv)continue;const t=.15+.7*L/lv;if(Math.abs(v-t)>.006)continue;
+   const e=2,gxv=f(px+e,py)-f(px-e,py),gyv=f(px,py+e)-f(px,py-e);let an=Math.atan2(gyv,gxv)+Math.PI/2;if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const txt=String(L*step),tw=x.measureText(txt).width,m=fs*.5,rr=Math.hypot(tw/2+m,fs/2+m),bb=[px-rr,py-rr,px+rr,py+rr];
+   if(bx.some(q=>bb[0]<q[2]&&bb[2]>q[0]&&bb[1]<q[3]&&bb[3]>q[1]))continue;bx.push(bb);got++;const hi=o.hl&&hr(sid,k,303)<.25*o.hk;x.save();x.translate(px,py);x.rotate(an);x.fillStyle=bg;x.fillRect(-tw/2-fs*.25,-fs*.55,tw+fs*.5,fs*1.1);x.fillStyle=hi?C.acc:ink;x.fillText(txt,0,0);x.restore()}return}
  const fs=Math.max(10,o.cs*1.2),chars=mk==='letters'?S.scripts.flatMap(k=>Array.from(SETS[k].c)):null;
  x.fillStyle=C.ink;x.strokeStyle=C.ink;x.font=`700 ${fs}px ${chars?STACK:'"JetBrains Mono"'}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=1;
  let gy2=0;for(let y=fs;y<H;y+=fs*1.15){gy2++;let gx2=0;for(let px=fs*.6;px<W;px+=fs*.75){gx2++;const R=k=>hr(sid,gy2*4001+gx2,k),v=f(px,y),th=.6*v*v*v*(.5+o.d)+.01,q=R(1);if(q<th){const ch=chars?chars[(R(2)*chars.length)|0]:mk==='ones'||R(3)<.8?'1':String((R(2)*10)|0);x.globalAlpha=Math.min(1,(th-q)/.04);const hi=o.hl&&R(6)<.12*o.hk;if(hi){x.fillStyle=C.acc;x.strokeStyle=C.acc}x.fillText(ch,px,y);if(R(4)<.025||hi&&R(7)<.5){x.beginPath();x.arc(px,y,fs*.6,0,6.283185);x.stroke()}if(hi){x.fillStyle=C.ink;x.strokeStyle=C.ink}}}}x.globalAlpha=1},
@@ -6127,7 +6132,7 @@ window.__dgGraph=function(x,W,H,r,C,o,E){
  setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
  const STRUCT=new Set(['dgLay','dgNodes','dgN','dgDir']),FORM=new Set(['marks','cyProp']);
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
- const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
+ const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&k==='marks')S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  /* control specs: C chips, T ruler, G multi-select (array key), O on/off of one item in an array key */
  const C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
  const ONOFF={on:'On',off:'Off'},num=v=>String(Math.round(v));
@@ -6456,9 +6461,9 @@ window.__dgGraph=function(x,W,H,r,C,o,E){
   dia4:{n:'Lineage',kind:'diagram',rver:SIX,dgLay:'tree',dgNodes:10,dgDir:'up',dgNode:'boxes',dgArr:'elbow',dgHead:'open',dgHatch:'slant',dgGuide:0,dgDim:'total',palette:'paper',scale:2.4,warp:.3,cell:12},
   dia5:{n:'Switchboard',kind:'diagram',rver:SIX,dgLay:'network',dgNodes:16,dgN:26,dgDir:'mixed',dgNode:'labels',dgArr:'straight',dgHead:'open',dgHatch:'none',dgGuide:2,dgDim:'none',palette:'blueprint',scale:2,warp:.3,cell:12},
   chart3:{n:'Isobar',kind:'chart',chRel:'cycle',chTrend:'down',chField:'bands',chLab:'none',chDot:'none',chAxes:'hidden',chGrid:'off',chN:14,chGrain:.3,palette:'spectrum_2',sparsity:.2,scale:3,warp:.6,cell:13},
-  aur4:{n:'Twin curtains',kind:'aurora',auCur:'2',auHz:.16,auRef:'off',auW:1.6,auSky:['glints'],auRay:1.3,auGap:.35,auStr:.5,auStars:.5,palette:'aurora',sparsity:.4,scale:2.2,warp:1,cell:14}});
+  aur4:{n:'Twin curtains',kind:'aurora',auCur:'2',auHz:.16,auRef:'off',auW:2.4,auSky:['glints'],auRay:1.7,auGap:.15,auStr:.5,auStars:.5,palette:'aurora',sparsity:.4,scale:2.2,warp:1,cell:14}});
  for(const k in PRESETS)if(PRESETS[k].kind==='aurora')delete PRESETS[k].cell;/* Aurora never used Mark size */
- PRESETS.dia1.rver=SIX;PRESETS.chart2.scale=1.2;PRESETS.chart2.chRel='scatter';PRESETS.chart2.chTrend='down';delete PRESETS.dia1.marks;Object.assign(PRESETS.cont2,{marks:'digits',sparsity:.8,ctLv:11});
+ PRESETS.dia1.rver=SIX;PRESETS.chart2.scale=1.2;PRESETS.chart2.chRel='scatter';PRESETS.chart2.chTrend='down';delete PRESETS.dia1.marks;Object.assign(PRESETS.cont2,{marks:'digits',sparsity:.8,ctLv:11,rver:SIX});PRESETS.cont1.rver=SIX;
 })();
 
 /* ===== Living app icon (Rin 12-11 9:36 PM): on every save, send the latest artwork to the native app as a darkened square background. The native side draws the white "un" monogram on top (Mac Dock/Finder icon, iPhone/iPad widget). Darkening is only as much as the white needs: the bright end (90th percentile) of the art is brought to a luminance where white keeps at least 4.5:1 contrast. ===== */
