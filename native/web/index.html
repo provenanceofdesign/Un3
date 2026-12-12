@@ -5745,7 +5745,7 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
   formula:'<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>'};
  let last='';const up=()=>{const n=((document.querySelector('.phTN')||document.querySelector('.typeRow .trN')||{}).textContent||'').trim().toLowerCase(),k=n;if(k===last)return;last=k;const h=I[k]||T;document.querySelectorAll('button[data-st=marks]>svg,button.tab[data-tab=marks]>svg').forEach(s=>{s.innerHTML=h;s.classList.toggle('mkDots',k==='burst')})};
  const st=document.createElement('style');st.textContent='svg.mkDots circle{fill:currentColor;stroke:none}[aria-selected=true] svg.mkDots circle{fill:#fff}';document.head.appendChild(st);
- document.addEventListener('click',()=>setTimeout(up,60),true);setInterval(up,800);up()})();
+ document.addEventListener('click',()=>setTimeout(up,60),true);setInterval(up,300);up();const tn=document.querySelector('.phTN');if(tn)new MutationObserver(up).observe(tn,{childList:true,characterData:true,subtree:true})})();
 /* phone: while the sheet is up, the art's central square is fitted into the space above it
    (view transform only; the artwork itself is unchanged). Done / Preview restore it. */
 (()=>{const st=document.getElementById('stage');if(!st)return;const B=document.body;
@@ -5753,7 +5753,7 @@ window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  st.style.transformOrigin='50% 50%';st.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';
  let last='';function fit(){let tf='';const bn=document.querySelector('.bench');
   if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=="none"){const top=bn.getBoundingClientRect().top,tn=document.querySelector('.phTN'),tb=tn&&(tn.closest('button')||tn.parentElement),T=Math.max(pr.offsetHeight+60,tb?tb.getBoundingClientRect().bottom+10:0),A=top-T,W=innerWidth,H=innerHeight;
-   if(A>90&&top<H-40){const s=Math.min(1,A/Math.min(W,H));const dy=T+A/2-H/2;if(s<.995||Math.abs(dy)>2)tf=`translateY(${dy.toFixed(1)}px) scale(${s.toFixed(3)})`}}
+   if(A>60&&top<H-40){let fy=H/2;try{if(S.kind==='burst'&&!BU.legacy()){const c=BU.cfg();if(BU.usesSrc(c)&&c.bxSrc&&c.bxSrc[0])fy=c.bxSrc[0][1]*W}}catch(_){}let dy=T+A/2-fy;dy=Math.min(0,Math.max(T+A-H,dy));if(Math.abs(dy)>2)tf=`translateY(${dy.toFixed(1)}px)`}}
   if(tf!==last){last=tf;st.style.transform=tf;const fr=document.getElementById('frame');if(fr){let bg='';if(tf){try{bg=PALE().bg}catch(_){}}fr.style.background=bg;fr.style.transition='background .3s'}window.dispatchEvent(new Event('scroll'))}if(tf){const fr=document.getElementById('frame');try{const c=PALE().bg;if(fr&&fr.dataset.bg!==c){fr.dataset.bg=c;fr.style.background=c}}catch(_){}}else{const fr=document.getElementById('frame');if(fr)fr.dataset.bg=''}}
  new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class','data-sh']});
  if(window.ResizeObserver){const go=()=>{const bn=document.querySelector('.bench');if(bn)new ResizeObserver(fit).observe(bn);else setTimeout(go,500)};go()}
