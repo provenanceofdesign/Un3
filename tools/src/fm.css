@@ -78,3 +78,6 @@ body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;wid
 @media(max-width:520px){.fmTR{grid-template-columns:18px 1fr 1fr 1fr auto;gap:4px}.fmTb{width:28px}}
 .eqTy{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}.eqTy .eqIn{flex:1 1 auto;min-width:0;width:auto}.eqTy .eqStep{flex:0 0 auto}
 .eqLines{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* a hidden setting hides its ruler too (rows reveal Scale, Change, ranges and Exposure only when they apply) */
+.fmWrap input[type=range][hidden]+.tuner,.fmFx input[type=range][hidden]+.tuner{display:none!important}
