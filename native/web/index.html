@@ -4573,7 +4573,7 @@ ensureFont();
  function place(){const ph2=B.classList.contains('ph2'),A=document.querySelector('.acts');
   {const te=card&&card.querySelector('.tedit');if(ph2){if(card&&tools.parentNode!==card)card.appendChild(tools)}else if(te&&tools.parentNode!==te)te.appendChild(tools)}if(ph2){const u=bar.querySelector('.phUR');if(udg&&udg.parentNode!==u)u.appendChild(udg);if(sv&&sv.parentNode!==tools)tools.insertBefore(sv,tools.querySelector('.motBtn'))}
   else{if(A&&udg&&udg.parentNode!==A)A.prepend(udg);if(A&&sv&&sv.parentNode!==A)A.appendChild(sv)}}
- const oL=window.layoutInsp;window.layoutInsp=()=>{oL();place()};place();
+ const oL=window.layoutInsp;window.layoutInsp=()=>{oL();place()};place();matchMedia('(min-width:821px)').addEventListener('change',()=>{setTimeout(place,0);setTimeout(place,300)});{let w=B.classList.contains('ph2');new MutationObserver(()=>{const n=B.classList.contains('ph2');if(n!==w){w=n;place()}}).observe(B,{attributes:true,attributeFilter:['class']})}
  /* keep everything in step */
  function tsync(){const n=typeName();document.querySelectorAll('.tgType .tgh').forEach(h=>h.textContent=n);
   row.querySelector('.trN').textContent=n;const pr=S.preset&&PRESETS[S.preset]&&(PRESETS[S.preset].kind||'glyphs')===S.kind?PRESETS[S.preset].n:'';row.querySelector('.trS').textContent=pr?pr:((KD[S.kind]||{}).d||'');bar.querySelector('.phTN').textContent=n;
