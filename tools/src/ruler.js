@@ -13,8 +13,8 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const ppr=()=>Math.max(t.clientWidth*1.7,320);
  const def=()=>{const d=uwDefOf(inp);return d!=null&&d>=mn-1e-9&&d<=mx+1e-9?d:null};
  const set=(v,emit)=>{v=Math.min(mx,Math.max(mn,v));cur=v;const q=Q(v);if(emit&&+inp.value!==q){inp.value=q;inp.dispatchEvent(new Event('input',{bubbles:true}))}draw()};
- const begin=()=>{window.UW_SCRUB=1};const moving=()=>{window.UW_DRAFT=1};
- const finish=()=>{window.UW_SCRUB=0;window.UW_DRAFT=0;cur=+inp.value;draw();try{req()}catch(_){}try{record()}catch(_){}};
+ const begin=()=>{window.UW_SCRUB=1};const moving=()=>{if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_DRAFT=1};
+ const finish=()=>{if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_SCRUB=0;window.UW_DRAFT=0;cur=+inp.value;draw();try{req()}catch(_){}try{record()}catch(_){}};
  let bands;
  function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
   const cs=getComputedStyle(t),ink=cs.color,TK='#5c5c58',P=ppr(),v=Q(drag||raf?cur:+inp.value),cx=w/2,X=val=>cx+(val-v)/span*P,FF=cs.fontFamily;
