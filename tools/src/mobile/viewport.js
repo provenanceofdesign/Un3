@@ -65,7 +65,11 @@
  window.__uwVP={get state(){return{usr,full,base,geo,key}},refit(){key='';fit()}};
  new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class','data-sh','data-kind']});
  if(window.ResizeObserver){const go=()=>{const bn=document.querySelector('.bench');if(bn)new ResizeObserver(fit).observe(bn);else setTimeout(go,500)};go()}
- addEventListener('resize',fit);setInterval(fit,400);fit()})();
+ addEventListener('resize',fit);setInterval(fit,400);fit();
+ /* reopening the sheet from a tab (after closing it by tapping the art) can finish its slide after the first fits: refit as it settles */
+ const burst=()=>{key='';[60,200,450,800,1300,2000].forEach(t=>setTimeout(fit,t))};let wasOpen=B.classList.contains('shOpen');
+ new MutationObserver(()=>{const o=B.classList.contains('shOpen');if(o&&!wasOpen)burst();wasOpen=o}).observe(B,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('transitionend',e=>{const t=e.target;if(t&&t.closest&&t.closest('.bench,.sheet,#sheet,.phSheet'))fit()},true)})();
 /* fonts: decode every bundled artwork font in idle time so the first switch to a font is instant */
 (()=>{const go=()=>{const L=[...document.fonts].filter(f=>f.status==='unloaded');let i=0;const step=d=>{const t=performance.now();while(i<L.length&&performance.now()-t<6){L[i++].load().catch(()=>{})}if(i<L.length)(window.requestIdleCallback||setTimeout)(step,{timeout:800})};step()};setTimeout(go,2500)})();
 /* an opened row slides up so its content starts at the top of the sheet, never under the nav */
