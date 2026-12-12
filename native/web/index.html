@@ -5958,11 +5958,11 @@ window.__scrubTest=async function(){const keep=JSON.stringify(S),fr=()=>new Prom
  const sv=document.getElementById('saveFav');if(!sv)return;
  const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';
  const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
- const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-28)/F.offsetWidth,1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
+ const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-48)/F.getBoundingClientRect().width*(B.classList.contains('uwSaving')?1/(parseFloat(getComputedStyle(W).getPropertyValue('--uwSvS'))||1):1),1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
  let pass=0;
  sv.addEventListener('click',e=>{if(pass||!desk())return;if(!B.classList.contains('uwSaving')){e.stopImmediatePropagation();e.preventDefault();open(true)}},true);
  const orig=()=>sv.onclick;
- panel.querySelector('.uwSaveGo').onclick=async e=>{e.stopPropagation();pass=1;try{const f=orig();if(f)await f()}finally{pass=0}open(false)};
+ panel.querySelector('.uwSaveGo').onclick=async e=>{e.stopPropagation();pass=1;let r;try{const f=orig();if(f)r=f()}finally{pass=0}open(false);try{await r}catch(_){}};
  panel.querySelector('.uwSaveX').onclick=e=>{e.stopPropagation();open(false)};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&B.classList.contains('uwSaving')){open(false)}if(e.key==='Enter'&&B.classList.contains('uwSaving')&&e.target&&e.target.id==='pTitle'){e.preventDefault();panel.querySelector('.uwSaveGo').click()}});
 })();
