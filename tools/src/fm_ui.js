@@ -78,7 +78,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const cvWH=()=>{const c=document.getElementById('cv');return c&&c.width?[c.width,c.height]:[1000,1300]};
  function frz(){const v=g();S.rver=RVER;const st0=FM.state({...v,rver:RVER});if(!['curve','points'].includes(st0.D.geo))return;const F=S.fmFrame||{};if(F[v.fmSys]&&F[v.fmSys].r>0)return;const r=FM.autoR(v);if(r>0)S.fmFrame={...F,[v.fmSys]:{cx:0,cy:0,...(F[v.fmSys]||{}),r:+r.toPrecision(8)}}}
  function fitNow(){const v=g(),F={...(S.fmFrame||{})};const keepRot=(F[v.fmSys]||{}).rot;delete F[v.fmSys];S.fmFrame=F;S.rver=RVER;const r=FM.autoR(g());if(r>0)S.fmFrame={...F,[v.fmSys]:{r:+r.toPrecision(8),cx:0,cy:0,...(keepRot?{rot:keepRot}:{})}};commit(0)}
- const lget=k=>{const v=g(),L=v.fmL||{};if(L[k]!=null)return L[k];if(k==='rot'||k==='scale'){const q=FM.layersFromLegacy(v);return q[k]}return null};
+ const lget=k=>{const v=g(),L=v.fmL||{};if(L[k]!=null)return L[k];if(k==='rot'||k==='scale'){if(['rot','scale','ox','oy'].some(q=>L[q]!=null))return k==='rot'?0:1;/* same rule as the engine: legacy only when no transform is set */const q=FM.layersFromLegacy(v);return q[k]}return null};
  const lset=(k,q)=>{frz();const v=g();let L={...(S.fmL||{})};if(['rot','scale','ox','oy'].includes(k)&&L.rot==null&&L.scale==null&&L.ox==null&&L.oy==null){L={...FM.layersFromLegacy(v),...L};S.fmTurn=0;S.fmShrink=0}L[k]=q;S.fmL=L};
  const pts=sys=>((g().fmPts||{})[sys]||[]).map((p,i)=>[p[0],p[1],p[2]!=null?p[2]:i+1]);
  const nid=L=>L.reduce((m,p)=>Math.max(m,+p[2]||0),0)+1;
@@ -234,7 +234,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
   {h:'Appearance'},
   {id:'mscale',n:'Scale & weight',q:'How heavy are the marks?',hide:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);return gg==='curve'&&m.rep==='filled'},
    tags:v=>{const gg=FM.state(v).D.geo,m=FM.mk(v,gg);if(gg==='curve')return m.rep==='dotted'||m.rep==='particles'?['Dot '+(+m.dot).toFixed(1)]:['Weight '+(+m.w).toFixed(1)];if(gg==='points')return['Size '+m.size];if(gg==='cells')return m.rep==='seeds'?['Seed '+m.dot]:['Boundary '+(+m.bw).toFixed(1)];return m.rep==='contours'?['Line '+(+m.cw).toFixed(1)]:['—']},pv:v=>PV.scale(v),
-   build(b){const G=grp(b,null);R.w=tuner(G,'fmM.curve.w','Line weight',.2,12,.1,q=>q.toFixed(1),mGet('curve','w'),mSet('curve','w'),commit);R.wG=G;
+   build(b){const G=grp(b,null);R.w=tuner(G,'fmM.curve.w','Line weight',.05,12,.01,q=>q<1?(+q).toFixed(2):(+q).toFixed(1),mGet('curve','w'),mSet('curve','w'),commit);R.wG=G;
     const G2=grp(b,null);R.dot=tuner(G2,'fmM.curve.dot','Dot size',.3,8,.1,q=>q.toFixed(1),mGet('curve','dot'),mSet('curve','dot'),commit);R.dotG=G2;
     const G3=grp(b,null);R.ps=tuner(G3,'fmM.points.size','Point size',1,4,1,q=>String(q),mGet('points','size'),mSet('points','size'),commit);R.psG=G3;
     const G4=grp(b,null);R.bw=tuner(G4,'fmM.cells.bw','Boundary weight',0,10,.1,q=>q?q.toFixed(1):'None',mGet('cells','bw'),mSet('cells','bw'),commit);R.bwG=G4;

@@ -65,6 +65,7 @@ window.__fmTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
    if(a.hs!==b.hs)why='seeds saved without ids changed';else{const bad=[0,2,3,4].filter(i=>px(a,P[i])!==px(c,P[i]));if(bad.length)why='deleting seed 2 recoloured seed '+bad.map(i=>i+1).join(', ');else ok=true}}catch(e){why=e.message}out.push({name:'Voronoi: deleting a seed keeps the other seeds and their colours',ok,why})}
  {let ok=false,why='';try{const P=[[.3,.4],[.7,.6],[.5,.2]],cfg=L=>base({...NW,fmSys:'interference',fmP:{interference:{ar:'custom',ph:'pi/3'}},fmPts:{interference:L}});const a=run(cfg(P)),b=run(cfg(P.map((p,i)=>[p[0],p[1],i+1]))),c=run(cfg([[.3,.4,1],[.5,.2,3]])),d=run(cfg([[.3,.4],[.5,.2]]));
    if(a.hs!==b.hs)why='sources saved without ids changed';else if(c.hs===d.hs)why='deleting a source renumbered the phase of the others';else ok=true}catch(e){why=e.message}out.push({name:'Interference: deleting a source keeps the others\' phase',ok,why})}
+ for(const [k,p] of Object.entries(window.FM_R1||{})){let r=null;try{r=run(base({...p}))}catch(e){}out.push({name:'Round-1 configuration still renders: '+p.n,ok:!!r&&!r.err&&r.ink>20,why:r?(r.err||'ink '+r.ink):'threw'})}
  {let a,b;try{a=run(base({...NW,fmSys:'interference',fmP:{interference:{ar:'custom'}},fmPts:{interference:[[.3,.4],[.7,.6]]}}));b=run(base({...NW,fmSys:'interference',fmP:{interference:{ar:'custom'}},fmPts:{interference:[[.3,.4],[.7,.9]]}}))}catch(e){}out.push({name:'Interference: placed sources are used',ok:!!a&&!!b&&a.hs!==b.hs,why:''})}
  {let a,b;try{a=run(base({...NW,fmM:{curve:{rep:'dotted'}}}));b=run(base({...NW,fmM:{curve:{rep:'dotted',spc:'t'}}}))}catch(e){}out.push({name:'Sampling: even in t differs from even along the curve',ok:!!a&&!!b&&a.hs!==b.hs,why:''})}
  {let a,b;try{a=run(base({fmM:{curve:{rep:'dotted'}}}));b=run(base({...NW,fmM:{curve:{rep:'dotted'}}}))}catch(e){}out.push({name:'Sampling: dotted default unchanged for new pieces',ok:!!a&&!!b&&a.hs===b.hs,why:''})}
@@ -161,7 +162,7 @@ window.__scrubTest=async function(){const keep=JSON.stringify(S),fr=()=>new Prom
   if(!why&&hist.length!==h0)why='history recorded during the scrub';
   ev('pointerup',200-12*9);await wait(1500);await fr();
   const end=[row.querySelector('.crTags').textContent,lab(),pc(BU.cfg().bxCell),pc(+inp.value)];if(!why&&new Set(end).size!==1)why='after release mismatch '+end.join(' / ');
-  if(!why&&hist.length!==h0+1)why=(hist.length-h0)+' history entries for one scrub';
+  if(!why&&hist.length!==h0+1)why=(hist.length-h0)+' history entries for one scrub (h0 '+h0+' hi '+hi+' cell '+S.bxCell+' kind '+S.kind+' top '+(hist[hi]&&JSON.stringify([hist[hi].kind,hist[hi].bxCell]))+')';
  }catch(e){why=e.message}finally{S=JSON.parse(keep);try{sync()}catch(_){}try{window.__buRefresh&&__buRefresh()}catch(_){}}
  return[{name:'Scrub: tag = ruler = state, one history entry',ok:!why,why}]};
 {const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__scrubTest())]}
@@ -195,7 +196,7 @@ window.__fmUx=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r
 /* Rin 12-12 2:21 PM: a starting point brings its own look; undo once brings the previous look back exactly */
 window.__lookUx=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),out=[],W0=120,H0=160;
  const hs=()=>{const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');draw(x,W0,H0,1);const d=x.getImageData(0,0,W0,H0).data;let h=0;for(let i=0;i<d.length;i++)h=(Math.imul(h,31)+d[i])|0;return h};
- for(const [kind,pk,mk] of [['formula','formula1','cmFormula'],['burst','bx0','cmBurst']]){let why='';try{
+ for(const [kind,pk,mk] of [['formula','fs0','cmFormula'],['burst','bx0','cmBurst']]){let why='';try{
   const P=PRESETS[pk];S={...JSON.parse(keep),kind,preset:'',palette:Object.keys(PAL).find(q=>q!==P.palette&&!PAL[q].custom&&q[0]!=='_'),pwCon:.35,[mk]:{by:'random'},cOpa:.7,rver:RVER};try{sync()}catch(_){}try{record()}catch(_){}await fr();
   const LG=()=>{const o=lookGet();for(const k in o)if(o[k]===undefined&&DV[k]!==undefined)o[k]=DV[k];return o};const before=JSON.stringify(LG()),h0=hs();const box=document.getElementById('presets');let chip=box&&[...box.querySelectorAll('.chip')].find(c=>c.dataset.k===pk);
   if(!chip){chip=document.createElement('button');chip.className='chip';chip.dataset.k=pk;box.appendChild(chip);chip.click();chip.remove()}else chip.click();await fr();

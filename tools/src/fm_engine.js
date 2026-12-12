@@ -116,7 +116,10 @@ const FM=(()=>{const TAU=Math.PI*2;
  /* Fixed frame (Rin 12-12 1:30 PM): new pieces keep the frame stored for their system; edits never rescale. Older pieces auto-fit. */
  function frameR(st,v,R){const f=st.nw&&v.fmFrame&&v.fmFrame[st.s];return f&&f.r>0?f.r:R}
  function autoR(v){const st=state(v),g=st.D.geo;if(g==='curve')return curvePts(st,v).R;if(g==='points')return orbit(st,v).R;return null}
- function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),st=state(v),g=st.D.geo,pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P=palCols(pp),mp=mapOf(v),col=cmColourer(mp,P,C.ink,pp.bg);
+ /* gallery and preview chips draw at preview quality (draft budgets): heavy starting points (60 layers by density, 2M-point
+    attractors) would otherwise block the page for ~1.5 s whenever the chips refresh. The art itself is never affected. */
+ function draw(x,W,H,C,o,ov,opt){const ch=!draft&&x&&x.canvas&&x.canvas.id!=='cv'&&x.canvas.closest&&x.canvas.closest('.chip');if(!ch)return draw0(x,W,H,C,o,ov,opt);draft=true;try{return draw0(x,W,H,C,o,ov,opt)}finally{draft=false}}
+ function draw0(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),st=state(v),g=st.D.geo,pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P=palCols(pp),mp=mapOf(v),col=cmColourer(mp,P,C.ink,pp.bg);
   const info={geo:g,lim:false,err:st.err,bad:st.bad};x.save();x.lineCap='round';x.lineJoin='round';
   try{const sc=x.getTransform().a||1,cx=W/2,cy=H/2,am=o||{};const rot0=(am.live?(am.t||0)*.004:0)+(am.sw?am.sw*.25*Math.sin(am.ph||0):0),brt=1+(am.br?am.br*.05*Math.sin((am.ph||0)*1.3):0);
    if(g==='curve')(st.na?drawCurve2:drawCurve)(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt);else if(g==='points')drawPoints(x,W,H,st,v,col,mp,C,pp,rot0,brt,sc,info);else if(g==='cells')drawCells(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt);else drawField(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt)}
