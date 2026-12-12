@@ -39,6 +39,13 @@ RP("bleach:{n:'Bleach',","process:{n:'Process',bg:'#f4efe3',s:['#ebe4d3','#f6d77
 RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2)return;_lr=px+tw/2;x.fillText(s,px,y)};")
 RP("if(maj&&!bands){x.globalAlpha=.75*fade;x.fillText(fmtv(+val.toFixed(4)),px,h-21)}","if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}")
 RP("x.fillText(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}","_lab(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}")
+# viewport pass 12-12: type subtitle only names a starting point of this medium; new Burst gets its own description
+RP("burst:{n:'Burst',d:'A halftone burst of symbols around a centre'","burst:{n:'Burst',d:'A halftone of nothing.'")
+RP("const pr=S.preset&&PRESETS[S.preset]?PRESETS[S.preset].n:'';","const pr=S.preset&&PRESETS[S.preset]&&(PRESETS[S.preset].kind||'glyphs')===S.kind?PRESETS[S.preset].n:'';")
+RP("burst:`${(()=>{const L=buSyms().map(k=>BUSYM[k].toLowerCase());","burst:(()=>{try{return !BU.legacy()}catch(_){return false}})()?(()=>{const A=(Array.isArray(S.bxShape)&&S.bxShape.length?S.bxShape:['dot']).map(k=>(BU.SHN[k]||k).toLowerCase());const t=A.length>2?A.slice(0,-1).join(', ')+' and '+A[A.length-1]:A.join(' and ');const pt=((BU.PAT[S.bxPat]||{}).n||'a shaped field').toLowerCase(),sc=(BU.SCR[S.bxScr]||'square').toLowerCase();return `A halftone of nothing: ${t} on a ${sc} screen, toned by ${pt}, ${tone}.`})():`${(()=>{const L=buSyms().map(k=>BUSYM[k].toLowerCase());")
+# tuner ticks on round numbers (viewport pass 12-12): no more 8.375 / 15.75 labels
+RP("intS=stp>=1&&span/stp<=40,minorN=intS?Math.round(span/stp):40,dv=span/minorN,mjE=intS?Math.max(1,Math.round(minorN/8)):5;","intS=stp>=1&&span/stp<=40,_nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));for(const m of [1,2,5,10])if(m*p>=r*0.999)return m*p;return 10*p},dv=intS?stp:_nice(span/40),_v0=Math.ceil(mn/dv-1e-9)*dv,minorN=Math.floor((mx-_v0)/dv+1e-9);let _mj=Math.max(dv,_nice(span/7));if(Math.abs(_mj/dv-Math.round(_mj/dv))>1e-6)_mj=dv*Math.max(1,Math.round(_mj/dv));")
+RP("for(let k=0;k<=minorN;k++){const val=mn+k*dv,px=cx+(val-v)/span*P;if(px<-20||px>w+20)continue;const maj=!bands&&k%mjE===0,","for(let k=0;k<=minorN;k++){const val=_v0+k*dv,px=cx+(val-v)/span*P;if(px<-20||px>w+20)continue;const maj=!bands&&Math.abs(val/_mj-Math.round(val/_mj))<1e-6,")
 RP("PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true}","PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true,mcfg:d.pal.mcfg||undefined}")
 RP("const PAL={",open('rver.js').read()+open('cm_engine.js').read()+"\nconst PAL={")
 RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{const p=PRESETS[k];if(!p.scripts)return(KD[p.kind]||{n:''}).n+' starting point';return `")
@@ -53,6 +60,10 @@ import os
 MD='/mnt/project-files/glyph-loom/mobile/'
 if os.path.exists(MD+'mobile.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* mobile pass (other thread) */\n'+open(MD+'mobile.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'viewport.css'):
+    i=out.rfind('</style>');out=out[:i]+'\n/* viewport pass (iPad landscape + Mac) */\n'+open(MD+'viewport.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'viewport.js'):
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'viewport.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'mobile.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'mobile.js').read()+'\n</script>\n'+out[i:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
