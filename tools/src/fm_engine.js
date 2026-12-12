@@ -120,7 +120,7 @@ const FM=(()=>{const TAU=Math.PI*2;
   const info={geo:g,lim:false,err:st.err,bad:st.bad};x.save();x.lineCap='round';x.lineJoin='round';
   try{const sc=x.getTransform().a||1,cx=W/2,cy=H/2,am=o||{};const rot0=(am.live?(am.t||0)*.004:0)+(am.sw?am.sw*.25*Math.sin(am.ph||0):0),brt=1+(am.br?am.br*.05*Math.sin((am.ph||0)*1.3):0);
    if(g==='curve')drawCurve(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt);else if(g==='points')drawPoints(x,W,H,st,v,col,mp,C,pp,rot0,brt,sc,info);else if(g==='cells')drawCells(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt);else drawField(x,W,H,st,v,col,mp,C,pp,sc,brt,info,opt)}
-  finally{x.restore()}FM.last=info;return info}
+  finally{x.restore()}FM.last=info;if(x.canvas&&x.canvas.id==='cv'&&!draft){const o=FM.main;FM.main=info;if(!o||o.out!==info.out||o.sys!==st.s){info.sys=st.s;setTimeout(()=>{try{window.__fmRefresh&&__fmRefresh()}catch(_){}},0)}info.sys=st.s}return info}
  function drawCurve(x,W,H,st,v,col,mp,C,pp,rot0,brt,info,opt){const G=curvePts(st,v),m=mk(v,'curve'),n=G.n,P=G.P,copies=Math.max(1,v.fmCopies|0),turn=(+v.fmTurn||0)*Math.PI/180,shr=+v.fmShrink||0;info.lim=G.lim;
   const s=Math.min(W,H),u=s/1000,k0=fitScale(W,H,frameR(st,v,G.R))*brt,cx=W/2,cy=H/2,brk=G.brk;if(st.nw){const kf=fitScale(W,H,frameR(st,v,G.R));info.out=G.R*kf>Math.min(W,H)/2*1.001?(G.R*kf>Math.hypot(W,H)/2?'all':'part'):false;if(info.out==='part'){let o=false;for(let i=0;i<n&&!o;i+=Math.max(1,n>>11)){const px=cx+P[i*2]*kf,py=cy-P[i*2+1]*kf;if(px<0||px>W||py<0||py>H)o=true}info.out=o?'part':false}}const rs=(v.fmCopies>1&&turn===0)?TAU/copies:turn;
   const sid=hash(S.seed+'|fm'),ns=[0,1,2].map(i=>hh(sid,i)*TAU),noise=t=>.5+.5*(Math.sin(t*7+ns[0])*.5+Math.sin(t*13+ns[1])*.3+Math.sin(t*29+ns[2])*.2);
@@ -189,6 +189,6 @@ const FM=(()=>{const TAU=Math.PI*2;
  const domInfo=v=>{const st=state(v);if(st.D.geo!=='curve')return null;const I=curveInfo(st,v);return{cl:I.cl,T:I.T,turns:I.cl?I.T/TAU:null,d:I.d,big:st.big}};
  /* default placements, for starting a custom set from what is on screen (unrelaxed) */
  const placed=(v,W,H)=>{const st=state(v);if(st.s==='voronoi')return gen(st,W,H,st.F.pl==='custom'?'random':st.F.pl).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);if(st.s==='interference')return srcCircle(st.V,W,H).map(p=>[+(p[0]/W).toFixed(4),+(p[1]/W).toFixed(4)]);return[]};
- return{autoR,placed,NV,MAXT,hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},last:null,clear:()=>cache.clear()}})();
+ return{autoR,placed,NV,MAXT,hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},last:null,main:null,clear:()=>cache.clear()}})();
 KD.formula={n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}};
 KDRAW.formula=(x,W,H,r,C,o)=>FM.draw(x,W,H,C,o);
