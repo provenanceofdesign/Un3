@@ -1865,6 +1865,7 @@ body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;wid
 .fmAdd,.fmPlace,.fmFit{min-height:44px}
 .fmOut .why{font-weight:600}
 @media(max-width:520px){.fmTR{grid-template-columns:18px 1fr 1fr 1fr auto;gap:4px}.fmTb{width:28px}}
+.eqTy{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}.eqTy .eqIn{flex:1 1 auto;min-width:0;width:auto}.eqTy .eqStep{flex:0 0 auto}
 
 /* Burst v2 rows */
 .buWrap,.buLegacyNote{display:none}
@@ -2029,7 +2030,7 @@ body.ph2 .buHandles{z-index:40}
    and let it grow when a row is open instead of trapping controls. */
 body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
 body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
-body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(64svh,580px)!important}
+body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(58svh,560px)!important}
 /* while a ruler or source is dragged, the sheet steps back so the change can be judged */
 body.ph2.uw-scrub .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
 body.ph2.uw-scrub .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}
@@ -5358,7 +5359,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    sent.textContent=M.sentence();renderIns()}
   let insSig='';
   function renderIns(){if(!sel){ins.innerHTML='';insSig='';return}const sp=M.spec(sel);if(!sp){ins.innerHTML='';return}
-   if(sp.custom){const k=sel+'|custom|'+(M.sigOf?M.sigOf(sel):'');if(insSig!==k){insSig=k;ins.innerHTML='';ins.appendChild(mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.sym?` <span class="eqSym">${esc(sp.sym)}</span>`:''}`));if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));M.build(sel,ins,refresh)}else M.update(sel,ins);return}const v=M.get(sel),s2=sel+'|'+v+'|'+JSON.stringify(drafts[sel]||null)+'|'+(M.note?M.note(sel):'');
+   if(sp.custom){const k=sel+'|custom|'+(M.sigOf?M.sigOf(sel):'');if(insSig!==k){insSig=k;ins.innerHTML='';ins.appendChild(mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.symH||sp.sym?` <span class="eqSym">${sp.symH||esc(sp.sym)}</span>`:''}`));if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));M.build(sel,ins,refresh)}else M.update(sel,ins);return}const v=M.get(sel),s2=sel+'|'+v+'|'+JSON.stringify(drafts[sel]||null)+'|'+(M.note?M.note(sel):'');
    if(s2===insSig)return;const keepFocus=document.activeElement&&ins.contains(document.activeElement)&&document.activeElement.classList.contains('eqIn');insSig=s2;
    if(keepFocus){const st=ins.querySelector('.eqSt');const d=drafts[sel];st.className='eqSt'+(d&&!d.ok?' '+d.kind:'');st.textContent=d&&!d.ok?d.msg:(M.note?M.note(sel):'');ins.querySelectorAll('.eqPk').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));return}
    ins.innerHTML='';const hd=mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.sym?` <span class="eqSym">${esc(sp.sym)}</span>`:''}`);ins.appendChild(hd);if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));
@@ -5395,7 +5396,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const PTSYS={voronoi:{c:'pl',n:'seed',N:'Seeds',max:120},interference:{c:'ar',n:'source',N:'Sources',max:24}};
  const ensurePts=sys=>{if(pts(sys).length)return;const[W,H]=cvWH();setPts(sys,FM.placed(g(),W,H))};
  const XS0={c:{kind:'cplx',custom:1,n:'Constant c',sym:'c',d:'The complex number added at every step. Drag it on the plane: inside the dark map the Julia set stays in one piece; near the map’s edge is where the detail is.'},
-  terms:{kind:'terms',custom:1,n:'Terms',sym:'Aₖ·e^{i(fₖt+φₖ)}',d:'Each term is a circle: its amplitude is the radius, its frequency the turns per cycle, its phase where it starts. Amplitude 0 keeps the term but silences it.'}};
+  terms:{kind:'terms',custom:1,n:'Terms',sym:'A_k e^(i(f_k t + φ_k))',symH:'A<sub>k</sub>·e<sup>i(f<sub>k</sub>t + φ<sub>k</sub>)</sup>',d:'Each term is a circle: its amplitude is the radius, its frequency the turns per cycle, its phase where it starts. Amplitude 0 keeps the term but silences it.'}};
  const XS=new Proxy({},{get:(o,id)=>{const sy=g().fmSys;return(sy==='julia'&&id==='c')||(sy==='fourier'&&id==='terms')?XS0[id]:undefined}});
  const sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');
  const model={lines:()=>st().eq,key:id=>{if(XS[id])return null;const s=g().fmSys;return'fmP.'+s+'.'+id},
@@ -6299,7 +6300,7 @@ window.__buUx=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r
   const ed=B.classList.contains('bu-edit')&&innerWidth<=820&&document.querySelector('.buEdit:not([hidden])');if(ed){const tn=document.querySelector('.phTN'),tb=tn&&(tn.closest('button')||tn.parentElement),T=Math.max(pr.offsetHeight+60,tb?tb.getBoundingClientRect().bottom+10:0),A=ed.getBoundingClientRect().top-12-T,H0=st.offsetHeight||innerHeight,W0=st.offsetWidth||innerWidth,s=Math.min(1,A/H0,(innerWidth-24)/W0),dy=T+A/2-H0/2;tf=`translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)})`}else
   if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=="none"&&!B.classList.contains('uw-scrub')){const top=bn.getBoundingClientRect().top,tn=document.querySelector('.phTN'),tb=tn&&(tn.closest('button')||tn.parentElement),T=Math.max(pr.offsetHeight+60,tb?tb.getBoundingClientRect().bottom+10:0),A=top-12-T,H=innerHeight;
    /* contain-fit: the whole composition shows in the space above the sheet, never cropped (Rin 12-12) */
-   if(A>60&&top<H-40){const H0=st.offsetHeight||H,W0=st.offsetWidth||innerWidth,s=Math.min(1,A/H0,(innerWidth-24)/W0),dy=T+A/2-H0/2;tf=`translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)})`}}
+   if(A>60&&top<H-40){const H0=st.offsetHeight||H,W0=st.offsetWidth||innerWidth,s0=Math.min(1,A/H0,(innerWidth-24)/W0),s=B.classList.contains('m-rowopen')?Math.max(s0,Math.min(1,.52*innerWidth/W0)):s0,dy=T+A/2-H0/2;tf=`translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)})`}}
   else if(B.classList.contains('uw-scrub'))tf=last;
   if(tf!==last){last=tf;st.style.transform=tf;const fr=document.getElementById('frame');if(fr){let bg='';if(tf){try{bg=PALE().bg}catch(_){}}fr.style.background=bg;fr.style.transition='background .3s'}window.dispatchEvent(new Event('scroll'))}if(tf){const fr=document.getElementById('frame');try{const c=PALE().bg;if(fr&&fr.dataset.bg!==c){fr.dataset.bg=c;fr.style.background=c}}catch(_){}}else{const fr=document.getElementById('frame');if(fr)fr.dataset.bg=''}}
  new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class','data-sh']});

@@ -42,7 +42,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    sent.textContent=M.sentence();renderIns()}
   let insSig='';
   function renderIns(){if(!sel){ins.innerHTML='';insSig='';return}const sp=M.spec(sel);if(!sp){ins.innerHTML='';return}
-   if(sp.custom){const k=sel+'|custom|'+(M.sigOf?M.sigOf(sel):'');if(insSig!==k){insSig=k;ins.innerHTML='';ins.appendChild(mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.sym?` <span class="eqSym">${esc(sp.sym)}</span>`:''}`));if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));M.build(sel,ins,refresh)}else M.update(sel,ins);return}const v=M.get(sel),s2=sel+'|'+v+'|'+JSON.stringify(drafts[sel]||null)+'|'+(M.note?M.note(sel):'');
+   if(sp.custom){const k=sel+'|custom|'+(M.sigOf?M.sigOf(sel):'');if(insSig!==k){insSig=k;ins.innerHTML='';ins.appendChild(mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.symH||sp.sym?` <span class="eqSym">${sp.symH||esc(sp.sym)}</span>`:''}`));if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));M.build(sel,ins,refresh)}else M.update(sel,ins);return}const v=M.get(sel),s2=sel+'|'+v+'|'+JSON.stringify(drafts[sel]||null)+'|'+(M.note?M.note(sel):'');
    if(s2===insSig)return;const keepFocus=document.activeElement&&ins.contains(document.activeElement)&&document.activeElement.classList.contains('eqIn');insSig=s2;
    if(keepFocus){const st=ins.querySelector('.eqSt');const d=drafts[sel];st.className='eqSt'+(d&&!d.ok?' '+d.kind:'');st.textContent=d&&!d.ok?d.msg:(M.note?M.note(sel):'');ins.querySelectorAll('.eqPk').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));return}
    ins.innerHTML='';const hd=mk('div','eqHd',`<b>${esc(sp.n)}</b>${sp.sym?` <span class="eqSym">${esc(sp.sym)}</span>`:''}`);ins.appendChild(hd);if(sp.d)ins.appendChild(mk('p','eqD',esc(sp.d)));
@@ -79,7 +79,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const PTSYS={voronoi:{c:'pl',n:'seed',N:'Seeds',max:120},interference:{c:'ar',n:'source',N:'Sources',max:24}};
  const ensurePts=sys=>{if(pts(sys).length)return;const[W,H]=cvWH();setPts(sys,FM.placed(g(),W,H))};
  const XS0={c:{kind:'cplx',custom:1,n:'Constant c',sym:'c',d:'The complex number added at every step. Drag it on the plane: inside the dark map the Julia set stays in one piece; near the map’s edge is where the detail is.'},
-  terms:{kind:'terms',custom:1,n:'Terms',sym:'Aₖ·e^{i(fₖt+φₖ)}',d:'Each term is a circle: its amplitude is the radius, its frequency the turns per cycle, its phase where it starts. Amplitude 0 keeps the term but silences it.'}};
+  terms:{kind:'terms',custom:1,n:'Terms',sym:'A_k e^(i(f_k t + φ_k))',symH:'A<sub>k</sub>·e<sup>i(f<sub>k</sub>t + φ<sub>k</sub>)</sup>',d:'Each term is a circle: its amplitude is the radius, its frequency the turns per cycle, its phase where it starts. Amplitude 0 keeps the term but silences it.'}};
  const XS=new Proxy({},{get:(o,id)=>{const sy=g().fmSys;return(sy==='julia'&&id==='c')||(sy==='fourier'&&id==='terms')?XS0[id]:undefined}});
  const sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');
  const model={lines:()=>st().eq,key:id=>{if(XS[id])return null;const s=g().fmSys;return'fmP.'+s+'.'+id},

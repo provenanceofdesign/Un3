@@ -26,7 +26,7 @@
    and let it grow when a row is open instead of trapping controls. */
 body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
 body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
-body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(64svh,580px)!important}
+body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(58svh,560px)!important}
 /* while a ruler or source is dragged, the sheet steps back so the change can be judged */
 body.ph2.uw-scrub .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
 body.ph2.uw-scrub .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}

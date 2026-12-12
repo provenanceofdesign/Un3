@@ -76,3 +76,4 @@ body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;wid
 .fmAdd,.fmPlace,.fmFit{min-height:44px}
 .fmOut .why{font-weight:600}
 @media(max-width:520px){.fmTR{grid-template-columns:18px 1fr 1fr 1fr auto;gap:4px}.fmTb{width:28px}}
+.eqTy{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}.eqTy .eqIn{flex:1 1 auto;min-width:0;width:auto}.eqTy .eqStep{flex:0 0 auto}
