@@ -8,6 +8,9 @@ RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k===
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 RP("Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();return t}","for(const q of ['cmBurst','cmFormula','cmScore','cOpa','cBg','cBgI'])if(!(q in DV))delete t[q];Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();return t}")
 RP("try{presetApply(b.dataset.k);S.secret='';S.bloom=0;S.sparks=0;","try{presetApply(b.dataset.k);if(!('mono' in PRESETS[b.dataset.k]))S.mono=false;S.secret='';S.bloom=0;S.sparks=0;")
+# Rin 12-12 2:21 PM: starting points bring their own look (every medium). presetApply already resets every DV key (look included) and the
+# preset overrides it; keys a preset leaves out get DV, not the user's look. One history entry, so undo restores the previous look.
+RP("presetApply(k);lookSet(LK);S.preset=k;","presetApply(k);if(S.palette==='__w')try{pwBuild()}catch(_){}S.preset=k;")
 RP("function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length)return S.buSym;","function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length){const o=Object.keys(BUSYM).filter(k=>S.buSym.includes(k));return o.length?o:S.buSym}")
 RP("function compute(W,H,t){","function compute(W,H,t){const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}\nfunction compute0(W,H,t){")
 RP("let tt;function toast(m){","let tt;function toast(m){return;/* Rin 12-11 7:42 PM: no temporary pop-ups; undo is the undo button */")
