@@ -4027,7 +4027,7 @@ async function writeFav(f){if(favLocal){lsSave();return true}try{await favCol.do
 $('saveFav').onclick=async()=>{
  if(!G)return;const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),settings:Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]))};
  if(PALE()&&PALE().custom){const q=PALE();f.palData={n:q.n,bg:q.bg,s:q.s.slice(),a:q.a}}
- favs.unshift(f);renderFavs();window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(e){}};if(await writeFav(f))toast('Added to Masterpieces');else{favs=favs.filter(x=>x!==f);renderFavs()}};
+ favs.unshift(f);renderFavs();window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(e){}};if(await writeFav(f)){toast('Added to Masterpieces');try{uwIconPush()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}};
 $('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav');if(!card)return;const f=favs[+card.dataset.i];if(!f)return;
  const xb=e.target.closest('.x');if(xb&&!xb.dataset.armed){xb.dataset.armed='1';xb.textContent='Delete?';xb.classList.add('armed');setTimeout(()=>{if(xb.isConnected){delete xb.dataset.armed;xb.textContent='×';xb.classList.remove('armed')}},3000);return}
  if(xb){favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(err){toast('Could not delete')}return}
@@ -5178,6 +5178,13 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  formula5:{n:'Ripple tank',palette:'tide',fmSys:'interference',fmP:{interference:{n:'3',lam:'1/16',ph:'0',R:'1/4',g:'sin'}},fmM:{field:{rep:'bands',bands:6,cell:1}}}};
  for(const k in P)PRESETS[k]={kind:'formula',...P[k]};
 })();
+
+/* ===== Living app icon (Rin 12-11 9:36 PM): on every save, send the latest artwork to the native app as a darkened square background. The native side draws the white "un" monogram on top (Mac Dock/Finder icon, iPhone/iPad widget). Darkening is only as much as the white needs: the bright end (90th percentile) of the art is brought to a luminance where white keeps at least 4.5:1 contrast. ===== */
+function uwIconBg(){const src=document.getElementById('cv');if(!src||!src.width)return null;const N=1024,s=Math.min(src.width,src.height),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,N,N);x.drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,0,0,N,N);
+ const d=x.getImageData(0,0,N,N).data,lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},L=[];for(let i=0;i<d.length;i+=4*61){const q=i/4,px=q%N,py=(q/N)|0;if(px<N*.2||px>N*.8||py<N*.2||py>N*.8)continue;L.push(.2126*lin(d[i])+.7152*lin(d[i+1])+.0722*lin(d[i+2]))}L.sort((a,b)=>a-b);const p90=L[Math.floor(L.length*.75)]||0,target=1.05/4.5-.05;
+ const a=Math.max(.15,Math.min(.92,1-target/Math.max(p90,1e-4)));x.fillStyle=`rgba(0,0,0,${a.toFixed(3)})`;x.fillRect(0,0,N,N);return{png:c.toDataURL('image/png'),darken:+a.toFixed(3)}}
+function uwIconPush(){const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.uwIcon;if(!h)return false;const r=uwIconBg();if(!r)return false;h.postMessage({type:'latestSave',png:r.png,darken:r.darken,savedAt:Date.now()});return true}
+window.__uwIconBg=uwIconBg;
 
 /* Starting points are configuration (Rin 12-11 7:05 PM, revised 7:14 PM). Three layers:
    1 configuration equivalence: rebuild from visible controls; every value the starting point sets must come back identical

@@ -22,6 +22,9 @@ src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase=
 RP("function drawPv(r,c){","function drawPv(r,c){const _n=PVN;PVN=pvNeutral(c)?1:0;try{return drawPv0(r,c)}finally{PVN=_n}}\nfunction drawPv0(r,c){")
 RP("const [kind,val0]=c.dataset.pv.split(':'),","PVN=(pvNeutral(c)&&!/^(kind|palette|pal|pw)/.test(c.dataset.pv))?1:0;const [kind,val0]=c.dataset.pv.split(':'),")
 RP("}finally{S=keep;G=keepG}}","}finally{S=keep;G=keepG;PVN=0}}")
+
+# living app icon hook (Rin 12-11 9:36 PM)
+RP("if(await writeFav(f))toast('Added to Masterpieces');","if(await writeFav(f)){toast('Added to Masterpieces');try{uwIconPush()}catch(e){}}")
 # tuner tick labels never overlap (mobile audit 12-12)
 RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2)return;_lr=px+tw/2;x.fillText(s,px,y)};")
 RP("if(maj&&!bands){x.globalAlpha=.75*fade;x.fillText(fmtv(+val.toFixed(4)),px,h-21)}","if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}")
@@ -32,7 +35,7 @@ RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{cons
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
-ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
