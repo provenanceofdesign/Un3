@@ -17,6 +17,15 @@ RP("'flow','aurora','chart','diagram'].includes(S.kind))S.kind='glyphs';","'flow
 src=src.replace("PAL[S.palette]","PALE()")
 assert src.count("if(!PALE())S.palette='ember';")==2
 src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")
+
+# neutral previews (mobile audit 12-12)
+RP("function drawPv(r,c){","function drawPv(r,c){const _n=PVN;PVN=pvNeutral(c)?1:0;try{return drawPv0(r,c)}finally{PVN=_n}}\nfunction drawPv0(r,c){")
+RP("const [kind,val0]=c.dataset.pv.split(':'),","PVN=(pvNeutral(c)&&!/^(kind|palette|pal|pw)/.test(c.dataset.pv))?1:0;const [kind,val0]=c.dataset.pv.split(':'),")
+RP("}finally{S=keep;G=keepG}}","}finally{S=keep;G=keepG;PVN=0}}")
+# tuner tick labels never overlap (mobile audit 12-12)
+RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2)return;_lr=px+tw/2;x.fillText(s,px,y)};")
+RP("if(maj&&!bands){x.globalAlpha=.75*fade;x.fillText(fmtv(+val.toFixed(4)),px,h-21)}","if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}")
+RP("x.fillText(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}","_lab(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}")
 RP("PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true}","PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true,mcfg:d.pal.mcfg||undefined}")
 RP("const PAL={",open('rver.js').read()+open('cm_engine.js').read()+"\nconst PAL={")
 RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{const p=PRESETS[k];if(!p.scripts)return(KD[p.kind]||{n:''}).n+' starting point';return `")
@@ -27,6 +36,12 @@ ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_eng
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
+import os
+MD='/mnt/project-files/glyph-loom/mobile/'
+if os.path.exists(MD+'mobile.css'):
+    i=out.rfind('</style>');out=out[:i]+'\n/* mobile pass (other thread) */\n'+open(MD+'mobile.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'mobile.js'):
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'mobile.js').read()+'\n</script>\n'+out[i:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}));sessionStorage.setItem("uw-splash","1");</script>',1)
 i=s.rindex('}\n</script>')

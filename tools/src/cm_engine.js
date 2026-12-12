@@ -57,7 +57,10 @@ function mpalBuild(cfg){const r=mpalCols(cfg),L=r.cols.slice().sort((a,b)=>cmOk(
 function palCols(p){if(!p)return['#ffffff'];if(p.cols&&p.cols.length)return p.cols.slice();const bgc=hex(p.bg);let P=[...p.s.slice(1),p.a].filter(c=>c&&c[0]==='#'&&cRatio(hex(c),bgc)>1.25);P=[...new Set(P)];if(P.length<2)P=[...new Set([...p.s,p.a])].filter(c=>c&&c!==p.bg);return P.length?P:['#ffffff']}
 /* effective palette: Background (Solid / Palette-derived / Transparent) applied on top of the chosen palette */
 let PALEc={k:'',v:null};
-function PALE(){const p=PAL[S.palette];if(!p||S.cBg!=='pal')return p;const L=palCols(p),i=Math.max(0,Math.min(L.length-1,(+S.cBgI)|0)),sig=S.palette+'|'+p.bg+p.s.join()+p.a+(p.cols||[]).join()+'|'+i;if(PALEc.k===sig)return PALEc.v;
+/* Previews of Marks/Composition/Effects rows draw with a neutral ink-on-paper palette so they stay legible on any artwork (mobile audit 12-12). Colour rows keep the real palette. */
+var PVN=0;const PVPAL={n:'preview',bg:'#f2f1ed',s:['#c4c2bb','#96948d','#696761','#403f3b','#1d1d1b'],a:'#1d1d1b',light:1};
+function pvNeutral(c){return !(c&&c.closest&&c.closest('.panel[data-panel="colour"],.panel[data-panel="kind"]'))}
+function PALE(){if(PVN)return PVPAL;const p=PAL[S.palette];if(!p||S.cBg!=='pal')return p;const L=palCols(p),i=Math.max(0,Math.min(L.length-1,(+S.cBgI)|0)),sig=S.palette+'|'+p.bg+p.s.join()+p.a+(p.cols||[]).join()+'|'+i;if(PALEc.k===sig)return PALEc.v;
  const bg=L[i],bgc=hex(bg),floor=1.6,keep=[p.bg,...L].filter((c,j,a)=>a.indexOf(c)===j&&c!==bg&&cRatio(hex(c),bgc)>=floor);const cols=keep.length?keep:[relL(bgc)>.4?'#111111':'#f5f5f5'];
  const s=[...p.s.filter(c=>c!==bg)];while(s.length<5)s.unshift(p.bg);const q={...p,bg,s:s.slice(-5),cols,a:cols.includes(p.a)?p.a:cols[cols.length-1],derived:1};if(relL(bgc)>.35)q.light=1;else delete q.light;PALEc={k:sig,v:q};return q}
 /* ---------- Mapping ---------- */
