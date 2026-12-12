@@ -2223,6 +2223,41 @@ body.deskcap .tedit .ptitle{flex:1 1 150px;min-width:150px}
 /* every size: a scale's tick numbers never touch the next control's label */
 .tuner{margin-bottom:6px}
 @media(min-width:821px){body.deskcap .tedit .labTools{margin-left:0!important}}
+/* 12-12 10:58 AM (Rin): label only in the save view, beside the art (gallery label); Expression in the tab row; dice before Preview */
+@media(min-width:821px){
+body:not(.ph2):not(.uwSaving):not(.uwLabPlayer) .wall>.label{display:none!important}
+body:not(.ph2):not(.uwSaving) .wall>.label .chead,body:not(.ph2):not(.uwSaving) .uwSaveBar{display:none!important}
+body:not(.ph2) .uwSaveBar{display:flex;gap:8px;margin-top:20px}
+body:not(.ph2) .uwSaveBar button{font:inherit;font-size:14px;font-weight:600;height:40px;padding:0 16px;border-radius:12px;border:0;cursor:pointer}
+body:not(.ph2) .uwSaveGo{flex:1;background:var(--ink,#1f1f1f);color:var(--bg,#fff)}
+body:not(.ph2) .uwSaveX{background:rgba(0,0,0,.06);color:var(--ink)}
+body.uwSaving:not(.ph2) .wall{position:relative}
+body.uwSaving:not(.ph2) .wall>.frame{transform:scale(var(--uwSvS,.62));transform-origin:0 50%;transition:transform .25s ease}
+body.uwSaving:not(.ph2) .wall>.label{position:absolute!important;right:0;top:50%;transform:translateY(-50%);width:var(--uwSvW,320px)!important;max-width:none!important;margin:0!important;z-index:3}
+body.uwSaving:not(.ph2) .wall>.label .card{height:auto!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px;padding:24px!important}
+body.uwSaving:not(.ph2) .wall>.label .card>*{grid-area:auto!important}
+body.uwSaving:not(.ph2) .wall>.label .chead{display:flex!important;flex-direction:column;gap:12px}
+body.uwSaving:not(.ph2) .wall>.label .pmeta,body.uwSaving:not(.ph2) .wall>.label .pmed{width:auto!important;font-size:15px;line-height:1.45}
+body.uwSaving:not(.ph2) .wall>.label .pmed{font-size:12px!important}
+body.uwSaving:not(.ph2) .wall>.label .tedit{flex-direction:column!important;align-items:flex-start!important;gap:12px}
+body.uwSaving:not(.ph2) .wall>.label .tedit .labTools{margin-left:0!important}
+body.uwSaving:not(.ph2) .wall>.label .ptitle{font-size:26px!important;width:100%!important}
+body.uwSaving:not(.ph2) .wall>.label .pmeta{border:0!important;padding:0!important;margin:0!important;max-width:none!important}
+body.uwSaving:not(.ph2) .wall>.label .player{display:none!important}
+/* Expression in the tab row (replaces the dice), dice in the action row */
+body:not(.ph2) .bench .tabs .mtools{width:auto!important;flex:none!important}
+body:not(.ph2) .bench .tabs .mtools .exBtn.exTab{min-width:76px;height:auto;align-self:stretch;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.045);font-size:12.5px}
+body:not(.ph2) .bench .tabs .mtools .exBtn.exTab svg{width:20px;height:20px}
+body:not(.ph2) .acts:has(.actDice){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px}
+body:not(.ph2) .acts:has(.actDice)>.seedrow{flex:1 1 100%}
+body:not(.ph2) .acts:has(.actDice)>.pvBtn{flex:1 1 auto;justify-content:center}
+body:not(.ph2) .acts:has(.actDice)>*{grid-column:auto!important;grid-row:auto!important;margin:0!important}
+body:not(.ph2) .acts .mdice.actDice{width:44px;height:44px;border-radius:12px;border:0;background:rgba(0,0,0,.06);display:grid;place-items:center;flex:none;cursor:pointer}
+body:not(.ph2) .acts .mdice.actDice svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+}
+
+.uwSaveBar{display:none}
+@media(min-width:821px){body.uwSaving:not(.ph2) .uwSaveBar{display:flex!important}}
 
 </style>
 </head>
@@ -5906,6 +5941,31 @@ window.__scrubTest=async function(){const keep=JSON.stringify(S),fr=()=>new Prom
   else if(ov){r._ov=null;ov.b.classList.remove('crVal');ov.b.style.top='';ov.home.appendChild(ov.b);r.classList.remove('one')}})};
  const kick=()=>{if(!q)q=requestAnimationFrame(run)};
  new MutationObserver(kick).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',kick);setTimeout(kick,500)})();
+
+/* 12-12 10:58 AM (Rin): Mac/iPad: the label (title, caption, Expression) appears beside the art only when you save; Expression joins the tab row in the dice's place; the dice moves before Preview */
+(()=>{const B=document.body,desk=()=>!B.classList.contains('ph2');
+ const ex=()=>document.querySelector('.exBtn'),tabsTools=()=>document.querySelector('.bench .tabs .mtools'),acts=()=>document.querySelector('.acts');
+ let exHome=null,diceHome=null;
+ const place=()=>{const e=ex(),tt=tabsTools(),a=acts(),d=tt&&tt.querySelector('.mdice')||document.querySelector('.acts .mdice');
+  if(e&&!exHome)exHome=e.parentNode;if(d&&!diceHome&&tt)diceHome=tt;
+  if(desk()){if(e&&tt&&e.parentNode!==tt){e.classList.add('exTab');tt.appendChild(e)}
+   if(d&&a){const pv=a.querySelector('.pvBtn');if(d.parentNode!==a||(pv&&d.nextElementSibling!==pv)){d.classList.add('actDice');a.insertBefore(d,pv||a.querySelector('#saveFav'))}}}
+  else{if(e&&exHome&&e.parentNode!==exHome){e.classList.remove('exTab');exHome.appendChild(e)}if(d&&diceHome&&d.parentNode!==diceHome){d.classList.remove('actDice');diceHome.appendChild(d)}}
+  const L=document.querySelector('.label .player');B.classList.toggle('uwLabPlayer',!!L&&L.offsetHeight>8)};
+ const oL=window.layoutInsp;if(typeof oL==='function')window.layoutInsp=function(){const r=oL.apply(this,arguments);try{place()}catch(_){}return r};
+ setInterval(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
+ /* save view */
+ const sv=document.getElementById('saveFav');if(!sv)return;
+ const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';
+ const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
+ const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-28)/F.offsetWidth,1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
+ let pass=0;
+ sv.addEventListener('click',e=>{if(pass||!desk())return;if(!B.classList.contains('uwSaving')){e.stopImmediatePropagation();e.preventDefault();open(true)}},true);
+ const orig=()=>sv.onclick;
+ panel.querySelector('.uwSaveGo').onclick=async e=>{e.stopPropagation();pass=1;try{const f=orig();if(f)await f()}finally{pass=0}open(false)};
+ panel.querySelector('.uwSaveX').onclick=e=>{e.stopPropagation();open(false)};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&B.classList.contains('uwSaving')){open(false)}if(e.key==='Enter'&&B.classList.contains('uwSaving')&&e.target&&e.target.id==='pTitle'){e.preventDefault();panel.querySelector('.uwSaveGo').click()}});
+})();
 
 </script>
 <script>

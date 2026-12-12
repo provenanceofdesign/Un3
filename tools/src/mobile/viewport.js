@@ -52,3 +52,28 @@
   else if(ov){r._ov=null;ov.b.classList.remove('crVal');ov.b.style.top='';ov.home.appendChild(ov.b);r.classList.remove('one')}})};
  const kick=()=>{if(!q)q=requestAnimationFrame(run)};
  new MutationObserver(kick).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',kick);setTimeout(kick,500)})();
+
+/* 12-12 10:58 AM (Rin): Mac/iPad: the label (title, caption, Expression) appears beside the art only when you save; Expression joins the tab row in the dice's place; the dice moves before Preview */
+(()=>{const B=document.body,desk=()=>!B.classList.contains('ph2');
+ const ex=()=>document.querySelector('.exBtn'),tabsTools=()=>document.querySelector('.bench .tabs .mtools'),acts=()=>document.querySelector('.acts');
+ let exHome=null,diceHome=null;
+ const place=()=>{const e=ex(),tt=tabsTools(),a=acts(),d=tt&&tt.querySelector('.mdice')||document.querySelector('.acts .mdice');
+  if(e&&!exHome)exHome=e.parentNode;if(d&&!diceHome&&tt)diceHome=tt;
+  if(desk()){if(e&&tt&&e.parentNode!==tt){e.classList.add('exTab');tt.appendChild(e)}
+   if(d&&a){const pv=a.querySelector('.pvBtn');if(d.parentNode!==a||(pv&&d.nextElementSibling!==pv)){d.classList.add('actDice');a.insertBefore(d,pv||a.querySelector('#saveFav'))}}}
+  else{if(e&&exHome&&e.parentNode!==exHome){e.classList.remove('exTab');exHome.appendChild(e)}if(d&&diceHome&&d.parentNode!==diceHome){d.classList.remove('actDice');diceHome.appendChild(d)}}
+  const L=document.querySelector('.label .player');B.classList.toggle('uwLabPlayer',!!L&&L.offsetHeight>8)};
+ const oL=window.layoutInsp;if(typeof oL==='function')window.layoutInsp=function(){const r=oL.apply(this,arguments);try{place()}catch(_){}return r};
+ setInterval(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
+ /* save view */
+ const sv=document.getElementById('saveFav');if(!sv)return;
+ const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';
+ const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
+ const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-28)/F.offsetWidth,1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
+ let pass=0;
+ sv.addEventListener('click',e=>{if(pass||!desk())return;if(!B.classList.contains('uwSaving')){e.stopImmediatePropagation();e.preventDefault();open(true)}},true);
+ const orig=()=>sv.onclick;
+ panel.querySelector('.uwSaveGo').onclick=async e=>{e.stopPropagation();pass=1;try{const f=orig();if(f)await f()}finally{pass=0}open(false)};
+ panel.querySelector('.uwSaveX').onclick=e=>{e.stopPropagation();open(false)};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&B.classList.contains('uwSaving')){open(false)}if(e.key==='Enter'&&B.classList.contains('uwSaving')&&e.target&&e.target.id==='pTitle'){e.preventDefault();panel.querySelector('.uwSaveGo').click()}});
+})();
