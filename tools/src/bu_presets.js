@@ -12,6 +12,6 @@
   bx7:{n:'Nebula',palette:'ultra',bloom:1.2,bxPat:'cloud',bxP:{cloud:{scale:.8,seed:5}},bxScr:'scattered',bxDen:150,bxMod:'density',bxLo:0,bxHi:.9,bxBal:1.3},
   bx8:{n:'Dusk',palette:'paper',mono:true,bxPat:'gradient',bxP:{gradient:{direction:90}},bxScr:'square',bxDen:40,bxLo:0,bxHi:1,bxEmpty:.3,bxBal:1.5},
   bx9:{n:'Telegram',palette:'news',bxPat:'waves',bxP:{waves:{direction:-15,wavelength:.22,warp:1.2}},bxScr:'staggered',bxDen:46,bxShape:['letter'],bxChars:'UNWRITTEN',bxLo:.1,bxHi:1.1},
-  bx10:{n:'Misprint',palette:'bauhaus',bxPat:'cloud',bxP:{cloud:{scale:.5,seed:31}},bxScr:'square',bxAng:15,bxDen:40,bxLo:0,bxHi:1.05,bxPl:3,bxPlAng:60,bxPlOff:.3}};
+  bx10:{n:'Misprint',palette:'process',bxPat:'cloud',bxP:{cloud:{scale:.5,seed:31}},bxScr:'square',bxAng:15,bxDen:40,bxLo:0,bxHi:1.05,bxPl:3,bxPlAng:60,bxPlOff:.3}};
  for(const k in P)PRESETS[k]={...D,...P[k]};
 })();

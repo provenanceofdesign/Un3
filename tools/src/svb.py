@@ -32,6 +32,9 @@ RP("KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice(
 
 # Burst v2: old symbol-burst type memory is not restored into the new Burst
 RP("function tmLoad(k){const o=TMEM[k];if(!o)return false;","function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;")
+
+# curated CMY palette "Process" (design thread, 12-11 11:51 PM)
+RP("bleach:{n:'Bleach',","process:{n:'Process',bg:'#f4efe3',s:['#ebe4d3','#f6d77a','#f2c230','#00a3c4','#e8307a'],a:'#e8307a',light:1},bleach:{n:'Bleach',")
 # tuner tick labels never overlap (mobile audit 12-12)
 RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2)return;_lr=px+tw/2;x.fillText(s,px,y)};")
 RP("if(maj&&!bands){x.globalAlpha=.75*fade;x.fillText(fmtv(+val.toFixed(4)),px,h-21)}","if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}")
