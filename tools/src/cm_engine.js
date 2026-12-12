@@ -84,3 +84,7 @@ function svMapper(v,P,ink,bg,W,H,ABSK){const m=S.cmScore||{},av=svMapAvail(v),d=
 /* stored form: exactly what was entered, in a structured ASCII spelling ("7/2", "pi/2", "degrees(90)"); numbers are recomputed from it */
 function exStore(t){let s=String(t==null?'':t).trim().replace(/−|–/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/φ/g,'phi').replace(/√/g,'sqrt').replace(/\s+/g,'');
  s=s.replace(/(\([^()]*\)|[0-9.]+(?:pi|phi|e)?|pi|phi|e)°/g,'degrees($1)').replace(/degrees\(\(([^()]*)\)\)/g,'degrees($1)');return s}
+/* Contrast v2 (Rin 12-11 10:37 PM): positive Contrast mixes each colour toward the palette's ink in OKLab (+30% ≈ 30%, +100% ≈ 75%); negative mixes toward the background. Pieces made before rver contrast2 keep the old lightness curve. */
+function pwInk(p){const bg=hex(p.bg);let best=null,br=0;for(const c of [...p.s,p.a]){const r=cRatio(hex(c),bg);if(r>br){br=r;best=c}}return br>=4.5?best:(relL(bg)>.35?'#1d1d1b':'#f5f5f5')}
+function pwMixHex(a,b,t){return'#'+cmMixOk(hex(a),hex(b),t).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function pwAmt(c){return .75*Math.pow(Math.abs(c),.76)}

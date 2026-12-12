@@ -2358,7 +2358,10 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-12.formula1';
+const RVER='2026-12-12.contrast2';
+/* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2'];
+function rverAtLeast(v){const i=RVERS.indexOf(S&&S.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf(v)}
 /* ===== Exact values + colour model engine (Rin 12-11 8:09/8:15 PM). Function declarations so the palette can be built before the app loads S ===== */
 function exGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a}
 function exRat(p,q){if(!q||!Number.isFinite(p)||!Number.isFinite(q))return null;if(q<0){p=-p;q=-q}const g=exGcd(p,q)||1;p/=g;q/=g;if(Math.abs(q)>1e9||Math.abs(p)>1e12||p%1||q%1)return null;return[p,q]}
@@ -2445,6 +2448,10 @@ function svMapper(v,P,ink,bg,W,H,ABSK){const m=S.cmScore||{},av=svMapAvail(v),d=
 /* stored form: exactly what was entered, in a structured ASCII spelling ("7/2", "pi/2", "degrees(90)"); numbers are recomputed from it */
 function exStore(t){let s=String(t==null?'':t).trim().replace(/−|–/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/φ/g,'phi').replace(/√/g,'sqrt').replace(/\s+/g,'');
  s=s.replace(/(\([^()]*\)|[0-9.]+(?:pi|phi|e)?|pi|phi|e)°/g,'degrees($1)').replace(/degrees\(\(([^()]*)\)\)/g,'degrees($1)');return s}
+/* Contrast v2 (Rin 12-11 10:37 PM): positive Contrast mixes each colour toward the palette's ink in OKLab (+30% ≈ 30%, +100% ≈ 75%); negative mixes toward the background. Pieces made before rver contrast2 keep the old lightness curve. */
+function pwInk(p){const bg=hex(p.bg);let best=null,br=0;for(const c of [...p.s,p.a]){const r=cRatio(hex(c),bg);if(r>br){br=r;best=c}}return br>=4.5?best:(relL(bg)>.35?'#1d1d1b':'#f5f5f5')}
+function pwMixHex(a,b,t){return'#'+cmMixOk(hex(a),hex(b),t).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function pwAmt(c){return .75*Math.pow(Math.abs(c),.76)}
 
 const PAL={
  neon:{n:'Neon',bg:'#0a0614',s:['#2a0f4a','#7a1fa8','#e040fb','#5ef2ff','#f5fbff'],a:'#ffe66d'},
@@ -2568,7 +2575,7 @@ function pwVary(p,g,v){const map=(c,f)=>{const q=toLCh(c);return fromLCh(...f(q)
  else if(v==='hushed'){bg=map(bg,q=>[q[0],q[1]*.45,q[2]]);s=s.map(c=>map(c,q=>[q[0],q[1]*.45,q[2]]));a=map(a,q=>[q[0],q[1]*.7,q[2]])}
  const B2=toLCh(bg),aq=toLCh(a);if(Math.abs(aq[0]-B2[0])<.25)a=fromLCh(B2[0]>.5?Math.min(aq[0],B2[0]-.3):Math.max(aq[0],B2[0]+.3),aq[1],aq[2]);
  return {bg,s,a}}
-function pwTune(p,h,w,vv,c){if(!h&&!w&&!vv&&!c)return p;const bL=toLCh(p.bg)[0],f=(col,isBg)=>{let [L,C,H]=toLCh(col);H+=h*Math.PI/180;let A=C*Math.cos(H)*(1+vv),B=C*Math.sin(H)*(1+vv);A+=.022*w;B+=.04*w;if(!isBg)L=bL+(L-bL)*(1+c*.55);return fromLCh(L,Math.hypot(A,B),Math.atan2(B,A))};return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}
+function pwTune(p,h,w,vv,c){if(!h&&!w&&!vv&&!c)return p;const bL=toLCh(p.bg)[0],f=(col,isBg)=>{let [L,C,H]=toLCh(col);H+=h*Math.PI/180;let A=C*Math.cos(H)*(1+vv),B=C*Math.sin(H)*(1+vv);A+=.022*w;B+=.04*w;if(!isBg&&!nc)L=bL+(L-bL)*(1+c*.55);const o=fromLCh(L,Math.hypot(A,B),Math.atan2(B,A));return(!isBg&&nc)?pwMixHex(o,c>0?ink:p.bg,pwAmt(c)):o};const nc=!!c&&rverAtLeast('2026-12-12.contrast2'),ink=nc?pwInk(p):null;return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}
 const pwEd=()=>(S.pwVar&&S.pwVar!=='base')||!!(+S.pwHue||+S.pwWarm||+S.pwViv||+S.pwCon);
 function pwBuild(){const k=PAL[S.pwBase]&&!PAL[S.pwBase].temp?S.pwBase:'ember',b=PAL[k],g=MOODG[k]||(relL(hex(b.bg))>.5?'light':relL(hex(b.bg))<.03?'dark':'mid');let p=S.pwVar&&S.pwVar!=='base'?pwVary(b,g,S.pwVar):{bg:b.bg,s:b.s.slice(),a:b.a};p=pwTune(p,+S.pwHue||0,+S.pwWarm||0,+S.pwViv||0,+S.pwCon||0);PAL.__w={n:b.n,bg:p.bg,s:p.s,a:p.a,f:'__w',work:1,base:k};if(relL(hex(p.bg))>.35)PAL.__w.light=1;return PAL.__w}
 function pwReset(keepVar){S.pwHue=0;S.pwWarm=0;S.pwViv=0;S.pwCon=0;if(!keepVar)S.pwVar='base'}
@@ -4022,7 +4029,7 @@ function renderFavs(){
  const rf=$('railFavs');if(rf){rf.innerHTML=favs.slice(0,12).map((f,i)=>`<button class="rth" data-i="${i}" aria-current="${same(f)}" aria-label="Load ${esc(f.name)}" style="background-image:url('${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.thumb||'')?f.thumb:''}')"></button>`).join('');$('railEmpty').hidden=favs.length>0;$('railCount').textContent=favs.length||''}
  el.innerHTML=favs.map((f,i)=>`<div class="fav" data-i="${i}" aria-current="${same(f)}"><button class="th" aria-label="Load ${esc(f.name)}" style="background-image:url('${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.thumb||'')?f.thumb:''}')"></button><button class="x" aria-label="Delete ${esc(f.name)}">×</button><input value="${esc(f.name)}" aria-label="Name" maxlength="40"><small>${esc(f.settings.seed)} · ${esc((PAL[f.settings.palette]||{}).n||'')}</small></div>`).join('');
 }
-function applyFav(f){const st=f.settings||{};if(st.palette&&!PAL[st.palette]&&f.palData&&palOk(f.palData))PAL[st.palette]={...f.palData,s:f.palData.s.slice(),custom:true};KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});S.scripts=S.scripts.filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
+function applyFav(f){const st=f.settings||{};if(st.palette&&!PAL[st.palette]&&f.palData&&palOk(f.palData))PAL[st.palette]={...f.palData,s:f.palData.s.slice(),custom:true};KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)S.rver='legacy';S.scripts=S.scripts.filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
  if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';if(!TYPES[S.font])S.font='clean';S.preset='';T=0;sync();req();setTimeout(renderFavs,0)}
 async function writeFav(f){if(favLocal){lsSave();return true}try{await favCol.doc(f.id).set(f);return true}catch(e){toast(e&&e.code==='quota_exceeded'?'Favourites are full, delete a few':'Could not save to your account');return false}}
 $('saveFav').onclick=async()=>{
@@ -5168,7 +5175,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
 })();
 
 /* Treatment Opacity + Transparent background, applied after any medium draws (export alpha; checkerboard is CSS, preview only) */
-(()=>{if(!KEEP.includes('rver'))KEEP.push('rver');DV.rver=RVER;S.rver=RVER;
+(()=>{if(!KEEP.includes('rver'))KEEP.push('rver');DV.rver=RVER;if(!S.rver)S.rver=(+S.pwCon?'legacy':RVER);
  const c2a=(ctx,w,h,bg)=>{const b=cmRgbOf(bg),im=ctx.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){let a=0;for(let k=0;k<3;k++){const c=d[i+k],q=b[k];const t=c>q?(c-q)/(255-q||1):c<q?(q-c)/(q||1):0;if(t>a)a=t}a=Math.min(1,a)*(d[i+3]/255);if(a<=.04){d[i+3]=0;continue}for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,Math.round((d[i+k]-b[k])/a+b[k])));d[i+3]=Math.round(a*255)}ctx.putImageData(im,0,0)};
  const _d=draw;draw=function(ctx,W,H,k){const r=_d.apply(this,arguments);try{const p=PALE();if(!p)return r;const w=Math.round(W*(k||1)),h=Math.round(H*(k||1)),op=S.cOpa==null?1:+S.cOpa;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(op<1){ctx.globalAlpha=1-op;ctx.fillStyle=p.bg;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1}if(S.cBg==='clear')c2a(ctx,w,h,p.bg);ctx.restore()}catch(e){console.warn(e)}return r};
@@ -5177,7 +5184,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
 /* Formula starting points: configuration only (Rin: every starting point reproducible with visible controls) */
 (()=>{const P={
  formula0:{n:'Harmonograph',palette:'paper',fmSys:'lissajous',fmP:{lissajous:{a:'3',b:'2+π/300',ph:'π/2',A:'1',fx:'sin',fy:'sin'}},fmD:{lissajous:{turns:16,start:0}},fmM:{curve:{rep:'line',w:.7,taper:0,res:'smooth',var:0}},fmCopies:1},
- formula1:{n:'Toy wheel',palette:'pastel',fmSys:'spiro',fmP:{spiro:{R:'13',r:'8',d:'5'}},fmD:{spiro:{len:1,start:0}},fmM:{curve:{rep:'line',w:1.2,taper:0,res:'smooth',var:0}},fmCopies:5,fmTurn:4.5,fmShrink:.1},
+ formula1:{n:'Toy wheel',palette:'pastel',pwBase:'pastel',pwCon:.3,fmSys:'spiro',fmP:{spiro:{R:'13',r:'8',d:'5'}},fmD:{spiro:{len:1,start:0}},fmM:{curve:{rep:'line',w:1.2,taper:0,res:'smooth',var:0}},fmCopies:5,fmTurn:4.5,fmShrink:.1},
  formula2:{n:'Epicycles',palette:'tide',fmSys:'fourier',fmP:{fourier:{A1:'1',f1:'1',A2:'0.55',f2:'6',A3:'0.3',f3:'-14',A4:'0',f4:'1'}},fmD:{fourier:{len:1,start:0}},fmM:{curve:{rep:'ribbon',w:2,taper:.6,res:'smooth',var:0}},fmCopies:1},
  formula3:{n:'Stained glass',palette:'bauhaus',fmSys:'voronoi',fmP:{voronoi:{n:'40',q:'2',L:'3',pl:'random'}},fmM:{cells:{rep:'filled',bw:4,inset:0}}},
  formula4:{n:'Chaos garden',palette:'neon',fmSys:'clifford',fmP:{clifford:{a:'-1.4',b:'1.6',c:'1.0',d:'0.7',n:'600000',f1:'sin',f2:'cos'}},fmM:{points:{rep:'haze',size:1,exp:.7,frac:1}},fmCopies:1},

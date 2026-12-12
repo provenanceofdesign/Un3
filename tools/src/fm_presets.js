@@ -1,7 +1,7 @@
 /* Formula starting points: configuration only (Rin: every starting point reproducible with visible controls) */
 (()=>{const P={
  formula0:{n:'Harmonograph',palette:'paper',fmSys:'lissajous',fmP:{lissajous:{a:'3',b:'2+π/300',ph:'π/2',A:'1',fx:'sin',fy:'sin'}},fmD:{lissajous:{turns:16,start:0}},fmM:{curve:{rep:'line',w:.7,taper:0,res:'smooth',var:0}},fmCopies:1},
- formula1:{n:'Toy wheel',palette:'pastel',fmSys:'spiro',fmP:{spiro:{R:'13',r:'8',d:'5'}},fmD:{spiro:{len:1,start:0}},fmM:{curve:{rep:'line',w:1.2,taper:0,res:'smooth',var:0}},fmCopies:5,fmTurn:4.5,fmShrink:.1},
+ formula1:{n:'Toy wheel',palette:'pastel',pwBase:'pastel',pwCon:.3,fmSys:'spiro',fmP:{spiro:{R:'13',r:'8',d:'5'}},fmD:{spiro:{len:1,start:0}},fmM:{curve:{rep:'line',w:1.2,taper:0,res:'smooth',var:0}},fmCopies:5,fmTurn:4.5,fmShrink:.1},
  formula2:{n:'Epicycles',palette:'tide',fmSys:'fourier',fmP:{fourier:{A1:'1',f1:'1',A2:'0.55',f2:'6',A3:'0.3',f3:'-14',A4:'0',f4:'1'}},fmD:{fourier:{len:1,start:0}},fmM:{curve:{rep:'ribbon',w:2,taper:.6,res:'smooth',var:0}},fmCopies:1},
  formula3:{n:'Stained glass',palette:'bauhaus',fmSys:'voronoi',fmP:{voronoi:{n:'40',q:'2',L:'3',pl:'random'}},fmM:{cells:{rep:'filled',bw:4,inset:0}}},
  formula4:{n:'Chaos garden',palette:'neon',fmSys:'clifford',fmP:{clifford:{a:'-1.4',b:'1.6',c:'1.0',d:'0.7',n:'600000',f1:'sin',f2:'cos'}},fmM:{points:{rep:'haze',size:1,exp:.7,frac:1}},fmCopies:1},

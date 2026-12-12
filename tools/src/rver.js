@@ -1,1 +1,4 @@
-const RVER='2026-12-12.formula1';
+const RVER='2026-12-12.contrast2';
+/* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2'];
+function rverAtLeast(v){const i=RVERS.indexOf(S&&S.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf(v)}
