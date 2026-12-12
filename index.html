@@ -1784,6 +1784,8 @@ body[data-kind=score] .panel[data-panel=marks]>:not(.svWrap):not(.svKeep),body[d
 .svSPG>.lbl{margin-bottom:6px}
 body[data-kind=score] .svRow .crBody .grp:not([hidden]){display:block!important}
 .svPer{display:flex;flex-direction:column;gap:8px}.svPerRow[hidden]{display:none}.svPerL{font-size:13px;font-weight:600;margin:2px 0 4px}
+/* Rin 12-11 7:42 PM: no temporary pop-ups; Preview button hidden while previewing (tap the art or press Esc to exit) */
+.pvExit{display:none!important}.pvw.hint p,.pvw p{display:none!important}#toast{display:none!important}
 
 </style>
 <style id="uwFonts">
@@ -3631,7 +3633,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input:not([type]),i
  if(e.code==='Space'){e.preventDefault();primary()}else if(e.key==='s'||e.key==='S')surprise();else if('dDpP'.includes(e.key))setDrift(!S.drift);else if(e.target.type!=='range'&&(e.key==='ArrowLeft'||e.key==='['))histGo(-1);else if(e.target.type!=='range'&&(e.key==='ArrowRight'||e.key===']'))histGo(1)});
 
 /* ---------- export ---------- */
-let tt;function toast(m){if(document.body.classList.contains('ph2')&&window.phToast&&phToast(m))return;const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+let tt;function toast(m){return;/* Rin 12-11 7:42 PM: no temporary pop-ups; undo is the undo button */if(document.body.classList.contains('ph2')&&window.phToast&&phToast(m))return;const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 function asText(){if(!G)return'';const out=[];for(let j=0;j<G.rows;j++){let s='';for(let i=0;i<G.cols;i++)s+=G.C[j*G.cols+i]||' ';out.push(s.replace(/\s+$/,''))}return out.join('\n')}
 /* ---------- secret message codec ---------- */
 const SC={R:8,C:96};SC.D=SC.C-6;SC.BYTES=SC.R*SC.D/8;SC.MAX=SC.BYTES-3;
