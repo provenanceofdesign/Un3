@@ -1952,7 +1952,7 @@ body.deskcap .insp .acts .pill:hover{background:color-mix(in srgb,var(--ink) 11%
    </div>
    <div class="panel" data-panel="layout" hidden>
     <div class="grp gonly wide"><div class="lbl">Arrangement</div><div class="chips pvs" id="field"></div><p class="hint1">The hidden shape that decides where letters gather.</p></div>
-    <div class="grp gonly wide adv"><div class="lbl">Outline</div><div class="chips pvs" id="mask"></div><p class="hint1">Crops the whole piece into a shape.</p></div>
+    <div class="grp gonly wide adv"><div class="lbl">Form</div><div class="chips pvs" id="mask"></div><p class="hint1">Crops the whole piece into a shape.</p></div>
     <div class="grp xyg"><div class="xy screen" id="xyPad" tabindex="0" role="group" aria-label="Detail and swirl pad"><i class="xv"></i><i class="xh"></i><span class="puck"></span><span class="xl bl"></span><span class="xl br"></span><span class="xl tl"></span><span class="xl tr xyv"></span></div><div class="xyn"><span class="xyt"></span></div></div>
     <div class="grp spg"><label class="lbl" for="sparsity">Empty space <b id="v-sparsity"></b></label><input type="range" id="sparsity" min="0" max="0.8" step="0.01"><div class="ends"><span>Packed</span><span>Airy</span></div><p class="hint1">How much of the canvas stays blank. More empty space feels calmer.</p></div>
     <div class="grp adv xyhide"><label class="lbl" for="scale"><span id="scaleLbl">Detail</span> <b id="v-scale"></b></label><input type="range" id="scale" min="0.6" max="8" step="0.1"><div class="ends"><span>Broad</span><span>Fine</span></div><p class="hint1" id="scaleHint">Zoom of the pattern: broad shapes or lots of small ones.</p></div>
@@ -3944,7 +3944,7 @@ ensureFont();
  hp.querySelectorAll('.hpSeg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;render()});
  hp.querySelector('.hpSave').onclick=()=>{const sv=$('saveFav');sv&&sv.click()};hp.querySelector('.hpLatest').onclick=()=>histJump(hist.length-1);
  addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'){if(!pv.hidden){pvOn(false);e.preventDefault()}else if(!hp.hidden){hpOpen(false);e.preventDefault()}}else if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){pvOn(pv.hidden)}});
- const NM={seed:'Seed',kind:'Type',scripts:'Writing systems',cell:'Letter size',palette:'Colour',pwBase:'Colour',pwVar:'Colour variation',pwHue:'Hue',pwWarm:'Warmth',pwViv:'Vividness',pwCon:'Contrast',font:'Font',mix:'How alphabets mix',field:'Arrangement',mask:'Outline',sparsity:'Empty space',scale:'Detail',warp:'Warp',contrast:'Sharpness',bloom:'Glow',sparks:'Highlights',secret:'Secret message',secretWeave:'Show the letters',marks:'Marks',panX:'Position',panY:'Position',move:'Movement',amt:'Strength'};
+ const NM={seed:'Seed',kind:'Type',scripts:'Writing systems',cell:'Letter size',palette:'Colour',pwBase:'Colour',pwVar:'Colour variation',pwHue:'Hue',pwWarm:'Warmth',pwViv:'Vividness',pwCon:'Contrast',font:'Font',mix:'How alphabets mix',field:'Arrangement',mask:'Form',sparsity:'Empty space',scale:'Detail',warp:'Warp',contrast:'Sharpness',bloom:'Glow',sparks:'Highlights',secret:'Secret message',secretWeave:'Show the letters',marks:'Marks',panX:'Position',panY:'Position',move:'Movement',amt:'Strength'};
  const nm=k=>{if(NM[k])return NM[k];const e=$(k),g=e&&e.closest('.grp'),l=g&&g.querySelector('.lbl');if(l){const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(t)return t}return k};
  const cap=v=>{v=String(v);return v.charAt(0).toUpperCase()+v.slice(1)};
  const fv=(k,v)=>{if(v===undefined||v===null||v==='')return'none';if(k==='scripts'&&Array.isArray(v))return v.map(c=>SETS[c]?SETS[c].n:c).join(', ');if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'?Math.round(v)+'px':Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*100)/100);if(typeof v==='boolean')return v?'On':'Off';if(k==='palette'&&PAL[v])return PAL[v].n||cap(v);if(k==='pwBase'&&typeof MOODS!=='undefined'&&MOODS[v])return MOODS[v].n||cap(v);if(k==='kind'&&KD[v])return KD[v].n||cap(v);const s=cap(v);return s.length>18?s.slice(0,17)+'…':s};
@@ -3981,9 +3981,9 @@ ensureFont();
    {h:'Character appearance'},
    {id:'font',n:'Font',q:'What lettering style?',gs:['fontk'],tags:()=>[(TYPES[S.font]||{}).n||'Clean'],pv:'font'},
    {id:'size',n:'Letter size',q:'How big is each character?',gs:['cell'],tags:()=>[Math.round(S.cell)+'px'],pv:'size'}],
-  layout:[{h:'Form'},
-   {id:'arr',n:'Arrangement',q:'What pattern shapes the piece?',gs:['field'],tags:()=>[FIELDS[S.field]],pv:()=>'field:'+S.field},
-   {id:'out',n:'Outline',q:'What overall shape does it fill?',gs:['mask'],tags:()=>[MASKS[S.mask]],pv:()=>'mask:'+S.mask},
+  layout:[{h:'Structure'},
+   {id:'out',n:'Form',q:'What shape holds the piece?',gs:['mask'],tags:()=>[MASKS[S.mask]],pv:()=>'mask:'+S.mask},
+   {id:'arr',n:'Arrangement',q:'What pattern fills that shape?',gs:['field'],tags:()=>[FIELDS[S.field]],pv:()=>'field:'+S.field},
    {h:'Distribution'},
    {id:'dist',n:'Distribution',q:'How is it spread across the canvas?',gs:['sparsity','xyPad'],tags:()=>[Math.round(S.sparsity*100)+'% empty',lvl(+S.scale,1.6,3)+' detail',lvl(+S.warp,.6,1.4)+' warp'],pv:()=>'sparsity:'+(+S.sparsity).toFixed(2)}]};
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-rows')||'["ws"]'));const saveOpen=()=>{try{localStorage.setItem('glyphloom-rows',JSON.stringify([...open]))}catch(_){}};
