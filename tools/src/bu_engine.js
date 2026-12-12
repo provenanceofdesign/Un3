@@ -15,7 +15,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const pp=v=>({...PP[v.bxPat],...((v.bxP||{})[v.bxPat]||{})});
  const usesSrc=v=>!!PAT[v.bxPat].src;
  const chars=v=>{const s=[...String(v.bxChars||'')].filter(c=>/^[\x21-\x7E\xA1-\xFF]$/.test(c));return s.length?s:['A']};
- const symmetric=v=>v.bxShape.every(s=>s==='dot')&&Math.abs(+v.bxAsp||0)<.01&&v.bxMod!=='weight';
+ const symmetric=v=>v.bxShape.every(s=>s==='dot')&&v.bxMod!=='weight';
  const legacy=()=>typeof rverAtLeast==='function'&&!rverAtLeast('2026-12-12.burst2');
  /* deterministic hash noise */
  const h2=(i,j,s)=>{let h=(i*374761393+j*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -57,7 +57,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  function count(v,W,H,g){return(v.bxScr==='staggered'||v.bxScr==='scattered'?1.155:v.bxScr==='radial'?1.1:1)*W*H/(g*g)}
  /* the drawing */
  function layer(x,W,H,v,C,o,plate,info,LJ){const k=Math.abs(x.getTransform().a)||1,den=clamp(+v.bxDen||60,1,600);let g=W/den;
-  const fx=(+S.bloom>0)||v.bxApp==='soft',cap=(fx?CAPFX:CAP)/Math.max(1,LJ.n);let est=count(v,W,H,g);if(est>cap){g*=Math.sqrt(est/cap);info.lim=true;info.capDen=Math.round(W/g)}
+  const fx=(+S.bloom>0)||v.bxApp==='soft',cap=(window.UW_DRAFT&&!(o&&o.still)?15000:fx?CAPFX:CAP)/Math.max(1,LJ.n);let est=count(v,W,H,g);if(est>cap){g*=Math.sqrt(est/cap);info.lim=true;info.capDen=Math.round(W/g)}
   const seed=(o.sid|0)%100000,sp=screen(v,W,H,g,(+v.bxAng||0)+(plate?plate.ang:0),seed+(plate?plate.i*101:0)),N=sp.X.length,aspH=1,X=new Float32Array(N),Y=new Float32Array(N);
   for(let i=0;i<N;i++){X[i]=sp.X[i]/W;Y[i]=sp.Y[i]/W}
   const tt=o.still?0:(o.t||0),F=field(v,X,Y,N,H/W,tt);let fd=null;

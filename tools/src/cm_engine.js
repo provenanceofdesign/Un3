@@ -88,3 +88,14 @@ function exStore(t){let s=String(t==null?'':t).trim().replace(/−|–/g,'-').re
 function pwInk(p){const bg=hex(p.bg);let best=null,br=0;for(const c of [...p.s,p.a]){const r=cRatio(hex(c),bg);if(r>br){br=r;best=c}}return br>=4.5?best:(relL(bg)>.35?'#1d1d1b':'#f5f5f5')}
 function pwMixHex(a,b,t){return'#'+cmMixOk(hex(a),hex(b),t).map(v=>v.toString(16).padStart(2,'0')).join('')}
 function pwAmt(c){return .75*Math.pow(Math.abs(c),.76)}
+
+/* preview queue (smoothness pass 12-12): row and chip previews draw after the tap has painted,
+   visible ones first, in ~8ms slices; hidden ones wait until they are shown */
+var PVQ=(()=>{const M=new Map();let sch=0;
+ const vis=c=>{if(!c.isConnected){M.delete(c);return 0}if(!c.offsetParent)return 0;const r=c.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40&&r.right>0&&r.left<innerWidth?2:1};
+ function run(){sch=0;const t0=performance.now();const L=[...M.keys()].map(c=>[c,vis(c)]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);
+  for(const [c] of L){const f=M.get(c);M.delete(c);try{f()}catch(e){console.warn(e)}if(performance.now()-t0>8)break}
+  if([...M.keys()].some(c=>vis(c)>0))kick()}
+ const kick=()=>{if(!sch){sch=1;requestAnimationFrame(()=>setTimeout(run,0))}};
+ addEventListener('scroll',()=>{if(M.size)kick()},true);document.addEventListener('click',()=>{if(M.size)setTimeout(kick,30)},true);addEventListener('resize',()=>{if(M.size)kick()});
+ return{add(c,f){M.set(c,f);kick()},flush(){for(const [c,f] of [...M]){M.delete(c);try{f()}catch(e){}}},get size(){return M.size}}})();

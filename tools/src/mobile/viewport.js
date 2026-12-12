@@ -21,3 +21,24 @@
  let last='';const up=()=>{const n=((document.querySelector('.phTN')||document.querySelector('.typeRow .trN')||{}).textContent||'').trim().toLowerCase(),k=n;if(k===last)return;last=k;const h=I[k]||T;document.querySelectorAll('button[data-st=marks]>svg,button.tab[data-tab=marks]>svg').forEach(s=>{s.innerHTML=h;s.classList.toggle('mkDots',k==='burst')})};
  const st=document.createElement('style');st.textContent='svg.mkDots circle{fill:currentColor;stroke:none}[aria-selected=true] svg.mkDots circle{fill:#fff}';document.head.appendChild(st);
  document.addEventListener('click',()=>setTimeout(up,60),true);setInterval(up,800);up()})();
+/* phone: while the sheet is up, the art's central square is fitted into the space above it
+   (view transform only; the artwork itself is unchanged). Done / Preview restore it. */
+(()=>{const st=document.getElementById('stage');if(!st)return;const B=document.body;
+ const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none';B.appendChild(pr);
+ st.style.transformOrigin='50% 50%';st.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';
+ let last='';function fit(){let tf='';const bn=document.querySelector('.bench');
+  if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=="none"){const top=bn.getBoundingClientRect().top,T=pr.offsetHeight+60,A=top-T,W=innerWidth,H=innerHeight;
+   if(A>90&&top<H-40){const s=Math.min(1,A/Math.min(W,H));const dy=T+A/2-H/2;if(s<.995||Math.abs(dy)>2)tf=`translateY(${dy.toFixed(1)}px) scale(${s.toFixed(3)})`}}
+  if(tf!==last){last=tf;st.style.transform=tf;const fr=document.getElementById('frame');if(fr){let bg='';if(tf){try{bg=PALE().bg}catch(_){}}fr.style.background=bg;fr.style.transition='background .3s'}window.dispatchEvent(new Event('scroll'))}if(tf){const fr=document.getElementById('frame');try{const c=PALE().bg;if(fr&&fr.dataset.bg!==c){fr.dataset.bg=c;fr.style.background=c}}catch(_){}}else{const fr=document.getElementById('frame');if(fr)fr.dataset.bg=''}}
+ new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class','data-sh']});
+ if(window.ResizeObserver){const go=()=>{const bn=document.querySelector('.bench');if(bn)new ResizeObserver(fit).observe(bn);else setTimeout(go,500)};go()}
+ addEventListener('resize',fit);setInterval(fit,400);fit()})();
+/* fonts: decode every bundled artwork font in idle time so the first switch to a font is instant */
+(()=>{const go=()=>{const L=[...document.fonts].filter(f=>f.status==='unloaded');let i=0;const step=d=>{const t=performance.now();while(i<L.length&&performance.now()-t<6){L[i++].load().catch(()=>{})}if(i<L.length)(window.requestIdleCallback||setTimeout)(step,{timeout:800})};step()};setTimeout(go,2500)})();
+/* an opened row slides up so its content starts at the top of the sheet, never under the nav */
+(()=>{document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h)return;const row=h.closest('.crow');document.querySelectorAll('[data-vp-pad]').forEach(x=>{x.style.removeProperty('padding-bottom');delete x.dataset.vpPad});
+ setTimeout(()=>{if(!row.classList.contains('open'))return;let P=row.parentElement;while(P&&P!==document.body){const o=getComputedStyle(P).overflowY;if((o==='auto'||o==='scroll')&&P.scrollHeight>P.clientHeight+2)break;P=P.parentElement}if(!P||P===document.body)return;const pr=P.getBoundingClientRect(),rr=row.getBoundingClientRect();
+  const fits=rr.bottom<=pr.bottom-8&&rr.top>=pr.top;if(fits)return;const want=P.scrollTop+rr.top-pr.top-8,room=P.scrollHeight-P.clientHeight;if(want>room){const pb=parseFloat(getComputedStyle(P).paddingBottom)||0;P.style.setProperty('padding-bottom',(pb+want-room)+'px','important');P.dataset.vpPad='1'}P.scrollTo({top:P.scrollTop+rr.top-pr.top-8,behavior:'smooth'})},80)},true)})();
+/* while a tuner is being dragged, heavy mediums draw a lighter draft; the full render follows on release */
+(()=>{window.UW_DRAFT=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.tuner'))window.UW_DRAFT=1},true);
+ const end=()=>{if(!window.UW_DRAFT)return;window.UW_DRAFT=0;try{req()}catch(_){}};document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();

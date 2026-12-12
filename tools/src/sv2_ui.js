@@ -7,7 +7,7 @@
  const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
  const pal=()=>{const p=PALE()||{bg:'#111',s:['#fff'],a:'#f80'};return{p,C:kindCols(p),bg:p.bg}};
  const O0={sid:7,t:0,ph:0,br:0,sw:0,live:false,hl:false};
- const cv=(c,f)=>{const _n=PVN;PVN=pvNeutral(c)?1:0;try{cv0(c,f)}finally{PVN=_n}};const cv0=(c,f)=>{const x=c.getContext('2d'),{p,C}=pal();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';x.fillStyle=p.bg;x.fillRect(0,0,c.width,c.height);x.save();try{f(x,c.width,c.height,C,p)}catch(e){console.warn(e)}x.restore()};
+ const cv=(c,f)=>PVQ.add(c,()=>{const _n=PVN;PVN=pvNeutral(c)?1:0;try{cv0(c,f)}finally{PVN=_n}});const cv0=(c,f)=>{const x=c.getContext('2d'),{p,C}=pal();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';x.fillStyle=p.bg;x.fillRect(0,0,c.width,c.height);x.save();try{f(x,c.width,c.height,C,p)}catch(e){console.warn(e)}x.restore()};
  const eng=(ov,opt)=>(x,W,H,C)=>V.draw(x,W,H,C,{...O0,sid:hash(S.seed+'|k')},ov,{still:1,...(opt||{})});
  const palC=(i)=>{const {p}=pal();const L=[...p.s.slice(1),p.a].filter(Boolean);return L[i%L.length]};
  const lvl=v=>v<.34?'Small':v<.67?'Medium':'Large';
