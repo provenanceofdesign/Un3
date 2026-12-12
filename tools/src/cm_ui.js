@@ -1,6 +1,6 @@
 /* ===== Colour tab: Palette · Mapping · Treatment · Background (Rin 12-11 7:48 PM, revision 8:09 PM) ===== */
 (()=>{const B=document.body,{mk,cv,grp,chipset,tuner,mount,refreshRows,EQ}=UWR;
- const LK=['palMeth','palCur','palMine','mpal','cmFormula','cmScore','cOpa','cBg','cBgI'];for(const k of LK)if(!LOOKK.includes(k))LOOKK.push(k);
+ const LK=['palMeth','palCur','palMine','mpal','cmFormula','cmScore','cmBurst','cOpa','cBg','cBgI'];for(const k of LK)if(!LOOKK.includes(k))LOOKK.push(k);
  if(!S.mpal||!S.mpal.gen)S.mpal=mpalDefaults();if(S.cOpa==null)S.cOpa=1;if(!S.cBg)S.cBg='solid';
  const panel=document.querySelector('.panel[data-panel="colour"]');if(!panel)return;
  const commit=(ms,soft)=>{S.preset='';try{save()}catch(_){}try{pwSync()}catch(_){}try{sync()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else{clearTimeout(commit._t);commit._t=setTimeout(refresh,140)}};
@@ -39,7 +39,7 @@
     cp.onclick=e=>{e.stopPropagation();try{openPal(true);const n=document.getElementById('peName');if(n)n.value=(MPGEN[S.mpal.gen].n+' copy').slice(0,30)}catch(_){}}},
    up(){const m=meth();R.meth.refresh();if(m==='curated'&&base())S.palCur=base();if(m==='custom')S.palMine=base();if(R.mood)R.mood.hidden=m==='math';R.genG.hidden=R.mathG.hidden=m!=='math';R.methW.textContent=m==='custom'&&!Object.keys(PAL).some(q=>PAL[q].custom&&!q.startsWith('__'))?'You have no palettes of your own yet. Custom opens the palette maker.':'';
     if(m==='math'){R.gen.refresh();paintSw();R.mpEq.refresh()}}},
-  {id:'map',n:'Mapping',q:'What decides where colours appear?',hide:()=>!MAPK[S.kind],tags:()=>{const M=MAPK[S.kind];if(!M)return[];const e=M.eff();return[M.opts()[e.by]?M.opts()[e.by].n:e.by,...(M.ordered(e.by)&&!S.mono?[e.out==='disc'?'Discrete':'Continuous']:[]),...(S.mono?['One colour: '+({light:'lightness',opacity:'opacity',none:'nothing'})[e.monoBy||M.monoDef]]:[])]},
+  {id:'map',n:'Mapping',q:'What decides where colours appear?',hide:()=>!MAPK[S.kind]||(MAPK[S.kind].hidden&&MAPK[S.kind].hidden()),tags:()=>{const M=MAPK[S.kind];if(!M)return[];const e=M.eff();return[M.opts()[e.by]?M.opts()[e.by].n:e.by,...(M.ordered(e.by)&&!S.mono?[e.out==='disc'?'Discrete':'Continuous']:[]),...(S.mono?['One colour: '+({light:'lightness',opacity:'opacity',none:'nothing'})[e.monoBy||M.monoDef]]:[])]},
    pv:()=>(x,W,H,C)=>{const M=MAPK[S.kind];if(M&&M.pv)M.pv(x,W,H,C)},
    build(b){const G=grp(b,null);R.mapBox=mk('div','chips');G.insertBefore(R.mapBox,G.querySelector('.why'));R.mapG=G;R.mapW=G.querySelector('.why');
     const G2=grp(b,'Input');R.finBox=mk('div','chips');G2.insertBefore(R.finBox,G2.querySelector('.why'));R.finG=G2;G2.querySelector('.why').textContent='What feeds the colour function. It is never swapped for something else behind your back.';
@@ -73,11 +73,13 @@
   formula:{key:'cmFormula',monoDef:'light',opts:()=>FM.MAPS,avail:()=>FM.mapAvail(FM.cfg()),eff:()=>FM.mapOf(FM.cfg()),pref:()=>(S.cmFormula||{}).by,fins:()=>FM.FIN[FM.state(FM.cfg()).D.geo],ordered:by=>!!(FM.MAPS[by]&&FM.MAPS[by].ord),set:o=>{S.cmFormula={...(S.cmFormula||{}),...o}},
    pv:(x,W,H,C)=>FM.draw(x,W,H,C,{sid:7,t:0,ph:0})},
   score:{key:'cmScore',monoDef:'none',opts:()=>SCMAP,avail:()=>svMapAvail(SV.cfg()),eff:()=>{const v=SV.cfg(),m=S.cmScore||{},av=svMapAvail(v),d=v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:av.includes(d)?d:av[0];return{...m,by,fin:m.fin==='y'?'y':'x',out:m.out||'cont'}},pref:()=>(S.cmScore||{}).by,fins:()=>({x:'Horizontal position (time)',y:'Vertical position (pitch)'}),ordered:by=>!!(SCMAP[by]&&SCMAP[by].ord),set:o=>{S.cmScore={...(S.cmScore||{}),...o}},
-   pv:(x,W,H,C)=>SV.draw(x,W,H,C,{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1})}};
+   pv:(x,W,H,C)=>SV.draw(x,W,H,C,{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1})},
+  burst:{key:'cmBurst',monoDef:'light',hidden:()=>BU.legacy(),opts:()=>BU.MAPS,avail:()=>Object.keys(BU.MAPS),eff:()=>BU.mapEff(BU.cfg()),pref:()=>(S.cmBurst||{}).by,fins:()=>({x:'Horizontal position',y:'Vertical position'}),ordered:by=>!!(BU.MAPS[by]&&BU.MAPS[by].ord),set:o=>{S.cmBurst={...(S.cmBurst||{}),...o}},
+   pv:(x,W,H,C)=>BU.draw(x,W,H,C,{sid:7,still:1},null,{still:1})}};
  window.__MAPK=MAPK;
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-cmrows')||'["pal"]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-cmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const M=mount(panel,'cmWrap',rows,ctx);
- function refresh(){if(panel.hidden&&!panel.offsetParent){}const v={k:S.kind,p:S.palette,m:S.mono,o:S.cOpa,b:S.cBg,bi:S.cBgI,mf:S.cmFormula,ms:S.cmScore,mp:S.mpal,pw:[S.pwHue,S.pwWarm,S.pwViv,S.pwCon],f:S.kind==='formula'?FM.cfg():S.kind==='score'?SV.cfg():null};refreshRows(M.rows,v,open);B.dataset.cbg=S.cBg||'solid'}
+ function refresh(){if(panel.hidden&&!panel.offsetParent){}const v={k:S.kind,p:S.palette,m:S.mono,o:S.cOpa,b:S.cBg,bi:S.cBgI,mf:S.cmFormula,ms:S.cmScore,mbu:S.cmBurst,mp:S.mpal,pw:[S.pwHue,S.pwWarm,S.pwViv,S.pwCon],f:S.kind==='formula'?FM.cfg():S.kind==='score'?SV.cfg():S.kind==='burst'?BU.cfg():null};refreshRows(M.rows,v,open);B.dataset.cbg=S.cBg||'solid'}
  window.__cmRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});new MutationObserver(()=>setTimeout(refresh,30)).observe(panel,{attributes:true,attributeFilter:['hidden']});try{STH.colour='Which colours, and where do they go?'}catch(_){}document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.cmWrap .eq'))soon()});document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.pwg'))soon()});setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const p=PAL[S.palette];if(p&&p.mcfg){S.mpal=JSON.parse(JSON.stringify(p.mcfg));useMath()}const r=_s.apply(this,arguments);soon();return r}}catch(_){}

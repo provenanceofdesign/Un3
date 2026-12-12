@@ -1,0 +1,17 @@
+/* Burst v2 rows */
+.buWrap,.buLegacyNote{display:none}
+body[data-kind=burst]:not(.buLegacy) .buWrap{display:flex}
+body[data-kind=burst]:not(.buLegacy) .panel[data-panel=marks]>:not(.buWrap),body[data-kind=burst]:not(.buLegacy) .panel[data-panel=layout]>:not(.buWrap){display:none!important}
+body[data-kind=burst].buLegacy .buLegacyNote{display:block;margin:4px 2px 12px;font-size:13px;line-height:1.4;opacity:.75}
+body[data-kind=burst] .buWrap .crBody .grp:not([hidden]){display:block!important}
+.buWrap .grp[hidden],.buWrap [hidden]{display:none!important}
+.buWrap .grp>.why:empty{display:none}
+.buWrap .grp>.why{margin:6px 0 0;font-size:12.5px;opacity:.72;line-height:1.35}
+.buWrap .chips{flex-wrap:wrap}
+.buWrap input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.7)}
+.buFx{margin-bottom:12px}
+.buHandles{position:fixed;inset:0;pointer-events:none;z-index:60}
+.buHandles[hidden]{display:none}
+.buH{position:fixed;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.35);background:rgba(255,255,255,.1);pointer-events:auto;touch-action:none;padding:0;cursor:grab}
+.buH.sel{border-width:3px;background:rgba(255,255,255,.22)}
+body.bu-drag .bench{opacity:.12;transition:opacity .15s}

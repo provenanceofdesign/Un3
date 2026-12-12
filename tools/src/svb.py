@@ -29,6 +29,9 @@ RP("if(await writeFav(f))toast('Added to Masterpieces');","if(await writeFav(f))
 # Contrast v2, gated by renderer version (Rin 12-11 10:37 PM)
 RP("if(!isBg)L=bL+(L-bL)*(1+c*.55);return fromLCh(L,Math.hypot(A,B),Math.atan2(B,A))};return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}","if(!isBg&&!nc)L=bL+(L-bL)*(1+c*.55);const o=fromLCh(L,Math.hypot(A,B),Math.atan2(B,A));return(!isBg&&nc)?pwMixHex(o,c>0?ink:p.bg,pwAmt(c)):o};const nc=!!c&&rverAtLeast('2026-12-12.contrast2'),ink=nc?pwInk(p):null;return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}")
 RP("KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});","KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)S.rver='legacy';")
+
+# Burst v2: old symbol-burst type memory is not restored into the new Burst
+RP("function tmLoad(k){const o=TMEM[k];if(!o)return false;","function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;")
 # tuner tick labels never overlap (mobile audit 12-12)
 RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2)return;_lr=px+tw/2;x.fillText(s,px,y)};")
 RP("if(maj&&!bands){x.globalAlpha=.75*fade;x.fillText(fmtv(+val.toFixed(4)),px,h-21)}","if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}")
@@ -39,8 +42,8 @@ RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{cons
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
-ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
-css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
+ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
 import os

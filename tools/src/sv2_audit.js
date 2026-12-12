@@ -10,7 +10,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
  const sub=(a,b)=>{if(a&&typeof a==='object'&&!Array.isArray(a)){if(!b||typeof b!=='object')return false;return Object.keys(a).every(k=>sub(a[k],b[k]))}return canon(a)===canon(b)};
  const vis=(el,pn)=>{for(let e=el.tagName==='INPUT'?el.parentElement:el;e&&e!==pn;e=e.parentElement){if(e.hidden&&!e.classList.contains('panel'))return false;if(e.classList.contains('crBody')||e.classList.contains('ddm'))continue;if(getComputedStyle(e).display==='none')return false}return true};
  const setP=(o,path,v)=>{const p=path.split('.');if(p.length===1){o[p[0]]=v;return}let t=o[p[0]]={...(o[p[0]]||{})};for(let i=1;i<p.length-1;i++)t=t[p[i]]={...(t[p[i]]||{})};t[p[p.length-1]]=v};
- const PN=['kind','marks','layout'].map(k=>document.querySelector(`.panel[data-panel="${k}"]`)).filter(Boolean);
+ const PN=['kind','marks','layout','effects'].map(k=>document.querySelector(`.panel[data-panel="${k}"]`)).filter(Boolean);
  for(const pk of Object.keys(PRESETS)){if(only&&!only.includes(pk))continue;
   const A=presetApply(pk,JSON.parse(keep));for(const k in LK)A[k]=LK[k];A.preset=pk;A.secret='';
   S=JSON.parse(JSON.stringify(A));try{sync()}catch(e){}await wait(160);
@@ -23,7 +23,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
    pn.querySelectorAll('.ddwrap[id]').forEach(d=>{if(!vis(d,pn)||SKIP.has(d.id))return;const o=d.querySelector('.ddo[aria-selected=true]');if(o)rd[MAPID[d.id]||d.id]=o.dataset.k});
    pn.querySelectorAll('.chips[id]:not(.ddwrap),.chips[data-key]').forEach(c=>{const id=c.id,k=c.dataset.key||MAPID[id]||id;if(!k||SKIP.has(id)||!vis(c,pn))return;const on=[...c.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.k);if(MULTI.has(id)){rd[k]=on.filter(q=>q!=='_none');return}if(on.length)setP(rd,k,on[0])});
    pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)});
-   pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,b.dataset.val)})}
+   pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,/^[\[{]/.test(b.dataset.val)?JSON.parse(b.dataset.val):b.dataset.val)})}
   PN.forEach((p,i)=>p.hidden=hid[i]);
   const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}
   for(const k in rd)Bst[k]=typeof rd[k]==='object'&&!Array.isArray(rd[k])?{...(typeof Bst[k]==='object'?Bst[k]:{}),...rd[k]}:rd[k];Bst.seed=$('seed').value||A.seed;
@@ -49,3 +49,27 @@ window.__fmTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=
  T('40 copies',base({fmSys:'spiro',fmCopies:40,fmShrink:.02}),r=>r.ink<20?'nothing drawn':'');
  {let ok=false,why='';try{const st=JSON.parse(JSON.stringify(base({fmP:{lissajous:{a:'7/2',ph:'degrees(90)'}}})));const s2=FM.state(st);ok=KEEP.includes('fmP')&&st.fmP.lissajous.a==='7/2'&&s2.V.a.r&&s2.V.a.r[0]===7&&s2.V.a.r[1]===2&&st.fmP.lissajous.ph==='degrees(90)';if(!ok)why='exact value lost'}catch(e){why=e.message}out.push({name:'Exact values survive reload',ok,why})}
  S=JSON.parse(keep);return out};
+/* Burst renderer acceptance tests (board BurstF), internal configurations separate from the starting points */
+window.__buTests=async function(){const keep=JSON.stringify(S),out=[],W0=160,H0=220;
+ const base=o=>({...JSON.parse(keep),...JSON.parse(JSON.stringify(PRESETS.bx0||{})),kind:'burst',rver:RVER,bloom:0,mono:false,cmBurst:null,...o});
+ const run=st=>{S=JSON.parse(JSON.stringify(st));const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');let err=null;BU.last=null;try{draw(x,W0,H0,1)}catch(e){err=e.message}const d=x.getImageData(0,0,W0,H0).data,bg=[d[0],d[1],d[2]];let ink=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>24)ink++;return{err,info:BU.last,ink,d}};
+ const same=(a,b)=>{let n=0;for(let i=0;i<a.d.length;i++)if(a.d[i]!==b.d[i])n++;return n};
+ const T=(name,fn)=>{let ok=false,why='';try{const w=fn();ok=!w;why=w||''}catch(e){why=e.message}out.push({name,ok,why})};
+ const E=r=>r.err?'draw threw: '+r.err:'';
+ T('Empty space 100% is a blank canvas',()=>{const r=run(base({bxEmpty:1}));return E(r)||(r.ink?'cells drawn':'')});
+ T('Rays · 1 ray · sharpness 0 is valid',()=>{const r=run(base({bxP:{rays:{rays:1,sharp:0,falloff:.6}}}));return E(r)||(r.ink<20?'nothing drawn':'')});
+ T('Interfere with one source = Brightest',()=>{const a=run(base({bxPat:'rings',bxSrc:[[.5,.5,1,1]],bxComb:'interfere'})),b=run(base({bxPat:'rings',bxSrc:[[.5,.5,1,1]],bxComb:'brightest'}));return E(a)||E(b)||(same(a,b)?same(a,b)+' bytes differ':'')});
+ T('Rings finer than the screen (moiré allowed)',()=>{const r=run(base({bxPat:'rings',bxP:{rings:{spacing:.005}},bxDen:60}));return E(r)||(r.ink<20?'nothing drawn':'')});
+ T('Screen density 4',()=>{const r=run(base({bxDen:4,bxPat:'cloud'}));return E(r)||(r.info&&r.info.cells>0&&r.info.cells<80?'':'cells '+(r.info&&r.info.cells))});
+ T('Density 400 with glow is capped and says so',()=>{const r=run(base({bxDen:400,bloom:1,bxPat:'cloud'}));return E(r)||(r.info&&r.info.lim&&r.info.capDen<400?'':'no cap')});
+ T('Cell size 300% overlaps, valid',()=>{const r=run(base({bxCell:3}));return E(r)||(r.ink<20?'nothing drawn':'')});
+ T('Tone range 0–0 shows nothing, valid',()=>{const r=run(base({bxLo:0,bxHi:0}));return E(r)||(r.ink?'cells visible':'')});
+ T('Letters skip unsupported characters',()=>{const L=BU.chars({bxChars:'漢A😀'});return L.join('')==='A'?'':'got '+L.join('')});
+ T('Shape order never changes the art',()=>{const a=run(base({bxShape:['triangle','dot'],bxMix:'tone'})),b=run(base({bxShape:['dot','triangle'],bxMix:'tone'}));return E(a)||(same(a,b)?'differs':'')});
+ T('Source outside the canvas',()=>{const r=run(base({bxSrc:[[1.4,-.2,1.5,1]],bxP:{rays:{rays:16,sharp:2,falloff:.3}}}));return E(r)||(r.ink<20?'nothing enters':'')});
+ T('Two identical plates = one screen',()=>{const a=run(base({mono:true,bxPl:2,bxPlAng:0,bxPlOff:0})),b=run(base({mono:true,bxPl:1}));return E(a)||(same(a,b)?same(a,b)+' bytes differ':'')});
+ T('Mapping never changes geometry',()=>{const h0=(run(base({cmBurst:{by:'intensity'}})).info||{}).gh;for(const by of Object.keys(BU.MAPS)){const h=(run(base({cmBurst:{by}})).info||{}).gh;if(h!==h0)return by+' moved cells'}return h0==null?'no geometry':''});
+ T('Hidden source settings are kept',()=>{S=base({bxSrc:[[.2,.2,1,1],[.5,.5,1,1],[.8,.3,1,1]]});S.bxPat='waves';const a=BU.cfg().bxSrc.length;S.bxPat='rays';return a===3&&BU.cfg().bxSrc.length===3?'':'sources lost'});
+ T('Saved symbol bursts keep the old renderer',()=>{const r=run(base({rver:'legacy',buSym:['plus','ring']}));return E(r)||(r.info?'new renderer used':r.ink<20?'nothing drawn':'')});
+ S=JSON.parse(keep);return out};
+{const _f=window.__fmTests;window.__fmTests=async()=>[...(await _f()),...(await window.__buTests())]}
