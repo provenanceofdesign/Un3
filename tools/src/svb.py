@@ -1,0 +1,34 @@
+import sys
+src=open('/mnt/project-files/glyph-loom/index.v91-pre-scorev2.html').read()
+def RP(a,b):
+    global src
+    assert src.count(a)==1,a
+    src=src.replace(a,b)
+RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
+RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
+RP("function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length)return S.buSym;","function buSyms(){if(Array.isArray(S.buSym)&&S.buSym.length){const o=Object.keys(BUSYM).filter(k=>S.buSym.includes(k));return o.length?o:S.buSym}")
+RP("function compute(W,H,t){","function compute(W,H,t){const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}\nfunction compute0(W,H,t){")
+RP("let tt;function toast(m){","let tt;function toast(m){return;/* Rin 12-11 7:42 PM: no temporary pop-ups; undo is the undo button */")
+RP("score:{n:'Score',d:'A graphic music score in one of three styles'","score:{n:'Score',d:'Music you can see. Art you can hear.'")
+RP("marks:'What gets drawn, and how big',layout:'Where marks gather, detail and warp'","marks:'What is it made of?',layout:'How does it come together?'")
+
+RP(" diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}}\n};"," diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}},\n formula:{n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}}\n};")
+RP("'flow','aurora','chart','diagram'].includes(S.kind))S.kind='glyphs';","'flow','aurora','chart','diagram','formula'].includes(S.kind))S.kind='glyphs';")
+src=src.replace("PAL[S.palette]","PALE()")
+assert src.count("if(!PALE())S.palette='ember';")==2
+src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")
+RP("PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true}","PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true,mcfg:d.pal.mcfg||undefined}")
+RP("const PAL={",open('rver.js').read()+open('cm_engine.js').read()+"\nconst PAL={")
+RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{const p=PRESETS[k];if(!p.scripts)return(KD[p.kind]||{n:''}).n+' starting point';return `")
+M='/* credits (licensing rule 12-12) */'
+assert src.count(M)==1
+eng=open('sv2_engine.js').read()
+ui=open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
+out=src.replace(M,eng+'\n'+ui+'\n'+M)
+if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
+open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
+s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}));sessionStorage.setItem("uw-splash","1");</script>',1)
+i=s.rindex('}\n</script>')
+s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,get hist(){return hist},get hi(){return hi}};\n"+s[i:]
+open('sv_test.html','w').write(s)

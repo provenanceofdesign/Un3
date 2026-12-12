@@ -1,0 +1,22 @@
+.svWrap{display:none}
+body[data-kind=score] .svWrap{display:flex}
+body[data-kind=score] .panel[data-panel=marks]>:not(.svWrap):not(.svKeep),body[data-kind=score] .panel[data-panel=layout]>:not(.svWrap){display:none!important}
+.svRow .crBody>.grp[hidden],.svRow .grp[hidden],.svSPbox[hidden]{display:none!important}
+.svRow .grp>.why:empty{display:none}
+.svRow .grp>.why{margin:6px 0 0;font-size:12.5px;opacity:.72;line-height:1.35}
+.svRow .chips{flex-wrap:wrap}
+.chip.svOff{opacity:.32;filter:grayscale(1)}
+.svList{display:flex!important;flex-direction:column!important;gap:6px!important;flex-wrap:nowrap!important;overflow:visible!important}
+.svList .svLh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:8px 2px 0}
+.svList .chip.svLi{display:grid!important;grid-template-columns:60px 1fr 20px;align-items:center;gap:10px;width:100%!important;height:auto!important;padding:6px 10px 6px 6px!important;border-radius:12px!important;text-align:left;justify-content:stretch}
+.svLi canvas{width:60px;height:42px;border-radius:7px;display:block}
+.svLt{display:flex;flex-direction:column;gap:1px;min-width:0}.svLt b{font-size:13.5px;font-weight:600}.svLt span{font-size:12px;opacity:.68;white-space:normal}
+.svCk{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.svLi[aria-pressed=true] .svCk{opacity:1}
+.svSPbox{display:flex;flex-direction:column;gap:10px}
+.svSPbox>.grp{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;width:100%!important}
+.svSPG>.lbl{margin-bottom:6px}
+body[data-kind=score] .svRow .crBody .grp:not([hidden]){display:block!important}
+.svPer{display:flex;flex-direction:column;gap:8px}.svPerRow[hidden]{display:none}.svPerL{font-size:13px;font-weight:600;margin:2px 0 4px}
+/* Rin 12-11 7:42 PM: no temporary pop-ups; Preview button hidden while previewing (tap the art or press Esc to exit) */
+.pvExit{display:none!important}.pvw.hint p,.pvw p{display:none!important}#toast{display:none!important}

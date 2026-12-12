@@ -9,6 +9,11 @@ Rin's rule (2026-12-12): every font, glyph library, icon library and other third
 - **Reserved Font Names (RFN).** A modified font (a subset counts) may not use a reserved name. So fonts with an RFN are bundled as the official, unmodified file. Subsets are used only for fonts with no RFN, or where the RFN is a different name from the one we use (Noto Sans JP/KR reserve "Source", not "Noto").
 - **ISC License (Lucide icons).** Free for commercial use. The copyright and permission notice must travel with copies, so the notice is kept in licenses/lucide-LICENSE.txt.
 
+## Mathematics (Formula equation editor)
+| Asset | Used for | Source | Version | Licence | RFN | Form bundled | Licence file |
+|---|---|---|---|---|---|---|---|
+| STIX Two Text | Typeset equations in the Formula, Mathematical palette and By function editors (interface text, not artwork) | https://fonts.google.com/specimen/STIX+Two+Text (upstream https://github.com/stipub/stixfonts) | Google Fonts v18, 2026-12-12 | SIL OFL 1.1, (c) The STIX Fonts Project Authors | "TM Math" only (STIX Two Text is not reserved) | woff2 subset of the characters the editor uses (regular, italic), base64 in index.html. Subsetting is allowed because the reserved name is not used | licenses/stixtwo-OFL.txt |
+
 ## Music notation
 | Asset | Used for | Source | Version | Licence | RFN | Form bundled | Licence file |
 |---|---|---|---|---|---|---|---|
