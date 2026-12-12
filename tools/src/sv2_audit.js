@@ -198,7 +198,7 @@ window.__fmUx=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r
 window.__lookUx=async function(){const keep=JSON.stringify(S),fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),out=[],W0=120,H0=160;
  const hs=()=>{const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');draw(x,W0,H0,1);const d=x.getImageData(0,0,W0,H0).data;let h=0;for(let i=0;i<d.length;i++)h=(Math.imul(h,31)+d[i])|0;return h};
  for(const [kind,pk,mk] of [['formula','fs0','cmFormula'],['burst','bx0','cmBurst']]){let why='';try{
-  const P=PRESETS[pk];S={...JSON.parse(keep),kind,preset:'',palette:Object.keys(PAL).find(q=>q!==P.palette&&!PAL[q].custom&&q[0]!=='_'),pwCon:.35,[mk]:{by:'random'},cOpa:.7,rver:RVER};try{sync()}catch(_){}try{record()}catch(_){}await fr();
+  const P=PRESETS[pk],p0=Object.keys(PAL).find(q=>q!==P.palette&&!PAL[q].custom&&q[0]!=='_');S={...JSON.parse(keep),kind,preset:'',palette:p0,palCur:p0,pwBase:p0,pwCon:.35,[mk]:{by:'random'},cOpa:.7,rver:RVER};try{sync()}catch(_){}try{record()}catch(_){}await fr();
   const LG=()=>{const o=lookGet();for(const k in o)if(o[k]===undefined&&DV[k]!==undefined)o[k]=DV[k];return o};const before=JSON.stringify(LG()),h0=hs();const box=document.getElementById('presets');let chip=box&&[...box.querySelectorAll('.chip')].find(c=>c.dataset.k===pk);
   if(!chip){chip=document.createElement('button');chip.className='chip';chip.dataset.k=pk;box.appendChild(chip);chip.click();chip.remove()}else chip.click();await fr();
   const exp=k=>k in P?P[k]:DV[k];
