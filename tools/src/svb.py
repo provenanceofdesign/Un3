@@ -67,11 +67,14 @@ RP("const presetMeta=k=>{const p=PRESETS[k];return `","const presetMeta=k=>{cons
 # ruler v2 + one state while scrubbing (Rin 12-12 2:36 AM)
 RP("function makeTuner(inp,fmtv){","function makeTuner0(inp,fmtv){")
 RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
+
+# Rin 12-12 (decisions #11): keep only Marks choices that change the art. Diagram's Arrows/Loops do; City's Blocks/Towers/Low rise don't (identical render), Aurora/Chart have one choice.
+RP("body[data-kind=diagram] .grp.konly,body[data-kind=diagram] .grp.glowg","body[data-kind=diagram] .grp.glowg")
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
 ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
-css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('fm_font.css').read() if __import__('os').path.exists('sv2.css') else ''
+css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
 import os

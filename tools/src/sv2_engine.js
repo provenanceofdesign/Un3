@@ -2,7 +2,7 @@
 const SV=(()=>{const TAU=Math.PI*2;
 const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'together',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased',svAsp:0,svPropVar:0,svLvT:'uniform',svLvN:'uniform',svLvA:'uniform',svPoolT:['clean','outline'],svPoolN:['standard','outline'],svPoolA:['flat','outline'],svPerN:{},svPerA:{}};
 const PROP={'-2':'1:4','-1':'1:2','0':'1:1','1':'2:1','2':'4:1'},ASPF=q=>{const a=Math.pow(2,q);return a>=1?(Math.round(a*10)/10)+':1':'1:'+(Math.round(10/a)/10)},STRETCH=new Set(['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds']),LVL={uniform:'Uniform',mixed:'Mixed',per:'Per material'};
-const SYS={modern:{n:'Modern',d:'Today’s staff notation'},medieval:{n:'Medieval',d:'Square chant notes on four red lines'},mensural:{n:'Mensural',d:'Renaissance diamond notes'},graphic:{n:'Graphic',d:'Clusters, glissandi and gestures'},pianoroll:{n:'Piano roll',d:'Notes as bars on pitch lanes'}};
+const SYS={modern:{n:'Modern',d:'Today’s staff notation'},medieval:{n:'Medieval',d:'Square chant notes on four red lines'},mensural:{n:'Mensural',d:'Renaissance diamond notes'},graphic:{n:'Graphic',d:'Clusters, glissandi and gestures'},pianoroll:{n:'Piano roll',d:'Notes as bars on pitch lanes'},jeong:{n:'Jeongganbo',d:'Korean pitch names in columns of squares'}};
 const NOTC={
  notes:{n:'Notes & beamed notes',d:'Quarters, halves, eighths and beamed groups',G:'Core',g:['noteQuarterUp','noteHalfUp','note8thUp','note16thUp','noteWhole','noteheadBlack','@beam','@beam'],w:4,m:'base'},
  rests:{n:'Rests',d:'Silences of every length',G:'Core',g:['restWhole','restHalf','restQuarter','rest8th','rest16th'],w:1.4,m:'base'},
@@ -19,6 +19,8 @@ const NOTC={
  repeats:{n:'Repeats & navigation',d:'Repeat signs, segno and coda',G:'Structure',g:['repeatLeft','repeatRight','segno','coda','repeat1Bar'],w:.6,m:'box'},
  brackets:{n:'Brackets & grouping',d:'Braces and brackets that gather staves',G:'Structure',g:['@bracket','brace'],w:.5,m:'box'},
  alt:{n:'Alternative noteheads',d:'Cross, diamond, triangle and square heads',G:'Bridge to shapes',g:['noteheadXBlack','noteheadDiamondBlack','noteheadTriangleUpBlack','noteheadSquareBlack','noteheadSlashHorizontalEnds','noteheadCircleX'],w:1.2,m:'base'}};
+/* Jeongganbo: the twelve yul (pitch names), plus higher-octave forms; drawn with the bundled Noto Serif TC subset (OFL) */
+const JGY=[...'黃大太夾姑仲蕤林夷南無應黃太仲林南潢汰淋湳'];
 const SYSG={medieval:{notes:['chantPunctum','chantPunctum','chantPunctumVirga','chantPunctumInclinatum','chantPodatusLower','chantQuilisma'],clefs:['chantCclef','chantFclef'],barlines:['chantDivisioMaior','chantDivisioMinima','chantDivisioFinalis']},
  mensural:{notes:['mensuralBlackMinima','mensuralBlackSemiminima','mensuralWhiteMinima','mensuralWhiteSemibrevis','mensuralBlackSemibrevis','mensuralBlackBrevis'],rests:['mensuralRestSemibrevis','mensuralRestMinima','mensuralRestBrevis','mensuralRestSemiminima'],clefs:['mensuralCclef','mensuralFclef','mensuralGclef'],accidentals:['accidentalSharp','accidentalFlat'],barlines:['barlineSingle']}};
 const ABS={circles:'Circles',semicircles:'Semicircles',bars:'Bars',triangles:'Triangles',squares:'Squares',arches:'Arches',stripes:'Stripes',diamonds:'Diamonds',crosses:'Crosses',waves:'Waves',zigzags:'Zigzags'};
@@ -46,9 +48,9 @@ const LINEY=new Set(['staff','wave','bend','slant','contour','fragmented']);
 const PLL=sc=>sc==='grid'||sc==='dotgrid'?{on:'Intersections',between:'Inside cells'}:sc==='rings'?{on:'On rings',between:'Between rings'}:sc==='spiral'?{on:'On the spiral',between:'Between turns'}:sc==='fan'?{on:'On rays',between:'Between rays'}:{on:'On lines',between:'Between lines'};
 const ARRNO={lifeline:['rings','fan','spiral'],radial:['staff','slant'],grid:['rings','fan','spiral']},ARRFB={lifeline:'staff',radial:'rings',grid:'grid'};
 const cfg=ov=>{const v={};for(const k in SVD){const q=S[k];v[k]=q==null?SVD[k]:q}if(ov)Object.assign(v,ov);if(!Array.isArray(v.svNot))v.svNot=[];if(!Array.isArray(v.svAbs))v.svAbs=[];return v};
-const effScf=v=>{const no=ARRNO[v.svArr];return no&&no.includes(v.svScf)?ARRFB[v.svArr]:v.svScf};
+const effScf=v=>{if(v.svSys==='jeong'&&v.svScf!=='none'&&v.svScf!=='grid')return'grid';const no=ARRNO[v.svArr];return no&&no.includes(v.svScf)?ARRFB[v.svArr]:v.svScf};
 const spv=(v,sc)=>{const d=SCF[sc].p,st=(v.svSP||{})[sc]||{},o={};for(const k in d)o[k]=st[k]==null?d[k].v:st[k];if(sc==='staff'&&v.svSys==='medieval')o.lines=4;return o};
-const effNot=v=>{if(v.svSys==='graphic'||v.svSys==='pianoroll')return v.svNot.length?['_sys']:[];const al=SYSG[v.svSys];if(!al)return v.svNot.filter(k=>NOTC[k]);const r=v.svNot.filter(k=>al[k]);return r.length||!v.svNot.length?r:['notes']};
+const effNot=v=>{if(v.svSys==='graphic'||v.svSys==='pianoroll'||v.svSys==='jeong')return v.svNot.length?['_sys']:[];const al=SYSG[v.svSys];if(!al)return v.svNot.filter(k=>NOTC[k]);const r=v.svNot.filter(k=>al[k]);return r.length||!v.svNot.length?r:['notes']};
 const fams=v=>({n:effNot(v).length>0,a:v.svAbs.filter(k=>ABS[k]).length>0});
 const pool=(L,h)=>L&&L.length?L[Math.min(L.length-1,(h*L.length)|0)]:undefined;
 const apFor=(v,fam,mat,h)=>{const f=fams(v);if(v.svApCfg==='together'&&f.n&&f.a){const t=v.svLvT==='mixed'?(pool(Object.keys(APT).filter(k=>v.svPoolT.includes(k)),h)||v.svApT):v.svApT;return fam==='n'?(t==='clean'?'standard':t):(t==='clean'?'flat':t)}
@@ -139,6 +141,8 @@ function procN(x,kind,F,col,ap,bg,h,h2,v){const sp=F/4,lw0=Math.max(.8,sp*.13)*(
  if(kind==='@gliss'){const w=sp*7;x.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=-w/2+t*w,py=w*.25-t*w*.5+Math.sin(t*TAU*4)*sp*.35;i?x.lineTo(px,py):x.moveTo(px,py)}stroke();glyph(x,'noteheadBlack',F,'base',col,ap,bg,h);return}
  if(kind==='@ts'){const T=[['timeSig4','timeSig4'],['timeSig3','timeSig4'],['timeSig6','timeSig8'],['timeSig2','timeSig4']][(h2*4)|0];x.save();x.translate(0,-sp);glyph(x,T[0],F,'base',col,ap,bg,h);x.translate(0,sp*2);glyph(x,T[1],F,'base',col,ap,bg,h);x.restore();return}
  if(kind==='@bracket'){const hh=sp*(6+h2*6);x.lineWidth=sp*.5*(ap==='light'?.6:ap==='heavy'?1.4:1);x.beginPath();x.moveTo(sp*1.2,-hh/2-sp*.6);x.quadraticCurveTo(0,-hh/2-sp*.2,0,-hh/2);x.lineTo(0,hh/2);x.quadraticCurveTo(0,hh/2+sp*.2,sp*1.2,hh/2+sp*.6);x.lineCap='butt';stroke();return}
+ if(kind==='@yul'||kind==='@rest'){const ch=kind==='@rest'?'△':JGY[Math.min(JGY.length-1,(h2*JGY.length)|0)];x.font=`${(sp*2.6).toFixed(1)}px "UW Jeong"`;x.textAlign='center';x.textBaseline='middle';if(ap==='outline'){x.lineWidth=Math.max(.6,sp*.09);x.strokeText(ch,0,0)}else{x.fillText(ch,0,0);if(ap==='hand'){x.lineWidth=Math.max(.5,sp*.06);x.strokeText(ch,0,0)}}return}
+ if(kind==='@hold'){x.lineWidth=Math.max(.8,sp*.22);x.lineCap='round';x.beginPath();x.moveTo(-sp*.8,0);x.lineTo(sp*.8,0);stroke();return}
  if(kind==='@cluster'){const w=sp*(1.2+h2*1.5),hh=sp*(3+h*6);x.beginPath();x.roundRect(-w/2,-hh/2,w,hh,w*.45);ap==='outline'?stroke():(x.fill(),ap==='hand'&&stroke());return}
  if(kind==='@feather'){const w=sp*7,n=4;for(let i=0;i<n;i++){x.beginPath();x.moveTo(-w/2,-sp*.2);x.lineTo(w/2,-sp*2+i*sp*1.2);x.lineWidth=sp*.32;stroke()}return}
  if(kind==='@scribble'){const w=sp*6;x.beginPath();for(let i=0;i<=30;i++){const t=i/30;x.lineTo(-w/2+t*w+Math.sin(i*2.1)*sp*.6,Math.sin(i*1.3+h*6)*sp*1.6)}stroke();return}
@@ -206,7 +210,7 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
   else if(Bon){const q=nearest(Bon,px,py);if(q)ang=q[2]||0}
   const orient=fam==='n'?v.svOrN:v.svOrA;let rot=0;if(orient==='follow'&&sc!=='none'){rot=ang;if(fam==='n'){while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI}}else if(orient==='random')rot=(hr(sid,key,734)-.5)*TAU*(fam==='n'?.5:1);
   const h=hr(sid,key,735),h2=hr(sid,key,736),hl=o.hl&&hr(sid,key,737)<.14*(o.hk||1);
-  if(fam==='n'){const cat=pickN(h),list=cat==='_sys'?(v.svSys==='graphic'?['@cluster','@gliss','@feather','@scribble','@box','@dotline']:['@roll']):(SYSG[v.svSys]&&SYSG[v.svSys][cat])||NOTC[cat].g,name=list[(h2*list.length)|0],mode=cat==='_sys'?'box':NOTC[cat].m;
+  if(fam==='n'){const cat=pickN(h),list=cat==='_sys'?(v.svSys==='graphic'?['@cluster','@gliss','@feather','@scribble','@box','@dotline']:v.svSys==='jeong'?['@yul','@yul','@yul','@yul','@yul','@rest','@hold']:['@roll']):(SYSG[v.svSys]&&SYSG[v.svSys][cat])||NOTC[cat].g,name=list[(h2*list.length)|0],mode=cat==='_sys'?'box':NOTC[cat].m;
    let F0=4*(att||sc==='staff'?unitN:s*.014)*Math.pow(2,(+v.svSzN-.5)*1.7)*varF(hr(sid,key,738),h2,.55)*(a.acc?1.3:1);if(att)F0=Math.min(F0,unitN*4*2.2);if(a.cell)F0=Math.min(F0,a.cell*1.1);
    marks.push({fam,px,py,rot,F:F0,name,mode,ap:apFor(v,'n',cat,hr(sid,key,741)),col:hl?acc:SVM.n(a,px,py,h,v.svSys==='pianoroll'),h,h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
   else{const kk=al[(h*al.length)|0];let sz=s*(.016+.1*Math.pow(+v.svSzA,1.35))*varF(hr(sid,key,739),h2,1)*(a.acc?1.3:1);if(att&&G.unit)sz=Math.min(sz,G.unit*7);if(a.cell)sz=Math.min(sz,a.cell*.8);

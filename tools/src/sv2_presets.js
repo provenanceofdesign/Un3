@@ -10,5 +10,5 @@
  const ks=Object.keys(PRESETS),out={};let done=false;for(const k of ks){if(/^score\d/.test(k)){if(!done){for(const q in P)out[q]={...base,...P[q]};done=true}continue}out[k]=PRESETS[k]}
  for(const k of Object.keys(PRESETS))delete PRESETS[k];Object.assign(PRESETS,out);
  /* starting points are configuration: drop values no control of that medium can reach (they had no effect on the art) */
- for(const k in PRESETS){const p=PRESETS[k],kd=p.kind||'glyphs';delete p.flStyle;if(kd!=='glyphs')['scripts','mix','field','mask'].forEach(q=>delete p[q]);if(['burst','city','aurora','chart','diagram'].includes(kd))delete p.marks;if(kd==='diagram')delete p.sparsity}
+ for(const k in PRESETS){const p=PRESETS[k],kd=p.kind||'glyphs';delete p.flStyle;if(kd!=='glyphs')['scripts','mix','field','mask'].forEach(q=>delete p[q]);if(['burst','city','aurora','chart'].includes(kd))delete p.marks;if(kd==='diagram')delete p.sparsity}
 })();
