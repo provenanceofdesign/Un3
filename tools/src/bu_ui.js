@@ -113,10 +113,11 @@
     R.fs=tuner(GX,'bxFS','Size',.2,2.5,.01,q=>Math.round(q*100)+'%',()=>g().bxFS==null?1:g().bxFS,q=>{S.bxFS=q},commit);
     R.fr=ckDial(GX,'Rotation',()=>+g().bxFR||0,q=>{S.bxFR=q},commit);
     R.fn=ckStep(GX,'Copies',1,24,()=>+g().bxFN||1,q=>{S.bxFN=q},commit);
-    R.fa=chipset(GX,'bxFA',{row:'Row',grid:'Grid',ring:'Ring'},{get:()=>g().bxFA||'row',set:k=>{S.bxFA=k},commit:()=>commit(0)});
-    R.fg=tuner(GX,'bxFG','Spacing',.5,3,.01,q=>Math.round(q*100)+'%',()=>g().bxFG==null?1.15:g().bxFG,q=>{S.bxFG=q},commit);
-    R.fa.box.dataset.dep='copies';R.fg.L.dataset.dep='copies';R.fg.inp.dataset.dep='copies'},
-   up(v){R.form.refresh();const on=v.bxForm&&v.bxForm!=='none';R.fxG.hidden=!on;if(!on)return;const many=(+v.bxFN||1)>1;R.fa.box.hidden=!many;R.fg.L.hidden=!many;R.fg.inp.hidden=!many;R.fa.refresh();R.fxy.refresh();R.fs.refresh();R.fr.refresh();R.fn.refresh();R.fg.refresh()}},
+    const GC=grp(b,null,'bxFcp');R.fcG=GC;
+    R.fa=chipset(GC,'bxFA',{row:'Row',grid:'Grid',ring:'Ring'},{get:()=>g().bxFA||'row',set:k=>{S.bxFA=k},commit:()=>commit(0)});
+    R.fg=tuner(GC,'bxFG','Spacing',.5,3,.01,q=>Math.round(q*100)+'%',()=>g().bxFG==null?1.15:g().bxFG,q=>{S.bxFG=q},commit);
+    },
+   up(v){R.form.refresh();const on=v.bxForm&&v.bxForm!=='none';R.fxG.hidden=!on;R.fcG.hidden=!on||(+v.bxFN||1)<2;if(!on)return;R.fa.refresh();R.fxy.refresh();R.fs.refresh();R.fr.refresh();R.fn.refresh();R.fg.refresh()}},
   {id:'bpat',n:'Tone field',q:'Which pattern makes the intensity?',tags:v=>[BU.PAT[v.bxPat].n],pv:v=>fieldPv(v.bxPat),
    build(b){const G=grp(b,null);R.pat=chipset(G,'bxPat',Object.fromEntries(Object.entries(BU.PAT).map(([k,o])=>[k,o.n])),{get:()=>g().bxPat,set:k=>{S.bxPat=k},commit:()=>commit(0),pv:k=>fieldPv(k),sig:k=>JSON.stringify(S.bxP||{})+JSON.stringify(S.bxSrc||[])});R.patW=G.querySelector('.why');
     const GV=grp(b,'Look underneath','buFV');R.fvSeg=chipset(GV,null,{field:'Intensity field',cells:'Rendered cells'},{get:()=>fview,set:k=>{fview=k},commit:()=>{R.fvDraw()}});R.fvC=mk('canvas','buFVc');R.fvC.setAttribute('aria-hidden','true');GV.insertBefore(R.fvC,GV.querySelector('.why'));R.fvW=GV.querySelector('.why');

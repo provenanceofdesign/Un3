@@ -117,3 +117,20 @@ html body:is(.dfUI,.dfW) .crBody input[type=text]:not(#_),html body:is(.dfUI,.df
 html body:is(.dfUI,.dfW) .crBody input[type=text]:focus-visible:not(#_){box-shadow:0 0 0 2px var(--df-pri)}
 /* 12-13 breathing room between stacked sliders */
 html body:is(.dfUI,.dfW) .crBody .grp>label.lbl:not(:first-child):not(#_),html body:is(.dfUI,.dfW) .crBody .grp>.ckRow:not(:first-child){margin-top:14px}
+/* 12-13 interaction feel: instant pressed states, quick release; opened row content fades in (no height animation, no layout cost) */
+html body:is(.dfUI,.dfW) :is(.crHead,.chip,.tab,.ckStep button,.ckPre button,.shBtn,button){-webkit-tap-highlight-color:transparent}
+html body:is(.dfUI,.dfW) .crHead:not(#_){transition:background-color .14s ease-out}
+html body:is(.dfUI,.dfW) .crHead:not(#_):active{background:var(--df-ctrl);transition:none}
+html body:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab):not(#_){transition:transform .14s ease-out,opacity .14s ease-out}
+html body:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab):not(#_):active{transform:scale(.96);opacity:.85;transition:none}
+@keyframes dfRowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html body:is(.dfUI,.dfW) .crow.open>.crBody{animation:dfRowIn .16s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){html body:is(.dfUI,.dfW) .crow.open>.crBody{animation:none}}
+/* 12-13 wide: no half-cut sideways carousels. Picture tiles wrap into a grid, text chips wrap, like the phone */
+html body.dfW .panel .crBody .chips:not(.pvs):not(.seg):not(.kinds):not(.styles){flex-wrap:wrap!important;overflow-x:visible!important;row-gap:6px!important}
+html body.dfW .panel .chips.pvs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px!important;overflow:visible!important;margin:0!important;padding:0!important}
+html body.dfW .panel .chips.pvs>.chip.pv{width:auto!important;min-width:0;height:auto!important;padding:5px 5px 8px!important;border-radius:12px!important;gap:6px;background:var(--df-ctrl)!important;box-shadow:none!important;flex-direction:column}
+html body.dfW .panel .chips.pvs>.chip.pv canvas{width:100%!important;height:auto!important;aspect-ratio:3/2;border-radius:8px!important}
+html body.dfW .panel .chips.pvs>.chip.pv span{font-size:13.5px!important;line-height:1.25;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
+html body.dfW .panel .chips.pvs>.chip.pv[aria-pressed=true]{background:var(--df-bg)!important;box-shadow:0 0 0 2px var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .crBody .grp[hidden]:not(#_){display:none!important}

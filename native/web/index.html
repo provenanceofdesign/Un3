@@ -2679,6 +2679,23 @@ html body:is(.dfUI,.dfW) .crBody input[type=text]:not(#_),html body:is(.dfUI,.df
 html body:is(.dfUI,.dfW) .crBody input[type=text]:focus-visible:not(#_){box-shadow:0 0 0 2px var(--df-pri)}
 /* 12-13 breathing room between stacked sliders */
 html body:is(.dfUI,.dfW) .crBody .grp>label.lbl:not(:first-child):not(#_),html body:is(.dfUI,.dfW) .crBody .grp>.ckRow:not(:first-child){margin-top:14px}
+/* 12-13 interaction feel: instant pressed states, quick release; opened row content fades in (no height animation, no layout cost) */
+html body:is(.dfUI,.dfW) :is(.crHead,.chip,.tab,.ckStep button,.ckPre button,.shBtn,button){-webkit-tap-highlight-color:transparent}
+html body:is(.dfUI,.dfW) .crHead:not(#_){transition:background-color .14s ease-out}
+html body:is(.dfUI,.dfW) .crHead:not(#_):active{background:var(--df-ctrl);transition:none}
+html body:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab):not(#_){transition:transform .14s ease-out,opacity .14s ease-out}
+html body:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab):not(#_):active{transform:scale(.96);opacity:.85;transition:none}
+@keyframes dfRowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html body:is(.dfUI,.dfW) .crow.open>.crBody{animation:dfRowIn .16s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){html body:is(.dfUI,.dfW) .crow.open>.crBody{animation:none}}
+/* 12-13 wide: no half-cut sideways carousels. Picture tiles wrap into a grid, text chips wrap, like the phone */
+html body.dfW .panel .crBody .chips:not(.pvs):not(.seg):not(.kinds):not(.styles){flex-wrap:wrap!important;overflow-x:visible!important;row-gap:6px!important}
+html body.dfW .panel .chips.pvs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px!important;overflow:visible!important;margin:0!important;padding:0!important}
+html body.dfW .panel .chips.pvs>.chip.pv{width:auto!important;min-width:0;height:auto!important;padding:5px 5px 8px!important;border-radius:12px!important;gap:6px;background:var(--df-ctrl)!important;box-shadow:none!important;flex-direction:column}
+html body.dfW .panel .chips.pvs>.chip.pv canvas{width:100%!important;height:auto!important;aspect-ratio:3/2;border-radius:8px!important}
+html body.dfW .panel .chips.pvs>.chip.pv span{font-size:13.5px!important;line-height:1.25;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
+html body.dfW .panel .chips.pvs>.chip.pv[aria-pressed=true]{background:var(--df-bg)!important;box-shadow:0 0 0 2px var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .crBody .grp[hidden]:not(#_){display:none!important}
 
 
 /* Default UI wide */
@@ -6204,7 +6221,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  /* tone field at points (x,y in units of canvas width) */
  /* Form placement/size/rotation/copies (12-13). All defaults = identity: the original form object is returned untouched. */
  function formCopies(f,v,W,H){const bb=f.bb,ox=(bb[0]+bb[2])/2,oy=(bb[1]+bb[3])/2,bw=bb[2]-bb[0],bh=bb[3]-bb[1],sc=v.bxFS==null?1:Math.max(.05,+v.bxFS),rt=(+v.bxFR||0)*Math.PI/180,n=Math.max(1,Math.min(24,Math.round(+v.bxFN||1))),gp=v.bxFG==null?1.15:+v.bxFG,ar=v.bxFA||'row',cx=v.bxFX==null?ox:+v.bxFX*W,cy=v.bxFY==null?oy:+v.bxFY*H,co=Math.cos(rt),si=Math.sin(rt),L=[];
-  for(let i=0;i<n;i++){let dx=0,dy=0;if(n>1){if(ar==='grid'){const c=Math.ceil(Math.sqrt(n)),r=Math.ceil(n/c),q=i%c,j=Math.floor(i/c);const lx=(q-(c-1)/2)*gp*bw*sc,ly=(j-(r-1)/2)*gp*bh*sc;dx=lx*co-ly*si;dy=lx*si+ly*co}else if(ar==='ring'){const R=gp*Math.max(bw,bh)*sc*.5/Math.sin(Math.PI/Math.max(2,n)),a=rt+i/n*Math.PI*2-Math.PI/2;dx=Math.cos(a)*R;dy=Math.sin(a)*R}else{const lx=(i-(n-1)/2)*gp*bw*sc;dx=lx*co;dy=lx*si}}L.push({x:cx+dx,y:cy+dy})}
+  for(let i=0;i<n;i++){let dx=0,dy=0;if(n>1){if(ar==='grid'){const c=Math.ceil(Math.sqrt(n)),r=Math.ceil(n/c),q=i%c,j=Math.floor(i/c);const inR=j<r-1?c:n-c*(r-1),lx=(q-(inR-1)/2)*gp*bw*sc,ly=(j-(r-1)/2)*gp*bh*sc;dx=lx*co-ly*si;dy=lx*si+ly*co}else if(ar==='ring'){const R=gp*Math.max(bw,bh)*sc*.5/Math.sin(Math.PI/Math.max(2,n)),a=rt+i/n*Math.PI*2-Math.PI/2;dx=Math.cos(a)*R;dy=Math.sin(a)*R}else{const lx=(i-(n-1)/2)*gp*bw*sc;dx=lx*co;dy=lx*si}}L.push({x:cx+dx,y:cy+dy})}
   return{ox,oy,sc,co,si,L}}
  function formXf(f,v,W,H){if(!f)return f;const id=v.bxFX==null&&v.bxFY==null&&(v.bxFS==null||+v.bxFS===1)&&!+v.bxFR&&!(+v.bxFN>1);if(id)return f;const C=formCopies(f,v,W,H);
   return{...f,copies:C,inside:(x,y)=>{for(const c of C.L){const px=x-c.x,py=y-c.y,lx=(px*C.co+py*C.si)/C.sc+C.ox,ly=(-px*C.si+py*C.co)/C.sc+C.oy;if(f.inside(lx,ly))return true}return false}}}
@@ -6441,10 +6458,11 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
     R.fs=tuner(GX,'bxFS','Size',.2,2.5,.01,q=>Math.round(q*100)+'%',()=>g().bxFS==null?1:g().bxFS,q=>{S.bxFS=q},commit);
     R.fr=ckDial(GX,'Rotation',()=>+g().bxFR||0,q=>{S.bxFR=q},commit);
     R.fn=ckStep(GX,'Copies',1,24,()=>+g().bxFN||1,q=>{S.bxFN=q},commit);
-    R.fa=chipset(GX,'bxFA',{row:'Row',grid:'Grid',ring:'Ring'},{get:()=>g().bxFA||'row',set:k=>{S.bxFA=k},commit:()=>commit(0)});
-    R.fg=tuner(GX,'bxFG','Spacing',.5,3,.01,q=>Math.round(q*100)+'%',()=>g().bxFG==null?1.15:g().bxFG,q=>{S.bxFG=q},commit);
-    R.fa.box.dataset.dep='copies';R.fg.L.dataset.dep='copies';R.fg.inp.dataset.dep='copies'},
-   up(v){R.form.refresh();const on=v.bxForm&&v.bxForm!=='none';R.fxG.hidden=!on;if(!on)return;const many=(+v.bxFN||1)>1;R.fa.box.hidden=!many;R.fg.L.hidden=!many;R.fg.inp.hidden=!many;R.fa.refresh();R.fxy.refresh();R.fs.refresh();R.fr.refresh();R.fn.refresh();R.fg.refresh()}},
+    const GC=grp(b,null,'bxFcp');R.fcG=GC;
+    R.fa=chipset(GC,'bxFA',{row:'Row',grid:'Grid',ring:'Ring'},{get:()=>g().bxFA||'row',set:k=>{S.bxFA=k},commit:()=>commit(0)});
+    R.fg=tuner(GC,'bxFG','Spacing',.5,3,.01,q=>Math.round(q*100)+'%',()=>g().bxFG==null?1.15:g().bxFG,q=>{S.bxFG=q},commit);
+    },
+   up(v){R.form.refresh();const on=v.bxForm&&v.bxForm!=='none';R.fxG.hidden=!on;R.fcG.hidden=!on||(+v.bxFN||1)<2;if(!on)return;R.fa.refresh();R.fxy.refresh();R.fs.refresh();R.fr.refresh();R.fn.refresh();R.fg.refresh()}},
   {id:'bpat',n:'Tone field',q:'Which pattern makes the intensity?',tags:v=>[BU.PAT[v.bxPat].n],pv:v=>fieldPv(v.bxPat),
    build(b){const G=grp(b,null);R.pat=chipset(G,'bxPat',Object.fromEntries(Object.entries(BU.PAT).map(([k,o])=>[k,o.n])),{get:()=>g().bxPat,set:k=>{S.bxPat=k},commit:()=>commit(0),pv:k=>fieldPv(k),sig:k=>JSON.stringify(S.bxP||{})+JSON.stringify(S.bxSrc||[])});R.patW=G.querySelector('.why');
     const GV=grp(b,'Look underneath','buFV');R.fvSeg=chipset(GV,null,{field:'Intensity field',cells:'Rendered cells'},{get:()=>fview,set:k=>{fview=k},commit:()=>{R.fvDraw()}});R.fvC=mk('canvas','buFVc');R.fvC.setAttribute('aria-hidden','true');GV.insertBefore(R.fvC,GV.querySelector('.why'));R.fvW=GV.querySelector('.why');
@@ -7408,7 +7426,19 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   const setT=(g,t)=>{if(!g)return;const l=g.parentNode.querySelector(':scope>.lbl');if(!l)return;const lt=l.querySelector('.lt')||l;const tn=[...lt.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(tn){if(tn.nodeValue.trim()!==t)tn.nodeValue=t}else if(lt.textContent.trim()!==t)lt.prepend(t)};
   setT(kg,'Mediums');const on=kg&&kg.querySelector('.chip[aria-pressed=true] span');setT(pr,(on?on.textContent.trim()+' ':'')+'starting points');
 };
- setInterval(pk,700);pk()})();
+ setInterval(pk,700);pk()})();/* 12-13 interaction feel: (1) a tapped row header stays where the finger is while rows above collapse and content loads
+   (manual scroll anchoring, Safari has no overflow-anchor), then the opened row is revealed with a short smooth scroll;
+   (2) :active works on iOS (needs a touchstart listener). */
+(()=>{const D=document;D.addEventListener('touchstart',()=>{},{passive:true});
+ const scr=e=>{let x=e.parentElement;while(x&&x!==D.body){const s=getComputedStyle(x);if(/(auto|scroll)/.test(s.overflowY)&&x.scrollHeight>x.clientHeight+1)return x;x=x.parentElement}return null};
+ let pin=null;
+ D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const y0=h.getBoundingClientRect().top,t0=performance.now(),id=Symbol();pin=id;
+  const step=()=>{if(pin!==id)return;const sc=scr(h);if(sc){const d=h.getBoundingClientRect().top-y0;if(Math.abs(d)>.5)sc.scrollTop+=d}
+   if(performance.now()-t0<700)requestAnimationFrame(step);else{pin=null;if(row&&row.classList.contains('open')&&sc){const r=row.getBoundingClientRect(),b=sc.getBoundingClientRect(),over=r.bottom-(b.bottom-12);if(over>0)sc.scrollBy({top:Math.min(over,r.top-b.top-12),behavior:'smooth'})}}};
+  requestAnimationFrame(step)},true);
+ ['wheel','touchmove'].forEach(t=>D.addEventListener(t,()=>{pin=null},{passive:true,capture:true}));
+})();
+
 </script>
 <script>
 /* ===== Unwritten. Default UI, wide layout (window >= 821 px: Mac, iPad landscape). Spec glyph-loom/specs/default-ui-large.md §2 =====

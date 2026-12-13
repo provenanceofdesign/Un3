@@ -8,4 +8,15 @@
   const setT=(g,t)=>{if(!g)return;const l=g.parentNode.querySelector(':scope>.lbl');if(!l)return;const lt=l.querySelector('.lt')||l;const tn=[...lt.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(tn){if(tn.nodeValue.trim()!==t)tn.nodeValue=t}else if(lt.textContent.trim()!==t)lt.prepend(t)};
   setT(kg,'Mediums');const on=kg&&kg.querySelector('.chip[aria-pressed=true] span');setT(pr,(on?on.textContent.trim()+' ':'')+'starting points');
 };
- setInterval(pk,700);pk()})();
+ setInterval(pk,700);pk()})();/* 12-13 interaction feel: (1) a tapped row header stays where the finger is while rows above collapse and content loads
+   (manual scroll anchoring, Safari has no overflow-anchor), then the opened row is revealed with a short smooth scroll;
+   (2) :active works on iOS (needs a touchstart listener). */
+(()=>{const D=document;D.addEventListener('touchstart',()=>{},{passive:true});
+ const scr=e=>{let x=e.parentElement;while(x&&x!==D.body){const s=getComputedStyle(x);if(/(auto|scroll)/.test(s.overflowY)&&x.scrollHeight>x.clientHeight+1)return x;x=x.parentElement}return null};
+ let pin=null;
+ D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const y0=h.getBoundingClientRect().top,t0=performance.now(),id=Symbol();pin=id;
+  const step=()=>{if(pin!==id)return;const sc=scr(h);if(sc){const d=h.getBoundingClientRect().top-y0;if(Math.abs(d)>.5)sc.scrollTop+=d}
+   if(performance.now()-t0<700)requestAnimationFrame(step);else{pin=null;if(row&&row.classList.contains('open')&&sc){const r=row.getBoundingClientRect(),b=sc.getBoundingClientRect(),over=r.bottom-(b.bottom-12);if(over>0)sc.scrollBy({top:Math.min(over,r.top-b.top-12),behavior:'smooth'})}}};
+  requestAnimationFrame(step)},true);
+ ['wheel','touchmove'].forEach(t=>D.addEventListener(t,()=>{pin=null},{passive:true,capture:true}));
+})();
