@@ -47,7 +47,7 @@
   /* Expression / Motion content */
   const alt=mk('div','dfwAlt');const msg=btn('dfwAltB',I.expr+'<span>Message</span>','Message');msg.onclick=()=>clickEl('.exBtn');
   const play=btn('dfwAltB dfwPlay',I.play+'<span>Play</span>','Play');play.onclick=()=>{const s=SH();if(s)s.drift(!s.drift());sync()};
-  const an=mk('p','dfwAltN');alt.append(msg,play,an);tt.after(alt);el.play=play;el.an=an;
+  const an=mk('p','dfwAltN');const mvH=mk('div','dfwMv');mvH.hidden=true;alt.append(msg,play,an,mvH);tt.after(alt);el.play=play;el.an=an;el.mv=mvH;
   /* Studio (top) drawer from Menu */
   const scr=mk('div','dfScrim dfwScrim');scr.hidden=true;const dr=mk('div','dfTop dfwTop');dr.hidden=true;
   dr.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfwX" aria-label="Close">${I.x}</button><b>Studio</b><button type="button" class="dfBtn dfwGear" aria-label="Settings">${I.gear}</button></div>
@@ -71,6 +71,7 @@
   const bk=$('#back'),fw=$('#fwd');el.ub.disabled=!!(bk&&bk.disabled);el.rb.disabled=!!(fw&&fw.disabled);
   el.modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));B.dataset.dfwMode=mode;
   const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?'Movement and timing are coming.':'More ways to communicate are coming.';
+  {const mv=mode==='motion'&&window.UWMV&&UWMV.supports();el.play.hidden=!!mv;el.an.hidden=!!mv;if(mv&&!el.mv.dataset.on){el.mv.dataset.on='1';el.mv.hidden=false;UWMV.mountWide(el.mv)}else if(!mv&&el.mv.dataset.on){delete el.mv.dataset.on;el.mv.hidden=true;el.mv.innerHTML='';UWMV.unmountWide()}}
   try{const on2=!!(s&&s.inColl&&s.inColl());el.cb.classList.toggle('on',on2)}catch(_){}
   try{const fr=$('#frame'),bg=s&&s.PALE().bg;if(fr&&bg&&fr.dataset.dfwbg!==bg){fr.dataset.dfwbg=bg;fr.style.setProperty('background',bg,'important')}}catch(_){}}
  addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);setInterval(sync,800);setTimeout(sync,50);sync()})();

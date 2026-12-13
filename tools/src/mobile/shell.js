@@ -52,8 +52,11 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  let thK='',thT=0;const thumb=()=>{const src=$('.phType .trTh'),dst=mbtn.querySelector('.dfTh'),n=(($('.phTN')||{}).textContent||'').trim();const nm=mbtn.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;const k=n+'|'+(src&&src.width),now=Date.now();if(k===thK&&now-thT<4000)return;thK=k;thT=now;if(src&&src.width){const x=dst.getContext('2d');x.clearRect(0,0,96,96);const s=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*s)/2,(96-src.height*s)/2,src.width*s,src.height*s)}catch(_){}}};
  const setMode=m=>{mode=m;B.dataset.dfMode=m;modes.querySelectorAll('.dfMode').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   alt.innerHTML='';if(m==='expression'){const t=btn('dfAltTab',I.expr+'<span>Message</span>','Message');t.onclick=()=>clickEl('.exBtn');alt.append(t);alt.append(mk('p','dfAltNote','More ways to communicate are coming.'))}
+  else if(m==='motion'&&window.UWMV&&UWMV.tabs(alt)){}
   else if(m==='motion'){const on=SH()&&SH().drift();const t=btn('dfAltTab',(on?I.pause:I.play)+'<span>'+(on?'Pause':'Play')+'</span>',on?'Pause':'Play');t.onclick=()=>{SH().drift(!SH().drift());setMode('motion')};alt.append(t);alt.append(mk('p','dfAltNote','Movement and timing are coming.'))}
+  if(m!=='motion'&&window.UWMV)UWMV.close();
   if(m!=='visual'&&B.classList.contains('shOpen'))clickEl('.shDone')};
+ addEventListener('uwmv-kind',()=>{if(mode==='motion')setMode('motion')});
  modes.addEventListener('click',e=>{const b=e.target.closest('.dfMode');if(b)setMode(b.dataset.mode)});setMode('visual');
  /* Effects is called Flair now (Rin 12-12) */
  const rename=()=>{D.querySelectorAll('.stabs button span,.shT,.tab span').forEach(s=>{if(s.textContent.trim()==='Effects')s.textContent='Flair'});const st=D.getElementById('savedTitle');if(st&&st.textContent==='Masterpieces')st.textContent='Collection'};
@@ -62,7 +65,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const right=mk('div','dfRight');const shf=btn('dfBtn dfShuf',I.shuffle,'Randomize this tab'),dn=btn('dfDone','Done','Done');right.append(shf,dn);
  const pv=mk('div','dfPv');const pBack=btn('dfPvB','Back','Back'),pApply=btn('dfPvA','Apply','Apply');pv.append(pBack,mk('span','dfSp'),pApply);
  fl.append(ur,mk('span','dfSp'),right,pv);B.appendChild(fl);
- ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');shf.onclick=()=>clickEl('.shDice');dn.onclick=()=>clickEl('.shDone');
+ ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');shf.onclick=()=>clickEl('.shDice');dn.onclick=()=>{if(B.classList.contains('mvOpen')&&window.UWMV){UWMV.close();return}clickEl('.shDone')};
  let pick0=null,pickN=0;pApply.onclick=()=>{pick0=null;clickEl('.shDone')};pBack.onclick=()=>{if(pick0!=null&&SH()){SH().undoAt(pick0);SH().trunc&&SH().trunc(pickN)}pick0=null;clickEl('.shDone')};
  /* ---------- Studio (top) drawer ---------- */
  const top=mk('div','dfTop');top.setAttribute('role','dialog');top.setAttribute('aria-label','Studio');top.hidden=true;
@@ -91,7 +94,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  /* ---------- layout: canvas between header and footer; floating row 10 pt above footer or drawer ---------- */
  function heavy(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());if(cb.classList.contains('on')!==on){cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}}catch(_){}}
  let footC=-1,footT=0,footV=-1;
- function place(){const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
+ function place(){const open=B.classList.contains('shOpen')||B.classList.contains('mvOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
   if(sel&&pick0==null&&SH()){const h=SH().hist();pick0=h.hi;pickN=h.n}if(!sel&&!open)pick0=null;
   B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);if(sel&&B.dataset.sh==='peek'){B.dataset.sh='half';pBack.click();return}
   const bt=bench?(()=>{let t=bench.getBoundingClientRect().top;try{const m=getComputedStyle(bench).transform;if(m&&m!=='none')t-=new DOMMatrix(m).m42}catch(_){}return t})():innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
