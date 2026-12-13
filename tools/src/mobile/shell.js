@@ -94,7 +94,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  function place(){const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
   if(sel&&pick0==null&&SH()){const h=SH().hist();pick0=h.hi;pickN=h.n}if(!sel&&!open)pick0=null;
   B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);if(sel&&B.dataset.sh==='peek'){B.dataset.sh='half';pBack.click();return}
-  const bt=bench?bench.getBoundingClientRect().top:innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
+  const bt=bench?(()=>{let t=bench.getBoundingClientRect().top;try{const m=getComputedStyle(bench).transform;if(m&&m!=='none')t-=new DOMMatrix(m).m42}catch(_){}return t})():innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
   const hb=Math.round(head.getBoundingClientRect().bottom);if(hb!==place.hb){place.hb=hb;D.documentElement.style.setProperty('--df-top',hb+'px')}if(!open&&!sel){/* only follow the closed footer once it has stopped moving, so the canvas never resizes mid-animation */const f=Math.round(innerHeight-bt),now=performance.now();if(f!==footC){footC=f;footT=now;setTimeout(soon,320)}else if(now-footT>280&&f!==footV){footV=f;D.documentElement.style.setProperty('--df-foot',f+'px')}}
   /* undo / redo availability mirrors the app's own buttons */
   const bk=$('#back'),fw=$('#fwd');ub.disabled=!!(bk&&bk.disabled);rb.disabled=!!(fw&&fw.disabled);

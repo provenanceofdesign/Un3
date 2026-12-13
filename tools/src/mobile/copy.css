@@ -134,3 +134,9 @@ html body.dfW .panel .chips.pvs>.chip.pv canvas{width:100%!important;height:auto
 html body.dfW .panel .chips.pvs>.chip.pv span{font-size:13.5px!important;line-height:1.25;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
 html body.dfW .panel .chips.pvs>.chip.pv[aria-pressed=true]{background:var(--df-bg)!important;box-shadow:0 0 0 2px var(--df-pri)!important}
 html body:is(.dfUI,.dfW) .crBody .grp[hidden]:not(#_){display:none!important}
+/* 12-13 segmented: selected text always readable, dark mode uses Control pill on Surface (no dark-on-dark) */
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip[aria-pressed=true]:not(#_){color:var(--df-pri)!important;font-weight:600}
+html[data-df-mode=dark] body:is(.dfUI,.dfW) .crow .chips.seg:not(#_){background:transparent!important}
+html[data-df-mode=dark] body:is(.dfUI,.dfW) .crow .chips.seg .chip[aria-pressed=true]:not(#_){background:var(--df-ctrl)!important}
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not([aria-pressed=true]):not(#_){color:var(--df-sec)!important}
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not(#_){justify-content:center;text-align:center}

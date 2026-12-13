@@ -2696,6 +2696,12 @@ html body.dfW .panel .chips.pvs>.chip.pv canvas{width:100%!important;height:auto
 html body.dfW .panel .chips.pvs>.chip.pv span{font-size:13.5px!important;line-height:1.25;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
 html body.dfW .panel .chips.pvs>.chip.pv[aria-pressed=true]{background:var(--df-bg)!important;box-shadow:0 0 0 2px var(--df-pri)!important}
 html body:is(.dfUI,.dfW) .crBody .grp[hidden]:not(#_){display:none!important}
+/* 12-13 segmented: selected text always readable, dark mode uses Control pill on Surface (no dark-on-dark) */
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip[aria-pressed=true]:not(#_){color:var(--df-pri)!important;font-weight:600}
+html[data-df-mode=dark] body:is(.dfUI,.dfW) .crow .chips.seg:not(#_){background:transparent!important}
+html[data-df-mode=dark] body:is(.dfUI,.dfW) .crow .chips.seg .chip[aria-pressed=true]:not(#_){background:var(--df-ctrl)!important}
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not([aria-pressed=true]):not(#_){color:var(--df-sec)!important}
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not(#_){justify-content:center;text-align:center}
 
 
 /* Default UI wide */
@@ -4121,7 +4127,7 @@ function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.deviceP
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
-function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(window.UW_DRAFT){const k=dpr;draw(cx,W,H,k);if(k===dpr)return;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(cx.canvas,0,0,Math.round(W*k),Math.round(H*k),0,0,cx.canvas.width,cx.canvas.height)}else draw(cx,W,H,dpr)})}
+function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(window.UW_DRAFT){const k=Math.min(dpr,2);draw(cx,W,H,k);if(k===dpr)return;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(cx.canvas,0,0,Math.round(W*k),Math.round(H*k),0,0,cx.canvas.width,cx.canvas.height)}else draw(cx,W,H,dpr)})}
 let _rd=0,_re=0;function req(){if(pending)return;pending=true;requestAnimationFrame(()=>{const wait=_rd>40?Math.max(0,_re+_rd*.5-performance.now()):0;setTimeout(()=>{pending=false;const t=performance.now();render();_re=performance.now();_rd=_re-t;window.__rd=_rd},wait)})}
 const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
 function loop(ts){if(!S.drift){anim=0;return}if(ts-lastT>45){const sp=S.speed||1;SCLK+=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
@@ -6416,19 +6422,32 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
     const G2=grp(b,'Characters');R.chG=G2;const inp=mk('input');inp.type='text';inp.id='bxChars';inp.maxLength=40;inp.autocomplete='off';inp.oninput=()=>{S.bxChars=inp.value;commit(700,true)};inp.onblur=()=>{try{record()}catch(_){}};G2.insertBefore(inp,G2.querySelector('.why'));{const ab=mk('div');ab.className='chips seg bxAllSeg';ab.innerHTML='<button type="button" class="chip" data-all="0">Typed</button><button type="button" class="chip" data-all="1">Every alphabet</button>';ab.onclick=e=>{const b=e.target.closest('[data-all]');if(!b)return;S.bxCharsAll=b.dataset.all==='1';commit(0)};G2.insertBefore(ab,inp);R.chAll=ab}R.chI=inp;R.chW=G2.querySelector('.why');G2.querySelector('.why').textContent='Letters use a bundled font (JetBrains Mono). Characters it can’t draw are skipped.'},
    up(v){R.shape.refresh();R.chG.hidden=!v.bxShape.includes('letter');if(document.activeElement!==R.chI)R.chI.value=v.bxChars||'';if(R.chAll){R.chAll.querySelectorAll('[data-all]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.all==='1')===!!v.bxCharsAll)));R.chI.hidden=!!v.bxCharsAll}{const sk=[...new Set([...String(v.bxChars||'')].filter(c=>!/^[\x21-\x7E\xA1-\xFF]$/.test(c)&&c.trim()))];R.chW.textContent=sk.length?sk.join(' ')+(sk.length>1?' aren’t':' isn’t')+' in the font, so '+(sk.length>1?'they’re':'it’s')+' skipped. What you typed is kept.':'Letters use a bundled font (JetBrains Mono). Characters it can’t draw are skipped and named here.'}}},
   {id:'bmix',n:'Shape mixing',q:'How are several shapes shared out?',hide:v=>v.bxShape.length<2,tags:v=>[BU.MIX[v.bxMix],...(v.bxMix==='shuffled'?[]:[BU.order(v).map(k=>BU.SHN[k]).join(' → ')])],pv:v=>eng({...UNI,bxLo:.85,bxHi:.85,bxDen:8}),
-   build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),off:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why');
+   build(b){const G=grp(b,null);R.mix=chipset(G,'bxMix',BU.MIX,{get:()=>g().bxMix,set:k=>{S.bxMix=k},commit:()=>commit(0),hide:k=>k==='source'&&!BU.usesSrc(g())});R.mixW=G.querySelector('.why');
     /* explicit order: low → high intensity (By tone) or first → last source (By source); canonical order is only the default */
     const G2=grp(b,null);R.ordG=G2;const box=mk('div','buOrd');G2.insertBefore(box,G2.querySelector('.why'));R.ord=box;
     const save=L=>{S.bxOrder=L;commit(0)};
-    R.ordDraw=()=>{const v=g(),L=BU.order(v);box.innerHTML='';const hd=mk('div','buOrdH');hd.innerHTML=`<span>${v.bxMix==='source'?'First source':'Low intensity'}</span><span>${v.bxMix==='source'?'Last source':'High intensity'}</span>`;box.appendChild(hd);
-     const row=mk('div','buOrdR');L.forEach(k=>{const c=mk('button','chip buOc');c.type='button';c.dataset.k=k;c.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"/></svg><span>${esc(BU.SHN[k])}</span>`;c.setAttribute('aria-label',BU.SHN[k]+', drag to reorder');row.appendChild(c);
-      c.addEventListener('pointerdown',e=>{e.stopPropagation();const x0=e.clientX;let moved=false;try{c.setPointerCapture(e.pointerId)}catch(_){}
-       const mv=ev=>{if(!moved&&Math.abs(ev.clientX-x0)<6)return;moved=true;c.classList.add('drag');const sib=[...row.children].filter(q=>q!==c);let before=null;for(const q of sib){const r=q.getBoundingClientRect();if(ev.clientX<r.left+r.width/2){before=q;break}}if(before!==c.nextElementSibling)row.insertBefore(c,before)};
-       const upf=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',upf);c.removeEventListener('pointercancel',upf);c.classList.remove('drag');if(moved){const N=[...row.children].map(q=>q.dataset.k);if(N.join()!==L.join())save(N)}};
-       c.addEventListener('pointermove',mv);c.addEventListener('pointerup',upf);c.addEventListener('pointercancel',upf)});
-      c.addEventListener('keydown',e=>{const i=L.indexOf(k),j=e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:-9;if(j<0||j>=L.length)return;e.preventDefault();const N=L.slice();N.splice(i,1);N.splice(j,0,k);save(N)})});
-     box.appendChild(row);const rv=mk('button','chip buRev');rv.type='button';rv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg><span>Reverse</span>';rv.onclick=e=>{e.stopPropagation();save(L.slice().reverse())};box.appendChild(rv)};
-    G2.querySelector('.why').textContent='Drag to reorder, or Reverse.'},
+    /* 12-13 redesign: the order is a tone ramp of real shape specimens, low -> high; drag a specimen along it; Reverse is an icon on the ramp */
+    R.ordDraw=()=>{const v=g(),L=BU.order(v),src=v.bxMix==='source';box.innerHTML='';
+     const hd=mk('div','buRampH');hd.innerHTML=`<span>${src?'First source':'Low'}</span><button type="button" class="buRev" aria-label="Reverse order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></button><span>${src?'Last source':'High'}</span>`;box.appendChild(hd);
+     hd.querySelector('.buRev').onclick=e=>{e.stopPropagation();save(L.slice().reverse())};
+     const row=mk('div','buRamp');row.setAttribute('role','list');row.setAttribute('aria-label',(src?'Shape per source':'Shape per intensity, low to high')+'. Drag to reorder.');
+     const n=L.length;L.forEach((k,i)=>{const c=mk('div','buSpec');c.setAttribute('role','listitem');c.tabIndex=0;c.dataset.k=k;c.setAttribute('aria-label',BU.SHN[k]+', position '+(i+1)+' of '+n+'. Arrow keys move it.');c.innerHTML=`<canvas aria-hidden="true"></canvas><span>${esc(BU.SHN[k])}</span>`;row.appendChild(c);
+      c.addEventListener('keydown',e=>{const j=e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:-9;if(j<0||j>=n)return;e.preventDefault();const N=L.slice();N.splice(i,1);N.splice(j,0,k);save(N);setTimeout(()=>{const q=R.ord.querySelector(`.buSpec[data-k="${k}"]`);q&&q.focus()},30)});
+      c.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const items=[...row.children],w=c.getBoundingClientRect().width+6,x0=e.clientX;let to=i,moved=false;try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add('lift');
+       const mv=ev=>{const dx=ev.clientX-x0;if(!moved&&Math.abs(dx)<4)return;moved=true;c.style.transform=`translateX(${dx}px) scale(1.06)`;to=Math.max(0,Math.min(n-1,i+Math.round(dx/w)));items.forEach((q,m)=>{if(q===c)return;let sh=0;if(i<to&&m>i&&m<=to)sh=-w;else if(i>to&&m<i&&m>=to)sh=w;q.style.transform=sh?`translateX(${sh}px)`:''})};
+       const upf=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',upf);c.removeEventListener('pointercancel',upf);c.classList.remove('lift');items.forEach(q=>q.style.transform='');if(moved&&to!==i){const N=L.slice();N.splice(i,1);N.splice(to,0,k);save(N)}};
+       c.addEventListener('pointermove',mv);c.addEventListener('pointerup',upf);c.addEventListener('pointercancel',upf)})});
+     box.appendChild(row);const bar=mk('div','buRampBar');bar.setAttribute('aria-hidden','true');box.appendChild(bar);box.classList.toggle('src',src);box.dataset.n=n;
+     requestAnimationFrame(()=>{const ink=getComputedStyle(row).getPropertyValue('--df-pri').trim()||getComputedStyle(row).color||'#171717';row.querySelectorAll('.buSpec').forEach(c=>{const k=c.querySelector('canvas'),d=Math.min(3,Math.max(2,devicePixelRatio||1)),w=Math.max(1,Math.round(k.clientWidth*d));k.width=w;k.height=w;const x=k.getContext('2d');x.clearRect(0,0,w,w);shp(x,{ink},c.dataset.k,g().bxApp,w/2,w/2,w*.26,Math.max(2,w*.05))})})};
+    (()=>{if(document.getElementById('buRampCss'))return;const st=document.createElement('style');st.id='buRampCss';st.textContent=`.buRampH{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px;font:400 13px/1 var(--df-font,system-ui);color:var(--df-sec,#606060)}
+.buRev{width:36px;height:32px;border:0;border-radius:8px;background:var(--df-ctrl,#e8e8e8);display:grid;place-items:center;color:var(--df-pri,#171717);-webkit-tap-highlight-color:transparent;transition:transform .14s}.buRev:active{transform:scale(.92);transition:none}.buRev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.buRamp{display:flex;gap:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.buSpec{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 6px;border-radius:10px;background:var(--df-ctrl,#e8e8e8);cursor:grab;touch-action:none;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s;position:relative}
+.buSpec canvas{width:100%;max-width:48px;aspect-ratio:1;display:block}.buSpec span{font:500 12px/1.2 var(--df-font,system-ui);color:var(--df-pri,#171717);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buSpec.lift{z-index:2;transition:box-shadow .16s;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:grabbing}.buSpec:focus-visible{outline:2px solid var(--df-pri,#171717);outline-offset:2px}
+.buOrd[data-n="7"] .buSpec span,.buOrd[data-n="8"] .buSpec span,.buOrd[data-n="9"] .buSpec span,.buOrd[data-n="10"] .buSpec span{display:none}
+.buRampBar{height:6px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--df-ctrl,#e8e8e8),var(--df-pri,#171717))}.buOrd.src .buRampBar{display:none}`;document.head.appendChild(st)})();
+    G2.querySelector('.why').textContent=''},
    up(v){R.mix.refresh();R.mixW.textContent=v.bxMix==='tone'?'Each shape takes a band of intensity, in the order below.':v.bxMix==='source'?'Each source owns a shape, in the order below.':'Each cell picks a shape at random.'+(BU.usesSrc(v)?'':' By source needs a pattern with sources.');R.ordG.hidden=v.bxMix==='shuffled';if(!R.ordG.hidden)R.ordDraw()}},
   {id:'bapp',n:'Appearance',q:'Solid, outline or soft?',tags:v=>[BU.APP[v.bxApp]],pv:v=>appPv(v.bxApp),
    build(b){const G=grp(b,null);R.app=chipset(G,'bxApp',BU.APP,{get:()=>g().bxApp,set:k=>{S.bxApp=k},commit:()=>commit(0)})},up(){R.app.refresh()}},
@@ -7361,7 +7380,7 @@ window.__lookUx=async function(){const keep=JSON.stringify(S),fr=()=>new Promise
 /* fonts: decode every bundled artwork font in idle time so the first switch to a font is instant */
 (()=>{const go=()=>{const L=[...document.fonts].filter(f=>f.status==='unloaded');let i=0;const step=d=>{const t=performance.now();while(i<L.length&&performance.now()-t<6){L[i++].load().catch(()=>{})}if(i<L.length)(window.requestIdleCallback||setTimeout)(step,{timeout:800})};step()};setTimeout(go,2500)})();
 /* an opened row slides up so its content starts at the top of the sheet, never under the nav */
-(()=>{document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h)return;const row=h.closest('.crow');document.querySelectorAll('[data-vp-pad]').forEach(x=>{x.style.removeProperty('padding-bottom');delete x.dataset.vpPad});
+(()=>{document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||document.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');document.querySelectorAll('[data-vp-pad]').forEach(x=>{x.style.removeProperty('padding-bottom');delete x.dataset.vpPad});
  setTimeout(()=>{if(!row.classList.contains('open'))return;let P=row.parentElement;while(P&&P!==document.body){const o=getComputedStyle(P).overflowY;if((o==='auto'||o==='scroll')&&P.scrollHeight>P.clientHeight+2)break;P=P.parentElement}if(!P||P===document.body)return;const pr=P.getBoundingClientRect(),rr=row.getBoundingClientRect();
   const fits=rr.bottom<=pr.bottom-8&&rr.top>=pr.top;if(fits)return;const want=P.scrollTop+rr.top-pr.top-8,room=P.scrollHeight-P.clientHeight;if(want>room){const pb=parseFloat(getComputedStyle(P).paddingBottom)||0;P.style.setProperty('padding-bottom',(pb+want-room)+'px','important');P.dataset.vpPad='1'}P.scrollTo({top:P.scrollTop+rr.top-pr.top-8,behavior:'smooth'})},80)},true)})();
 /* while a tuner is being dragged, heavy mediums draw a lighter draft; the full render follows on release */
@@ -7438,6 +7457,13 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   requestAnimationFrame(step)},true);
  ['wheel','touchmove'].forEach(t=>D.addEventListener(t,()=>{pin=null},{passive:true,capture:true}));
 })();
+/* 12-13 drawer motion: the sheet used to snap to its new height in one frame while the art and floating buttons glided after it.
+   FLIP: when the sheet's top edge jumps, it starts where it was and glides to its new place with the same curve as the art. */
+(()=>{const D=document;let be=null,last=null,anim=null;
+ const hook=()=>{const b=D.querySelector('body.dfUI.ph2 .bench');if(!b||b===be)return;be=b;last=b.getBoundingClientRect().top;
+  new ResizeObserver(()=>{if(!D.body.classList.contains('dfUI')||!D.body.classList.contains('ph2'))return;const t=be.getBoundingClientRect().top;if(anim){try{anim.cancel()}catch(_){}anim=null}const d=last-t;last=be.getBoundingClientRect().top;
+   if(Math.abs(d)>30&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!window.UW_SCRUB){anim=be.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});anim.onfinish=()=>{anim=null}}}).observe(be)};
+ hook();setInterval(hook,1500)})();
 
 </script>
 <script>
@@ -7616,7 +7642,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  function place(){const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
   if(sel&&pick0==null&&SH()){const h=SH().hist();pick0=h.hi;pickN=h.n}if(!sel&&!open)pick0=null;
   B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);if(sel&&B.dataset.sh==='peek'){B.dataset.sh='half';pBack.click();return}
-  const bt=bench?bench.getBoundingClientRect().top:innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
+  const bt=bench?(()=>{let t=bench.getBoundingClientRect().top;try{const m=getComputedStyle(bench).transform;if(m&&m!=='none')t-=new DOMMatrix(m).m42}catch(_){}return t})():innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
   const hb=Math.round(head.getBoundingClientRect().bottom);if(hb!==place.hb){place.hb=hb;D.documentElement.style.setProperty('--df-top',hb+'px')}if(!open&&!sel){/* only follow the closed footer once it has stopped moving, so the canvas never resizes mid-animation */const f=Math.round(innerHeight-bt),now=performance.now();if(f!==footC){footC=f;footT=now;setTimeout(soon,320)}else if(now-footT>280&&f!==footV){footV=f;D.documentElement.style.setProperty('--df-foot',f+'px')}}
   /* undo / redo availability mirrors the app's own buttons */
   const bk=$('#back'),fw=$('#fwd');ub.disabled=!!(bk&&bk.disabled);rb.disabled=!!(fw&&fw.disabled);

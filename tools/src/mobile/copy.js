@@ -20,3 +20,10 @@
   requestAnimationFrame(step)},true);
  ['wheel','touchmove'].forEach(t=>D.addEventListener(t,()=>{pin=null},{passive:true,capture:true}));
 })();
+/* 12-13 drawer motion: the sheet used to snap to its new height in one frame while the art and floating buttons glided after it.
+   FLIP: when the sheet's top edge jumps, it starts where it was and glides to its new place with the same curve as the art. */
+(()=>{const D=document;let be=null,last=null,anim=null;
+ const hook=()=>{const b=D.querySelector('body.dfUI.ph2 .bench');if(!b||b===be)return;be=b;last=b.getBoundingClientRect().top;
+  new ResizeObserver(()=>{if(!D.body.classList.contains('dfUI')||!D.body.classList.contains('ph2'))return;const t=be.getBoundingClientRect().top;if(anim){try{anim.cancel()}catch(_){}anim=null}const d=last-t;last=be.getBoundingClientRect().top;
+   if(Math.abs(d)>30&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!window.UW_SCRUB){anim=be.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});anim.onfinish=()=>{anim=null}}}).observe(be)};
+ hook();setInterval(hook,1500)})();
