@@ -2052,9 +2052,10 @@ body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
 body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
 body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(60svh,560px)!important}
 /* while a ruler or source is dragged, the sheet steps back so the change can be judged */
-body.ph2.uw-scrub .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
-body.ph2.uw-scrub .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}
-body.ph2.uw-scrub .bench .uw-act{background:rgba(247,247,245,.82);border-radius:14px}   /* one height on every tab; Full stays the drag-up state */
+/* 12-13 live render: fade the sheet only when it covers the art (Full). At Peek/Half the art is already in view, and an 8% ghost of the controls read as an afterimage. */
+body.ph2.uw-scrub[data-sh=full] .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
+body.ph2.uw-scrub[data-sh=full] .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}
+body.ph2.uw-scrub[data-sh=full] .bench .uw-act{background:rgba(247,247,245,.82);border-radius:14px}   /* one height on every tab; Full stays the drag-up state */
 body.ph2.shOpen .bench .panels{padding:4px var(--m-pad) calc(24px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:24px}
 body.ph2.shOpen .shbar{padding:12px var(--m-pad) 12px!important;min-height:64px;box-sizing:border-box;align-items:center}
 body.ph2.shOpen .shbar .shT{font-size:var(--m-t-sheet)!important;font-weight:650;letter-spacing:-.01em;line-height:1.15}
@@ -4294,7 +4295,17 @@ function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.deviceP
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
-function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(window.UW_DRAFT){const k=Math.min(dpr,2);draw(cx,W,H,k);if(k===dpr)return;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(cx.canvas,0,0,Math.round(W*k),Math.round(H*k),0,0,cx.canvas.width,cx.canvas.height)}else draw(cx,W,H,dpr)})}
+function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();try{draw(q,W,H,k)}finally{if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.drafted();return}}{const t0=performance.now();draw(cx,W,H,dpr);uwLive.cost(performance.now()-t0,dpr);uwLive.full()}})}
+/* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
+   Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
+const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
+ addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0);if(!ptr)setTimeout(()=>{if(window.uwRecPend&&!window.UW_SCRUB){window.uwRecPend=0;try{recordSoon(0)}catch(_){}}},60)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
+ const api={c:null,get state(){return{ptr,lastDraft,pp}},on:()=>!!(window.UW_DRAFT||ptr),
+  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(1,dpr),Math.min(dpr,Math.floor(k*4)/4))},
+  cost(ms,k){const v=ms/Math.max(1,W*H*k*k);pp=pp?pp*.6+v*.4:v},
+  slow:k=>pp*W*H*k*k>BUDGET*1.5,
+  drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()){refineT=setTimeout(chk,120);return}req()},160)},
+  full(){lastDraft=0;clearTimeout(refineT)}};window.uwLive=api;return api})();
 let _rd=0,_re=0;function req(){if(pending)return;pending=true;requestAnimationFrame(()=>{const wait=_rd>40?Math.max(0,_re+_rd*.5-performance.now()):0;setTimeout(()=>{pending=false;const t=performance.now();render();_re=performance.now();_rd=_re-t;window.__rd=_rd},wait)})}
 const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
 function loop(ts){if(!S.drift){anim=0;return}if(ts-lastT>45){const sp=S.speed||1;SCLK+=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
@@ -4998,7 +5009,7 @@ function histUI(){dockSync();$('back').disabled=hPar(hi)<0;$('fwd').disabled=hKi
 function record(){save();const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});window.__sur=0;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}))}hi=hist.length-1;
  {const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);for(let i=0;i<HM.length-80;i++)delete HM[i].th;hmSave();window.__hpRender&&window.__hpRender()}catch(_){}},700)}hmSave();
  try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
-function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}if(ms)recT=setTimeout(record,ms);else record()}
+function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB){recT=0;window.uwRecPend=1;return}window.uwRecPend=0;if(ms)recT=setTimeout(record,ms);else record()}
 function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();
  try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
 $('back').onclick=()=>histGo(-1);$('fwd').onclick=()=>histGo(1);
