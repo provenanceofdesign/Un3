@@ -9,17 +9,20 @@
  const glowPv=a=>(x,W,H,C)=>{const cx=W/2,cy=H/2,r=H*.16;if(a>0){const g=x.createRadialGradient(cx,cy,r*.6,cx,cy,r*(1.2+3*a));g.addColorStop(0,C.ink);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=Math.min(1,.25+.6*a);x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1}x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()};
  const sparkPv=a=>(x,W,H,C)=>{x.fillStyle=C.ink;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const n=Math.round(40*a);for(let i=0;i<n;i++){const px=rnd()*W,py=rnd()*H,q=1.5+rnd()*3.5;x.fillRect(px-q,py-.6,2*q,1.2);x.fillRect(px-.6,py-q,1.2,2*q)}if(!n){x.globalAlpha=.25;x.fillRect(W*.2,H/2-.5,W*.6,1);x.globalAlpha=1}};
  const mapPv=n=>(x,W,H,C)=>{x.strokeStyle=C.ink;x.lineWidth=1.4;if(!n){x.globalAlpha=.25;x.beginPath();x.moveTo(W*.2,H/2);x.lineTo(W*.8,H/2);x.stroke();x.globalAlpha=1;return}for(let i=1;i<=n;i++){const r=i/(n+1);x.beginPath();for(let t=0;t<=64;t++){const a=t/64*TAU,w=1+.18*Math.sin(3*a+i);x.lineTo(W/2+Math.cos(a)*W*.46*r*w,H/2+Math.sin(a)*H*.46*r*w)}x.stroke()}};
+ const softPv=a=>(x,W,H,C)=>{if(typeof SV==='undefined')return;SV.draw(x,W,H,C,{sid:hash(S.seed+'|k'),t:0,ph:0},{svSoft:a},{still:1})};
  const R={};
  const rows=[{h:'Treatment'},
   {id:'fglow',n:'Glow',q:'How much light spills around the marks?',tags:v=>[v.bloom?pct(v.bloom):'Off'],pv:v=>glowPv(v.bloom),
    build(b){const G=grp(b,null);R.g=tuner(G,null,'Glow',0,1,.01,q=>q?pct(q):'Off',()=>val('bloom'),q=>setI('bloom',q),()=>{});G.querySelector('.why').textContent='A soft halo of light around every mark.'},up(){R.g.refresh()}},
   {id:'fspark',n:'Sparkles',q:'How many points of light are scattered on top?',tags:v=>[v.sparks?pct(v.sparks):'Off'],pv:v=>sparkPv(v.sparks),
    build(b){const G=grp(b,null);R.s=tuner(G,null,'Amount',0,1,.01,q=>q?pct(q):'Off',()=>val('sparks'),q=>setI('sparks',q),()=>{});R.sW=G.querySelector('.why')},up(){R.s.refresh();const h=document.getElementById('sparkHint');R.sW.textContent=h?h.textContent:''}},
+  {id:'fsoft',n:'Soft focus',q:'How soft are the marks?',hide:v=>v.kind!=='score',tags:v=>[v.soft?pct(v.soft):'Off'],pv:v=>softPv(v.soft),
+   build(b){const G=grp(b,null);R.sf=tuner(G,'svSoft','Soft focus',0,1,.01,q=>q?pct(q):'Off',()=>+S.svSoft||0,q=>{S.svSoft=q;S.preset='';req()},(ms,soft)=>{try{save()}catch(_){}try{recordSoon(ms==null?400:ms)}catch(_){}soon()})},up(){R.sf.refresh()}},
   {id:'fmap',n:'Map lines',q:'Trace the field with topographic lines?',hide:v=>v.kind!=='glyphs',tags:v=>[v.contours?v.contours+' lines':'Off'],pv:v=>mapPv(v.contours),
    build(b){const G=grp(b,null);R.m=tuner(G,null,'Lines',0,14,1,q=>q?q+'':'Off',()=>val('contours'),q=>setI('contours',q),()=>{});G.querySelector('.why').textContent='Topographic lines that follow the same field the characters gather in.'},up(){R.m.refresh()}}];
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-fxrows')||'[]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-fxrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const m=mount(pE,'fxWrap',rows,ctx);const bw=pE.querySelector('.buWrap');if(bw)pE.insertBefore(bw,m.rows[0].el.parentNode);
- const cfg=()=>({kind:S.kind,bloom:val('bloom'),sparks:val('sparks'),contours:val('contours')});
+ const cfg=()=>({kind:S.kind,bloom:val('bloom'),sparks:val('sparks'),contours:val('contours'),soft:+S.svSoft||0});
  function refresh(){const sp=m.rows.find(r=>r.id==='fspark');if(sp&&sp.el){const n=sparkName();sp.el.querySelector('.crTx b').textContent=n}refreshRows(m.rows,cfg(),open)}
  const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60)};
  document.addEventListener('click',soon);document.addEventListener('input',e=>{if(e.target&&['bloom','sparks','contours'].includes(e.target.id))soon()});

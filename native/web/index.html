@@ -5259,7 +5259,8 @@ function drawPv0(r,c){const x=c.getContext('2d'),W=c.width,H=c.height,p=PALE()||
 
 /* ===== Score v2 engine: Rin's composition model (specs/type-score.md, 12-11) ===== */
 const SV=(()=>{const TAU=Math.PI*2;
-const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'together',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased',svAsp:0,svPropVar:0,svLvT:'uniform',svLvN:'uniform',svLvA:'uniform',svPoolT:['clean','outline'],svPoolN:['standard','outline'],svPoolA:['flat','outline'],svPerN:{},svPerA:{}};
+const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'together',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased',svAsp:0,svPropVar:0,svLvT:'uniform',svLvN:'uniform',svLvA:'uniform',svPoolT:['clean','outline'],svPoolN:['standard','outline'],svPoolA:['flat','outline'],svPerN:{},svPerA:{},svFill:'solid',svFillDir:'along',svFillOn:'all',svFillLn:'off',svSoft:0};
+const FILLS={solid:'Solid',lighter:'Lighter',fade:'Fade',next:'Next colour',piece:'Across the piece'},FDIR={along:'Along mark',across:'Across mark'},FON={all:'Every mark',n:'Notation',a:'Shapes'};
 const PROP={'-2':'1:4','-1':'1:2','0':'1:1','1':'2:1','2':'4:1'},ASPF=q=>{const a=Math.pow(2,q);return a>=1?(Math.round(a*10)/10)+':1':'1:'+(Math.round(10/a)/10)},STRETCH=new Set(['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds']),LVL={uniform:'Uniform',mixed:'Mixed',per:'Per material'};
 const SYS={modern:{n:'Modern',d:'Today’s staff notation'},medieval:{n:'Medieval',d:'Square chant notes on four red lines'},mensural:{n:'Mensural',d:'Renaissance diamond notes'},graphic:{n:'Graphic',d:'Clusters, glissandi and gestures'},pianoroll:{n:'Piano roll',d:'Notes as bars on pitch lanes'},jeong:{n:'Jeongganbo',d:'Korean pitch names in columns of squares'}};
 const NOTC={
@@ -5426,9 +5427,9 @@ function shape0(k,s,h){const P=[],circ=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=
  return P}
 const dens=(pts,st)=>{const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];o.push(a);if(i===pts.length-1&&!b)break;const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(d/st);for(let j=1;j<n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return o};
 const tracep=(x,pts,cl)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(cl)x.closePath()};
-function drawShape(x,k,s,col,c2,ap,bg,h,id,sc,pr,pv){const P=shape(k,s,h,pr,pv),lw=Math.max(1,s*.075),line=P[0]&&P[0].line;x.lineCap='round';x.lineJoin='round';
+function drawShape(x,k,s,col,c2,ap,bg,h,id,sc,pr,pv){const P=shape(k,s,h,pr,pv),lw=Math.max(1,s*.075),line=P[0]&&P[0].line;if(typeof col==='function'){const a=[1e9,1e9,-1e9,-1e9];for(const q of P)for(const p of q.pts){if(p[0]<a[0])a[0]=p[0];if(p[1]<a[1])a[1]=p[1];if(p[0]>a[2])a[2]=p[0];if(p[1]>a[3])a[3]=p[1]}col=col(a)}x.lineCap='round';x.lineJoin='round';
  for(const q of P){let pts=q.pts;
-  if(ap==='soft'){const bb=pts.reduce((m,p)=>[Math.min(m[0],p[0]),Math.max(m[1],p[0])],[1e9,-1e9]),g=x.createLinearGradient(bb[0],0,bb[1],0);g.addColorStop(0,col);g.addColorStop(.5,col);g.addColorStop(1,c2||col);x.save();x.filter=`blur(${Math.max(.6,s*.09*(sc||1)).toFixed(1)}px)`;x.globalAlpha*=.92;if(line){x.strokeStyle=g;x.lineWidth=s*.22;tracep(x,pts,0);x.stroke()}else{x.fillStyle=g;tracep(x,pts,1);x.fill()}x.restore();continue}
+  if(ap==='soft'){const bb=pts.reduce((m,p)=>[Math.min(m[0],p[0]),Math.max(m[1],p[0])],[1e9,-1e9]),g=typeof col!=='string'?col:x.createLinearGradient(bb[0],0,bb[1],0);if(typeof col==='string'){g.addColorStop(0,col);g.addColorStop(.5,col);g.addColorStop(1,c2||col)}x.save();x.filter=`blur(${Math.max(.6,s*.09*(sc||1)).toFixed(1)}px)`;x.globalAlpha*=.92;if(line){x.strokeStyle=g;x.lineWidth=s*.22;tracep(x,pts,0);x.stroke()}else{x.fillStyle=g;tracep(x,pts,1);x.fill()}x.restore();continue}
   if(ap==='hand'){const pp=dens(pts,s*.12).map((p,i)=>[p[0]+(hr(id,i,710)-.5)*s*.06,p[1]+(hr(id,i,711)-.5)*s*.06]),pp2=dens(pts,s*.12).map((p,i)=>[p[0]+(hr(id,i,712)-.5)*s*.07,p[1]+(hr(id,i,713)-.5)*s*.07]);x.strokeStyle=col;x.fillStyle=col;
    if(line){x.lineWidth=s*.12;tracep(x,pp,0);x.stroke();x.globalAlpha*=.5;x.lineWidth=s*.06;tracep(x,pp2,0);x.stroke();x.globalAlpha*=2;continue}
    x.save();x.globalAlpha*=.82;tracep(x,pp,1);x.fill();x.restore();x.lineWidth=Math.max(.8,s*.04);tracep(x,pp2,1);x.stroke();continue}
@@ -5436,27 +5437,51 @@ function drawShape(x,k,s,col,c2,ap,bg,h,id,sc,pr,pv){const P=shape(k,s,h,pr,pv),
   if(ap==='hatched'){x.strokeStyle=col;if(line){x.setLineDash([s*.14,s*.09]);x.lineWidth=s*.13;tracep(x,pts,0);x.stroke();x.setLineDash([]);continue}x.save();tracep(x,pts,1);x.clip();x.lineWidth=Math.max(.7,s*.04);const st=Math.max(2.4,s*.13),R=s*3;x.beginPath();for(let d=-R;d<R;d+=st){x.moveTo(d-R,-R);x.lineTo(d+R,R)}x.stroke();x.restore();x.lineWidth=Math.max(.7,s*.045);tracep(x,pts,1);x.stroke();continue}
   x.fillStyle=col;x.strokeStyle=col;if(line){x.lineWidth=s*.14;tracep(x,pts,0);x.stroke()}else{tracep(x,pts,1);x.fill()}}}
 /* ---------- line appearance ---------- */
-function drawLines(x,G,v,col,u,sid){const st=v.svLn;if(st==='invisible')return;const lw=Math.max(.5,(+v.svLnW||1)*1.05*u),al=+v.svLnA;x.save();x.globalAlpha*=al;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.lineCap=st==='dotted'?'round':'butt';
+function drawLines(x,G,v,col,u,sid,lp){const st=v.svLn;if(st==='invisible')return;const lw=Math.max(.5,(+v.svLnW||1)*1.05*u),al=+v.svLnA;x.save();x.globalAlpha*=al;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.lineCap=st==='dotted'?'round':'butt';
  if(st==='dashed')x.setLineDash([lw*7,lw*5]);if(st==='dotted')x.setLineDash([.01,lw*3.2]);if(st==='dotted')x.lineWidth=lw*1.7;
- if(G.dots){for(const [a,b] of G.dots){x.beginPath();x.arc(a,b,Math.max(1.2,lw*1.4),0,TAU);x.fill()}x.restore();return}
- for(const [li,L] of G.lines.entries()){const P=L.pts;if(P.length<2)continue;
+ if(G.dots){if(lp){const q=lp(null,0);x.strokeStyle=q;x.fillStyle=q}for(const [a,b] of G.dots){x.beginPath();x.arc(a,b,Math.max(1.2,lw*1.4),0,TAU);x.fill()}x.restore();return}
+ for(const [li,L] of G.lines.entries()){const P=L.pts;if(P.length<2)continue;if(lp){const q=lp(P,li);x.strokeStyle=q;x.fillStyle=q}
   if(st==='sketch'){for(let pass=0;pass<2;pass++){x.beginPath();P.forEach((p,i)=>{const j=(hr(sid,li*7+pass,i*3+1)-.5)*u*1.6;i?x.lineTo(p[0],p[1]+j):x.moveTo(p[0],p[1]+j)});x.globalAlpha=al*(pass?.45:.8);x.stroke()}x.globalAlpha=al;continue}
   if(st==='double'){for(const sg of[-1,1]){x.beginPath();P.forEach((p,i)=>{const nx=-Math.sin(p[2]||0)*lw*1.4*sg,ny=Math.cos(p[2]||0)*lw*1.4*sg;i?x.lineTo(p[0]+nx,p[1]+ny):x.moveTo(p[0]+nx,p[1]+ny)});x.lineWidth=lw*.6;x.stroke()}x.lineWidth=lw;continue}
   x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(L.closed)x.closePath();x.stroke()}
  x.restore()}
+/* ---------- Fill helpers (OKLab mixing; cm_engine supplies the maths) ---------- */
+const okOf=c=>typeof cmOk==='function'?cmOk(cmRgbOf(c)):[0,0,0];
+const rgbA=(c,a)=>{const r=(typeof cmRgbOf==='function'?cmRgbOf(c):[0,0,0]).map(q=>Math.round(q));return'rgba('+r.join(',')+','+Math.max(0,Math.min(1,a)).toFixed(3)+')'};
+const mixOk=(a,b,t)=>typeof cmMixOk==='function'?cmHex(cmMixOk(cmRgbOf(a),cmRgbOf(b),t)):(t<.5?a:b);
+const TINT=new Map();function tintOf(c){let r=TINT.get(c);if(r)return r;if(typeof cmOk!=='function')return c;const o=cmOk(cmRgbOf(c)),L=Math.min(.97,o[0]+(1-o[0])*.62);r=cmHex(cmRgbRaw(L,o[1]*.5,o[2]*.5).map(q=>Math.max(0,Math.min(255,q))));TINT.set(c,r);return r}
+function stops(g,a,b,fade){if(fade){for(let i=0;i<=5;i++){const t=i/5;g.addColorStop(t,rgbA(a,1-Math.pow(t,1.25)*.94))}return g}if(a===b){g.addColorStop(0,a);g.addColorStop(1,b);return g}for(let i=0;i<=5;i++){const t=i/5;g.addColorStop(t,mixOk(a,b,t))}return g}
+function procBox(k,F,h,h2){const sp=F/4;let w=sp*3.5,t=-sp*2,b=sp*2;
+ if(k==='@beam'){const n=2+(h2*3|0);w=(n-1)*sp*.95+sp;t=-sp*4.2;b=sp*1.2}else if(k==='@slur'){w=sp*(5+h2*5)/2;t=-sp*(1.3+h2)*2;b=0}else if(k==='@tie'){w=sp*1.5;t=-sp*1.6;b=0}
+ else if(k==='@bracket'){const hh=sp*(6+h2*6);return[0,-hh/2-sp*.6,sp*1.2,hh/2+sp*.6]}else if(k==='@yul'||k==='@rest'){w=sp*1.3;t=-sp*1.3;b=sp*1.3}else if(k==='@hold'){w=sp*.8;t=-sp*.3;b=sp*.3}
+ else if(k==='@cluster'){w=sp*(1.2+h2*1.5)/2;const hh=sp*(3+h*6);t=-hh/2;b=hh/2}else if(k==='@box'){w=sp*(4+h2*4)/2;t=-sp*1.5;b=sp*1.5}else if(k==='@roll')return[0,-sp*.5,sp*(2+h2*9),sp*.5];
+ else if(k==='@scribble'){w=sp*3;t=-sp*1.6;b=sp*1.6}else if(k==='@ts'){w=sp;t=-sp*2;b=sp*2}else if(k==='@gliss'){w=sp*3.5;t=-sp*1.9;b=sp*1.9}
+ return[-w,t,w,b]}
+function nbox(mk,F0){if(mk.name[0]==='@')return procBox(mk.name,F0,mk.h,mk.h2);const [w,asc,des]=gw(mk.name),oy=mk.mode==='base'?0:(asc-des)*F0/2;return[-w*F0/2,oy-asc*F0,w*F0/2,oy+des*F0]}
+let SOFTC=null,_svcf=null;function svCanFilter(){if(_svcf!==null)return _svcf;try{const t=document.createElement('canvas');t.width=t.height=5;const q=t.getContext('2d');q.fillStyle='#000';q.fillRect(0,0,5,5);q.filter='blur(1px)';q.fillStyle='#fff';q.fillRect(2,2,1,1);q.filter='none';_svcf=q.getImageData(0,2,1,1).data[0]>0||q.getImageData(1,2,1,1).data[0]>0}catch(e){_svcf=false}return _svcf}
+function svBlur(c,r){const w=c.width,h=c.height,f=Math.max(1,r/1.6),sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f)),cn=(W,H)=>{const e=document.createElement('canvas');e.width=W;e.height=H;const q=e.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';return[e,q]};const [a,qa]=cn(sw,sh);qa.drawImage(c,0,0,sw,sh);const [b,qb]=cn(sw,sh);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){qb.globalAlpha=.25;qb.drawImage(a,dx,dy)}const [o,qo]=cn(w,h);qo.drawImage(b,0,0,w,h);return o}
 /* ---------- main draw ---------- */
 function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.min(W,H),u=s/1000;const pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},bgc=hex(pp.bg);let P=[...pp.s.slice(1),pp.a].filter(c=>c&&c[0]==='#'&&cRatio(hex(c),bgc)>1.25);P=[...new Set(P)];if(P.length<2)P=[...new Set([...pp.s,pp.a])].filter(c=>c&&c!==pp.bg);if(S.mono)P=[C.ink];
  const SVM=svMapper(v,P,C.ink,pp.bg,W,H,Object.keys(ABS));const ink=C.ink,acc=C.acc,bg=pp.bg,fm=formOf(v,W,H,sid),fc=v.svFormC,m=s*.07,full=[m,m*1.1,W-m,H-m*1.1],sc=effScf(v),scl=x.getTransform().a||1;
+ /* Fill (Rin approved 12-13): gradients on every mark and, optionally, the lines. Solid draws exactly as before. */
+ const FL=FILLS[v.svFill]?v.svFill:'solid',FO=v.svFillOn||'all',FD=v.svFillDir==='across'?'across':'along',fOn=f=>FL!=='solid'&&(FO==='all'||FO===f),LON=FL!=='solid'&&v.svFillLn==='on';
+ const RS=FL==='piece'?(()=>{const L=P.length>1?P:[P[0],tintOf(P[0])],o=[];for(let i=0;i<L.length-1;i++)for(let j=0;j<4;j++){const t=j/4;o.push([(i+t)/(L.length-1),mixOk(L[i],L[i+1],t)])}o.push([1,L[L.length-1]]);return o})():null;
+ const NX=new Map(),nextOf=c=>{let r=NX.get(c);if(r)return r;let bi=0,bd=1e9;const o=okOf(c);P.forEach((q,i)=>{const p=okOf(q),d=(p[0]-o[0])**2+(p[1]-o[1])**2+(p[2]-o[2])**2;if(d<bd){bd=d;bi=i}});r=P.length>1?P[(bi+1)%P.length]:tintOf(c);NX.set(c,r);return r};
+ const tgt=c=>FL==='lighter'?tintOf(c):FL==='next'?nextOf(c):c;
+ const paint=(X,col,box,px,py,th)=>{if(FL==='piece'){const c=Math.cos(-th),sn=Math.sin(-th),loc=(qx,qy)=>{const dx=qx-px,dy=qy-py;return[dx*c-dy*sn,dx*sn+dy*c]},a=loc(0,py),b=loc(W,py),g=X.createLinearGradient(a[0],a[1],b[0],b[1]);for(const [t,h] of RS)g.addColorStop(t,h);return g}
+  let [x0,y0,x1,y1]=box;if(x1-x0<1e-3)x1=x0+1e-3;if(y1-y0<1e-3)y1=y0+1e-3;const lng=(x1-x0)>=(y1-y0),useX=FD==='along'?lng:!lng;return stops(useX?X.createLinearGradient(x0,0,x1,0):X.createLinearGradient(0,y0,0,y1),col,tgt(col),FL==='fade')};
+ const LPc=(X,base,i,pts)=>{if(!LON)return base;if(FL==='piece'){const g=X.createLinearGradient(0,0,W,0);for(const [t,h] of RS)g.addColorStop(t,h);return g}if(!pts)return stops(X.createLinearGradient(0,0,W,0),base,tgt(base),FL==='fade');
+  let a=pts[0],b=pts[pts.length-1];if(Math.hypot(b[0]-a[0],b[1]-a[1])<s*.05){const q=[1e9,1e9,-1e9,-1e9];for(const p of pts){q[0]=Math.min(q[0],p[0]);q[1]=Math.min(q[1],p[1]);q[2]=Math.max(q[2],p[0]);q[3]=Math.max(q[3],p[1])}a=[q[0],q[1]];b=[q[2],q[3]]}if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-3)return base;return stops(X.createLinearGradient(a[0],a[1],b[0],b[1]),base,tgt(base),FL==='fade')};
  const sbox=fm&&(fc==='scaffold'||fc==='both')?fm.bb:full,mbox=fm&&(fc==='marks'||fc==='both')?fm.bb:full;
  const G=sc==='none'?{lines:[],on:[],btw:[],unit:s*.014,box:sbox}:scaffold(v,sc,W,H,sbox,o);
  if(opt.showForm&&fm){x.save();x.globalAlpha=.16;x.fillStyle=ink;x.fill(fm.p);x.restore()}
  // scaffold
- if(!opt.noScaffold&&sc!=='none'){x.save();if(fm&&(fc==='scaffold'||fc==='both'))x.clip(fm.p);drawLines(x,G,v,v.svSys==='medieval'&&sc==='staff'?acc:ink,u*(opt.lineBoost||1),sid);x.restore()}
+ if(!opt.noScaffold&&sc!=='none'){x.save();if(fm&&(fc==='scaffold'||fc==='both'))x.clip(fm.p);{const lc=v.svSys==='medieval'&&sc==='staff'?acc:ink;drawLines(x,G,v,lc,u*(opt.lineBoost||1),sid,LON?(pts,li)=>LPc(x,lc,li,pts):null)}x.restore()}
  if(opt.noMarks)return;
  const F=fams(v),nl0=effNot(v),nl=[...Object.keys(NOTC),'_sys'].filter(k=>nl0.includes(k)),al=Object.keys(ABS).filter(k=>v.svAbs.includes(k)),ap=effAp(v),pvar=+v.svPropVar||0;if(!F.n&&!F.a)return;
  const {A,deco}=arrange(v,W,H,mbox,G,sid,o),keepE=emptyField(v,W,H,sid),thr=.08+.92*Math.max(0,Math.min(1,+v.svDen));
  // decorations: lifeline, voice strands
- for(const d of deco){x.save();x.lineCap='round';x.lineJoin='round';if(d.type==='life'){x.strokeStyle=ink;x.lineWidth=Math.max(1.2,4.2*u);const hand=ap.a==='hand'||ap.n==='hand';x.beginPath();d.pts.forEach((p,i)=>{const j=hand?(hr(sid,i,720)-.5)*2.2*u:0;i?x.lineTo(p[0],p[1]+j):x.moveTo(p[0],p[1]+j)});x.stroke()}else{x.strokeStyle=P[d.voice%P.length];x.globalAlpha=.42;x.lineWidth=Math.max(1,2.4*u);x.beginPath();d.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}x.restore()}
+ for(const d of deco){x.save();x.lineCap='round';x.lineJoin='round';if(d.type==='life'){x.strokeStyle=LPc(x,ink,0,d.pts);x.lineWidth=Math.max(1.2,4.2*u);const hand=ap.a==='hand'||ap.n==='hand';x.beginPath();d.pts.forEach((p,i)=>{const j=hand?(hr(sid,i,720)-.5)*2.2*u:0;i?x.lineTo(p[0],p[1]+j):x.moveTo(p[0],p[1]+j)});x.stroke()}else{x.strokeStyle=LPc(x,P[d.voice%P.length],d.voice,d.pts);x.globalAlpha=.42;x.lineWidth=Math.max(1,2.4*u);x.beginPath();d.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}x.restore()}
  // placement
  const sl=PLL(sc),pl=sc==='none'?'free':v.svPl,Bon=G.on.length?bucket(G.on,Math.max(8,s*.03)):null,Bbt=G.btw.length?bucket(G.btw,Math.max(8,s*.03)):null,Ball=Bon;
  const nW=nl.reduce((a,k)=>a+(NOTC[k]?NOTC[k].w:1),0),pickN=h=>{let t=h*nW;for(const k of nl){t-=NOTC[k]?NOTC[k].w:1;if(t<=0)return k}return nl[nl.length-1]};
@@ -5471,22 +5496,26 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
   const h=hr(sid,key,735),h2=hr(sid,key,736),hl=o.hl&&hr(sid,key,737)<.14*(o.hk||1);
   if(fam==='n'){const cat=pickN(h),list=cat==='_sys'?(v.svSys==='graphic'?['@cluster','@gliss','@feather','@scribble','@box','@dotline']:v.svSys==='jeong'?['@yul','@yul','@yul','@yul','@yul','@rest','@hold']:['@roll']):(SYSG[v.svSys]&&SYSG[v.svSys][cat])||NOTC[cat].g,name=list[(h2*list.length)|0],mode=cat==='_sys'?'box':NOTC[cat].m;
    let F0=4*(att||sc==='staff'?unitN:s*.014)*Math.pow(2,(+v.svSzN-.5)*1.7)*varF(hr(sid,key,738),h2,.55)*(a.acc?1.3:1);if(att)F0=Math.min(F0,unitN*4*2.2);if(a.cell)F0=Math.min(F0,a.cell*1.1);
-   marks.push({fam,px,py,rot,F:F0,name,mode,ap:apFor(v,'n',cat,hr(sid,key,741)),col:hl?acc:SVM.n(a,px,py,h,v.svSys==='pianoroll'),h,h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
+   marks.push({fam,hl,px,py,rot,F:F0,name,mode,ap:apFor(v,'n',cat,hr(sid,key,741)),col:hl?acc:SVM.n(a,px,py,h,v.svSys==='pianoroll'),h,h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
   else{const kk=al[(h*al.length)|0];let sz=s*(.016+.1*Math.pow(+v.svSzA,1.35))*varF(hr(sid,key,739),h2,1)*(a.acc?1.3:1);if(att&&G.unit)sz=Math.min(sz,G.unit*7);if(a.cell)sz=Math.min(sz,a.cell*.8);
-   const ci=(hr(sid,key,740)*P.length)|0;marks.push({fam,ap:apFor(v,'a',kk,hr(sid,key,742)),pv:pvar?hr(sid,key,743)*pvar+(1-pvar)*.5:null,px,py,rot:(kk==='bars'||kk==='waves'||kk==='zigzags')&&orient==='upright'?0:rot,sz,kk,col:hl?acc:SVM.a(a,kk,px,py,ci),c2:P[(ci+1+(h2*(P.length-1)|0))%P.length],h,h2,k:idx,teth:a.teth,key,a:a.a})}}
+   const ci=(hr(sid,key,740)*P.length)|0;marks.push({fam,hl,ap:apFor(v,'a',kk,hr(sid,key,742)),pv:pvar?hr(sid,key,743)*pvar+(1-pvar)*.5:null,px,py,rot:(kk==='bars'||kk==='waves'||kk==='zigzags')&&orient==='upright'?0:rot,sz,kk,col:hl?acc:SVM.a(a,kk,px,py,ci),c2:P[(ci+1+(h2*(P.length-1)|0))%P.length],h,h2,k:idx,teth:a.teth,key,a:a.a})}}
  // collision: keep earlier ranks, drop overlaps
  const kept=[],cs2=Math.max(6,s*.03),grid=new Map(),rad=mk=>mk.fam==='n'?mk.F*.16:mk.sz*(mk.kk==='bars'?.35:.45);
  for(const mk of marks){const r=rad(mk),ci=(mk.px/cs2)|0,cj=(mk.py/cs2)|0,R=Math.ceil((r*2+1)/cs2)+1;let hit=false;for(let i=ci-R;i<=ci+R&&!hit;i++)for(let j=cj-R;j<=cj+R&&!hit;j++){const L=grid.get(i+','+j);if(L)for(const q of L){if(Math.hypot(q.px-mk.px,q.py-mk.py)<(r+rad(q))*.92){hit=true;break}}}if(hit)continue;kept.push(mk);const k2=ci+','+cj;let L=grid.get(k2);if(!L)grid.set(k2,L=[]);L.push(mk)}
  // draw tethers, shapes, then notation
- const live=o.live?o.t:0;for(const mk of kept)if(mk.teth){x.save();x.strokeStyle=ink;x.globalAlpha=.55;x.lineWidth=Math.max(.7,1.3*u);x.beginPath();x.moveTo(mk.teth[0],mk.teth[1]);x.lineTo(mk.px,mk.py);x.stroke();x.restore()}
+ const live=o.live?o.t:0;for(const mk of kept)if(mk.teth){x.save();x.strokeStyle=LPc(x,ink,0,[mk.teth,[mk.px,mk.py]]);x.globalAlpha=.55;x.lineWidth=Math.max(.7,1.3*u);x.beginPath();x.moveTo(mk.teth[0],mk.teth[1]);x.lineTo(mk.px,mk.py);x.stroke();x.restore()}
  const mov=(mk)=>{const d=live?Math.sin(live*.12+(mk.key%97)*1.7)*s*.012:0,ca=Math.cos(mk.a||0),sa=Math.sin(mk.a||0);return[mk.px+ca*d,mk.py+sa*d,1+(o.br||0)*.35*Math.sin((o.ph||0)+mk.k),(o.sw||0)*.5*Math.sin((o.ph||0)+mk.k*.7)]};
  if(opt.scene)for(const mk of kept)opt.scene.push({fam:mk.fam,mat:mk.fam==='a'?mk.kk:mk.name,x:+mk.px.toFixed(2),y:+mk.py.toFixed(2),size:+(mk.fam==='a'?mk.sz:mk.F).toFixed(2),ratio:mk.fam==='a'&&STRETCH.has(mk.kk)?+Math.pow(2,(+v.svAsp||0)+(mk.pv==null?0:(mk.pv-.5)*2.6)).toFixed(3):1,rot:+mk.rot.toFixed(3),ap:mk.ap,col:mk.col});
- for(const mk of kept)if(mk.fam==='a'){const [px,py,bs,sr]=mov(mk);x.save();x.translate(px,py);x.rotate(mk.rot+sr);drawShape(x,mk.kk,mk.sz*bs,mk.col,mk.c2,mk.ap,bg,mk.h,mk.key,scl,v.svAsp,mk.pv);x.restore()}
+ /* Soft focus (Flair): marks are drawn on their own layer, then blurred onto the canvas. 0 draws straight onto the canvas as before. */
+ const SOFT=Math.max(0,Math.min(1,+v.svSoft||0));let X=x,oc=null;if(SOFT>0&&x.canvas&&x.canvas.width&&typeof document!=='undefined'){oc=SOFTC||(SOFTC=document.createElement('canvas'));if(oc.width!==x.canvas.width||oc.height!==x.canvas.height){oc.width=x.canvas.width;oc.height=x.canvas.height}X=oc.getContext('2d');X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.filter='none';X.clearRect(0,0,oc.width,oc.height);X.setTransform(x.getTransform());X.globalAlpha=x.globalAlpha}
+ const pk=(f,mk,th,px,py,boxF)=>fOn(f)&&!(FL==='piece'&&mk.hl)?boxF(b=>paint(X,mk.col,b,px,py,th)):mk.col;
+ for(const mk of kept)if(mk.fam==='a'){const [px,py,bs,sr]=mov(mk);X.save();X.translate(px,py);X.rotate(mk.rot+sr);drawShape(X,mk.kk,mk.sz*bs,pk('a',mk,mk.rot+sr,px,py,f=>f),mk.c2,mk.ap,bg,mk.h,mk.key,scl,v.svAsp,mk.pv);X.restore()}
  const NF=typeof noteFX==='function'&&!opt.still;
- for(const mk of kept)if(mk.fam==='n'){const [px,py,bs,sr]=mov(mk),fn=()=>{x.rotate(mk.rot+sr);const F0=mk.F*bs;if(mk.name[0]==='@')procN(x,mk.name,F0,mk.col,mk.ap,bg,mk.h,mk.h2,v);else glyph(x,mk.name,F0,mk.mode,mk.col,mk.ap,bg,mk.h)};
-  if(NF)noteFX(mk.k,sid,px,py,mk.F*.3,mk.col,fn,x,H);else{x.save();x.translate(px,py);fn();x.restore()}}
+ for(const mk of kept)if(mk.fam==='n'){const [px,py,bs,sr]=mov(mk),fn=()=>{X.rotate(mk.rot+sr);const F0=mk.F*bs,pc=pk('n',mk,mk.rot+sr,px,py,f=>f(nbox(mk,F0)));if(mk.name[0]==='@')procN(X,mk.name,F0,pc,mk.ap,bg,mk.h,mk.h2,v);else glyph(X,mk.name,F0,mk.mode,pc,mk.ap,bg,mk.h)};
+  if(NF)noteFX(mk.k,sid,px,py,mk.F*.3,mk.col,fn,X,H);else{X.save();X.translate(px,py);fn();X.restore()}}
+ if(oc){const k=Math.abs(x.getTransform().a)||1,r=Math.max(.4,Math.pow(SOFT,1.4)*s*.014*k);x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;if(svCanFilter()){x.filter=`blur(${r.toFixed(2)}px)`;x.drawImage(oc,0,0);x.filter='none'}else x.drawImage(svBlur(oc,r),0,0);x.restore()}
 }
-return{ASPF,PROP,STRETCH,LVL,apFor,SVD,SYS,NOTC,SYSG,ABS,APT,APN,APA,VARS,LNS,FORMS,FORMC,ARR,PHR,PL,OR,SCF,LINEY,PLL,ARRNO,ARRFB,cfg,effScf,spv,effNot,fams,effAp,draw,formOf,shape,drawShape,glyph,procN}})();
+return{FILLS,FDIR,FON,ASPF,PROP,STRETCH,LVL,apFor,SVD,SYS,NOTC,SYSG,ABS,APT,APN,APA,VARS,LNS,FORMS,FORMC,ARR,PHR,PL,OR,SCF,LINEY,PLL,ARRNO,ARRFB,cfg,effScf,spv,effNot,fams,effAp,draw,formOf,shape,drawShape,glyph,procN}})();
 KDRAW.score=(x,W,H,r,C,o)=>SV.draw(x,W,H,C,o);
 
 function uwScrubOff(){document.body.classList.remove('uw-scrub');document.querySelectorAll('.uw-act').forEach(e=>e.classList.remove('uw-act'))}
@@ -6897,17 +6926,20 @@ window.__dgGraph=function(x,W,H,r,C,o,E){
  const glowPv=a=>(x,W,H,C)=>{const cx=W/2,cy=H/2,r=H*.16;if(a>0){const g=x.createRadialGradient(cx,cy,r*.6,cx,cy,r*(1.2+3*a));g.addColorStop(0,C.ink);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=Math.min(1,.25+.6*a);x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1}x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()};
  const sparkPv=a=>(x,W,H,C)=>{x.fillStyle=C.ink;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const n=Math.round(40*a);for(let i=0;i<n;i++){const px=rnd()*W,py=rnd()*H,q=1.5+rnd()*3.5;x.fillRect(px-q,py-.6,2*q,1.2);x.fillRect(px-.6,py-q,1.2,2*q)}if(!n){x.globalAlpha=.25;x.fillRect(W*.2,H/2-.5,W*.6,1);x.globalAlpha=1}};
  const mapPv=n=>(x,W,H,C)=>{x.strokeStyle=C.ink;x.lineWidth=1.4;if(!n){x.globalAlpha=.25;x.beginPath();x.moveTo(W*.2,H/2);x.lineTo(W*.8,H/2);x.stroke();x.globalAlpha=1;return}for(let i=1;i<=n;i++){const r=i/(n+1);x.beginPath();for(let t=0;t<=64;t++){const a=t/64*TAU,w=1+.18*Math.sin(3*a+i);x.lineTo(W/2+Math.cos(a)*W*.46*r*w,H/2+Math.sin(a)*H*.46*r*w)}x.stroke()}};
+ const softPv=a=>(x,W,H,C)=>{if(typeof SV==='undefined')return;SV.draw(x,W,H,C,{sid:hash(S.seed+'|k'),t:0,ph:0},{svSoft:a},{still:1})};
  const R={};
  const rows=[{h:'Treatment'},
   {id:'fglow',n:'Glow',q:'How much light spills around the marks?',tags:v=>[v.bloom?pct(v.bloom):'Off'],pv:v=>glowPv(v.bloom),
    build(b){const G=grp(b,null);R.g=tuner(G,null,'Glow',0,1,.01,q=>q?pct(q):'Off',()=>val('bloom'),q=>setI('bloom',q),()=>{});G.querySelector('.why').textContent='A soft halo of light around every mark.'},up(){R.g.refresh()}},
   {id:'fspark',n:'Sparkles',q:'How many points of light are scattered on top?',tags:v=>[v.sparks?pct(v.sparks):'Off'],pv:v=>sparkPv(v.sparks),
    build(b){const G=grp(b,null);R.s=tuner(G,null,'Amount',0,1,.01,q=>q?pct(q):'Off',()=>val('sparks'),q=>setI('sparks',q),()=>{});R.sW=G.querySelector('.why')},up(){R.s.refresh();const h=document.getElementById('sparkHint');R.sW.textContent=h?h.textContent:''}},
+  {id:'fsoft',n:'Soft focus',q:'How soft are the marks?',hide:v=>v.kind!=='score',tags:v=>[v.soft?pct(v.soft):'Off'],pv:v=>softPv(v.soft),
+   build(b){const G=grp(b,null);R.sf=tuner(G,'svSoft','Soft focus',0,1,.01,q=>q?pct(q):'Off',()=>+S.svSoft||0,q=>{S.svSoft=q;S.preset='';req()},(ms,soft)=>{try{save()}catch(_){}try{recordSoon(ms==null?400:ms)}catch(_){}soon()})},up(){R.sf.refresh()}},
   {id:'fmap',n:'Map lines',q:'Trace the field with topographic lines?',hide:v=>v.kind!=='glyphs',tags:v=>[v.contours?v.contours+' lines':'Off'],pv:v=>mapPv(v.contours),
    build(b){const G=grp(b,null);R.m=tuner(G,null,'Lines',0,14,1,q=>q?q+'':'Off',()=>val('contours'),q=>setI('contours',q),()=>{});G.querySelector('.why').textContent='Topographic lines that follow the same field the characters gather in.'},up(){R.m.refresh()}}];
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-fxrows')||'[]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-fxrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const m=mount(pE,'fxWrap',rows,ctx);const bw=pE.querySelector('.buWrap');if(bw)pE.insertBefore(bw,m.rows[0].el.parentNode);
- const cfg=()=>({kind:S.kind,bloom:val('bloom'),sparks:val('sparks'),contours:val('contours')});
+ const cfg=()=>({kind:S.kind,bloom:val('bloom'),sparks:val('sparks'),contours:val('contours'),soft:+S.svSoft||0});
  function refresh(){const sp=m.rows.find(r=>r.id==='fspark');if(sp&&sp.el){const n=sparkName();sp.el.querySelector('.crTx b').textContent=n}refreshRows(m.rows,cfg(),open)}
  const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60)};
  document.addEventListener('click',soon);document.addEventListener('input',e=>{if(e.target&&['bloom','sparks','contours'].includes(e.target.id))soon()});
@@ -6963,6 +6995,7 @@ window.__uwShell={S:()=>S,hist:()=>({n:hist.length,hi}),go:d=>histGo(d),album:on
   note:id=>{const sp=MPPAR[id];if(!sp)return'';let v=exParse(mpModel.get(id));if(!v.ok)return'';let q=v.v;if(sp.deg&&/°|degrees/.test(mpModel.get(id)))q=q*180/Math.PI;return q<sp.min-1e-9||q>sp.max+1e-9?`Used as ${q<sp.min?sp.min:sp.max}, the nearest value this generator can draw. Your ${FM.fmtV(+q.toFixed(4))} stays saved.`:''},
   set:(id,val,o)=>{const gn=S.mpal.gen,p={...(S.mpal.p||{})};p[gn]={...(p[gn]||mpalDefaults().p[gn]),[id]:exStore(val)};S.mpal={...S.mpal,p};rebuildM();S.preset='';try{save()}catch(_){}try{lutC&&0}catch(_){}try{sync()}catch(_){}req();if(o&&(o.scrub||o.typing)){paintSw();return}try{recordSoon(o&&o.record!=null?o.record:400)}catch(_){}clearTimeout(mpModel._t);mpModel._t=setTimeout(refresh,60)},
   sentence:()=>MPGEN[S.mpal.gen].d};
+ const fillPv=k=>(x,W,H,C)=>SV.draw(x,W,H,C,{sid:hash(S.seed+'|k'),t:0,ph:0},{svFill:k,svSzA:1,svSzN:.95,svVar:'even',svDen:.42,svEmpty:0,svArr:'rows',svScf:'staff',svSP:{staff:{count:2,lsp:2}},svFillLn:k==='piece'?'on':S.svFillLn},{still:1});
  const swatch=(el,p)=>{el.innerHTML=(p.cols||palCols(p)).map(c=>`<i style="background:${c}"></i>`).join('')+`<em style="background:${p.bg}" title="Background"></em>`};
  function paintSw(){if(R.sw&&PAL.__m)swatch(R.sw,PAL.__m)}
  const genPv=k=>(x,W,H)=>{const p=mpalBuild({...S.mpal,gen:k}),L=p.cols;x.fillStyle=p.bg;x.fillRect(0,0,W,H);const w=W*.8/L.length;L.forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(W*.1+i*w+1,H*.22,w-2,H*.56,4);x.fill()})};
@@ -7002,6 +7035,13 @@ window.__uwShell={S:()=>S,hist:()=>({n:hist.length,hi}),go:d=>histGo(d),album:on
    pv:()=>(x,W,H,C,p)=>{const L=palCols(p);const w=W*.8/L.length;L.forEach((c,i)=>{x.globalAlpha=+S.cOpa||1;x.fillStyle=S.mono?C.ink:c;x.beginPath();x.arc(W*.1+w*(i+.5),H*.5,Math.min(w*.42,H*.3),0,6.283);x.fill()});x.globalAlpha=1},
    build(b){for(const G of pwG)b.appendChild(G);const vv=document.getElementById('pwViv');if(vv){const l=vv.closest('.grp').querySelector('.lbl');if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent='Saturation '}const G=grp(b,null);R.opa=tuner(G,null,'Opacity',.1,1,.01,q=>Math.round(q*100)+'%',()=>+S.cOpa||1,q=>{S.cOpa=q},commit);G.querySelector('.why').textContent='How solid the marks are against the background.';{const cg=document.getElementById('pwCon');if(cg){R.conN=mk('p','why cmConN');cg.closest('.grp').appendChild(R.conN)}}if(monoG)b.appendChild(monoG);if(shG)b.appendChild(shG)},
    up(){R.opa.refresh();if(R.conN){const bu=S.kind==='burst';R.conN.hidden=!bu;R.conN.textContent=bu?'Contrast changes the drawn colours afterwards. Midtone response (Composition) changes how intensity becomes cells, before drawing.':''}}},
+  {id:'fill',n:'Fill',q:'Solid colour or a gradient?',hide:()=>S.kind!=='score',tags:()=>{const v=SV.cfg(),f=SV.FILLS[v.svFill]?v.svFill:'solid';if(f==='solid')return['Solid'];return[SV.FILLS[f],...(f!=='piece'?[SV.FDIR[v.svFillDir]||SV.FDIR.along]:[]),...(v.svFillOn&&v.svFillOn!=='all'?[SV.FON[v.svFillOn]]:[]),...(v.svFillLn==='on'?['Lines too']:[])]},
+   pv:()=>fillPv(SV.cfg().svFill),
+   build(b){const G=grp(b,null);R.fill=chipset(G,'svFill',SV.FILLS,{pv:k=>fillPv(k),sig:k=>k+JSON.stringify([S.svFillDir,S.svFillOn,S.svFillLn,S.svAbs,S.svNot,S.svApA,S.svApN,S.cmScore]),get:()=>SV.cfg().svFill,set:k=>{S.svFill=k},commit:()=>commit(0)});
+    const G2=grp(b,'Direction');R.fdir=chipset(G2,'svFillDir',SV.FDIR,{get:()=>SV.cfg().svFillDir,set:k=>{S.svFillDir=k},commit:()=>commit(0)});R.fdirG=G2;
+    const G3=grp(b,'Marks');R.fon=chipset(G3,'svFillOn',SV.FON,{get:()=>SV.cfg().svFillOn,set:k=>{S.svFillOn=k},commit:()=>commit(0)});R.fonG=G3;
+    const G4=grp(b,'Lines take the gradient');R.fln=chipset(G4,'svFillLn',{off:'Off',on:'On'},{get:()=>SV.cfg().svFillLn,set:k=>{S.svFillLn=k},commit:()=>commit(0)});R.flnG=G4},
+   up(){const v=SV.cfg(),f=v.svFill,so=!SV.FILLS[f]||f==='solid',hasLn=SV.effScf(v)!=='none'||v.svArr==='lifeline'||v.svArr==='voices';R.fill.refresh();R.fdirG.hidden=so||f==='piece';R.fonG.hidden=so;R.flnG.hidden=so||!hasLn;R.fdir.refresh();R.fon.refresh();R.fln.refresh()}},
   {id:'bg',n:'Background',q:'What surface does it sit on?',tags:()=>[{solid:'Solid',pal:'From the palette',clear:'Transparent'}[S.cBg||'solid']],pv:()=>(x,W,H,C,p)=>{if(S.cBg==='clear'){for(let j=0;j<H;j+=12)for(let i=0;i<W;i+=12){x.fillStyle=((i+j)/12)%2?'#ddd':'#fff';x.fillRect(i,j,12,12)}}x.fillStyle=C.ink;x.beginPath();x.arc(W/2,H/2,H*.24,0,6.283);x.fill()},
    build(b){const G=grp(b,null);R.bgm=chipset(G,null,{solid:'Solid',pal:'From the palette',clear:'Transparent'},{get:()=>S.cBg||'solid',set:k=>{S.cBg=k},commit:()=>commit(0)});R.bgW=G.querySelector('.why');
     const G2=grp(b,'Surface colour');R.bgSw=mk('div','chips cmBgSw');G2.insertBefore(R.bgSw,G2.querySelector('.why'));R.bgSwG=G2;G2.querySelector('.why').textContent='Marks that would almost vanish against this colour are left out of the mapping.'},
