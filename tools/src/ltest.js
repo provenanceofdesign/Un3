@@ -1,0 +1,34 @@
+/* ===== #ltest: on-device live rendering check (Rin 12-13 3:32 PM brief). Runs only when the address ends in #ltest.
+   For each medium it opens each tab, finds the first slider, drags it with synthetic touch pointer events at display rate
+   (2 s back and forth), then reports: renders during the drag, drafts, median render time, input-to-render latency,
+   longest main-thread stall, renders still running after release, whether the canvas matches the final settings,
+   history entries added, and preview canvases that were stale (would draw differently if forced). Also checks that
+   drawing a canvas onto itself (the iPhone draft path) works in this engine. Nothing is saved. ===== */
+(()=>{const MEDS=[['glyphs','babel'],['score','score0'],['burst','bx5'],['contours','cont0'],['city','city0'],['flow','flow1'],['aurora','aur1'],['chart','chart1'],['diagram','dia1'],['formula','fs3']],TABS=['Marks','Composition','Colour','Flair'];
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+ const btnText=t=>[...document.querySelectorAll('button')].find(e=>vis(e)&&e.textContent.trim()===t);
+ async function medium(k,pr){const mb=document.querySelector('.dfMedBtn');if(mb)mb.click();await sleep(600);const c=[...document.querySelectorAll('button.chip.pv[data-k="'+k+'"]')].find(vis);if(!c)return false;c.click();await sleep(700);
+  const s=[...document.querySelectorAll('button.chip.sty[data-k="'+pr+'"]')].find(vis);if(s){s.click();await sleep(700)}const a=document.querySelector('.dfPvA');if(a)a.click();await sleep(900);return true}
+ function selfDraw(){try{const c=document.createElement('canvas');c.width=90;c.height=90;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,90,90);x.fillStyle='#f00';x.fillRect(0,0,30,30);x.drawImage(c,0,0,60,60,0,0,90,90);const d=x.getImageData(40,40,1,1).data,e=x.getImageData(80,80,1,1).data;return d[0]>200&&e[0]<30?'ok':'wrong ('+d[0]+','+e[0]+')'}catch(e){return 'error '+e}}
+ async function run(){if(document.getElementById('ltest'))return;
+  const box=document.createElement('div');box.id='ltest';box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:45vh;z-index:99999;overflow:auto;background:rgba(244,242,238,.96);color:#111;font:11px/1.35 ui-monospace,Menlo,monospace;padding:10px;white-space:pre-wrap';
+  box.textContent='Live rendering check… keep the app open.';document.body.appendChild(box);const lines=[],log=s=>{lines.push(s);box.textContent=lines.join('\n')};
+  const L={r:[],rec:0};const _r=render;render=function(){const t=performance.now();_r();L.r.push([t,performance.now()-t,window.UW_DRAFT?1:0])};const _rec=record;record=function(){L.rec++;return _rec.apply(this,arguments)};
+  const fr=[];let on=true;const tk=t=>{fr.push(t);if(on)requestAnimationFrame(tk)};requestAnimationFrame(tk);
+  log('engine: '+navigator.userAgent.replace(/\s*\(KHTML.*$/,'')+' · dpr '+(window.devicePixelRatio||1)+' · canvas '+cv.width+'x'+cv.height+' · self-draw '+selfDraw()+' · canvas filter '+(()=>{try{const c=document.createElement('canvas').getContext('2d');c.filter='blur(2px)';return c.filter==='blur(2px)'?'kept':'ignored'}catch(e){return '?'}})());
+  log('medium   tab          slider                renders draft  ms  lat  stall after match hist stale');
+  for(const [k,pr] of MEDS){if(!await medium(k,pr)){log(k+' medium not found');continue}
+   for(const tab of TABS){const tb=btnText(tab);if(!tb)continue;tb.click();await sleep(600);
+    let t=null,rn='';for(const r of [...document.querySelectorAll('.crow')].filter(vis)){const h=r.querySelector('.crHead');if(h&&h.getAttribute('aria-expanded')==='false'){h.click();await sleep(400)}t=[...r.querySelectorAll('.tuner')].find(vis);if(t){rn=(r.querySelector('.crTx b')||{}).textContent||'';break}if(h)h.click();await sleep(150)}
+    if(!t){continue}t.scrollIntoView({block:'center'});await sleep(400);const bb=t.getBoundingClientRect(),y=bb.y+bb.height/2,x0=bb.x+bb.width*.2,x1=bb.x+bb.width*.8;
+    const h0=hist.length;L.r.length=0;L.rec=0;fr.length=0;const P=(type,x)=>t.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,buttons:type==='pointerup'?0:1}));
+    const tS=performance.now();P('pointerdown',x0);let tI=[];for(;;){await raf();const f=(performance.now()-tS)/2000;if(f>=1)break;const ph=(1-Math.cos(f*Math.PI*2))/2;tI.push(performance.now());P('pointermove',x0+(x1-x0)*ph)}
+    P('pointermove',x0);P('pointerup',x0);const tE=performance.now();await sleep(1500);
+    const dur=L.r.filter(q=>q[0]>=tS&&q[0]<=tE),ms=dur.map(q=>q[1]).sort((a,b)=>a-b),ends=L.r.map(q=>q[0]+q[1]),lat=tI.map(q=>{const n=ends.find(e=>e>q);return n?n-q:null}).filter(q=>q!=null).sort((a,b)=>a-b);
+    let stall=0;for(let i=1;i<fr.length;i++)if(fr[i]>=tS&&fr[i]<=tE)stall=Math.max(stall,fr[i]-fr[i-1]);const after=ends.length?Math.max(0,ends[ends.length-1]-tE):0;
+    const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;let match='?';try{G=compute(W,H,T);draw(c2.getContext('2d'),W,H,dpr);const a=cx.getImageData(0,0,cv.width,cv.height).data,b=c2.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let s=0,n=0;for(let i=0;i<a.length;i+=44){s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);n+=3}match=(s/n).toFixed(1)}catch(e){match='err'}
+    let stale=0;try{const row=t.closest('.crow'),cs=[...row.querySelectorAll('canvas')].filter(vis),sn=q=>{try{return q.toDataURL()}catch(e){return''}},a=cs.map(sn);cs.forEach(q=>{delete q.dataset.sig;delete q.dataset.pvk});try{previews()}catch(_){}const h=row.querySelector('.crHead');h.click();await sleep(150);h.click();await sleep(700);cs.forEach((q,i)=>{if(sn(q)!==a[i])stale++})}catch(e){}
+    const pad=(v,n)=>String(v).padStart(n);log(k.padEnd(9)+tab.padEnd(13)+rn.slice(0,20).padEnd(21)+pad(dur.length,6)+pad(dur.filter(q=>q[2]).length,6)+pad(ms.length?Math.round(ms[ms.length>>1]):'-',5)+pad(lat.length?Math.round(lat[lat.length>>1]):'-',5)+pad(Math.round(stall),6)+pad(Math.round(after),6)+pad(match,6)+pad(hist.length-h0,5)+pad(stale,6));
+    const h=t.closest('.crow').querySelector('.crHead');if(h&&h.getAttribute('aria-expanded')==='true')h.click();await sleep(200)}}
+  on=false;render=_r;record=_rec;log('done · ms = median render during drag, lat = median input-to-render, stall = longest gap between display frames, after = render time after release, match = mean pixel difference between the screen and a fresh render of the final settings (0 = up to date), hist = history entries added, stale = previews in the row that were out of date');}
+ const go=()=>{if(location.hash==='#ltest')setTimeout(run,1500)};addEventListener('hashchange',go);if(document.readyState==='complete')go();else addEventListener('load',go)})();
