@@ -255,3 +255,6 @@ html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not(#_):not(#__) span{white-spac
 /* D6 row titles wrap instead of truncating */
 html body:is(.dfUI,.dfW) .crow:not(#_):not(#__) .crTx>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:70%;overflow-wrap:break-word}
 html body:is(.dfUI,.dfW) .crow:not(#_):not(#__) .crHead{padding-top:6px!important;padding-bottom:6px!important}
+/* v92: hidden segment chips stay hidden (the D5 display:flex rule outranked [hidden]); long single words may hyphenate in narrow segments */
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip[hidden]:not(#_):not(#__){display:none!important}
+html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not(#_):not(#__){-webkit-hyphens:auto;hyphens:auto}
