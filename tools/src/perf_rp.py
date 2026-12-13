@@ -14,9 +14,9 @@ RP("  if(kind==='kind'){const pk=","  if(kind==='kind'){{const kk=val+'|'+keep.s
 RP("if(window.__crStep&&!window.__crRun)window.__crStep();","if(window.__crStep&&!window.__crRun)window.__crRun=setTimeout(window.__crStep,300);")
 # row previews wait while a ruler/slider is being dragged (the art gets the frames)
 RP(" function run(){sch=0;const t0=performance.now();const L=[...M.keys()].map(c=>[c,vis(c)])"," function run(){sch=0;if(window.UW_SCRUB){sch=1;setTimeout(()=>{sch=0;kick()},200);return}const t0=performance.now();const L=[...M.keys()].map(c=>[c,vis(c)])")
-# while any ruler is dragged (UW_DRAFT), Formula also uses its own draft point count; the full render follows on release
-RP("function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{","function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;const _fd=!!window.UW_DRAFT&&typeof FM!=='undefined'&&!FM.draft;if(_fd)FM.draft=true;try{withMotion(()=>{")
-RP("else draw(cx,W,H,dpr)})}","else draw(cx,W,H,dpr)})}finally{if(_fd)FM.draft=false}}")
+# Live preview while dragging is full quality (Rin 12-12 9:44 PM: the draft preview looked like a blurry 180p version and differed from the result):
+# no half-resolution draft; the adaptive req() throttle keeps the UI responsive instead.
+RP("if(window.UW_DRAFT){const k=Math.max(1,dpr/2);","if(window.UW_DRAFT){const k=dpr;")
 # sharpness (Rin 12-12 9:30 PM "everything is still blurry on my phone"): the art was capped at 2x, so a 3x iPhone upscaled it 1.5x.
 # Use the real ratio up to 3x; above 2x only while the canvas stays under ~4.2 MP (phones), so big Mac windows keep 2x.
 RP("function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;","function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.devicePixelRatio||1;dpr=Math.max(Math.min(2,r),Math.min(3,r,Math.sqrt(4.2e6/Math.max(1,W*H))))}")

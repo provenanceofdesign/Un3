@@ -23,7 +23,6 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
   const cs=getComputedStyle(t),ink=cs.color,TK='#5c5c58',P=ppr(),v=Q(drag||raf?cur:+inp.value),cx=w/2,X=val=>cx+(val-v)/span*P,FF=cs.fontFamily;
   if(DS()){const bs=getComputedStyle(document.body),tok=(n,f)=>(bs.getPropertyValue(n)||'').trim()||f,PRI=tok('--df-pri','#171717'),SEC=tok('--df-sec','#606060'),TR=tok('--df-bord','#D5D5D5'),BG=tok('--df-bg','#fff'),pad=12,ty=14,f=Math.min(1,Math.max(0,(v-mn)/span)),tx=pad+(w-2*pad)*f;
    x.globalAlpha=1;x.fillStyle=TR;x.beginPath();x.roundRect?x.roundRect(pad,ty-2,w-2*pad,4,2):x.rect(pad,ty-2,w-2*pad,4);x.fill();x.fillStyle=PRI;x.beginPath();x.roundRect?x.roundRect(pad,ty-2,Math.max(0,tx-pad),4,2):x.rect(pad,ty-2,Math.max(0,tx-pad),4);x.fill();
-   const dd=def();if(dd!=null&&span>0){const dx=pad+(w-2*pad)*(dd-mn)/span;x.fillStyle=SEC;x.fillRect(Math.round(dx)-1,ty+5,2,5)}
    x.fillStyle=PRI;x.beginPath();x.arc(tx,ty,10,0,7);x.fill();x.fillStyle=BG;x.beginPath();x.arc(tx,ty,4,0,7);x.fill();
    x.font=`400 13px ${FF}`;x.fillStyle=SEC;x.textBaseline='alphabetic';x.textAlign='left';x.fillText(fmtv(+(+mn).toFixed(4)),pad-4,h-3);x.textAlign='right';x.fillText(fmtv(+(+mx).toFixed(4)),w-pad+4,h-3);
    t.setAttribute('aria-valuenow',inp.value);t.setAttribute('aria-valuetext',fmtv(+inp.value));return}
