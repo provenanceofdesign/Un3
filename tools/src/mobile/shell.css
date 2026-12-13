@@ -143,3 +143,10 @@ body.dfUI #albumClose{background:var(--df-surf)!important;color:var(--df-pri)!im
 body.dfUI #album .fav .th,body.dfUI #album .fav .frame{box-shadow:none!important}
 body.dfUI #album .atitle{font-family:var(--df-font)!important;font-weight:700!important}
 body.dfUI #album .fav *{font-family:var(--df-font)!important}
+/* v66: the open drawer never reaches under the header; Back/Apply and a live preview always stay visible */
+html body.dfUI.ph2.shOpen .bench{max-height:calc(100svh - var(--df-top,60px) - 64px)!important}
+html body.dfUI.ph2.shOpen.m-sel[data-sh] .bench{height:calc(100svh - var(--df-top,60px) - 38svh)!important}
+/* v66 alignment: one 16 pt leading/trailing edge for header, footer, tabs and the floating row */
+body.dfUI .dfMed{padding:0!important;margin:0 0 4px}
+body.dfUI .dfMenu{margin:0!important}
+body.dfUI .bench .stabs{padding-left:0!important;padding-right:0!important}

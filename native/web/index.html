@@ -2547,6 +2547,13 @@ body.dfUI #albumClose{background:var(--df-surf)!important;color:var(--df-pri)!im
 body.dfUI #album .fav .th,body.dfUI #album .fav .frame{box-shadow:none!important}
 body.dfUI #album .atitle{font-family:var(--df-font)!important;font-weight:700!important}
 body.dfUI #album .fav *{font-family:var(--df-font)!important}
+/* v66: the open drawer never reaches under the header; Back/Apply and a live preview always stay visible */
+html body.dfUI.ph2.shOpen .bench{max-height:calc(100svh - var(--df-top,60px) - 64px)!important}
+html body.dfUI.ph2.shOpen.m-sel[data-sh] .bench{height:calc(100svh - var(--df-top,60px) - 38svh)!important}
+/* v66 alignment: one 16 pt leading/trailing edge for header, footer, tabs and the floating row */
+body.dfUI .dfMed{padding:0!important;margin:0 0 4px}
+body.dfUI .dfMenu{margin:0!important}
+body.dfUI .bench .stabs{padding-left:0!important;padding-right:0!important}
 
 </style>
 </head>
@@ -3887,7 +3894,7 @@ function chips(id,obj,label,isOn,onClick,glyph,pv){
   b.onclick=()=>{const open=m.hidden;ddClose();if(!open)return;m.hidden=false;b.setAttribute('aria-expanded','true');const r=b.getBoundingClientRect(),full=Math.min(m.scrollHeight+4,innerHeight*.7),below=innerHeight-r.bottom-18,above=r.top-18,down=below>=full||below>=above,mh=Math.max(120,Math.min(full,down?below:above));m.style.left=r.left+'px';m.style.width=Math.max(r.width,180)+'px';m.style.maxHeight=mh+'px';m.style.top=(down?r.bottom+6:r.top-6-mh)+'px';const sel=m.querySelector('[aria-selected=true]');if(sel){sel.focus({preventScroll:true});sel.scrollIntoView({block:'nearest'})}};
   m.onclick=e=>{const o=e.target.closest('.ddo');if(!o)return;ddClose();onClick(o.dataset.k);sync();req();try{record()}catch(_){}};
   m.onkeydown=e=>{const os=[...m.querySelectorAll('.ddo')],i=os.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();(os[i+1]||os[0]).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(os[i-1]||os[os.length-1]).focus()}};
-  el.onclick=null;return}el.innerHTML=Object.keys(obj).map(k=>`<button class="chip${pv?' pv':''}" data-k="${k}" aria-pressed="${isOn(k)}">${pv?`<canvas width="152" height="96" data-pv="${pv}:${k}" aria-hidden="true"></canvas>`:''}${glyph?`<span class="g">${esc(glyph(k))}</span>`:''}<span>${esc(label(k))}</span></button>`).join('');
+  el.onclick=null;return}el.innerHTML=Object.keys(obj).map(k=>`<button class="chip${pv?' pv':''}" data-k="${k}" aria-pressed="${isOn(k)}">${pv?`<canvas width="${pv==='kind'?456:152}" height="${pv==='kind'?288:96}" data-pv="${pv}:${k}" aria-hidden="true"></canvas>`:''}${glyph?`<span class="g">${esc(glyph(k))}</span>`:''}<span>${esc(label(k))}</span></button>`).join('');
  el.classList.toggle('seg',!pv&&!glyph&&Object.keys(obj).length<=4&&!['scripts','cyDet','ctSh','auSky','buSym','scMarks'].includes(id));
  el.onclick=e=>{const b=e.target.closest('.chip');if(b){onClick(b.dataset.k);sync();req()}};
 }
@@ -3938,7 +3945,7 @@ function previews(){if(!ready)return;const keep=S,keepG=G;
   S={...keep,[kind]:val,bloom:false,sparks:false,mono:false,contours:kind==='field'?0:keep.contours,cell:7};
   if(kind==='mix'&&keep.scripts.length<2)S.scripts=[keep.scripts[0],keep.scripts[0]==='braille'?'latin':'braille'];
   const x=c.getContext('2d');
-  if(kind==='kind'){const pk=Object.keys(PRESETS).find(p=>(PRESETS[p].kind||'glyphs')===val);if(pk){presetApply(pk,S);S.seed=keep.seed}else{const q=KD[val];if(q.pal)S.palette=q.pal;S.marks=q.marks?Object.keys(q.marks)[0]:''}S.bloom=0;S.sparks=0;S.secret='';if(val!=='glyphs'){const TW=c.width*3,TH=c.height*3;G=compute(TW,TH,0);draw(x,TW,TH,c.width/TW);boostThumb(c);return}S.cell=Math.max(5,Math.round(S.cell*.5));S.sparsity=Math.min(.3,S.sparsity);G=compute(76,48,0);draw(x,76,48,2);boostThumb(c);return}
+  if(kind==='kind'){const pk=Object.keys(PRESETS).find(p=>(PRESETS[p].kind||'glyphs')===val);if(pk){presetApply(pk,S);S.seed=keep.seed}else{const q=KD[val];if(q.pal)S.palette=q.pal;S.marks=q.marks?Object.keys(q.marks)[0]:''}S.bloom=0;S.sparks=0;S.secret='';if(val!=='glyphs'){const TW=456,TH=Math.round(456*c.height/c.width);G=compute(TW,TH,0);draw(x,TW,TH,c.width/TW);boostThumb(c);return}S.cell=Math.max(5,Math.round(S.cell*.5));S.sparsity=Math.min(.3,S.sparsity);G=compute(76,48,0);draw(x,76,48,c.width/76);boostThumb(c);return}
   if(PVI[kind]||kind.startsWith('bg')){S=keep;x.setTransform(2,0,0,2,0,0);x.fillStyle='#111';x.fillRect(0,0,76,48);x.save();try{if(kind.startsWith('bg'))PVI.bg(x,kind,val);else PVI[kind](x,val)}finally{x.restore();x.setTransform(1,0,0,1,0,0)}return}
   if(kind==='mix'){mixIcon(x,val);return}
   if(kind==='move'){S=keep;moveIcon(x,val);return}
@@ -4747,7 +4754,7 @@ ensureFont();
  if(tabs)tabs.parentNode.insertBefore(row,tabs);let lastTab='marks';row.addEventListener('click',e=>{if(!e.target.closest('.trBtn'))row.querySelector('.trBtn').click()});
  row.querySelector('.trBtn').onclick=()=>{const k=document.querySelector('.tab[aria-selected=true]');if(k&&k.dataset.tab==='kind'){deskTab(lastTab)}else{if(k)lastTab=k.dataset.tab==='secret'?'marks':k.dataset.tab;deskTab('kind')}};
  /* 4. phone top bar: [Type ▾] … [undo|redo] [settings] */
- const bar=document.createElement('div');bar.className='phBar';bar.innerHTML='<button type="button" class="phType"><canvas class="trTh" width="152" height="96"></canvas><span class="phTN"></span>'+SVG.chev+'</button><span class="phSp"></span><span class="phUR"></span><button type="button" class="phSet" aria-label="Settings">'+SVG.gear+'</button>';
+ const bar=document.createElement('div');bar.className='phBar';bar.innerHTML='<button type="button" class="phType"><canvas class="trTh" width="456" height="288"></canvas><span class="phTN"></span>'+SVG.chev+'</button><span class="phSp"></span><span class="phUR"></span><button type="button" class="phSet" aria-label="Settings">'+SVG.gear+'</button>';
  document.body.appendChild(bar);
  bar.querySelector('.phType').onclick=e=>{e.stopPropagation();if(B.classList.contains('shOpen')&&curTab()==='kind'){shSet('');return}setStrip('kind');shSet('half');setTimeout(()=>{const pz=document.querySelector('.bench .panels');if(pz)pz.scrollTop=0},120)};
  bar.querySelector('.phSet').onclick=e=>{e.stopPropagation();$('moreBtn').click()};
@@ -7115,7 +7122,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
  /* ---------- footer: medium row above the tab row ---------- */
  const bench=$('.bench'),stabs=bench&&bench.querySelector('.stabs');
- const med=mk('div','dfMed');const mbtn=btn('dfMedBtn','<canvas class="dfTh" width="60" height="60"></canvas><span class="dfMedN"></span>','Change medium');
+ const med=mk('div','dfMed');const mbtn=btn('dfMedBtn','<canvas class="dfTh" width="96" height="96"></canvas><span class="dfMedN"></span>','Change medium');
  const modes=mk('div','dfModes');modes.setAttribute('role','tablist');
  const MODES=[['visual','Visual',I.visual],['expression','Expression',I.expr],['motion','Motion',I.motion]];let mode='visual';
  for(const [k,l,i] of MODES){const b=btn('dfMode',i+'<span>'+l+'</span>',l);b.dataset.mode=k;b.setAttribute('role','tab');modes.appendChild(b)}
@@ -7123,7 +7130,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
  const alt=mk('div','dfAltTabs');
  if(bench&&stabs){bench.insertBefore(med,stabs);stabs.after(alt)}
  mbtn.onclick=e=>{e.stopPropagation();clickEl('.phType')};
- const thumb=()=>{const src=$('.phType .trTh'),dst=mbtn.querySelector('.dfTh'),n=(($('.phTN')||{}).textContent||'').trim();mbtn.querySelector('.dfMedN').textContent=n;if(src&&src.width){const x=dst.getContext('2d');x.clearRect(0,0,60,60);const s=Math.max(60/src.width,60/src.height);try{x.drawImage(src,(60-src.width*s)/2,(60-src.height*s)/2,src.width*s,src.height*s)}catch(_){}}};
+ let thK='',thT=0;const thumb=()=>{const src=$('.phType .trTh'),dst=mbtn.querySelector('.dfTh'),n=(($('.phTN')||{}).textContent||'').trim();const nm=mbtn.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;const k=n+'|'+(src&&src.width),now=Date.now();if(k===thK&&now-thT<4000)return;thK=k;thT=now;if(src&&src.width){const x=dst.getContext('2d');x.clearRect(0,0,96,96);const s=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*s)/2,(96-src.height*s)/2,src.width*s,src.height*s)}catch(_){}}};
  const setMode=m=>{mode=m;B.dataset.dfMode=m;modes.querySelectorAll('.dfMode').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   alt.innerHTML='';if(m==='expression'){const t=btn('dfAltTab',I.expr+'<span>Message</span>','Message');t.onclick=()=>clickEl('.exBtn');alt.append(t);alt.append(mk('p','dfAltNote','More ways to communicate are coming.'))}
   else if(m==='motion'){const on=SH()&&SH().drift();const t=btn('dfAltTab',(on?I.pause:I.play)+'<span>'+(on?'Pause':'Play')+'</span>',on?'Pause':'Play');t.onclick=()=>{SH().drift(!SH().drift());setMode('motion')};alt.append(t);alt.append(mk('p','dfAltNote','Movement and timing are coming.'))}
@@ -7163,11 +7170,13 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
    seg(HK,'Undo and Redo',[['left','Left side'],['right','Right side (left-handed)']],()=>localStorage.getItem(HK)||'left',v=>{localStorage.setItem(HK,v);hand();place()}));
   ms.insertBefore(sec,ms.firstElementChild&&ms.firstElementChild.nextSibling)}
  /* ---------- layout: canvas between header and footer; floating row 10 pt above footer or drawer ---------- */
- function place(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}catch(_){}const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
+ function heavy(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());if(cb.classList.contains('on')!==on){cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}}catch(_){}}
+ let footC=-1,footT=0,footV=-1;
+ function place(){const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
   if(sel&&pick0==null&&SH()){const h=SH().hist();pick0=h.hi;pickN=h.n}if(!sel&&!open)pick0=null;
-  B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);
+  B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);if(sel&&B.dataset.sh==='peek'){B.dataset.sh='half';pBack.click();return}
   const bt=bench?bench.getBoundingClientRect().top:innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
-  const hb=head.getBoundingClientRect().bottom;D.documentElement.style.setProperty('--df-top',hb+'px');if(!open&&!sel)D.documentElement.style.setProperty('--df-foot',(innerHeight-bt)+'px');
+  const hb=Math.round(head.getBoundingClientRect().bottom);if(hb!==place.hb){place.hb=hb;D.documentElement.style.setProperty('--df-top',hb+'px')}if(!open&&!sel){/* only follow the closed footer once it has stopped moving, so the canvas never resizes mid-animation */const f=Math.round(innerHeight-bt),now=performance.now();if(f!==footC){footC=f;footT=now;setTimeout(soon,320)}else if(now-footT>280&&f!==footV){footV=f;D.documentElement.style.setProperty('--df-foot',f+'px')}}
   /* undo / redo availability mirrors the app's own buttons */
   const bk=$('#back'),fw=$('#fwd');ub.disabled=!!(bk&&bk.disabled);rb.disabled=!!(fw&&fw.disabled);
   modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))}
@@ -7175,7 +7184,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind']});
  ['#back','#fwd'].forEach(s=>{const e=$(s);if(e)new MutationObserver(soon).observe(e,{attributes:true})});
  const tn=$('.phTN');if(tn)new MutationObserver(()=>setTimeout(soon,80)).observe(tn,{childList:true,characterData:true,subtree:true});
- if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(soon,60),true);setInterval(place,600);place();
+ if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);setInterval(()=>{heavy();place()},1000);heavy();place();
  window.__dfShell={place,openTop,setMode,note}})();
 
 </script>

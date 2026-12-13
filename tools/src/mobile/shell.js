@@ -40,7 +40,7 @@
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
  /* ---------- footer: medium row above the tab row ---------- */
  const bench=$('.bench'),stabs=bench&&bench.querySelector('.stabs');
- const med=mk('div','dfMed');const mbtn=btn('dfMedBtn','<canvas class="dfTh" width="60" height="60"></canvas><span class="dfMedN"></span>','Change medium');
+ const med=mk('div','dfMed');const mbtn=btn('dfMedBtn','<canvas class="dfTh" width="96" height="96"></canvas><span class="dfMedN"></span>','Change medium');
  const modes=mk('div','dfModes');modes.setAttribute('role','tablist');
  const MODES=[['visual','Visual',I.visual],['expression','Expression',I.expr],['motion','Motion',I.motion]];let mode='visual';
  for(const [k,l,i] of MODES){const b=btn('dfMode',i+'<span>'+l+'</span>',l);b.dataset.mode=k;b.setAttribute('role','tab');modes.appendChild(b)}
@@ -48,7 +48,7 @@
  const alt=mk('div','dfAltTabs');
  if(bench&&stabs){bench.insertBefore(med,stabs);stabs.after(alt)}
  mbtn.onclick=e=>{e.stopPropagation();clickEl('.phType')};
- const thumb=()=>{const src=$('.phType .trTh'),dst=mbtn.querySelector('.dfTh'),n=(($('.phTN')||{}).textContent||'').trim();mbtn.querySelector('.dfMedN').textContent=n;if(src&&src.width){const x=dst.getContext('2d');x.clearRect(0,0,60,60);const s=Math.max(60/src.width,60/src.height);try{x.drawImage(src,(60-src.width*s)/2,(60-src.height*s)/2,src.width*s,src.height*s)}catch(_){}}};
+ let thK='',thT=0;const thumb=()=>{const src=$('.phType .trTh'),dst=mbtn.querySelector('.dfTh'),n=(($('.phTN')||{}).textContent||'').trim();const nm=mbtn.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;const k=n+'|'+(src&&src.width),now=Date.now();if(k===thK&&now-thT<4000)return;thK=k;thT=now;if(src&&src.width){const x=dst.getContext('2d');x.clearRect(0,0,96,96);const s=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*s)/2,(96-src.height*s)/2,src.width*s,src.height*s)}catch(_){}}};
  const setMode=m=>{mode=m;B.dataset.dfMode=m;modes.querySelectorAll('.dfMode').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   alt.innerHTML='';if(m==='expression'){const t=btn('dfAltTab',I.expr+'<span>Message</span>','Message');t.onclick=()=>clickEl('.exBtn');alt.append(t);alt.append(mk('p','dfAltNote','More ways to communicate are coming.'))}
   else if(m==='motion'){const on=SH()&&SH().drift();const t=btn('dfAltTab',(on?I.pause:I.play)+'<span>'+(on?'Pause':'Play')+'</span>',on?'Pause':'Play');t.onclick=()=>{SH().drift(!SH().drift());setMode('motion')};alt.append(t);alt.append(mk('p','dfAltNote','Movement and timing are coming.'))}
@@ -88,11 +88,13 @@
    seg(HK,'Undo and Redo',[['left','Left side'],['right','Right side (left-handed)']],()=>localStorage.getItem(HK)||'left',v=>{localStorage.setItem(HK,v);hand();place()}));
   ms.insertBefore(sec,ms.firstElementChild&&ms.firstElementChild.nextSibling)}
  /* ---------- layout: canvas between header and footer; floating row 10 pt above footer or drawer ---------- */
- function place(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}catch(_){}const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
+ function heavy(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());if(cb.classList.contains('on')!==on){cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}}catch(_){}}
+ let footC=-1,footT=0,footV=-1;
+ function place(){const open=B.classList.contains('shOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
   if(sel&&pick0==null&&SH()){const h=SH().hist();pick0=h.hi;pickN=h.n}if(!sel&&!open)pick0=null;
-  B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);
+  B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);if(sel&&B.dataset.sh==='peek'){B.dataset.sh='half';pBack.click();return}
   const bt=bench?bench.getBoundingClientRect().top:innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
-  const hb=head.getBoundingClientRect().bottom;D.documentElement.style.setProperty('--df-top',hb+'px');if(!open&&!sel)D.documentElement.style.setProperty('--df-foot',(innerHeight-bt)+'px');
+  const hb=Math.round(head.getBoundingClientRect().bottom);if(hb!==place.hb){place.hb=hb;D.documentElement.style.setProperty('--df-top',hb+'px')}if(!open&&!sel){/* only follow the closed footer once it has stopped moving, so the canvas never resizes mid-animation */const f=Math.round(innerHeight-bt),now=performance.now();if(f!==footC){footC=f;footT=now;setTimeout(soon,320)}else if(now-footT>280&&f!==footV){footV=f;D.documentElement.style.setProperty('--df-foot',f+'px')}}
   /* undo / redo availability mirrors the app's own buttons */
   const bk=$('#back'),fw=$('#fwd');ub.disabled=!!(bk&&bk.disabled);rb.disabled=!!(fw&&fw.disabled);
   modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))}
@@ -100,5 +102,5 @@
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind']});
  ['#back','#fwd'].forEach(s=>{const e=$(s);if(e)new MutationObserver(soon).observe(e,{attributes:true})});
  const tn=$('.phTN');if(tn)new MutationObserver(()=>setTimeout(soon,80)).observe(tn,{childList:true,characterData:true,subtree:true});
- if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(soon,60),true);setInterval(place,600);place();
+ if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);setInterval(()=>{heavy();place()},1000);heavy();place();
  window.__dfShell={place,openTop,setMode,note}})();
