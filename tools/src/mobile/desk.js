@@ -32,9 +32,10 @@
   const hd=mk('div','dfwHead');const mb=btn('dfBtn dfwMenu',I.menu,'Menu');const g=mk('div','dfGrp');const cb=btn('dfSeg dfCollect dfwCollect',I.star+'<span>Collect</span>','Collect'),sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');g.append(cb,sb);hd.append(mb,mk('span','dfSp'),g);top.appendChild(hd);
   el.nt=mk('div','dfNote dfwNote');el.nt.setAttribute('role','status');B.appendChild(el.nt);
   cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}const n0=SH()?SH().hist().n:0,before=(($('#albumBadge')||{}).textContent||'').trim();clickEl('#saveFav');setTimeout(()=>{const after=(($('#albumBadge')||{}).textContent||'').trim();note(after!==before?'Added to Collection':'In Collection')},150)};
-  sb.onclick=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='unwritten-'+Date.now()+'.png';const f=new File([blob],name,{type:'image/png'});
+  const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='unwritten-'+Date.now()+'.png';const f=new File([blob],name,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
+  sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
   el.cb=cb;
   /* undo / redo pill, bottom-left of the canvas */
   const ur=mk('div','dfUR dfwUR');const ub=btn('dfURb',I.undo,'Undo'),rb=btn('dfURb',I.redo,'Redo');ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');ur.append(ub,rb);wall.appendChild(ur);el.ub=ub;el.rb=rb;
