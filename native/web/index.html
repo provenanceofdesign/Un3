@@ -2554,6 +2554,7 @@ html body.dfUI.ph2.shOpen.m-sel[data-sh] .bench{height:calc(100svh - var(--df-to
 body.dfUI .dfMed{padding:0!important;margin:0 0 4px}
 body.dfUI .dfMenu{margin:0!important}
 body.dfUI .bench .stabs{padding-left:0!important;padding-right:0!important}
+body.dfUI .splash{background:var(--df-bg)!important;z-index:200!important;color:var(--df-pri)}body.dfUI .sp-name{color:var(--df-pri)}
 
 </style>
 </head>
@@ -3088,7 +3089,7 @@ function pwBuild(){const k=PAL[S.pwBase]&&!PAL[S.pwBase].temp?S.pwBase:'ember',b
 function pwReset(keepVar){S.pwHue=0;S.pwWarm=0;S.pwViv=0;S.pwCon=0;if(!keepVar)S.pwVar='base'}
 /* keep the working palette consistent with S.palette; call before every render */
 function pwSync(){if(S.palette==="__edit")return;if(S.pwBase==null)S.pwBase=S.palette==='__w'?'ember':S.palette;if(S.palette!=='__w'){if(S.pwBase!==S.palette){S.pwBase=S.palette;pwReset()}if(pwEd())S.palette='__w'}if(S.palette==='__w'){if(!pwEd()){S.palette=PAL[S.pwBase]?S.pwBase:'ember';delete PAL.__w;return}pwBuild()}}
-['pwHue','pwWarm','pwViv','pwCon'].forEach(k=>{if(typeof S[k]!=='number')S[k]=0});if(!PWV[S.pwVar])S.pwVar='base';if(S.palette==='__w'&&!PAL[S.pwBase])S.pwBase='ember';if(S.palette==='__w')pwBuild();
+['pwHue','pwWarm','pwViv','pwCon'].forEach(k=>{if(typeof S[k]!=='number')S[k]=0});if(!PWV[S.pwVar])S.pwVar='base';if(S.palette==='__w'&&!PAL[S.pwBase])S.pwBase='ember';if(S.palette==='__w'){try{pwBuild()}catch(e){console.error('pwBuild at start',e)}}
 if(!['glyphs','score','burst','contours','city','flow','aurora','chart','diagram','formula'].includes(S.kind))S.kind='glyphs';if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';if(!FIELDS[S.field])S.field='flow';if(!MASKS[S.mask])S.mask='none';if(!MIX[S.mix])S.mix='zones';
 const randSeed=()=>Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
 if(!S.seed)S.seed=randSeed();
@@ -3153,7 +3154,7 @@ function fit(g,F,mw,mh){return Math.min(1,mw/Math.max(g.w*F,0.01),mh/Math.max(g.
 
 /* ---------- palette LUT ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const relL=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+function relL(c){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}
 const cRatio=(a,b)=>{const x=relL(a),y=relL(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const lutC={};
 function lut(p){const lk=p.bg+p.s.join()+p.n;if(lutC[lk])return lutC[lk];const st=p.s.map(hex),bg=hex(p.bg),dark=relL(bg)<.25,far=dark?[255,255,255]:[0,0,0],out=[];

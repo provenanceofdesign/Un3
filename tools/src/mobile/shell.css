@@ -150,3 +150,4 @@ html body.dfUI.ph2.shOpen.m-sel[data-sh] .bench{height:calc(100svh - var(--df-to
 body.dfUI .dfMed{padding:0!important;margin:0 0 4px}
 body.dfUI .dfMenu{margin:0!important}
 body.dfUI .bench .stabs{padding-left:0!important;padding-right:0!important}
+body.dfUI .splash{background:var(--df-bg)!important;z-index:200!important;color:var(--df-pri)}body.dfUI .sp-name{color:var(--df-pri)}

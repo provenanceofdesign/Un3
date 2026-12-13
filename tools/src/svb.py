@@ -8,6 +8,9 @@ RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k===
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 # history labels: name nested settings by their visible control, hide bookkeeping keys (Rin 12-12)
 RP(" function lab(i){const b=hist[i],a=hist[hPar(i)]",open('hlab.txt').read().rstrip('\n')+"\n function lab(i){const b=hist[i],a=hist[hPar(i)]")
+# v67 startup crash (Rin's Mac stuck on splash): pwBuild ran at startup before const relL existed (TDZ) -> hoisted function + guard
+RP("const relL=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};","function relL(c){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}")
+RP("if(S.palette==='__w')pwBuild();","if(S.palette==='__w'){try{pwBuild()}catch(e){console.error('pwBuild at start',e)}}")
 # v66 sharp medium cards + footer thumbnail (Rin 12-12 8 PM: blurry): kind previews drawn at 3x canvas, same composition
 RP('<canvas width="152" height="96" data-pv="${pv}:${k}" aria-hidden="true">','<canvas width="${pv===\'kind\'?456:152}" height="${pv===\'kind\'?288:96}" data-pv="${pv}:${k}" aria-hidden="true">')
 RP('<button type="button" class="phType"><canvas class="trTh" width="152" height="96">','<button type="button" class="phType"><canvas class="trTh" width="456" height="288">')
