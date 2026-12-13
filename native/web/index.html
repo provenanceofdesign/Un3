@@ -2631,6 +2631,30 @@ html body:is(.dfUI,.dfW) .eqIn{background:var(--df-ctrl)!important;border:0!impo
 html body:is(.dfUI,.dfW) .eqStep,html body:is(.dfUI,.dfW) .eqTy button{background:var(--df-ctrl)!important;color:var(--df-pri)!important;border:0!important;border-radius:10px!important;min-width:44px;height:44px;box-shadow:none!important}
 html body:is(.dfUI,.dfW) .eqK{background:var(--df-ctrl)!important;color:var(--df-pri)!important}
 html body:is(.dfUI,.dfW) .crow:not(#_) .crBody>.grp:last-child,html body:is(.dfUI,.dfW) .crow:not(#_) .crBody>*:last-child{margin-bottom:0!important}
+/* ===== Medium picker (board MediumPicker.dc.html): 2-column soft tiles, no carousels ===== */
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .hint1,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .info,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .kChk{display:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .grp{margin:0 0 4px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .lbl{color:var(--df-sec)!important;font:600 13px/1.2 var(--df-font)!important;margin:16px 0 8px 4px!important;text-transform:none!important;letter-spacing:0!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chips.kinds,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chips.styles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important;flex-wrap:wrap!important;padding:0!important;margin:0!important;scroll-snap-type:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty{width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:6px 6px 8px!important;border-radius:12px!important;background:var(--df-surf)!important;border:0!important;box-shadow:none!important;color:var(--df-pri)!important;text-align:left!important;margin:0!important;transform:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty[hidden]{display:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv canvas,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty canvas{width:100%!important;height:auto!important;aspect-ratio:2/1;object-fit:cover;border-radius:8px!important;display:block;margin:0!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv span,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty>span{font:500 14px/1.2 var(--df-font)!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;padding:0 2px!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty .stySub{display:block!important;text-align:left!important;font:400 12.5px/1.2 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;margin-top:-3px}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--df-pri)!important;background:var(--df-surf)!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip[aria-pressed=true] span{font-weight:600!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip[aria-pressed=true] .dfSys{font-weight:400}
+html body:is(.dfUI,.dfW) #surprise:not(#_){height:36px!important;min-height:0!important;padding:0 14px!important;border:0!important;border-radius:10px!important;background:var(--df-surf)!important;color:var(--df-pri)!important;font:500 15px/1 var(--df-font)!important;box-shadow:none!important;width:auto!important;display:inline-flex!important;align-items:center;gap:8px}
+html body:is(.dfUI,.dfW) #surprise svg{width:18px;height:18px}
+/* wide: the picker replaces everything below the medium button */
+:root body.dfW.dfwPick .tabs{display:none!important}
+:root body.dfW .surGrp{display:none!important}
+.dfwSur{display:none!important}
+:root body.dfW.dfwPick .dfwSur{display:inline-flex!important;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--df-surf);color:var(--df-pri);font:500 15px/1 var(--df-font);cursor:pointer;margin-left:auto;margin-right:8px}
+:root body.dfW.dfwPick .dfwSur svg{width:18px;height:18px}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .kId{display:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip span,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip canvas{border:0!important;box-shadow:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv::before,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv::after,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty::before,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty::after{display:none!important}
 
 
 /* Default UI wide */
@@ -7301,8 +7325,13 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
 (()=>{const D=document;
  const solo=()=>{D.querySelectorAll('.crows').forEach(w=>{let h=null,n=0;const fin=()=>{if(h)h.classList.toggle('dfSolo',n<2)};w.querySelectorAll(':scope>.crH').forEach(c=>c.classList.toggle('dfRel',c.textContent.trim()==='Relationship'));[...w.children].forEach(c=>{if(c.classList.contains('crH')){fin();h=c;n=0}else if(c.classList.contains('crow')&&!c.hidden&&getComputedStyle(c).display!=='none'){n++;/* heading that only repeats its first row's name */if(h){const t=c.querySelector('.crTx b');if(t&&t.textContent.trim().toLowerCase()===h.textContent.trim().toLowerCase())n=-99}}});fin()})};
  D.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.fmSys');if(c&&!e.target.closest('.fmChg')){const b=c.querySelector('.fmChg');b&&b.click()}},true);
- let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;solo()},120)};new MutationObserver(soon).observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});solo()})();
-
+ let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;solo()},120)};new MutationObserver(soon).observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});solo();
+ /* medium picker: headings say Mediums / <Medium> starting points; each starting point shows its system on one line */
+ const pk=()=>{const kp=D.querySelector('.panel[data-panel=kind]');if(!kp)return;const ls=kp.querySelectorAll('.grp>.lbl .lt, .grp>.lbl');const kg=D.getElementById('kindk'),pr=D.getElementById('presets');
+  const setT=(g,t)=>{if(!g)return;const l=g.parentNode.querySelector(':scope>.lbl');if(!l)return;const lt=l.querySelector('.lt')||l;const tn=[...lt.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(tn){if(tn.nodeValue.trim()!==t)tn.nodeValue=t}else if(lt.textContent.trim()!==t)lt.prepend(t)};
+  setT(kg,'Mediums');const on=kg&&kg.querySelector('.chip[aria-pressed=true] span');setT(pr,(on?on.textContent.trim()+' ':'')+'starting points');
+};
+ setInterval(pk,700);pk()})();
 </script>
 <script>
 /* ===== Unwritten. Default UI, wide layout (window >= 821 px: Mac, iPad landscape). Spec glyph-loom/specs/default-ui-large.md §2 =====
@@ -7350,7 +7379,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   const modes=mk('div','dfModes');[['visual','Visual',I.visual],['expression','Expression',I.expr],['motion','Motion',I.motion]].forEach(([k,l,i])=>{const b=btn('dfMode',i+'<span>'+l+'</span>',l);b.dataset.mode=k;b.onclick=()=>{mode=k;B.dataset.dfwMode=k;sync()};modes.append(b)});
   med.append(mbt,modes);bench.insertBefore(med,bench.firstChild);el.mbt=mbt;el.modes=modes;el.tr=tr;
   /* title row: tab name + Randomize (this tab only) */
-  const tt=mk('div','dfwTitle');const tb=mk('b');const rz=btn('dfBtn dfwRand',I.shuffle,'Randomize this tab');rz.onclick=()=>clickEl('.acts .actDice');const px=btn('dfBtn dfwPickX',I.x,'Close mediums');px.onclick=()=>clickEl(tr.querySelector('.trBtn'));tt.append(tb,rz,px);tabs.after(tt);el.tb=tb;
+  const tt=mk('div','dfwTitle');const tb=mk('b');const rz=btn('dfBtn dfwRand',I.shuffle,'Randomize this tab');rz.onclick=()=>clickEl('.acts .actDice');const px=btn('dfBtn dfwPickX',I.x,'Close mediums');px.onclick=()=>clickEl(tr.querySelector('.trBtn'));const su=btn('dfwSur','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span>Surprise me</span>','Surprise me');su.onclick=()=>clickEl('#surprise');tt.append(tb,su,rz,px);tabs.after(tt);el.tb=tb;
   /* Expression / Motion content */
   const alt=mk('div','dfwAlt');const msg=btn('dfwAltB',I.expr+'<span>Message</span>','Message');msg.onclick=()=>clickEl('.exBtn');
   const play=btn('dfwAltB dfwPlay',I.play+'<span>Play</span>','Play');play.onclick=()=>{const s=SH();if(s)s.drift(!s.drift());sync()};
@@ -7371,7 +7400,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
  function sync(){const on=B.classList.contains('deskcap')&&!B.classList.contains('ph2')&&innerWidth>820;B.classList.toggle('dfW',on);if(!on){sync.was=0;B.classList.remove('dfwPick');return}if(!built){built=build();if(!built){B.classList.remove('dfW');return}}
   const s=SH();
   {const t0=$('.tabs .tab[aria-selected=true]'),k=t0&&t0.dataset.tab;/* coming from the phone layout or Secret: back to Marks. Kind = the medium picker, opened by the medium button */if(!t0||k==='secret'||(k==='kind'&&!sync.was)){const m=$('.tabs .tab[data-tab=marks]');m&&m.click()}sync.was=1;B.classList.toggle('dfwPick',!!t0&&k==='kind'&&sync.was)}
-  const tab=$('.tabs .tab[aria-selected=true]');let tn=tab?(tab.getAttribute('aria-label')||''):'';if(tn==='Effects')tn='Flair';if(tab&&tab.dataset.tab==='kind')tn='Mediums';el.tb.textContent=tn;
+  const tab=$('.tabs .tab[aria-selected=true]');let tn=tab?(tab.getAttribute('aria-label')||''):'';if(tn==='Effects')tn='Flair';if(tab&&tab.dataset.tab==='kind')tn='Medium';el.tb.textContent=tn;
   D.querySelectorAll('.tabs .tab').forEach(t=>{if(t.getAttribute('aria-label')==='Effects'){t.setAttribute('aria-label','Flair');t.title='Flair'}const w=D.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.trim()==='Effects')n.nodeValue='Flair'});
   const n=((el.tr.querySelector('.trN')||{}).textContent||'').trim(),src=D.getElementById('cv');/* live art copy (the old .trTh is hidden here, so it is never drawn) */const nm=el.mbt.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;
   const k=n+'|'+(src&&src.width)+'|'+Math.floor(Date.now()/4000);if(k!==thK&&src&&src.width){thK=k;const x=el.mbt.querySelector('canvas').getContext('2d');x.clearRect(0,0,96,96);const sc=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*sc)/2,(96-src.height*sc)/2,src.width*sc,src.height*sc)}catch(_){}}

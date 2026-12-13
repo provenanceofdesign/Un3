@@ -69,3 +69,27 @@ html body:is(.dfUI,.dfW) .eqIn{background:var(--df-ctrl)!important;border:0!impo
 html body:is(.dfUI,.dfW) .eqStep,html body:is(.dfUI,.dfW) .eqTy button{background:var(--df-ctrl)!important;color:var(--df-pri)!important;border:0!important;border-radius:10px!important;min-width:44px;height:44px;box-shadow:none!important}
 html body:is(.dfUI,.dfW) .eqK{background:var(--df-ctrl)!important;color:var(--df-pri)!important}
 html body:is(.dfUI,.dfW) .crow:not(#_) .crBody>.grp:last-child,html body:is(.dfUI,.dfW) .crow:not(#_) .crBody>*:last-child{margin-bottom:0!important}
+/* ===== Medium picker (board MediumPicker.dc.html): 2-column soft tiles, no carousels ===== */
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .hint1,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .info,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .kChk{display:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .grp{margin:0 0 4px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .lbl{color:var(--df-sec)!important;font:600 13px/1.2 var(--df-font)!important;margin:16px 0 8px 4px!important;text-transform:none!important;letter-spacing:0!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chips.kinds,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chips.styles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important;flex-wrap:wrap!important;padding:0!important;margin:0!important;scroll-snap-type:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty{width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:6px 6px 8px!important;border-radius:12px!important;background:var(--df-surf)!important;border:0!important;box-shadow:none!important;color:var(--df-pri)!important;text-align:left!important;margin:0!important;transform:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty[hidden]{display:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv canvas,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty canvas{width:100%!important;height:auto!important;aspect-ratio:2/1;object-fit:cover;border-radius:8px!important;display:block;margin:0!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv span,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty>span{font:500 14px/1.2 var(--df-font)!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;padding:0 2px!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty .stySub{display:block!important;text-align:left!important;font:400 12.5px/1.2 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;margin-top:-3px}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--df-pri)!important;background:var(--df-surf)!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip[aria-pressed=true] span{font-weight:600!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip[aria-pressed=true] .dfSys{font-weight:400}
+html body:is(.dfUI,.dfW) #surprise:not(#_){height:36px!important;min-height:0!important;padding:0 14px!important;border:0!important;border-radius:10px!important;background:var(--df-surf)!important;color:var(--df-pri)!important;font:500 15px/1 var(--df-font)!important;box-shadow:none!important;width:auto!important;display:inline-flex!important;align-items:center;gap:8px}
+html body:is(.dfUI,.dfW) #surprise svg{width:18px;height:18px}
+/* wide: the picker replaces everything below the medium button */
+:root body.dfW.dfwPick .tabs{display:none!important}
+:root body.dfW .surGrp{display:none!important}
+.dfwSur{display:none!important}
+:root body.dfW.dfwPick .dfwSur{display:inline-flex!important;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--df-surf);color:var(--df-pri);font:500 15px/1 var(--df-font);cursor:pointer;margin-left:auto;margin-right:8px}
+:root body.dfW.dfwPick .dfwSur svg{width:18px;height:18px}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .kId{display:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip span,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip canvas{border:0!important;box-shadow:none!important}
+html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv::before,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv::after,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty::before,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty::after{display:none!important}
