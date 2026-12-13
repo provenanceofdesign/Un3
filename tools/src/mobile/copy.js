@@ -32,7 +32,7 @@
  const sync=(seg,instant)=>{if(!seg.isConnected)return;let t=seg.querySelector(':scope>.dfThumb');const fresh=!t;if(!t){t=D.createElement('i');t.className='dfThumb';t.setAttribute('aria-hidden','true');seg.insertBefore(t,seg.firstChild)}
   const on=seg.querySelector(':scope>.chip[aria-pressed=true]');if(!on||!on.offsetParent||on.hidden){t.style.opacity='0';return}t.style.opacity='1';
   if(fresh||instant||RM()){t.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition=''}))}
-  t.style.width=on.offsetWidth+'px';t.style.transform=`translateX(${on.offsetLeft}px)`};
+  t.style.width=on.offsetWidth+'px';t.style.height=on.offsetHeight+'px';t.style.top='0';t.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`};
  const all=instant=>{if(!D.body.matches('.dfUI,.dfW'))return;D.querySelectorAll('.crow.open .chips.seg').forEach(s=>{if(s.offsetParent)sync(s,instant)})};
  let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all(false)})};
  new MutationObserver(ms=>{for(const m of ms){if(m.attributeName==='aria-pressed'||m.type==='childList'){soon();return}}}).observe(D.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
