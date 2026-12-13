@@ -1,6 +1,6 @@
 /* ===== #ltest: on-device live rendering check (Rin 12-13 3:32 PM brief). Runs only when the address ends in #ltest.
    For each medium it opens each tab, finds the first slider, drags it with synthetic touch pointer events at display rate
-   (2 s back and forth), then reports: renders during the drag, drafts, median render time, input-to-render latency,
+   (2 s back and forth, released half way so the value really changes), then reports: renders during the drag, drafts, median render time, input-to-render latency,
    longest main-thread stall, renders still running after release, whether the canvas matches the final settings,
    history entries added, and preview canvases that were stale (would draw differently if forced). Also checks that
    drawing a canvas onto itself (the iPhone draft path) works in this engine. Nothing is saved. ===== */
@@ -23,7 +23,7 @@
     if(!t){continue}t.scrollIntoView({block:'center'});await sleep(400);const bb=t.getBoundingClientRect(),y=bb.y+bb.height/2,x0=bb.x+bb.width*.2,x1=bb.x+bb.width*.8;
     const h0=hist.length;L.r.length=0;L.rec=0;fr.length=0;const P=(type,x)=>t.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,buttons:type==='pointerup'?0:1}));
     const tS=performance.now();P('pointerdown',x0);let tI=[];for(;;){await raf();const f=(performance.now()-tS)/2000;if(f>=1)break;const ph=(1-Math.cos(f*Math.PI*2))/2;tI.push(performance.now());P('pointermove',x0+(x1-x0)*ph)}
-    P('pointermove',x0);P('pointerup',x0);const tE=performance.now();await sleep(1500);
+    const xm=x0+(x1-x0)*.5;P('pointermove',xm);P('pointerup',xm);const tE=performance.now();await sleep(1500);
     const dur=L.r.filter(q=>q[0]>=tS&&q[0]<=tE),ms=dur.map(q=>q[1]).sort((a,b)=>a-b),ends=L.r.map(q=>q[0]+q[1]),lat=tI.map(q=>{const n=ends.find(e=>e>q);return n?n-q:null}).filter(q=>q!=null).sort((a,b)=>a-b);
     let stall=0;for(let i=1;i<fr.length;i++)if(fr[i]>=tS&&fr[i]<=tE)stall=Math.max(stall,fr[i]-fr[i-1]);const after=ends.length?Math.max(0,ends[ends.length-1]-tE):0;
     const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;let match='?';try{G=compute(W,H,T);draw(c2.getContext('2d'),W,H,dpr);const a=cx.getImageData(0,0,cv.width,cv.height).data,b=c2.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let s=0,n=0;for(let i=0;i<a.length;i+=44){s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);n+=3}match=(s/n).toFixed(1)}catch(e){match='err'}
