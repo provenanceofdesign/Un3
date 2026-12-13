@@ -1,0 +1,145 @@
+/* ===== Unwritten. Default UI shell (Rin 12-12 7:13 PM). Phone only. Achromatic tokens, light + dark. ===== */
+@media (max-width:820px){
+:root{--df-bg:#FFFFFF;--df-surf:#F5F5F5;--df-ctrl:#E8E8E8;--df-bord:#D5D5D5;--df-pri:#171717;--df-sec:#606060;--df-sel:#171717;--df-onsel:#FFFFFF;--df-dis:#A3A3A3;--df-soft:#E8E8E8;
+ --df-font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif}
+html[data-df-mode=dark]{--df-bg:#171717;--df-surf:#222222;--df-ctrl:#333333;--df-bord:#454545;--df-pri:#F5F5F5;--df-sec:#B5B5B5;--df-sel:#F5F5F5;--df-onsel:#171717;--df-dis:#6E6E6E;--df-soft:#333333}
+body.dfUI{background:var(--df-bg)}
+body.dfUI .phBar,body.dfUI .uwScrim,body.dfUI .bench>.label,body.dfUI .wall>.label,body.dfUI .shbar .shDice,body.dfUI .shbar .shDone,body.dfUI .phEye{display:none!important}
+.dfHead,.dfFloat,.dfTop,.dfNote,.dfMed,.dfAltTabs{font-family:var(--df-font);color:var(--df-pri);-webkit-tap-highlight-color:transparent}
+.dfHead svg,.dfFloat svg,.dfTop svg,.dfMed svg,.dfAltTabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dfSp{flex:1}
+/* header */
+.dfHead{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--df-bg)}
+.dfBtn{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--df-surf);color:var(--df-pri);padding:0;cursor:pointer}
+.dfMenu{margin-left:-2px}
+.dfGrp{display:flex;height:44px;border-radius:12px;background:var(--df-surf);overflow:hidden}
+.dfSeg{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:0;background:none;color:var(--df-pri);font:500 15px/1 var(--df-font);cursor:pointer}
+.dfSeg+.dfSeg{box-shadow:inset 1px 0 0 var(--df-bord)}
+.dfSeg svg{width:20px;height:20px}
+.dfSeg:active,.dfBtn:active{background:var(--df-ctrl)}
+/* canvas: fills the space between header and footer (reference frame); drawers crop it, never shrink it */
+body.dfUI .studio{position:fixed!important;left:0;right:0;top:var(--df-top,104px)!important;bottom:var(--df-foot,150px)!important;height:auto!important;min-height:0!important}
+body.dfUI .studio .wall{position:absolute!important;inset:0!important;top:0!important;bottom:0!important;height:auto!important;min-height:0!important;padding:0!important}
+body.dfUI .studio #frame{height:100%!important;min-height:0!important}
+body.dfUI.dfOpen .studio,body.dfUI.dfSel .studio{z-index:0}
+/* footer = the bench: medium row + tab row */
+body.dfUI .bench{background:var(--df-bg)!important;color:var(--df-pri)}
+.dfMed{display:flex;align-items:center;gap:8px;padding:8px 16px 0}
+body.dfUI.dfOpen .dfMed,body.dfUI.dfSel .dfMed{display:none}
+.dfMedBtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 7px;border:0;border-radius:12px;background:var(--df-surf);color:var(--df-pri);font:600 15px/1 var(--df-font);cursor:pointer;min-width:0}
+.dfTh{width:30px;height:30px;border-radius:7px;flex:none;background:var(--df-ctrl)}
+.dfMedN{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dfModes{display:flex;gap:4px;height:44px;padding:4px;border-radius:12px;background:var(--df-surf)}
+.dfMode{display:flex;align-items:center;gap:6px;height:36px;min-width:36px;justify-content:center;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--df-sec);font:600 14px/1 var(--df-font);cursor:pointer}
+.dfMode span{display:none}
+.dfMode.on{background:var(--df-bg);color:var(--df-pri);padding:0 12px}
+html[data-df-mode=dark] .dfMode.on{background:var(--df-ctrl)}
+.dfMode.on span{display:inline}
+.dfMode svg{width:20px;height:20px}
+/* tab row: soft fill + Semibold for the selected tab (the one solid fill is reserved for commit actions) */
+body.dfUI .bench .stabs{padding-top:8px!important}
+body.dfUI .bench .stabs .tgrp{background:transparent!important}
+body.dfUI .bench .stabs button{color:var(--df-sec)!important;background:transparent!important;font-family:var(--df-font)!important}
+body.dfUI .bench .stabs button span{font-weight:500!important;font-size:13px!important}
+body.dfUI .bench .stabs button[aria-selected=true],body.dfUI .bench .stabs button.on{background:var(--df-soft)!important;color:var(--df-pri)!important}
+body.dfUI .bench .stabs button[aria-selected=true] span,body.dfUI .bench .stabs button.on span{font-weight:600!important}
+body.dfUI .bench .stabs button svg{stroke:currentColor!important}
+body.dfUI[data-df-mode=expression] .bench .stabs,body.dfUI[data-df-mode=motion] .bench .stabs{display:none!important}
+.dfAltTabs{display:none;align-items:center;gap:12px;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px)}
+body.dfUI[data-df-mode=expression] .dfAltTabs,body.dfUI[data-df-mode=motion] .dfAltTabs{display:flex}
+.dfAltTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;min-width:84px;padding:0 12px;border:0;border-radius:12px;background:var(--df-soft);color:var(--df-pri);font:600 13px/1 var(--df-font);cursor:pointer}
+.dfAltNote{margin:0;font:400 13px/1.35 var(--df-font);color:var(--df-sec)}
+/* drawer: title + rows only */
+body.dfUI .shbar{background:var(--df-bg)!important}
+body.dfUI .shbar .shT{font-family:var(--df-font)!important;color:var(--df-pri)!important}
+body.dfUI .bench .panels{background:var(--df-bg)!important}
+/* floating row */
+.dfFloat{position:fixed;left:16px;right:16px;z-index:38;display:flex;align-items:center;gap:8px;pointer-events:none;transition:bottom .25s cubic-bezier(.2,.8,.2,1)}
+.dfFloat>*{pointer-events:auto}
+.dfFloat[hidden]{display:none}
+body.df-right .dfFloat{flex-direction:row-reverse}
+.dfUR{display:flex;height:44px;border-radius:12px;background:var(--df-bg);box-shadow:inset 0 0 0 1px var(--df-bord);overflow:hidden}
+.dfUi{width:48px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--df-pri);padding:0;cursor:pointer}
+.dfUi+.dfUi{box-shadow:inset 1px 0 0 var(--df-bord)}
+.dfUi:disabled{color:var(--df-dis)}
+.dfRight{display:none;align-items:center;gap:8px}
+body.dfOpen:not(.dfSel) .dfRight{display:flex}
+body.df-right .dfRight{flex-direction:row-reverse}
+.dfShuf{background:var(--df-bg);box-shadow:inset 0 0 0 1px var(--df-bord)}
+.dfDone{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--df-sel);color:var(--df-onsel);font:600 15px/1 var(--df-font);cursor:pointer}
+.dfPv{display:none;flex:1;align-items:center}
+body.dfSel .dfPv{display:flex}
+body.dfSel .dfUR,body.dfSel .dfRight{display:none!important}
+.dfPvB{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--df-bg);box-shadow:inset 0 0 0 1px var(--df-bord);color:var(--df-pri);font:500 15px/1 var(--df-font)}
+.dfPvA{height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--df-sel);color:var(--df-onsel);font:600 15px/1 var(--df-font)}
+body.dfTopOpen .dfFloat,body.album-open .dfFloat,body.sheet-more .dfFloat{display:none}
+/* Studio (top) drawer */
+.dfScrim{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.28)}
+.dfScrim[hidden],.dfTop[hidden]{display:none}
+.dfTop{position:fixed;left:0;right:0;top:0;z-index:45;background:var(--df-bg);border-radius:0 0 20px 20px;padding:calc(env(safe-area-inset-top) + 8px) 16px 16px;display:flex;flex-direction:column;gap:12px}
+.dfTopH{display:flex;align-items:center;justify-content:space-between}
+.dfTopH b{font:600 17px/1 var(--df-font)}
+.dfCard{display:flex;flex-direction:column;gap:12px;padding:14px;border:0;border-radius:14px;background:var(--df-surf);color:var(--df-pri);text-align:left;cursor:pointer}
+.dfCardT{display:flex;align-items:center;gap:10px}
+.dfCardT b{font:600 17px/1 var(--df-font)}
+.dfCardT em{font:500 15px/1 var(--df-font);font-style:normal;color:var(--df-sec);margin-left:auto}
+.dfCardT svg:last-child{color:var(--df-sec);width:18px;height:18px}
+.dfThumbs{display:flex;gap:8px;min-height:20px}
+.dfT{width:calc(25% - 6px);aspect-ratio:4/5;height:auto;border-radius:8px;background:var(--df-ctrl)}
+.dfEmpty{font:400 14px/1.35 var(--df-font);color:var(--df-sec)}
+.dfList{display:flex;flex-direction:column;border-radius:14px;background:var(--df-surf);overflow:hidden}
+.dfRow{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:0;background:none;color:var(--df-pri);font:500 16px/1 var(--df-font);text-align:left;cursor:pointer}
+.dfRow+.dfRow{box-shadow:inset 0 1px 0 var(--df-bord)}
+.dfRow span{flex:1}.dfRow svg:last-child{color:var(--df-sec);width:18px;height:18px}
+/* notifications: chrome surface, under the header, replace never stack */
+.dfNote{position:fixed;left:50%;top:calc(var(--df-top,104px) + 8px);transform:translate(-50%,-6px);z-index:46;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:var(--df-surf);box-shadow:inset 0 0 0 1px var(--df-bord);font:500 14px/1.2 var(--df-font);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
+.dfNote.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.dfNoteU{border:0;background:none;color:var(--df-pri);font:600 14px/1 var(--df-font);text-decoration:underline;padding:0}
+/* settings additions */
+.dfSetA{display:flex;flex-direction:column;gap:14px;margin:6px 0 18px}
+.dfSegc{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--df-surf,#f5f5f5);margin-top:8px}
+.dfSegB{flex:1;height:36px;border:0;border-radius:9px;background:none;font:500 14px/1 var(--df-font);color:var(--df-sec)}
+.dfSegB.on{background:var(--df-bg);color:var(--df-pri);font-weight:600}
+}
+body.dfUI .bench{border-radius:0!important;box-shadow:none!important}
+body.dfUI .studio{overflow:hidden!important}
+body.dfUI .dfPv{justify-content:space-between}
+body.dfUI .dfDone{box-shadow:0 0 0 1px var(--df-bg)}
+/* app theme variables follow the Default tokens (light + dark) */
+body.dfUI{color-scheme:light;--ink:var(--df-pri);--dim:var(--df-sec);--faint:var(--df-sec);--card:var(--df-bg);--card2:var(--df-surf);--line:var(--df-bord);--acc:var(--df-sel);--accInk:var(--df-onsel);--on:var(--df-sel);--onInk:var(--df-onsel);--bench:var(--df-bg);--mat:var(--df-bg);--v-line:var(--df-bord);--v-dim:var(--df-sec);--v-ink:var(--df-pri);--font:var(--df-font);--disp:var(--df-font)}
+html[data-df-mode=dark] body.dfUI{color-scheme:dark}
+body.dfUI{--m-ink:var(--df-pri);--m-dim:var(--df-sec);--m-faint:var(--df-sec);--m-line:var(--df-bord);--m-card:var(--df-bg);--m-well:var(--df-surf);--m-sel:var(--df-ctrl);--m-t-cap:13px;--on:var(--df-ctrl);--onInk:var(--df-pri)}
+body.dfUI .crQ,body.dfUI .why{font-size:13px!important;opacity:1!important;color:var(--df-sec)!important}
+body.dfUI .crow.open{box-shadow:0 0 0 1px var(--df-bord)!important}
+body.dfUI .crPv,body.dfUI .panel .chips.pvs>.chip.pv canvas{box-shadow:inset 0 0 0 1px var(--df-bord)!important}
+body.dfUI .crTags i{background:var(--df-surf)!important}
+body.dfUI .shbar{border-bottom:1px solid var(--df-bord)!important}
+/* selection = soft fill + Semibold (one solid fill per screen is the commit action) */
+body.dfUI .bench .chip[aria-pressed=true],body.dfUI .svList .chip.svLi[aria-pressed=true]{background:var(--df-ctrl)!important;color:var(--df-pri)!important;font-weight:600!important;border-color:transparent!important}
+body.dfUI .bench .chip[aria-pressed=true] svg{stroke:var(--df-pri)!important}
+body.dfUI .stabs button[data-st][aria-selected=true]{color:var(--df-pri)!important;background:var(--df-ctrl)!important;font-weight:600!important}
+body.dfUI .stabs button[data-st][aria-selected=true] svg{stroke:var(--df-pri)!important}
+body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k]{background:var(--df-surf)!important;color:var(--df-pri)!important}
+body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k][aria-pressed=true]{background:var(--df-ctrl)!important}
+body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k][aria-pressed=true]>span,body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k][aria-pressed=true] .kId{color:var(--df-pri)!important}
+body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k][aria-pressed=true] .kChk{background:var(--df-sel)!important}
+body.dfUI.m-sel .panel[data-panel="kind"] .kChk svg{stroke:var(--df-onsel)!important}
+body.dfUI .uwVpLab{background:var(--df-bg);color:var(--df-pri);box-shadow:inset 0 0 0 1px var(--df-bord);font-size:13px;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.dfSel .dfFloat .dfSp{display:none!important}
+html body.dfUI.ph2 section.bench{background:var(--df-bg)!important}
+html body.dfUI.m-sel .surGrp{background:var(--df-bg)!important;box-shadow:none!important;border-top:1px solid var(--df-bord)!important}
+html body.dfUI .bench .pill:not(.dfX){background:var(--df-sel);color:var(--df-onsel)}
+body.dfUI{--bg:var(--df-bg)}
+.dfMedBtn{flex:0 1 auto;max-width:calc(100% - 228px)}.dfModes{margin-left:auto;flex:none}
+/* Settings: Collection lives in Studio; theme families come later (Default only for now) */
+body.dfUI #moreSheet .msAlbum,body.dfUI #moreSheet .skins,body.dfUI #moreSheet .lbl:has(+ .skins){display:none!important}
+.dfCollect.on svg{fill:currentColor}
+/* Collection = full-screen surface (Default look; Gallery redesign comes later) */
+body.dfUI.album-open .dfHead,body.dfUI.album-open .dfFloat,body.dfUI.album-open .dfNote{display:none!important}
+body.dfUI #album{background:var(--df-bg)!important;color:var(--df-pri);font-family:var(--df-font)}
+body.dfUI #album::before,body.dfUI #album::after{display:none!important}
+body.dfUI #album .ahead{padding-top:calc(env(safe-area-inset-top) + 8px)!important}
+body.dfUI #albumClose{background:var(--df-surf)!important;color:var(--df-pri)!important;box-shadow:none!important;border:0!important;height:44px;border-radius:12px!important;font:500 15px/1 var(--df-font)!important}
+body.dfUI #album .fav .th,body.dfUI #album .fav .frame{box-shadow:none!important}
+body.dfUI #album .atitle{font-family:var(--df-font)!important;font-weight:700!important}
+body.dfUI #album .fav *{font-family:var(--df-font)!important}

@@ -115,6 +115,10 @@ if os.path.exists(MD+'viewport.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'viewport.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'mobile.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'mobile.js').read()+'\n</script>\n'+out[i:]
+if os.path.exists(MD+'shell.css'):
+    i=out.rfind('</style>');out=out[:i]+'\n/* Default UI shell */\n'+open(MD+'shell.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'shell.js'):
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read()+'\n</script>\n'+out[i:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}));sessionStorage.setItem("uw-splash","1");</script>',1)
 i=s.rindex('}\n</script>')
