@@ -15,7 +15,7 @@ RP("let _rd=0,_re=0;function req(){",
    """/* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
    Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
 const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
- addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
+ addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0);if(!ptr)setTimeout(()=>{if(window.uwRecPend&&!window.UW_SCRUB){window.uwRecPend=0;try{recordSoon(0)}catch(_){}}},60)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
  const api={c:null,get state(){return{ptr,lastDraft,pp}},on:()=>!!(window.UW_DRAFT||ptr),
   k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(1,dpr),Math.min(dpr,Math.floor(k*4)/4))},
   cost(ms,k){const v=ms/Math.max(1,W*H*k*k);pp=pp?pp*.6+v*.4:v},
@@ -23,3 +23,11 @@ const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
   drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()){refineT=setTimeout(chk,120);return}req()},160)},
   full(){lastDraft=0;clearTimeout(refineT)}};window.uwLive=api;return api})();
 let _rd=0,_re=0;function req(){""")
+
+# 3 history flood: base sync() calls recordSoon(0), which the scrub guard let through (it only held timed records), so a
+#   slider whose commit runs sync() (Colour > Edges and overlap, Burst Colour by tuners) added one entry per frame
+#   (31-92 per drag). While a gesture is in progress nothing is recorded; the gesture's end records once (finish(),
+#   commit(0) after UW_SCRUB=0). Safety net: if a record was held and the gesture ended without one, record on release
+#   (record() dedupes identical states, so a second call is harmless).
+RP("function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}",
+   "function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB){recT=0;window.uwRecPend=1;return}window.uwRecPend=0;")

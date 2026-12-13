@@ -126,6 +126,7 @@ RP('<div class="plbl">Same mood, different light</div>','<div class="plbl">Varia
 RP('<span>Edited. Save keeps it in Mine.</span>','<span>Edited</span>')
 if not os.environ.get('NOPERF'): exec(open('perf_rp.py').read())
 exec(open('blur_rp.py').read())  # Glow/diffusion correction, renderer 2026-12-13.diffuse
+exec(open('live_rp.py').read())  # live drag previews, adaptive resolution, one history entry per gesture
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
