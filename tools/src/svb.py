@@ -52,6 +52,15 @@ assert src.count("if(!PALE())S.palette='ember';")==2
 src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")
 assert src.count("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")==1
 src=src.replace("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';","if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';")  # v68 keep the working palette if its startup build failed
+src=src.replace("if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';","if((S.palette==='__e'||S.pwBase==='__e')&&S.pEd&&S.pEd.s){PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1}}if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';",1)  # v83 edited palette (Hue Orbit)
+# v83 Flair: Glow visible from the first 10% (sqrt curve) and, on light grounds, a halo in the material's own colour instead of a Multiply smudge. Gated: older pieces keep the old glow.
+_g="ctx.globalCompositeOperation=p.light?'multiply':'lighter';ctx.globalAlpha=Math.min(1,(p.light?0.18:0.42)*bs*1.7);"
+assert src.count(_g)==1,'glow'
+src=src.replace(_g,"const nG=rverAtLeast('2026-12-13.flair'),bq=nG?Math.sqrt(bs):bs;ctx.globalCompositeOperation=p.light?(nG?'source-over':'multiply'):'lighter';ctx.globalAlpha=Math.min(1,(p.light?(nG?0.34:0.18):0.42)*bq*1.7);")
+# v83 History fixes: no history entries while a shuffle runs (one entry at the end), one name per change, palette-coloured placeholder thumbnails
+src=src.replace("const ch=KEEP.filter(k=>a[k]!==undefined&&b[k]!==undefined&&JSON.stringify(nz(a[k]))!==JSON.stringify(nz(b[k]))&&k!=='panY');","let ch=KEEP.filter(k=>a[k]!==undefined&&b[k]!==undefined&&JSON.stringify(nz(a[k]))!==JSON.stringify(nz(b[k]))&&k!=='panY'&&k!=='rver'&&k!=='preset');{const sn=new Set();ch=ch.filter(k=>{const n=nm(k);if(sn.has(n))return false;sn.add(n);return true})}",1)
+src=src.replace("""'<span class="hpTh"></span>'""","""`<span class="hpTh" style="background:${((PAL[(hist[i]||{}).palette]||{}).bg)||''}"></span>`""",1)
+for t in ["sn.add(n);return true})}","(hist[i]||{}).palette]"]: assert src.count(t)==1,t
 
 # neutral previews (mobile audit 12-12)
 RP("function drawPv(r,c){","function drawPv(r,c){const _n=PVN;PVN=pvNeutral(c)?1:0;try{return drawPv0(r,c)}finally{PVN=_n}}\nfunction drawPv0(r,c){")
@@ -108,7 +117,7 @@ RP("hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=fals
 RP("applySkin();sync();size();setDrift(false);","applySkin();restoring=true;try{sync()}finally{restoring=false}setTimeout(()=>{try{record()}catch(_){}},0);size();setDrift(false);")
 RP(" if(!G)return;const f={id:'f'+Date.now().toString(36)"," if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)")
 RP("function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.max(320/sw,200/sh);","function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.min(320/sw,200/sh);try{x.fillStyle=PALE().bg||'#000'}catch(_){x.fillStyle='#000'}x.fillRect(0,0,320,200);")
-RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
+RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
 
 # Rin 12-12 (decisions #11): keep only Marks choices that change the art. Diagram's Arrows/Loops do; City's Blocks/Towers/Low rise don't (identical render), Aurora/Chart have one choice.
 RP("body[data-kind=diagram] .grp.konly,body[data-kind=diagram] .grp.glowg","body[data-kind=diagram] .grp.glowg")
@@ -119,7 +128,7 @@ if not os.environ.get('NOPERF'): exec(open('perf_rp.py').read())
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
@@ -145,6 +154,8 @@ if os.path.exists(MD+'desk.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'desk.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'shell.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read()+'\n</script>\n'+out[i:]
+# v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
+_i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('/mnt/project-files/glyph-loom/vocab/lex_vocab.js').read()+'\n'+out[_k:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}));sessionStorage.setItem("uw-splash","1");</script>',1)
 i=s.rindex('}\n</script>')

@@ -190,3 +190,53 @@ html body:is(.dfUI,.dfW) .crow.open>.crBody:not(#_){animation:dfRowIn2 .18s ease
 @media (prefers-reduced-motion:reduce){html body:is(.dfUI,.dfW) .crow.open>.crBody:not(#_){animation:none}.dfThumb{transition:none}}
 html body:is(.dfUI,.dfW) .crow:not(#_) .crTags{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;flex-wrap:nowrap!important;max-height:20px}
 html body:is(.dfUI,.dfW) .panel .chips.pvs>.chip.pv:not(#_) span{padding:0 4px!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:auto;text-align:center!important}
+/* ===== Colour tab redesign (v83): Hue Orbit, show on canvas, Colourways ===== */
+.ctOv{position:absolute;z-index:2;pointer-events:none;opacity:0;transition:opacity .16s ease;image-rendering:auto}
+.ctOv.on{opacity:1}
+.ctCap{position:fixed;z-index:60;transform:translate(-50%,-4px);pointer-events:none;opacity:0;transition:opacity .16s ease,transform .16s ease;background:rgba(20,20,20,.88);color:#fff;font:600 14px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:9px 14px;border-radius:18px;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.ctCap.on{opacity:1;transform:translate(-50%,0)}
+.ctPal{padding:2px 0 6px}
+.ctStrip{display:flex;gap:6px;align-items:flex-end;height:46px}
+.ctSw{flex:1;height:36px;border:0;border-radius:10px;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:height .16s ease;touch-action:none;cursor:pointer}
+.ctSw.on{height:44px;box-shadow:0 0 0 2px var(--df-bg,#fff),0 0 0 3.5px var(--df-pri,#141414)}
+.ctName{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--df-pri);margin:12px 0 8px}
+.ctName b{font-weight:650}
+.ctOrbWrap{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+.ctOrb{width:min(236px,62vw);display:block;touch-action:none;cursor:crosshair;flex:none}
+.ctLad{display:block;touch-action:none;cursor:ns-resize;flex:none}
+.ctLeg{display:flex;justify-content:space-between;gap:6px;font:400 11.5px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--df-sec);margin:8px 0 2px;flex-wrap:wrap}
+.ctLinks .chip{display:inline-flex;align-items:center;gap:6px}
+.ctLinks .chip svg{flex:none}
+.ctAdjL{margin-top:10px}
+.ctWays{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctWay{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--df-bg,#fff);box-shadow:0 0 0 1px var(--df-line,#e3e3e3);cursor:pointer;color:var(--df-pri)}
+.ctWay.on{box-shadow:0 0 0 2px var(--df-pri,#141414)}
+.ctImg{position:relative;display:block;height:74px;background:var(--df-ctrl)}
+.ctImg img{display:block;width:100%;height:100%;object-fit:cover}
+.ctImg em{position:absolute;top:6px;left:6px;font:700 10.5px -apple-system,system-ui,sans-serif;font-style:normal;background:rgba(255,255,255,.92);color:#141414;padding:2px 6px;border-radius:5px}
+.ctWay b{font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:7px 10px 0}
+.ctWay i{font:400 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-style:normal;color:var(--df-sec);padding:0 10px 9px;min-height:15px}
+.ctUse{margin-top:6px}
+.ctSave{display:flex;align-items:center;gap:8px;margin-top:12px;font:600 14.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:none;border:0;padding:8px 0;color:var(--df-pri);cursor:pointer}
+.ctEmpty{font:400 13.5px/1.4 -apple-system,system-ui,sans-serif;color:var(--df-sec);margin:0;grid-column:1/-1}
+/* ===== History sheet on Default tokens (v83: dark mode had white text on a light sheet) ===== */
+html body:is(.dfUI,.dfW) .hp{background:var(--df-bg)!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .hp .hpSub,html body:is(.dfUI,.dfW) .hp .hpTx span,html body:is(.dfUI,.dfW) .hp time{color:var(--df-sec)!important}
+html body:is(.dfUI,.dfW) .hp .hpX{background:var(--df-ctrl)!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .hp .hpSeg{background:var(--df-ctrl)!important}
+html body:is(.dfUI,.dfW) .hp .hpSeg button{color:var(--df-pri)!important;opacity:.72}
+html body:is(.dfUI,.dfW) .hp .hpSeg button[aria-selected=true]{background:var(--df-thumb,var(--df-bg))!important;opacity:1;box-shadow:none!important}
+html body:is(.dfUI,.dfW) .hp .hpRow{color:var(--df-pri)}
+html body:is(.dfUI,.dfW) .hp .hpRow.cur{background:var(--df-surf)!important;box-shadow:inset 0 0 0 2px var(--df-pri)!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .hp .hpView{background:var(--df-surf)!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .hp .hpView button{background:var(--df-ctrl)!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .hp .hpView .hpSave{background:var(--df-sel)!important;color:var(--df-onsel)!important}
+html body:is(.dfUI,.dfW) .hp .hpTx em{background:var(--df-ctrl)!important;color:var(--df-pri)!important}
+html body:is(.dfUI,.dfW) .hp .hpTh{background:var(--df-ctrl)}
+html body:is(.dfUI,.dfW) .hp .hpStar{color:var(--df-pri)}
+html body:is(.dfUI,.dfW) .hp .hpHead{touch-action:none}
+/* Glyphs Marks · Decoration rows (moved from Flair, v83) */
+html body .fxDeco .crBody .grp:not([hidden]):not(#_):not(#__){display:block!important}
+.fxDeco .grp[hidden],.fxDeco [hidden]{display:none!important}
+.fmAdapt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font:500 13.5px/1.35 -apple-system,system-ui,sans-serif;color:var(--df-pri)}
+.fmAdapt[hidden]{display:none!important}

@@ -80,7 +80,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  mb.onclick=()=>openTop(top.hidden);top.querySelector('.dfTopX').onclick=()=>openTop(false);scrim.onclick=()=>openTop(false);
  top.querySelector('.dfTopSet').onclick=()=>{openTop(false);suspended=null;clickEl('.phSet')};
  top.querySelector('.dfColl').onclick=()=>{openTop(false);suspended=null;SH()&&SH().album(true)};
- top.querySelector('.dfHist').onclick=()=>{openTop(false);clickEl('#histBtn')};
+ top.querySelector('.dfHist').onclick=()=>{suspended=null;openTop(false);clickEl('#histBtn')};
  top.querySelector('.dfView').onclick=()=>{openTop(false);suspended=null;clickEl('.phEye')};
  /* ---------- Settings: Appearance + Undo side ---------- */
  const ms=$('#moreSheet');if(ms&&!ms.querySelector('.dfSetA')){const sec=mk('section','dfSetA');
