@@ -2558,6 +2558,34 @@ body.dfUI .dfMenu{margin:0!important}
 body.dfUI .bench .stabs{padding-left:0!important;padding-right:0!important}
 body.dfUI .splash{background:var(--df-bg)!important;z-index:200!important;color:var(--df-pri)}body.dfUI .sp-name{color:var(--df-pri)}
 
+
+/* copy cleanup */
+/* ===== Copy cleanup, every size (Rin 12-12 8:33 PM; spec default-ui-large.md §1) =====
+   The screen shows names and values. Explanations stay as accessible names only. */
+.fmAdapt{display:none!important}
+.crQ{display:none!important}
+.crow:not(.open) .crPv{display:none!important}
+.crow:not(.open) .crHead{grid-template-columns:minmax(0,1fr) 24px!important}
+.crBody .why:not(.dep),.grp:not(.gated)>.why,.krWrap .why:not(.dep){display:none!important}
+.gated>.why,.why.dep{display:block!important}
+.eqSent,.eqD,.eqSt,.fmSysD,.fmSysG,.fmSysK{display:none!important}
+.trS{display:none!important}
+.crH.dfSolo{display:none!important}
+/* Formula family: a plain row "Family · Strange attractor ›" */
+.fmSys{display:flex!important;align-items:center;gap:8px;min-height:52px;padding:0 4px!important;margin:0 0 4px!important;background:none!important;color:inherit!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;cursor:pointer}
+.fmSys>canvas{display:none!important}
+.fmSys .fmSysT{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0}
+.fmSys .fmSysT b{font-weight:600}
+.fmSys .fmSysT b::before{content:'Family · ';font-weight:500;color:var(--dim)}
+.fmSys .fmSn{display:none!important}
+.fmSys .fmChg{background:none!important;border:0!important;box-shadow:none!important;color:var(--dim)!important;font-size:0!important;width:24px;padding:0!important}
+.fmSys .fmChg::after{content:'\203A';font-size:22px;line-height:1}
+/* Formula picker: name · system on one line, no sentence */
+.fmShI>span>span{display:none!important}
+.fmShI>span{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px}
+.fmShI .fmSn::before{content:'· '}
+.fmSh p,.fmShIntro{display:none!important}
+
 </style>
 </head>
 <body>
@@ -4074,7 +4102,7 @@ function makeTuner0(inp,fmtv){const t=document.createElement('div');t.className=
  function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
   const cs=getComputedStyle(t),ink=cs.color,P=ppr(),v=drag||raf?cur:+inp.value,cx=w/2,intS=stp>=1&&span/stp<=40,_nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));for(const m of [1,2,5,10])if(m*p>=r*0.999)return m*p;return 10*p},dv=intS?stp:_nice(span/40),_v0=Math.ceil(mn/dv-1e-9)*dv,minorN=Math.floor((mx-_v0)/dv+1e-9);let _mj=Math.max(dv,_nice(span/10));if(Math.abs(_mj/dv-Math.round(_mj/dv))>1e-6)_mj=dv*Math.max(1,Math.round(_mj/dv));
   let bands=draw._b;if(bands===undefined){bands=null;{const L=[];for(let i=0;i<=160;i++){const vv=mn+span*i/160,s2=fmtv(+vv.toFixed(4));if(!L.length||L[L.length-1][2]!==s2)L.push([vv,vv,s2]);else L[L.length-1][1]=vv}if(L.length<8&&L.some(q=>!/\d/.test(q[2]))&&L.filter(q=>/\d/.test(q[2])).length<2){for(let i=0;i<L.length-1;i++){const m=(L[i][1]+L[i+1][0])/2;L[i][1]=m;L[i+1][0]=m}L[0][0]=mn;L[L.length-1][1]=mx;bands=L}}draw._b=bands}
-  x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2||Math.abs(px-w/2)<tw/2+14)return;_lr=px+tw/2;x.fillText(s,px,y)};
+  x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{if(window.UW_NOTICK!==0)return;const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2||Math.abs(px-w/2)<tw/2+14)return;_lr=px+tw/2;x.fillText(s,px,y)};
   for(let k=0;k<=minorN;k++){const val=_v0+k*dv,px=cx+(val-v)/span*P;if(px<-20||px>w+20)continue;const maj=!bands&&Math.abs(val/_mj-Math.round(val/_mj))<1e-6,fade=Math.max(0,1-Math.abs(px-cx)/(w*.55));x.globalAlpha=(maj?1:.7)*(.35+.65*fade);const th=maj?16:9;x.fillRect(Math.round(px)-(maj?1:.5),h-th,maj?2:1,th);
    if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}}
   if(bands)for(const [a0,a1,lab] of bands){const px0=cx+(a0-v)/span*P,px1=cx+(a1-v)/span*P,pm=(px0+px1)/2;if(px1<-60||px0>w+60)continue;if(a0>mn){x.globalAlpha=.8;x.fillRect(Math.round(px0)-1,h-18,2,18)}const fade=Math.max(0,1-Math.abs(pm-cx)/(w*.6)),on=v>=a0&&v<=a1;x.globalAlpha=on?1:.45+.3*fade;x.font=`${on?600:500} 11.5px ${cs.fontFamily}`;_lab(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}
@@ -7080,6 +7108,14 @@ const upd=()=>{q=0;const o=[...document.querySelectorAll('.crow.open')].some(c=>
 const sch=()=>{if(!q)q=requestAnimationFrame(upd)};
 new MutationObserver(sch).observe(B,{subtree:true,attributes:true,attributeFilter:['class','hidden','data-sh','data-slot']});
 addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('m-hs'))sch()},true);addEventListener('resize',sch);sch()})();
+
+</script>
+<script>
+/* Copy cleanup helpers, every size: hide a group heading when its group has only one row; whole Formula family row opens the picker */
+(()=>{const D=document;
+ const solo=()=>{D.querySelectorAll('.crows').forEach(w=>{let h=null,n=0;const fin=()=>{if(h)h.classList.toggle('dfSolo',n<2)};[...w.children].forEach(c=>{if(c.classList.contains('crH')){fin();h=c;n=0}else if(c.classList.contains('crow')&&!c.hidden&&getComputedStyle(c).display!=='none')n++});fin()})};
+ D.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.fmSys');if(c&&!e.target.closest('.fmChg')){const b=c.querySelector('.fmChg');b&&b.click()}},true);
+ let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;solo()},120)};new MutationObserver(soon).observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});solo()})();
 
 </script>
 <script>

@@ -72,7 +72,7 @@ RP("function tmLoad(k){const o=TMEM[k];if(!o)return false;","function tmLoad(k){
 # curated CMY palette "Process" (design thread, 12-11 11:51 PM)
 RP("bleach:{n:'Bleach',","process:{n:'Process',bg:'#f4efe3',s:['#ebe4d3','#f6d77a','#f2c230','#00a3c4','#e8307a'],a:'#e8307a',light:1},bleach:{n:'Bleach',")
 # tuner tick labels never overlap (mobile audit 12-12)
-RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2||Math.abs(px-w/2)<tw/2+14)return;_lr=px+tw/2;x.fillText(s,px,y)};")
+RP("x.fillStyle=ink;x.font=`500 11px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';","x.fillStyle=ink;x.font=`500 ${w<520?12:11}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='alphabetic';let _lr=-1e9;const _lab=(s,px,y)=>{if(window.UW_NOTICK!==0)return;const tw=x.measureText(s).width;if(px-tw/2<_lr+10||px-tw/2<2||px+tw/2>w-2||Math.abs(px-w/2)<tw/2+14)return;_lr=px+tw/2;x.fillText(s,px,y)};")
 RP("if(maj&&!bands){x.globalAlpha=.75*fade;x.fillText(fmtv(+val.toFixed(4)),px,h-21)}","if(maj&&!bands){x.globalAlpha=.75*fade;_lab(fmtv(+val.toFixed(4)),px,h-21)}")
 RP("x.fillText(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}","_lab(lab,Math.min(Math.max(pm,px0+24),px1-24),h-24)}")
 # viewport pass 12-12: type subtitle only names a starting point of this medium; new Burst gets its own description
@@ -132,6 +132,10 @@ if os.path.exists(MD+'mobile.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'mobile.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'shell.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* Default UI shell */\n'+open(MD+'shell.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'copy.css'):
+    i=out.rfind('</style>');out=out[:i]+'\n/* copy cleanup */\n'+open(MD+'copy.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'copy.js'):
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'copy.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'shell.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read()+'\n</script>\n'+out[i:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)

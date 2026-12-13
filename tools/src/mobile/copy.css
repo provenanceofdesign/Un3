@@ -1,0 +1,25 @@
+/* ===== Copy cleanup, every size (Rin 12-12 8:33 PM; spec default-ui-large.md §1) =====
+   The screen shows names and values. Explanations stay as accessible names only. */
+.fmAdapt{display:none!important}
+.crQ{display:none!important}
+.crow:not(.open) .crPv{display:none!important}
+.crow:not(.open) .crHead{grid-template-columns:minmax(0,1fr) 24px!important}
+.crBody .why:not(.dep),.grp:not(.gated)>.why,.krWrap .why:not(.dep){display:none!important}
+.gated>.why,.why.dep{display:block!important}
+.eqSent,.eqD,.eqSt,.fmSysD,.fmSysG,.fmSysK{display:none!important}
+.trS{display:none!important}
+.crH.dfSolo{display:none!important}
+/* Formula family: a plain row "Family · Strange attractor ›" */
+.fmSys{display:flex!important;align-items:center;gap:8px;min-height:52px;padding:0 4px!important;margin:0 0 4px!important;background:none!important;color:inherit!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;cursor:pointer}
+.fmSys>canvas{display:none!important}
+.fmSys .fmSysT{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0}
+.fmSys .fmSysT b{font-weight:600}
+.fmSys .fmSysT b::before{content:'Family · ';font-weight:500;color:var(--dim)}
+.fmSys .fmSn{display:none!important}
+.fmSys .fmChg{background:none!important;border:0!important;box-shadow:none!important;color:var(--dim)!important;font-size:0!important;width:24px;padding:0!important}
+.fmSys .fmChg::after{content:'\203A';font-size:22px;line-height:1}
+/* Formula picker: name · system on one line, no sentence */
+.fmShI>span>span{display:none!important}
+.fmShI>span{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px}
+.fmShI .fmSn::before{content:'· '}
+.fmSh p,.fmShIntro{display:none!important}
