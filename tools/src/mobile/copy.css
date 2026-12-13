@@ -93,3 +93,27 @@ html body:is(.dfUI,.dfW) #surprise svg{width:18px;height:18px}
 html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .kId{display:none!important}
 html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip span,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip canvas{border:0!important;box-shadow:none!important}
 html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv::before,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.pv::after,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty::before,html body:is(.dfUI,.dfW) .panel[data-panel=kind]:not(#_) .chip.sty::after{display:none!important}
+/* ===== One spacing system inside tiles (Rin 12-12 9:54 PM). Inset 12 for everything; chevron 20 wide at 12 from the right; value 8 left of it ===== */
+html body:is(.dfUI,.dfW) .crow:not(#_) .crHead{padding:10px 12px!important;grid-template-columns:minmax(0,1fr) 20px!important;column-gap:8px!important;min-height:48px!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crChev{width:20px!important;height:20px!important;margin:0!important;justify-self:end}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crVal{right:40px!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crBody{padding:0 12px 12px!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crBody .grp{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crBody .grp+.grp{margin-top:12px!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crBody .grp:first-child{margin-top:0!important;padding-top:0!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .chips.seg{margin:0!important;display:inline-flex!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .chips:not(.seg){margin-left:0!important;margin-right:0!important;padding-left:0!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .tuner{margin:0!important;width:100%!important}
+html body:is(.dfUI,.dfW) .crow:not(#_) .crBody .lbl:not([hidden]){margin:0 0 6px!important;padding:0!important}
+html body:is(.dfUI,.dfW) .crH:not(#_){margin:18px 0 8px 12px!important}
+html body:is(.dfUI,.dfW) .crH:not(#_):first-child{margin-top:4px!important}
+/* 12-13 Mood edited state: quiet inline line, not a banner */
+html body:is(.dfUI,.dfW) .pwBar:not([hidden]):not(#_){display:flex;align-items:center;gap:4px;background:none;border:0;box-shadow:none;padding:0 0 0 12px;margin:0 0 6px;min-height:32px}
+html body:is(.dfUI,.dfW) .pwBar:not(#_) span{flex:1;font:400 13px/1.2 var(--df-font);color:var(--df-sec)}
+html body:is(.dfUI,.dfW) .pwBar:not(#_) button{background:none;border:0;box-shadow:none;font:500 14px var(--df-font);color:var(--df-pri);padding:0 10px;min-height:32px;border-radius:8px}
+html body:is(.dfUI,.dfW) .pwBar:not(#_) button:active{background:var(--df-ctrl)}
+/* Burst Characters input: Control fill, no heavy outline */
+html body:is(.dfUI,.dfW) .crBody input[type=text]:not(#_),html body:is(.dfUI,.dfW) .crBody textarea:not(#_){background:var(--df-ctrl);border:0;outline:0;box-shadow:none;border-radius:10px;color:var(--df-pri);font:400 16px var(--df-font);padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+html body:is(.dfUI,.dfW) .crBody input[type=text]:focus-visible:not(#_){box-shadow:0 0 0 2px var(--df-pri)}
+/* 12-13 breathing room between stacked sliders */
+html body:is(.dfUI,.dfW) .crBody .grp>label.lbl:not(:first-child):not(#_),html body:is(.dfUI,.dfW) .crBody .grp>.ckRow:not(:first-child){margin-top:14px}

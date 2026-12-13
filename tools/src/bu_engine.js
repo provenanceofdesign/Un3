@@ -1,15 +1,17 @@
 /* ===== Burst v2 (Rin 12-12, spec type-burst.md "Revision 12-12"): "A halftone of nothing."
    One direction: tone field -> screen -> cell -> colour -> plates. Pieces stamped before rver burst2 keep the old symbol renderer (buSym). ===== */
 const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
- const SH=['dot','square','line','cross','diamond','triangle','letter'],SHN={dot:'Dots',square:'Squares',line:'Lines',cross:'Crosses',diamond:'Diamonds',triangle:'Triangles',letter:'Letters'};
- const STRETCH={square:1,line:1,diamond:1,triangle:1};
+ const SH=['dot','square','line','cross','diamond','triangle','heart','star','letter'],SHN={dot:'Dots',square:'Squares',line:'Lines',cross:'Crosses',diamond:'Diamonds',triangle:'Triangles',heart:'Hearts',star:'Stars',letter:'Letters'};
+ /* Hearts + Stars (Rin 12-12 9:56 PM): unit outlines, scaled by cell size like the other shapes */
+ const HEARTU=(()=>{const P=[];for(let i=0;i<28;i++){const t=i/28*Math.PI*2,sx=Math.sin(t);P.push([16*sx*sx*sx/16,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16+.18])}return P})(),STARU=(()=>{const P=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.5:1.25;P.push([Math.cos(a)*r,Math.sin(a)*r+.1])}return P})();
+ const STRETCH={square:1,line:1,diamond:1,triangle:1,heart:1,star:1};
  const PAT={rays:{n:'Rays',src:1,d:'Spokes from each source.'},rings:{n:'Rings',src:1,d:'Concentric waves from each source.'},spiral:{n:'Spiral',src:1,d:'Arms winding out from each source.'},waves:{n:'Waves',d:'Parallel bands.'},gradient:{n:'Gradient',d:'One smooth ramp.'},cloud:{n:'Cloud',d:'Soft noise.'},grain:{n:'Grain',d:'Per-cell noise.'}};
  const PP={rays:{rays:12,sharp:3,falloff:.6,rayvar:0,curve:0,ring:0,ringr:.7,twist:0},rings:{spacing:.05,falloff:1},spiral:{spacing:.06,arms:3},waves:{direction:0,wavelength:.08,warp:.5},gradient:{direction:90},cloud:{scale:.6,seed:3},grain:{rough:1.4,seed:3}};
  const SCR={square:'Square',staggered:'Staggered',radial:'Radial',scattered:'Scattered'},COMB={brightest:'Brightest',add:'Add',interfere:'Interfere'};
  const MIX={shuffled:'Shuffled',tone:'By tone',source:'By source'},APP={solid:'Solid',outline:'Outline',soft:'Soft'},MOD={size:'Size',opacity:'Opacity',weight:'Weight',density:'Density'};
  const ORI={upright:'Upright',screen:'Follow screen',field:'Follow field',radial:'Radial',tangential:'Tangential',random:'Random'};
  const MAPS={intensity:{n:'By intensity',ord:1,d:'Colour follows how strong the tone is at each cell.'},position:{n:'By position',ord:1,d:'Colour runs across the canvas.'},source:{n:'By source',d:'Each source takes the next palette colour.'},shape:{n:'By shape',d:'Each cell shape takes its own colour.'},region:{n:'By region',d:'Soft patches of colour, independent of the tone.'},random:{n:'Random',d:'Each cell picks a palette colour at random.'},function:{n:'By function',ord:1,d:'A wave of the intensity picks the colour.'}};
- const DV0={bxShape:['dot'],bxChars:'UNWRITTEN',bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30,bxRng:{},bxOrder:[],bxOref:'nearest'};
+ const DV0={bxShape:['dot'],bxChars:'UNWRITTEN',bxCharsAll:false,bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxFX:null,bxFY:null,bxFS:1,bxFR:0,bxFN:1,bxFG:1.15,bxFA:'row',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30,bxRng:{},bxOrder:[],bxOref:'nearest'};
  /* burst3 (Rin's Marks review 12-12): a range per modulation, explicit shape order, stretch + rotation from the resulting geometry */
  const RLIM={size:[0,1.5],opacity:[0,1],weight:[0,1.5],density:[0,1]},RDEF={size:[0,1.1],opacity:[.15,1],weight:[.1,1.1],density:[.15,1]};
  const SALT={density:7001,orient:7013,shape:7027,colour:7039};
@@ -23,13 +25,22 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const cfg=ov=>{const o={},src={...S,...(ov||{})};o.rver=src.rver;for(const k in DV0)o[k]=src[k]==null?(typeof DV0[k]==='object'?JSON.parse(JSON.stringify(DV0[k])):DV0[k]):src[k];o.bxShape=SH.filter(k=>(o.bxShape||[]).includes(k));if(!o.bxShape.length)o.bxShape=['dot'];if(!PAT[o.bxPat])o.bxPat='rays';if(!Array.isArray(o.bxSrc)||!o.bxSrc.length)o.bxSrc=[[.5,.45,1,1]];return o};
  const pp=v=>({...PP[v.bxPat],...((v.bxP||{})[v.bxPat]||{})});
  const usesSrc=v=>!!PAT[v.bxPat].src;
- const chars=v=>{const s=[...String(v.bxChars||'')].filter(c=>/^[\x21-\x7E\xA1-\xFF]$/.test(c));return s.length?s:['A']};
+ /* Letters from every bundled alphabet (bxCharsAll); otherwise the typed characters in JetBrains Mono */
+ const ALLK=['latin','greek','cyrillic','cjk','kana','hangul','arabic','hebrew','devanagari','thai','georgian','runic'];let ALLC=null;
+ const chars=v=>{if(v.bxCharsAll){if(!ALLC){ALLC=[];try{for(const k of ALLK)if(SETS[k])ALLC.push(...[...SETS[k].c].filter(c=>c.trim()))}catch(e){}}if(ALLC.length)return ALLC}const s=[...String(v.bxChars||'')].filter(c=>/^[\x21-\x7E\xA1-\xFF]$/.test(c));return s.length?s:['A']};
+ const ALLF='"JetBrains Mono","Noto Sans","Noto Sans JP","Noto Sans KR","Noto Sans Arabic","Noto Sans Hebrew","Noto Sans Devanagari","Noto Sans Thai","Noto Sans Georgian","Noto Sans Runic"';let ALLL=0;const allFonts=()=>{if(ALLL)return ALLL===2;ALLL=1;try{Promise.all(['Noto Sans','Noto Sans JP','Noto Sans KR','Noto Sans Arabic','Noto Sans Hebrew','Noto Sans Devanagari','Noto Sans Thai','Noto Sans Georgian','Noto Sans Runic'].map(f=>document.fonts.load('16px "'+f+'"'))).then(()=>{ALLL=2;try{req()}catch(_){}},()=>{ALLL=2})}catch(e){ALLL=2}return false};
  const symmetric=v=>v3(v)?v.bxShape.every(s=>s==='dot')&&!(+v.bxAsp):v.bxShape.every(s=>s==='dot')&&v.bxMod!=='weight';
  const legacy=()=>typeof rverAtLeast==='function'&&!rverAtLeast('2026-12-12.burst2');
  /* deterministic hash noise */
  const h2=(i,j,s)=>{let h=(i*374761393+j*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
  const vnoise=(x,y,sc,seed)=>{let out=0,amp=1,tot=0;for(let o=0;o<4;o++){const n=4*Math.pow(2,o)*sc+2,gx=x*n,gy=y*n,i=Math.floor(gx),j=Math.floor(gy);let fx=gx-i,fy=gy-j;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const s2=seed*31+o;const v=h2(i,j,s2)*(1-fx)*(1-fy)+h2(i+1,j,s2)*fx*(1-fy)+h2(i,j+1,s2)*(1-fx)*fy+h2(i+1,j+1,s2)*fx*fy;out+=v*amp;tot+=amp;amp*=.5}return out/tot};
  /* tone field at points (x,y in units of canvas width) */
+ /* Form placement/size/rotation/copies (12-13). All defaults = identity: the original form object is returned untouched. */
+ function formCopies(f,v,W,H){const bb=f.bb,ox=(bb[0]+bb[2])/2,oy=(bb[1]+bb[3])/2,bw=bb[2]-bb[0],bh=bb[3]-bb[1],sc=v.bxFS==null?1:Math.max(.05,+v.bxFS),rt=(+v.bxFR||0)*Math.PI/180,n=Math.max(1,Math.min(24,Math.round(+v.bxFN||1))),gp=v.bxFG==null?1.15:+v.bxFG,ar=v.bxFA||'row',cx=v.bxFX==null?ox:+v.bxFX*W,cy=v.bxFY==null?oy:+v.bxFY*H,co=Math.cos(rt),si=Math.sin(rt),L=[];
+  for(let i=0;i<n;i++){let dx=0,dy=0;if(n>1){if(ar==='grid'){const c=Math.ceil(Math.sqrt(n)),r=Math.ceil(n/c),q=i%c,j=Math.floor(i/c);const lx=(q-(c-1)/2)*gp*bw*sc,ly=(j-(r-1)/2)*gp*bh*sc;dx=lx*co-ly*si;dy=lx*si+ly*co}else if(ar==='ring'){const R=gp*Math.max(bw,bh)*sc*.5/Math.sin(Math.PI/Math.max(2,n)),a=rt+i/n*Math.PI*2-Math.PI/2;dx=Math.cos(a)*R;dy=Math.sin(a)*R}else{const lx=(i-(n-1)/2)*gp*bw*sc;dx=lx*co;dy=lx*si}}L.push({x:cx+dx,y:cy+dy})}
+  return{ox,oy,sc,co,si,L}}
+ function formXf(f,v,W,H){if(!f)return f;const id=v.bxFX==null&&v.bxFY==null&&(v.bxFS==null||+v.bxFS===1)&&!+v.bxFR&&!(+v.bxFN>1);if(id)return f;const C=formCopies(f,v,W,H);
+  return{...f,copies:C,inside:(x,y)=>{for(const c of C.L){const px=x-c.x,py=y-c.y,lx=(px*C.co+py*C.si)/C.sc+C.ox,ly=(-px*C.si+py*C.co)/C.sc+C.oy;if(f.inside(lx,ly))return true}return false}}}
  function field(v,X,Y,N,aspH,tt){const p=v.bxPat,P=pp(v),T=new Float32Array(N),D=new Float32Array(N),I=new Uint8Array(N),src=v.bxSrc,V4=v4(v);let comb=src.length<2?'brightest':v.bxComb;if(V4&&!COMBOK(p).includes(comb))comb='add';
   if(!PAT[p].src){const ang=(+P.direction||0)*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang);let mn=1e9,mx=-1e9;
    for(let i=0;i<N;i++){const x=X[i],y=Y[i],u=x*ca+y*sa,w=-x*sa+y*ca;let t;
@@ -82,7 +93,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   for(let i=0;i<N;i++){X[i]=sp.X[i]/W;Y[i]=sp.Y[i]/W}
   const tt=o.still?0:(o.t||0),F=field(v,X,Y,N,H/W,tt);let fd=null;
   if(v.bxOri==='field'&&!symmetric(v)){const e=.002,Xe=X.map(q=>q+e),Ye=Y.map(q=>q+e),Fx=field(v,Xe,Y,N,H/W,tt).T,Fy=field(v,X,Ye,N,H/W,tt).T;fd=new Float32Array(N);for(let i=0;i<N;i++)fd[i]=Math.atan2(Fy[i]-F.T[i],Fx[i]-F.T[i])+Math.PI/2}
-  const form=v.bxForm&&v.bxForm!=='none'&&SV.formOf?SV.formOf({svForm:v.bxForm},W,H,o.sid):null;
+  const form=formXf(v.bxForm&&v.bxForm!=='none'&&SV.formOf?SV.formOf({svForm:v.bxForm},W,H,o.sid):null,v,W,H);if(info){info.form=form;info.W=W;info.H=H}
   const bal=Math.max(.05,+v.bxBal||1),empty=clamp(+v.bxEmpty||0,0,1),V3=v3(v),V4=v4(v),V6=v6(v),R3=rng(v,modOf(v)),lo=V3?Math.max(0,R3[0]):Math.max(0,+v.bxLo||0),hi=V3?Math.max(0,R3[1]):Math.max(0,v.bxHi==null?1.1:+v.bxHi),cellk=Math.max(0,v.bxCell==null?1:+v.bxCell),mod=modOf(v),shapes=order(v),mix=v.bxMix,app=v.bxApp,asp=Math.pow(2,+v.bxAsp||0);
   const pal=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P0=palCols(pal),bgc=hex(pal.bg),P1=P0.filter(c=>cRatio(hex(c),bgc)>=2),P=P1.length>=2?P1:P0,m=mapEff(v),col=cmColourer(m,P,C.ink,pal.bg),src=v.bxSrc,ch=chars(v),ori=symmetric(v)?'upright':(v4(v)&&((v.bxOri==='screen'&&v.bxScr==='scattered')||((v.bxOri==='radial'||v.bxOri==='tangential')&&!usesSrc(v))))?'upright':v.bxOri;
   const nearest=(px,py)=>{let b=0,bd=1e18;for(let s=0;s<src.length;s++){const d=(px-src[s][0])**2+(py-src[s][1])**2;if(d<bd){bd=d;b=s}}return b};
@@ -111,9 +122,9 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    cells.push({x:px,y:py,s:s/2,u,c,al,a,sh,lw,ci:Math.floor(rs*997)%ch.length})}
   cells.sort((p,q)=>p.u-q.u);info.cells=cells.length;{let h=info.gh||0;for(const q of cells){h=(Math.imul(h,31)+Math.round(q.x*10)*7+Math.round(q.y*10)*13+Math.round(q.s*100)+SH.indexOf(q.sh)*101+Math.round(q.a*100))|0}info.g=g;info.gh=h}{let h=info.ph||0,ms=0;for(const q of cells){h=(Math.imul(h,31)+Math.round(q.x*10)*7+Math.round(q.y*10)*13)|0;ms+=q.s*2/g}info.ph=h;info.rs=cells.length?ms/cells.length:0}
   const outlineOf=sh=>app==='outline'||(!V3&&mod==='weight'&&(sh==='dot'||sh==='square'||sh==='diamond'||sh==='triangle'));
-  let run=null,key='';const flush=()=>{if(!run)return;x.globalAlpha=run.al;if(run.st){x.strokeStyle=run.c;x.lineWidth=run.lw;x.stroke(run.p)}else{x.fillStyle=run.c;x.fill(run.p)}run=null};
+  let run=null,key='';const flush=()=>{if(!run)return;x.globalAlpha=run.al;if(run.st){x.strokeStyle=run.c;x.lineWidth=run.lw;x.stroke(run.p)}else{x.fillStyle=run.c;x.fill(run.p)}run=null;key=''};/* key reset: after a letter flushes, the next shape must open a new path (was a null crash that blanked mixed letter+shape Bursts) */
   const poly=(p,pts,c0,s0,a0,x0,y0)=>{const ca=Math.cos(a0),sa=Math.sin(a0);pts.forEach(([qx,qy],j)=>{const X1=x0+qx*ca-qy*sa,Y1=y0+qx*sa+qy*ca;j?p.lineTo(X1,Y1):p.moveTo(X1,Y1)});p.closePath()};
-  for(const q of cells){if(q.sh==='letter'){flush();x.globalAlpha=q.al;x.save();x.translate(q.x,q.y);x.rotate(q.a);if(V3&&asp!==1)x.scale(asp,1);x.font=`700 ${Math.max(2,q.s*2.2)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';if(app==='outline'){x.strokeStyle=q.c;x.lineWidth=V3&&mod==='weight'?q.lw:Math.max(.5/k,q.s*.12);x.strokeText(ch[q.ci],0,0)}else{x.fillStyle=q.c;x.fillText(ch[q.ci],0,0)}x.restore();continue}
+  for(const q of cells){if(q.sh==='letter'){flush();x.globalAlpha=q.al;x.save();x.translate(q.x,q.y);x.rotate(q.a);if(V3&&asp!==1)x.scale(asp,1);if(v.bxCharsAll)allFonts();x.font=v.bxCharsAll?`700 ${Math.max(2,q.s*2.2)}px ${ALLF}`:`700 ${Math.max(2,q.s*2.2)}px "JetBrains Mono"`;x.textAlign='center';x.textBaseline='middle';if(app==='outline'){x.strokeStyle=q.c;x.lineWidth=V3&&mod==='weight'?q.lw:Math.max(.5/k,q.s*.12);x.strokeText(ch[q.ci],0,0)}else{x.fillStyle=q.c;x.fillText(ch[q.ci],0,0)}x.restore();continue}
    const st=outlineOf(q.sh)||q.sh==='cross'||(q.sh==='line'&&mod==='weight'),lw=q.sh==='cross'&&mod!=='weight'?Math.max(.6/k,q.s*.55):q.lw,kk=q.c+'|'+q.al.toFixed(3)+'|'+(st?1:0)+'|'+(st?lw.toFixed(2):'');
    if(kk!==key){flush();key=kk;run={p:new Path2D(),c:q.c,al:q.al,st,lw}}
    const p=run.p,S2=q.s,x0=q.x,y0=q.y,a0=q.a;
@@ -121,6 +132,8 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    else if(q.sh==='square')poly(p,[[-S2*asp,-S2],[S2*asp,-S2],[S2*asp,S2],[-S2*asp,S2]],0,0,a0,x0,y0);
    else if(q.sh==='diamond')poly(p,[[0,-S2*1.2],[S2*1.2*asp,0],[0,S2*1.2],[-S2*1.2*asp,0]],0,0,a0,x0,y0);
    else if(q.sh==='triangle')poly(p,[[0,-S2*1.15],[S2*1.1*asp,S2*.8],[-S2*1.1*asp,S2*.8]],0,0,a0,x0,y0);
+   else if(q.sh==='heart')poly(p,HEARTU.map(([a,b])=>[a*S2*1.15*asp,b*S2*1.15]),0,0,a0,x0,y0);
+   else if(q.sh==='star')poly(p,STARU.map(([a,b])=>[a*S2*asp,b*S2]),0,0,a0,x0,y0);
    else if(q.sh==='line'){const G2=g/2*cellk*asp;if(st){const ca=Math.cos(a0),sa=Math.sin(a0);p.moveTo(x0-G2*ca,y0-G2*sa);p.lineTo(x0+G2*ca,y0+G2*sa)}else poly(p,[[-G2,-S2*.9],[G2,-S2*.9],[G2,S2*.9],[-G2,S2*.9]],0,0,a0,x0,y0)}
    else if(q.sh==='cross'){const ca=Math.cos(a0),sa=Math.sin(a0);p.moveTo(x0-S2*ca,y0-S2*sa);p.lineTo(x0+S2*ca,y0+S2*sa);p.moveTo(x0+S2*sa,y0-S2*ca);p.lineTo(x0-S2*sa,y0+S2*ca)}}
   flush();x.globalAlpha=1;return g}
@@ -139,6 +152,9 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
     const g=p.g||W/(+v.bxDen||60),dx=Math.cos(p.dir)*p.off*g,dy=Math.sin(p.dir)*p.off*g;x.save();x.globalCompositeOperation=pl.light?'multiply':'screen';x.setTransform(1,0,0,1,0,0);x.drawImage(c,dx*k,dy*k);x.restore()}}
   if(!ov&&!window.UW_DRAFT&&(!x.canvas||x.canvas.id==='cv'||window.__buTesting)){const p=BU.last;BU.last=info;if(!p||p.lim!==info.lim||p.capDen!==info.capDen){clearTimeout(BU._rt);BU._rt=setTimeout(()=>{try{window.__buRefresh&&__buRefresh()}catch(_){}},30)}}return info}
  function soft(x,W,H,_,paint){const k=Math.abs(x.getTransform().a)||1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const q=c.getContext('2d');q.setTransform(k,0,0,k,0,0);q.lineCap='round';const g=paint(q)||W/60;
-  x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.15;x.drawImage(c,0,0);x.globalAlpha=.85;x.filter=`blur(${Math.max(.5,g*.25*k).toFixed(2)}px)`;x.drawImage(c,0,0);x.restore()}
- return{plates,RLIM,RDEF,rng,order,v3,v4,v5,v6,sid,modOf,STROKED,COMBOK,rcOf,orefOf,SH,SHN,STRETCH,PAT,PP,SCR,COMB,MIX,APP,MOD,ORI,MAPS,DV0,CAP,CAPFX,cfg,pp,usesSrc,symmetric,chars,legacy,draw,mapEff,field,screen,last:null}})();
+  const br=Math.max(.5,g*.25*k);x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.15;x.drawImage(c,0,0);x.globalAlpha=.85;if(canFilter()){x.filter=`blur(${br.toFixed(2)}px)`;x.drawImage(c,0,0)}else x.drawImage(blurFallback(c,br),0,0);x.restore()}
+ /* Safari/WKWebView ignore ctx.filter, so Soft looked like Solid there: blur by down- and up-sampling instead (browsers with filter keep the exact old path) */
+ let _cf=null;function canFilter(){if(_cf!==null)return _cf;try{const t=document.createElement('canvas');t.width=t.height=5;const q=t.getContext('2d');q.fillStyle='#000';q.fillRect(0,0,5,5);q.filter='blur(1px)';q.fillStyle='#fff';q.fillRect(2,2,1,1);q.filter='none';_cf=q.getImageData(0,2,1,1).data[0]>0||q.getImageData(1,2,1,1).data[0]>0}catch(e){_cf=false}return _cf}
+ function blurFallback(c,r){const w=c.width,h=c.height,f=Math.max(1,r/1.6),sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f));const a=document.createElement('canvas');a.width=sw;a.height=sh;const qa=a.getContext('2d');qa.imageSmoothingEnabled=true;qa.imageSmoothingQuality='high';qa.drawImage(c,0,0,sw,sh);const b=document.createElement('canvas');b.width=sw;b.height=sh;const qb=b.getContext('2d');qb.imageSmoothingEnabled=true;qb.imageSmoothingQuality='high';for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){qb.globalAlpha=.25;qb.drawImage(a,dx,dy)}const o=document.createElement('canvas');o.width=w;o.height=h;const qo=o.getContext('2d');qo.imageSmoothingEnabled=true;qo.imageSmoothingQuality='high';qo.drawImage(b,0,0,w,h);return o}
+ return{formCopies,HEARTU,STARU,plates,RLIM,RDEF,rng,order,v3,v4,v5,v6,sid,modOf,STROKED,COMBOK,rcOf,orefOf,SH,SHN,STRETCH,PAT,PP,SCR,COMB,MIX,APP,MOD,ORI,MAPS,DV0,CAP,CAPFX,cfg,pp,usesSrc,symmetric,chars,legacy,draw,mapEff,field,screen,last:null}})();
 {const _old=KDRAW.burst;KDRAW.burst=(x,W,H,r,C,o)=>BU.legacy()?_old.call(KDRAW,x,W,H,r,C,o):BU.draw(x,W,H,C,o)}

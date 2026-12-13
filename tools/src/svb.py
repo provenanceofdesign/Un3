@@ -113,6 +113,8 @@ RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){clearT
 # Rin 12-12 (decisions #11): keep only Marks choices that change the art. Diagram's Arrows/Loops do; City's Blocks/Towers/Low rise don't (identical render), Aurora/Chart have one choice.
 RP("body[data-kind=diagram] .grp.konly,body[data-kind=diagram] .grp.glowg","body[data-kind=diagram] .grp.glowg")
 exec(open('km_rp.py').read())
+RP('<div class="plbl">Same mood, different light</div>','<div class="plbl">Variations</div>')
+RP('<span>Edited. Save keeps it in Mine.</span>','<span>Edited</span>')
 if not os.environ.get('NOPERF'): exec(open('perf_rp.py').read())
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
