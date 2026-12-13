@@ -15,7 +15,12 @@
  const R={};
  const rows=[{h:'Light'},
   {id:'fglow',n:'Glow',q:'How much light spills around the marks?',tags:v=>[v.bloom?pct(v.bloom):'Off'],pv:v=>glowPv(v.bloom),
-   build(b){const G=grp(b,null);R.g=tuner(G,null,'Glow',0,1,.01,q=>q?pct(q):'Off',()=>val('bloom'),q=>{S.rver=RVER;setI('bloom',q)},()=>{});G.querySelector('.why').textContent='A soft halo of light around every mark.'},up(){R.g.refresh()}},
+   build(b){const G=grp(b,null);R.g=tuner(G,null,'Glow',0,1,.01,q=>q?pct(q):'Off',()=>val('bloom'),q=>{S.rver=RVER;setI('bloom',q)},()=>{});G.querySelector('.why').textContent='A soft halo of light around every mark.';
+    /* Glow and diffusion correction (renderer 2026-12-13.diffuse): a piece made before it keeps its old look until the user asks.
+       Updating changes only this working copy (one undo); the version in the Collection stays as it was. */
+    R.gu=mk('div','fxUpd');R.gu.style.marginTop='10px';R.gu.innerHTML='<button type="button" class="pill" title="Made with the earlier Glow and softness. Show it as intended now (one undo)." aria-label="Update look: this piece was made with the earlier Glow and softness">Update look</button>';R.gu.hidden=true;G.appendChild(R.gu);
+    R.gu.querySelector('button').onclick=e=>{e.stopPropagation();S.rver=RVER;try{save()}catch(_){}req();try{record()}catch(_){}R.gu.hidden=true}},
+   up(){R.g.refresh();if(R.gu)R.gu.hidden=typeof uwDif!=='function'||uwDif()}},
   {id:'fspark',n:'Sparkles',q:'How many points of light are scattered on top?',hide:v=>!v.deco||v.kind!=='glyphs',tags:v=>[v.sparks?pct(v.sparks):'Off'],pv:v=>sparkPv(v.sparks),
    build(b){const G=grp(b,null);R.s=tuner(G,null,'Amount',0,1,.01,q=>q?pct(q):'Off',()=>val('sparks'),q=>setI('sparks',q),()=>{});R.sW=G.querySelector('.why')},up(){R.s.refresh();const h=document.getElementById('sparkHint');R.sW.textContent=h?h.textContent:''}},
   {id:'fsoft',n:'Soft focus',q:'How soft are the marks?',hide:v=>v.kind!=='score',tags:v=>[v.soft?pct(v.soft):'Off'],pv:v=>softPv(v.soft),
