@@ -3,9 +3,11 @@
    Every new key defaults to today's look (render changes RVER-gated where a default could differ). ===== */
 (()=>{const B=document.body,{mk,grp,chipset,tuner,mount,refreshRows}=UWR,K6=['flow','diagram','chart','city','aurora','contours'];
  const NEW={flField:'waves',flSeed:'even',flConv:0,flW:null,flLen:null,flTaper:'ends',flEnds:'none',flGrid:'on',
-  dgLay:'lanes',dgNodes:9,dgDir:'up',dgNode:'dots',chRel:'',chClu:3,chAxes:'log',chGrid:'on',cyProp:0,auCur:'0',auHz:0,auRef:'off',auW:1,ctLv:null,ctW:null};
+  dgLay:'lanes',dgNodes:9,dgDir:'up',dgNode:'dots',chRel:'',chClu:3,chAxes:'log',chGrid:'on',cyProp:0,auCur:'0',auHz:0,auRef:'off',auW:1,ctLv:null,ctW:null,
+  auStShape:'dot',auStSz:0,auStBr:null,auStDist:'even',auMoon:'off',auMPh:.35,auMSz:.07,auMHalo:.4,auMX:.74,auMY:.2,auCld:'off',auCldAmt:.4,auCldPos:'front',auCldY:.72,auSym:[],auSymN:3,auSymMode:'scatter',auMet:null,auMetDir:'scatter',
+  cyArr:'field',cyNeg:0,cyProg:'noise',cyRep:['solid'],cyTone:'per',chSer:1,chDot2:'ring',chDot3:'diamond',chDot4:'cross',chCon:'none',chMSz:'fixed',chBand:'0',chCoord:'cart'};
  for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- const NAMES={flField:'Field',flSeed:'Seeding',flConv:'Path overlap',flW:'Line weight',flLen:'Path length',flTaper:'Taper',flEnds:'Ends',flGrid:'Chart grid',dgLay:'Arrangement',dgNodes:'Nodes',dgDir:'Direction',dgNode:'Node style',chRel:'Relationship',chClu:'Clusters',chAxes:'Axes',chGrid:'Grid',cyProp:'Proportions',auCur:'Curtains',auHz:'Horizon height',auRef:'Reflection',auW:'Curtain width',ctLv:'Contour interval',ctW:'Line weight'};
+ const NAMES={flField:'Field',flSeed:'Seeding',flConv:'Path overlap',flW:'Line weight',flLen:'Path length',flTaper:'Taper',flEnds:'Ends',flGrid:'Chart grid',dgLay:'Arrangement',dgNodes:'Nodes',dgDir:'Direction',dgNode:'Node style',chRel:'Relationship',chClu:'Clusters',chAxes:'Axes',chGrid:'Grid',cyProp:'Proportions',auCur:'Curtains',auHz:'Horizon height',auRef:'Reflection',auW:'Curtain width',ctLv:'Contour interval',ctW:'Line weight',auStShape:'Star shape',auStSz:'Star size range',auStBr:'Star brightness',auStDist:'Star distribution',auMoon:'Moon',auMPh:'Moon phase',auMSz:'Moon size',auMHalo:'Moon halo',auMX:'Moon position',auMY:'Moon height',auCld:'Clouds',auCldAmt:'Cloud cover',auCldPos:'Cloud layer',auCldY:'Cloud height',auSym:'Symbols',auSymN:'Symbol count',auSymMode:'Symbol placement',auMet:'Meteors',auMetDir:'Meteor direction',cyArr:'Arrangement',cyNeg:'Negative space',cyProg:'Height progression',cyRep:'Representation',cyTone:'Tone',chSer:'Series',chDot2:'Series 2 marker',chDot3:'Series 3 marker',chDot4:'Series 4 marker',chCon:'Connect',chMSz:'Marker size',chBand:'Distribution bands',chCoord:'Coordinates'};
  setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
  const STRUCT=new Set(['dgLay','dgNodes','dgN','dgDir']),FORM=new Set(['marks','cyProp']);
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
@@ -49,10 +51,12 @@
   {id:'chRel',n:'Relationship',q:'How do the points relate?',ctl:[C('chRel',null,{trend:'Trend',clusters:'Clusters',scatter:'Scatter',cycle:'Cycle'},{get:rel,set:k=>{S.chRel=k;if(k==='scatter')S.chTrend='scatter';else if(S.chTrend==='scatter')S.chTrend='down'}}),
    C('chTrend','Trend',{down:'Falling',up:'Rising',arc:'Hill'},{hide:()=>rel()!=='trend'}),T('chClu','Clusters',1,6,1,num,{hide:()=>rel()!=='clusters'})]},
   {id:'chCorr',n:'Correlation',q:'How tightly do points follow it?',ctl:[T('warp','Correlation',0,2,.02,v=>v<.3?'Tight':v>1.4?'Loose':Math.round(v*50)+'%'),T('scale','Spread',.6,8,.1,v=>v.toFixed(1))]},
-  {id:'chN',n:'Points',q:'How many points?',ctl:[T('chN','Points',0,30,1,v=>v?num(v):'None')]},
-  {id:'chAxes',n:'Axes',q:'How is the chart measured?',ctl:[C('chAxes',null,{log:'Logarithmic',linear:'Linear',hidden:'Hidden'}),C('chGrid','Grid',ONOFF)]}];
+  {id:'chN',n:'Points',q:'How many points?',ctl:[T('chN','Points',0,30,1,v=>v?num(v):'None'),T('chSer','Series',1,4,1,num)]},
+  {id:'chBand',n:'Distribution bands',q:'How widely do points spread around the line?',hide:()=>!['trend','cycle'].includes(rel()),ctl:[C('chBand',null,{0:'Off',1:'One band',2:'Two bands'},{get:()=>String(+S.chBand||0)})]},
+  {id:'chAxes',n:'Axes',q:'How is the chart measured?',ctl:[C('chAxes',null,{log:'Logarithmic',linear:'Linear',hidden:'Hidden'},{hide:()=>S.chCoord==='polar'}),C('chGrid','Grid',ONOFF),C('chCoord','Coordinates',{cart:'Cartesian',polar:'Polar'})]}];
  MARKS.chart=[
-  {id:'chDot',n:'Markers',q:'How is each point marked?',ctl:[C('chDot',null,()=>({...CHDOT,none:'None'}))]},
+  {id:'chDot',n:'Markers',q:'How is each point marked?',ctl:[C('chDot',S.chSer>1?'Series 1':null,()=>({...CHDOT,square:'Square',none:'None'})),...[2,3,4].map(n=>C('chDot'+n,'Series '+n,()=>({...CHDOT,square:'Square'}),{hide:()=>(+S.chSer||1)<n})),C('chMSz','Marker size',{fixed:'Fixed',vary:'Varies'})]},
+  {id:'chCon',n:'Connect',q:'Are the points joined?',ctl:[C('chCon',null,{none:'None',line:'Line',smooth:'Smooth',steps:'Steps'})]},
   {id:'chField',n:'Colour field',q:'What colour sits behind the points?',ctl:[C('chField',null,()=>({...CHFIELD,none:'None'})),T('sparsity','Field amount',0,.8,.01,v=>pct(1-v),{get:()=>+S.sparsity,set:v=>{S.sparsity=v}})]},
   {id:'chGrain',n:'Grain',q:'How rough is the colour?',ctl:[T('chGrain','Grain',0,1,.01,v=>v?pct(v):'Smooth')]},
   {id:'chLab',n:'Labels',q:'What names the points?',ctl:[C('chLab',null,()=>CHLAB),T('cell','Size',5,64,1,v=>Math.round(v)+'px')]},
@@ -64,9 +68,13 @@
   {id:'cyForm',n:'Building form',q:'What kind of buildings?',ctl:[C('marks',null,{blocks:'Blocks',towers:'Towers',slabs:'Slabs'},{get:()=>['towers','slabs'].includes(S.marks)?S.marks:'blocks'})]},
   {id:'cyProp',n:'Proportions',q:'Slender or broad?',hide:()=>!town(),ctl:[T('cyProp','Proportions',-1,1,.05,v=>Math.abs(v)<.03?'As built':v<0?'Slender '+pct(-v):'Broad '+pct(v))]},
   {id:'cyWin',n:'Windows',q:'Do buildings have windows?',ctl:[O('cyDet','windows','Windows',{nokey:1,tag:()=>has('windows')?'On':'Off'})]},
-  {id:'cyRoof',n:'Rooftops',q:'Is there anything on the roofs?',ctl:[O('cyDet','roofs','Rooftops',{nokey:1,tag:()=>has('roofs')?'On':'Off'})]}];
+  {id:'cyRoof',n:'Rooftops',q:'Is there anything on the roofs?',ctl:[O('cyDet','roofs','Rooftops',{nokey:1,tag:()=>has('roofs')?'On':'Off'})]},
+  {id:'cyRep',n:'Representation',q:'How are buildings drawn?',hide:()=>!town(),ctl:[G('cyRep',null,{solid:'Solid',outline:'Outlined',wire:'Wireframe'},{min1:1})],why:()=>'Pick one or more; buildings are shared out among them.'},
+  {id:'cyTone',n:'Tone',q:'How are buildings coloured?',hide:()=>!town(),ctl:[C('cyTone',null,{per:'Per building',one:'One material'})]}];
  const has=q=>(Array.isArray(S.cyDet)?S.cyDet:DV.cyDet).includes(q);
  LAYOUT.city=[
+  {id:'cyArr',n:'Arrangement',q:'How does the city sit in the frame?',hide:()=>!town(),ctl:[C('cyArr',null,{field:'Field',cluster:'Cluster',island:'Island',scattered:'Scattered'}),T('cyNeg','Negative space',0,.95,.01,pct,{hide:()=>(S.cyArr||'field')==='field'})]},
+  {id:'cyProg',n:'Height progression',q:'How do heights change across the city?',hide:()=>!town(),ctl:[C('cyProg',null,{noise:'Noise',centre:'Toward a centre',side:'Rising to one side',landmark:'Flat with one landmark'})]},
   {id:'cySky',n:'Height distribution',q:'Where do buildings rise?',ctl:[C('cySky',null,()=>CYSKY)]},
   {id:'cyDen',n:'Density',q:'How built-up is it?',ctl:[T('sparsity','Density',0,.8,.01,v=>pct(1-v)+' built',{get:()=>+S.sparsity,set:v=>{S.sparsity=v}})]},
   {id:'cyLay',n:'Street layout',q:'How are the streets arranged?',ctl:[C('cyLay',null,{grid:'Grid',irregular:'Offset',river:'River',island:'Island',abstract:'Abstract field'}),T('scale','Height noise',.6,8,.1,v=>v.toFixed(1),{hide:town}),T('warp','Distortion',0,2,.02,v=>Math.round(v*50)+'%',{hide:town}),T('scale','Building detail',.6,8,.1,v=>v.toFixed(1),{hide:()=>!town()}),T('warp','Height ripple',0,2,.02,v=>v?Math.round(v*50)+'%':'None',{hide:()=>!town()})]},
@@ -76,13 +84,19 @@
  MARKS.aurora=[
   {id:'auRay',n:'Ray height',q:'How tall is the light?',ctl:[T('auRay','Ray height',.2,3,.05,v=>v.toFixed(1)+'×')]},
   {id:'auStr',n:'Shimmer',q:'How streaky is the light?',ctl:[T('auStr','Shimmer',0,1,.01,pct)]},
-  {id:'auW',n:'Curtain width',q:'How far does each curtain stretch?',ctl:[T('auW','Curtain width',.4,3,.05,v=>v.toFixed(2)+'×')]}];
+  {id:'auW',n:'Curtain width',q:'How far does each curtain stretch?',ctl:[T('auW','Curtain width',.4,3,.05,v=>v.toFixed(2)+'×')]},
+  {id:'auStar',n:'Stars',q:'What do the stars look like?',ctl:[C('auStShape',null,{dot:'Dot',cross:'Cross',diamond:'Diamond',sparkle:'Sparkle',star:'Star',mixed:'Mixed'}),T('auStSz','Size range',0,1,.01,v=>v<.02?'Even':v>.85?'Wide':pct(v)),T('auStBr','Brightness variation',0,.85,.01,pct,{auto:1,get:()=>S.auStBr==null?.6:+S.auStBr})]},
+  {id:'auMoon',n:'Moon',q:'Is there a moon?',ctl:[C('auMoon',null,{off:'Off',on:'On'}),T('auMPh','Phase',-1,1,.01,v=>Math.abs(v)<.03?'New':Math.abs(v)>.97?'Full':(v>0?'Waxing ':'Waning ')+pct(Math.abs(v)),{hide:()=>S.auMoon!=='on'}),T('auMSz','Size',.02,.2,.005,v=>pct(v/.2),{hide:()=>S.auMoon!=='on'}),T('auMHalo','Halo',0,1,.01,v=>v?pct(v):'None',{hide:()=>S.auMoon!=='on'})]},
+  {id:'auCld',n:'Clouds',q:'Any clouds?',ctl:[C('auCld',null,{off:'Off',wispy:'Wispy',layered:'Layered',fluffy:'Fluffy',haze:'Haze'}),T('auCldAmt','Cover',0,1,.01,pct,{hide:()=>(S.auCld||'off')==='off'}),C('auCldPos','Layer',{front:'In front of the light',behind:'Behind the light'},{hide:()=>(S.auCld||'off')==='off'})]},
+  {id:'auSym',n:'Symbols',q:'Anything else up there?',ctl:[G('auSym',null,{planet:'Planets',saucer:'Saucers',comet:'Comets',sparkle:'Sparkles'}),C('auSymMode','Placement',{scatter:'Scattered',hero:'One hero object'},{hide:()=>!(S.auSym||[]).length}),T('auSymN','Count',1,12,1,num,{hide:()=>!(S.auSym||[]).length||S.auSymMode==='hero'})]}];
  LAYOUT.aurora=[
   {id:'auCur',n:'Curtains',q:'How many curtains of light?',ctl:[C('auCur',null,{0:'Auto',1:'1',2:'2',3:'3'},{get:()=>String(+S.auCur||0)}),T('sparsity','Fullness',0,.8,.01,v=>pct(1-v),{get:()=>+S.sparsity,set:v=>{S.sparsity=v}})],tagx:()=>+S.auCur?[]:[(1+Math.round((1-S.sparsity)*4))+' now'],why:()=>'Fullness sets how many curtains Auto draws, and how many stars.'},
   {id:'auFold',n:'Fold and sway',q:'How do the curtains bend?',ctl:[T('scale','Fold',.6,8,.1,v=>v.toFixed(1)),T('warp','Sway',0,2,.02,v=>Math.round(v*50)+'%')]},
   {id:'auGap',n:'Open sky',q:'How much sky between the light?',ctl:[T('auGap','Open sky',0,1,.01,pct)]},
   {id:'auHz',n:'Horizon',q:'Where does the sky end?',ctl:[T('auHz','Horizon height',0,.5,.01,v=>v<=0?'None':pct(v)),C('auRef','Reflection',ONOFF,{off:()=>!(+S.auHz>0)})],why:()=>+S.auHz>0?'':'Reflection needs a horizon.'},
-  {id:'auSky',n:'Sky',q:'What else is in the night sky?',ctl:[G('auSky',null,()=>AUSKY),T('auStars','Stars',0,1,.01,v=>v?pct(v):'None')]}];
+  {id:'auSky',n:'Sky',q:'What else is in the night sky?',ctl:[G('auSky',null,()=>AUSKY),T('auStars','Stars',0,1,.01,v=>v?pct(v):'None'),C('auStDist','Star distribution',{even:'Even',zenith:'Toward zenith',horizon:'Toward horizon',band:'Band'}),T('auMet','Meteors',0,40,1,num,{auto:1,hide:()=>!(S.auSky||[]).includes('shoot'),get:()=>S.auMet==null?1+Math.round((S.auStars==null?.5:+S.auStars)*3):+S.auMet}),C('auMetDir','Meteor direction',{scatter:'Scattered',one:'One direction'},{hide:()=>!(S.auSky||[]).includes('shoot')})]},
+  {id:'auMPos',n:'Moon position',q:'Where is the moon?',hide:()=>S.auMoon!=='on',ctl:[T('auMX','Across',.05,.95,.01,pct),T('auMY','Height',.05,.7,.01,v=>pct(1-v))]},
+  {id:'auCldY',n:'Cloud height',q:'Where do the clouds sit?',hide:()=>(S.auCld||'off')==='off',ctl:[T('auCldY','Cloud height',.2,.92,.01,v=>pct(1-v))]}];
  /* ---- Contours: interval, weight and labels redraw the same terrain; only Terrain scale × Ruggedness (or the seed) regenerates it ---- */
  const lvNow=()=>S.ctLv!=null?Math.round(+S.ctLv):4+Math.round((1-S.sparsity)*11);
  LAYOUT.contours=[
@@ -99,7 +113,7 @@
    else if(c.t==='t'){api=tuner(Gx,c.k,c.l,c.mn,c.mx,c.st,c.f,()=>+getv(c),v=>setv(c,v),(ms,soft)=>commit(c.k,ms,soft))}
    else if(c.t==='g'||c.t==='o'){const o=c.t==='o'?{off:'Off',on:'On'}:opts(c),box=mk('div','chips');if(c.fm){box.dataset.fmkey=c.k}else if(!c.nokey){box.dataset.key=c.k;if(c.t==='g'){box.id='kr_'+c.k+'_'+row.id;try{MULTI.add(box.id)}catch(_){}}}Gx.insertBefore(box,Gx.querySelector('.why'));const btn={};
     for(const k in o){const bt=mk('button','chip');bt.type='button';bt.dataset.k=k;bt.innerHTML=`<span>${esc(o[k])}</span>`;bt.onclick=e=>{e.stopPropagation();const L=(Array.isArray(val(c.k))?val(c.k):[]).slice();const item=c.t==='o'?c.item:k,i=L.indexOf(item);
-      if(c.t==='o'){if(k==='on'&&i<0)L.push(item);if(k==='off'&&i>=0)L.splice(i,1)}else{if(i>=0)L.splice(i,1);else L.push(item)}S[c.k]=L;commit(c.k,0)};box.appendChild(bt);btn[k]=bt}
+      if(c.t==='o'){if(k==='on'&&i<0)L.push(item);if(k==='off'&&i>=0)L.splice(i,1)}else{if(i>=0){if(c.min1&&L.length<2)return;L.splice(i,1)}else L.push(item)}S[c.k]=L;commit(c.k,0)};box.appendChild(bt);btn[k]=bt}
     api={box,refresh(){const L=Array.isArray(val(c.k))?val(c.k):[];if(c.fm)box.dataset.val=JSON.stringify(L);for(const k in btn)btn[k].setAttribute('aria-pressed',c.t==='o'?(k==='on')===L.includes(c.item):L.includes(k))}}}
    ctrls.push([c,api,Gx])}row._c=ctrls;if(row.words){row._wb=b}}}
  function up(row){return()=>{for(const [c,api,Gx] of row._c){const hid=!!(c.hide&&c.hide());if(c.t==='t'){api.L.hidden=hid;api.inp.hidden=hid;if(c.auto){if(S[c.k]==null)delete api.inp.dataset.key;else api.inp.dataset.key=c.k}if(!hid)api.refresh()}else{if(api.box)api.box.hidden=hid;if(!hid)api.refresh()}const w=Gx.querySelector('.why');if(w)w.textContent=row.why?row.why():''}

@@ -13,3 +13,25 @@
  for(const k in PRESETS)if(PRESETS[k].kind==='aurora')delete PRESETS[k].cell;/* Aurora never used Mark size */
  PRESETS.dia1.rver=SIX;PRESETS.chart2.scale=1.2;PRESETS.chart2.chRel='scatter';PRESETS.chart2.chTrend='down';delete PRESETS.dia1.marks;Object.assign(PRESETS.cont2,{marks:'digits',sparsity:.8,ctLv:11,rver:SIX});PRESETS.cont1.rver=SIX;
 })();
+/* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
+   window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */
+(()=>{const SIX='2026-12-12.six',RV={
+ 'aur-engraving':{b:'aur0',auStShape:'sparkle',auStSz:.9,auStDist:'zenith',auStBr:.6,auMoon:'on',auMPh:.22,auMSz:.07,auMHalo:.7,auSky:['glints','const'],auCur:'1',auGap:.68,auStars:.65},
+ 'aur-meteor':{b:'aur2',auSky:['shoot','milky'],auMet:18,auMetDir:'one',auStShape:'dot',auStSz:0,auCur:'1',auGap:.7},
+ 'aur-veil':{b:'aur0',auMoon:'on',auMPh:1,auMSz:.1,auMHalo:.9,auMY:.18,auCld:'layered',auCldAmt:.45,auCldPos:'front',auCldY:.62,auStShape:'mixed',auStSz:.3},
+ 'aur-visiting':{b:'aur1',auSym:['planet','saucer'],auSymN:3,auStShape:'star',auStSz:.5,auCld:'fluffy',auCldAmt:.4,auCldY:.84,auMoon:'on',auMPh:.25,auCur:'2'},
+ 'aur-almanac':{b:'aur0',palette:'paper',auStShape:'mixed',auStSz:.6,auMoon:'on',auMPh:-.7,auMHalo:0,auStr:.25,auSky:['glints','const']},
+ 'city-civic':{b:'city0',cyArr:'cluster',cyNeg:.6,cyProg:'landmark',cyTone:'one',cyDet:[],rver:SIX},
+ 'city-drawing':{b:'city0',cyRep:['outline','wire'],cyBlock:7,cyDet:['lines'],rver:SIX},
+ 'city-miniature':{b:'city2',cyArr:'island',cyNeg:.62,marks:'towers',cyDet:['windows','roofs'],rver:SIX},
+ 'city-rise':{b:'city2',cyProg:'centre',sparsity:.45,cyDet:['windows','roofs','lines'],rver:SIX},
+ 'city-composition':{b:'city0',cyArr:'scattered',cyNeg:.75,cyRep:['solid','wire'],cyTone:'one',cyDet:['windows'],rver:SIX},
+ 'city-needles':{b:'city0',marks:'towers',cyProp:-.9,sparsity:.6,cySky:'towers',cyProg:'noise',rver:SIX},
+ 'chart-specimens':{b:'chart0',chRel:'cycle',chSer:3,chCon:'line',chDot:'tone',chDot2:'ring',chDot3:'diamond'},
+ 'chart-species':{b:'chart2',chRel:'clusters',chClu:3,chDot:'ring',chMSz:'vary',chField:'clouds'},
+ 'chart-projection':{b:'chart0',chRel:'trend',chSer:2,chBand:'2',chCon:'smooth'},
+ 'chart-polar-year':{b:'chart1',chCoord:'polar',chRel:'cycle',chCon:'smooth',chDot:'tone'},
+ 'chart-field-trend':{b:'chart0',chField:'bands',chRel:'trend',chBand:'1'}};
+ window.UW_REVIEW=RV;
+ window.__uwReview=id=>{const c=RV[id];if(!c)return false;const {b,...o}=c;presetApply(b);Object.assign(S,JSON.parse(JSON.stringify(o)));if(typeof record==='function')record();if(typeof sync==='function')sync();if(typeof req==='function')req();return true};
+ const h=(location.hash||'').match(/review=([\w-]+)/);if(h)setTimeout(()=>window.__uwReview(h[1]),600)})();
