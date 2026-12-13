@@ -1,7 +1,8 @@
 /* ===== Unwritten. Default UI shell (Rin approved 12-12 7:13 PM; spec glyph-loom/specs/default-ui.md) =====
    Phone layout (<=820 px). Builds header, footer medium row, modes, floating Undo/Redo row and the Studio (top) drawer,
    and proxies every action to the app's existing controls, so behaviour, history and saving stay the app's own. */
-(()=>{if(!matchMedia('(max-width:820px)').matches)return;const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>window.__uwShell;
+(()=>{const MQ=matchMedia('(max-width:820px)');let go=0;const start=()=>{if(go)return;go=1;run()};MQ.addEventListener&&MQ.addEventListener('change',e=>{if(e.matches)start();if(go)document.body.classList.toggle('dfUI',e.matches)});if(MQ.matches)start();
+function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>window.__uwShell;
  const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,I={
   menu:ic('<path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/>'),
   star:ic('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),
@@ -103,4 +104,4 @@
  ['#back','#fwd'].forEach(s=>{const e=$(s);if(e)new MutationObserver(soon).observe(e,{attributes:true})});
  const tn=$('.phTN');if(tn)new MutationObserver(()=>setTimeout(soon,80)).observe(tn,{childList:true,characterData:true,subtree:true});
  if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);setInterval(()=>{heavy();place()},1000);heavy();place();
- window.__dfShell={place,openTop,setMode,note}})();
+ window.__dfShell={place,openTop,setMode,note}}})();

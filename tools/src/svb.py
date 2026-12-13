@@ -1,4 +1,4 @@
-import sys
+import sys,os
 src=open('/mnt/project-files/glyph-loom/index.v91-pre-scorev2.html').read()
 def RP(a,b):
     global src
@@ -113,6 +113,7 @@ RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){clearT
 # Rin 12-12 (decisions #11): keep only Marks choices that change the art. Diagram's Arrows/Loops do; City's Blocks/Towers/Low rise don't (identical render), Aurora/Chart have one choice.
 RP("body[data-kind=diagram] .grp.konly,body[data-kind=diagram] .grp.glowg","body[data-kind=diagram] .grp.glowg")
 exec(open('km_rp.py').read())
+if not os.environ.get('NOPERF'): exec(open('perf_rp.py').read())
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
@@ -136,6 +137,10 @@ if os.path.exists(MD+'copy.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* copy cleanup */\n'+open(MD+'copy.css').read()+'\n'+out[i:]
 if os.path.exists(MD+'copy.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'copy.js').read()+'\n</script>\n'+out[i:]
+if os.path.exists(MD+'desk.css'):
+    i=out.rfind('</style>');out=out[:i]+'\n/* Default UI wide */\n'+open(MD+'desk.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'desk.js'):
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'desk.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'shell.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read()+'\n</script>\n'+out[i:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
