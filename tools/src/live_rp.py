@@ -1,0 +1,25 @@
+# Live rendering (Rin 12-13 3:32 PM brief). Run AFTER perf_rp.py (it replaces the draft branch perf_rp wrote).
+# Causes found (see #ltest and the live-render page):
+#  1 afterimage: the iPhone draft drew at 2x INTO the 3x screen canvas and stretched it. Everything that reads the whole
+#    canvas (Glow, Aurora glow layer, Soft focus, Paper/Grain, Clear background) picked up the previous full frame, so a
+#    ghost of the last frame showed through while dragging. iPad and Mac (2x) never drafted at all.
+#  2 lag: drafts were a fixed 2x, so slow mediums (Formula ~0.8 s, Aurora ~0.2 s, City ~0.15 s a frame) froze the screen.
+# Formula: when even 1x is over budget, the drag preview also uses Formula's preview density (FM.draft, as Motion's Smooth does).
+# Fix: while a gesture is in progress, draw into a separate canvas sized for the draft (so every pass sees a canvas of
+# the size it expects), at a resolution picked from the last measured cost to fit ~30 ms, never below 1x; copy it over
+# the screen ('copy', so nothing old shows through). When the gesture ends, one full-quality render replaces it.
+# The latest settings always win: render() reads S when it runs, req() coalesces, and the refine reads S again.
+RP("if(window.UW_DRAFT){const k=Math.min(dpr,2);draw(cx,W,H,k);if(k===dpr)return;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;cx.drawImage(cx.canvas,0,0,Math.round(W*k),Math.round(H*k),0,0,cx.canvas.width,cx.canvas.height)}else draw(cx,W,H,dpr)",
+   "if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();try{draw(q,W,H,k)}finally{if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.drafted();return}}{const t0=performance.now();draw(cx,W,H,dpr);uwLive.cost(performance.now()-t0,dpr);uwLive.full()}")
+RP("let _rd=0,_re=0;function req(){",
+   """/* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
+   Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
+const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
+ addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
+ const api={c:null,get state(){return{ptr,lastDraft,pp}},on:()=>!!(window.UW_DRAFT||ptr),
+  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(1,dpr),Math.min(dpr,Math.floor(k*4)/4))},
+  cost(ms,k){const v=ms/Math.max(1,W*H*k*k);pp=pp?pp*.6+v*.4:v},
+  slow:k=>pp*W*H*k*k>BUDGET*1.5,
+  drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()){refineT=setTimeout(chk,120);return}req()},160)},
+  full(){lastDraft=0;clearTimeout(refineT)}};window.uwLive=api;return api})();
+let _rd=0,_re=0;function req(){""")
