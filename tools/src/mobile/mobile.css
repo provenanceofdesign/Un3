@@ -28,10 +28,12 @@ body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
 body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
 body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(60svh,560px)!important}
 /* while a ruler or source is dragged, the sheet steps back so the change can be judged */
-/* 12-13 live render: fade the sheet only when it covers the art (Full). At Peek/Half the art is already in view, and an 8% ghost of the controls read as an afterimage. */
-body.ph2.uw-scrub[data-sh=full] .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
-body.ph2.uw-scrub[data-sh=full] .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}
-body.ph2.uw-scrub[data-sh=full] .bench .uw-act{background:rgba(247,247,245,.82);border-radius:14px}   /* one height on every tab; Full stays the drag-up state */
+/* 12-13 live render (Rin 4:59 PM): the sheet fades only at Full, where it covers the art. The row being dragged (its name and the control) stays fully visible on a solid tile; the sheet behind it turns half see-through and every other control, row and tab drops to 30% (once each, never compounded), so the art shows through without the interface vanishing. */
+body.ph2.uw-scrub[data-sh=full] .bench{background:color-mix(in srgb,var(--df-bg,#fff) 50%,transparent)!important;box-shadow:none!important;transition:background .15s}
+body.ph2.uw-scrub[data-sh=full] .bench :has(.uw-act):not(.crow){background-color:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body.ph2.uw-scrub[data-sh=full] .bench>:not(:has(.uw-act)),body.ph2.uw-scrub[data-sh=full] .bench :has(.uw-act):not(.crow):not(.crow *)>:not(.uw-act):not(:has(.uw-act)),body.ph2.uw-scrub[data-sh=full] .bench .crow:has(.uw-act) .crBody>:not(.uw-act):not(:has(.uw-act)){opacity:.3;transition:opacity .15s}
+body.ph2.uw-scrub[data-sh=full] .bench .crow:has(.uw-act){background:var(--df-bg,#fff)!important;opacity:1}
+body.ph2.uw-scrub[data-sh=full] .bench .uw-act:not(.crow .uw-act){background:var(--df-bg,#fff)!important;border-radius:14px}
 body.ph2.shOpen .bench .panels{padding:4px var(--m-pad) calc(24px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:24px}
 body.ph2.shOpen .shbar{padding:12px var(--m-pad) 12px!important;min-height:64px;box-sizing:border-box;align-items:center}
 body.ph2.shOpen .shbar .shT{font-size:var(--m-t-sheet)!important;font-weight:650;letter-spacing:-.01em;line-height:1.15}
