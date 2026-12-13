@@ -2052,10 +2052,12 @@ body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
 body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
 body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(60svh,560px)!important}
 /* while a ruler or source is dragged, the sheet steps back so the change can be judged */
-/* 12-13 live render: fade the sheet only when it covers the art (Full). At Peek/Half the art is already in view, and an 8% ghost of the controls read as an afterimage. */
-body.ph2.uw-scrub[data-sh=full] .bench{background:transparent!important;box-shadow:none!important;transition:background .15s}
-body.ph2.uw-scrub[data-sh=full] .bench *:not(.uw-act):not(.uw-act *):not(:has(.uw-act)){opacity:.08;transition:opacity .15s}
-body.ph2.uw-scrub[data-sh=full] .bench .uw-act{background:rgba(247,247,245,.82);border-radius:14px}   /* one height on every tab; Full stays the drag-up state */
+/* 12-13 live render (Rin 4:59 PM): the sheet fades only at Full, where it covers the art. The row being dragged (its name and the control) stays fully visible on a solid tile; the sheet behind it turns half see-through and every other control, row and tab drops to 30% (once each, never compounded), so the art shows through without the interface vanishing. */
+body.ph2.uw-scrub[data-sh=full] .bench{background:color-mix(in srgb,var(--df-bg,#fff) 50%,transparent)!important;box-shadow:none!important;transition:background .15s}
+body.ph2.uw-scrub[data-sh=full] .bench :has(.uw-act):not(.crow){background-color:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body.ph2.uw-scrub[data-sh=full] .bench>:not(:has(.uw-act)),body.ph2.uw-scrub[data-sh=full] .bench :has(.uw-act):not(.crow):not(.crow *)>:not(.uw-act):not(:has(.uw-act)),body.ph2.uw-scrub[data-sh=full] .bench .crow:has(.uw-act) .crBody>:not(.uw-act):not(:has(.uw-act)){opacity:.3;transition:opacity .15s}
+body.ph2.uw-scrub[data-sh=full] .bench .crow:has(.uw-act){background:var(--df-bg,#fff)!important;opacity:1}
+body.ph2.uw-scrub[data-sh=full] .bench .uw-act:not(.crow .uw-act){background:var(--df-bg,#fff)!important;border-radius:14px}
 body.ph2.shOpen .bench .panels{padding:4px var(--m-pad) calc(24px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:24px}
 body.ph2.shOpen .shbar{padding:12px var(--m-pad) 12px!important;min-height:64px;box-sizing:border-box;align-items:center}
 body.ph2.shOpen .shbar .shT{font-size:var(--m-t-sheet)!important;font-weight:650;letter-spacing:-.01em;line-height:1.15}
@@ -4304,7 +4306,7 @@ function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;w
 const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
  addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0);if(!ptr)setTimeout(()=>{if(window.uwRecPend&&!window.UW_SCRUB){window.uwRecPend=0;try{recordSoon(0)}catch(_){}}},60)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
  const api={c:null,get state(){return{ptr,lastDraft,pp}},on:()=>!!(window.UW_DRAFT||ptr),
-  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(1,dpr),Math.min(dpr,Math.floor(k*4)/4))},
+  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(1.5,dpr),Math.min(dpr,Math.floor(k*4)/4))},
   cost(ms,k){const v=ms/Math.max(1,W*H*k*k);pp=pp?pp*.6+v*.4:v},
   slow:k=>pp*W*H*k*k>BUDGET*1.5,
   drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()){refineT=setTimeout(chk,120);return}req()},160)},
@@ -4498,10 +4500,10 @@ const artSig=()=>{const o={};for(const k in S)if(!/^(palette|pw|preset|drift|spe
 function moodGroup(k){return MOODG[k]||(relL(hex(PAL[k].bg))>.5?'light':relL(hex(PAL[k].bg))<.03?'dark':'mid')}
 function strip7(p){const c=[p.bg,...p.s,p.a];return`linear-gradient(90deg,${c.map((x,i)=>`${x} ${(i*100/7).toFixed(2)}% ${((i+1)*100/7).toFixed(2)}%`).join(',')})`}
 let uwLastIn=0;['pointerdown','pointermove','input','keydown','wheel'].forEach(t=>addEventListener(t,e=>{if(t!=='pointermove'||e.buttons)uwLastIn=performance.now()},{passive:true,capture:true}));const uwBusy=()=>performance.now()-uwLastIn<450||!!window.UW_SCRUB;window.uwBusy=uwBusy;
-function moodThumb(cv0){const k=cv0.dataset.mk,key=artSig()+'|'+k+'|'+cv0.width;const hit=MTC.get(key);if(hit){const x=cv0.getContext('2d');x.drawImage(hit,0,0);return}mtQ.push(cv0);if(!mtT)mtT=setTimeout(mtRun,30)}
-function mtRun(){mtT=0;if(!ready||uwBusy()){mtT=setTimeout(mtRun,200);return}mtQ=mtQ.filter(c=>c.isConnected);const vis=c=>c.getClientRects().length>0;if(mtQ.length&&!mtQ.some(vis)){mtT=setTimeout(mtRun,400);return}const t0=performance.now();while(mtQ.length&&performance.now()-t0<24){const ix=mtQ.findIndex(vis);if(ix<0)break;const c=mtQ.splice(ix,1)[0];if(!PAL[c.dataset.mk])continue;const k=c.dataset.mk,key=artSig()+'|'+k+'|'+c.width;let off=MTC.get(key);
+function moodThumb(cv0){const k=cv0.dataset.mk,key=artSig()+'|'+k+'|'+cv0.width;const hit=MTC.get(key);if(hit){const x=cv0.getContext('2d');x.drawImage(hit,0,0);return}try{const P=PAL[k],x=cv0.getContext('2d'),w=cv0.width,h=cv0.height,cs=[...(P.s||[]),P.a].filter(Boolean);x.setTransform(1,0,0,1,0,0);x.fillStyle=P.bg;x.fillRect(0,0,w,h);const bw=w/Math.max(1,cs.length);cs.forEach((c,i)=>{x.fillStyle=c;x.fillRect(Math.floor(i*bw),Math.round(h*.72),Math.ceil(bw),h)})}catch(_){}mtQ.push(cv0);if(!mtT)mtT=setTimeout(mtRun,30)}
+function mtRun(){mtT=0;if(!ready||uwBusy()){mtT=setTimeout(mtRun,200);return}mtQ=mtQ.filter(c=>c.isConnected);const vis=c=>c.getClientRects().length>0;if(mtQ.length&&!mtQ.some(vis)){mtT=setTimeout(mtRun,400);return}const t0=performance.now();while(mtQ.length&&performance.now()-t0<24){const onS=c=>{const r=c.getBoundingClientRect(),pr=c.closest('.pmood'),q=pr?pr.getBoundingClientRect():{left:0,right:innerWidth};return r.width>0&&r.right>q.left&&r.left<q.right&&r.bottom>0&&r.top<innerHeight};let ix=mtQ.findIndex(onS);if(ix<0)ix=mtQ.findIndex(vis);if(ix<0)break;const c=mtQ.splice(ix,1)[0];if(!PAL[c.dataset.mk])continue;const k=c.dataset.mk,key=artSig()+'|'+k+'|'+c.width;let off=MTC.get(key);
   if(!off){off=document.createElement('canvas');off.width=c.width;off.height=c.height;const x=off.getContext('2d'),keep=S,keepG=G;
-   try{S={...keep,palette:k,bloom:0,sparks:0,secret:'',mono:false};if(S.kind==='glyphs'){S.cell=Math.max(5,Math.round(S.cell*.5));G=compute(c.width/2,c.height/2,0);draw(x,c.width/2,c.height/2,2)}else{const TW=c.width*2,TH=c.height*2;G=compute(TW,TH,0);draw(x,TW,TH,c.width/TW)}}catch(e){x.fillStyle=PAL[k].bg;x.fillRect(0,0,c.width,c.height)}finally{S=keep;G=keepG;x.setTransform(1,0,0,1,0,0)}
+   try{S={...keep,palette:k,bloom:0,sparks:0,secret:'',mono:false};{const k2=Math.max(c.width/W,c.height/H),D=document.createElement('canvas');D.width=Math.ceil(W*k2);D.height=Math.ceil(H*k2);G=compute(W,H,0);draw(D.getContext('2d'),W,H,k2);x.setTransform(1,0,0,1,0,0);x.drawImage(D,Math.round((D.width-c.width)/2),Math.round((D.height-c.height)/2),c.width,c.height,0,0,c.width,c.height)}}catch(e){x.fillStyle=PAL[k].bg;x.fillRect(0,0,c.width,c.height)}finally{S=keep;G=keepG;x.setTransform(1,0,0,1,0,0)}
    if(MTC.size>160)MTC.delete(MTC.keys().next().value);MTC.set(key,off)}
   c.getContext('2d').drawImage(off,0,0)}
  if(mtQ.length)mtT=setTimeout(mtRun,40)}
