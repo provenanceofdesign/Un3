@@ -27,3 +27,17 @@
   new ResizeObserver(()=>{if(!D.body.classList.contains('dfUI')||!D.body.classList.contains('ph2'))return;const t=be.getBoundingClientRect().top;if(anim){try{anim.cancel()}catch(_){}anim=null}const d=last-t;last=be.getBoundingClientRect().top;
    if(Math.abs(d)>30&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!window.UW_SCRUB){anim=be.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});anim.onfinish=()=>{anim=null}}}).observe(be)};
  hook();setInterval(hook,1500)})();
+/* 12-13 components v2: segmented thumb slides between options (160 ms); tile opens with a 180 ms height ease (content fades in via CSS) */
+(()=>{const D=document,RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const sync=(seg,instant)=>{if(!seg.isConnected)return;let t=seg.querySelector(':scope>.dfThumb');const fresh=!t;if(!t){t=D.createElement('i');t.className='dfThumb';t.setAttribute('aria-hidden','true');seg.insertBefore(t,seg.firstChild)}
+  const on=seg.querySelector(':scope>.chip[aria-pressed=true]');if(!on||!on.offsetParent||on.hidden){t.style.opacity='0';return}t.style.opacity='1';
+  if(fresh||instant||RM()){t.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition=''}))}
+  t.style.width=on.offsetWidth+'px';t.style.transform=`translateX(${on.offsetLeft}px)`};
+ const all=instant=>{if(!D.body.matches('.dfUI,.dfW'))return;D.querySelectorAll('.crow.open .chips.seg').forEach(s=>{if(s.offsetParent)sync(s,instant)})};
+ let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all(false)})};
+ new MutationObserver(ms=>{for(const m of ms){if(m.attributeName==='aria-pressed'||m.type==='childList'){soon();return}}}).observe(D.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ addEventListener('resize',()=>all(true));setInterval(()=>all(true),1200);
+ D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const was=row&&row.classList.contains('open');
+  requestAnimationFrame(()=>{all(true);if(!row||was||!row.classList.contains('open')||RM())return;const b=row.querySelector(':scope>.crBody');if(!b)return;const hgt=b.getBoundingClientRect().height;if(hgt<8)return;
+   b.style.overflow='hidden';const a=b.animate([{height:'0px'},{height:hgt+'px'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=a.oncancel=()=>{b.style.overflow=''}})},true);
+})();

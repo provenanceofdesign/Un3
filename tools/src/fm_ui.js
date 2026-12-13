@@ -198,7 +198,10 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  /* Marks: one architecture, content adapts to the output geometry */
  const C_REP={line:'Line',dotted:'Dotted',particles:'Particles',ribbon:'Ribbon',filled:'Filled regions'},P_REP={haze:'Haze',points:'Points'},V_REP={filled:'Filled cells',outline:'Boundaries',seeds:'Seeds'},F_REP={smooth:'Smooth',bands:'Bands',contours:'Contours',threshold:'Threshold'};
  const REPS={curve:C_REP,points:P_REP,cells:V_REP,field:F_REP};
- const repPv=(gg,k)=>eng({fmM:{...(g().fmM||{}),[gg]:{...mkv(gg),rep:k}}});
+ const repPv=(gg,k)=>gg==='curve'?((x,W,H,C)=>{/* 12-13: neutral specimen per representation (the live maths at weight 0.2 drew near-white tiles) */const u=W/152;x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineCap='round';x.lineJoin='round';const P=t=>[W/2+Math.sin(t*2+.6)*.36*H*1.5,H/2+Math.sin(t*3)*.34*H*1.1];
+  if(k==='dotted'||k==='particles'){const N=k==='particles'?150:42;for(let i=0;i<N;i++){const t=k==='particles'?(i*.618%1)*TAU:i/N*TAU,[a,b]=P(t),j=k==='particles'?((i*7919)%13-6)*u*.5:0;x.beginPath();x.arc(a+j,b-j,(k==='dotted'?2.8:1.3)*u,0,TAU);x.fill()}return}
+  x.beginPath();for(let i=0;i<=200;i++){const[a,b]=P(i/200*TAU);i?x.lineTo(a,b):x.moveTo(a,b)}x.closePath();
+  if(k==='filled'){x.globalAlpha=.9;x.fill('evenodd');x.globalAlpha=1;return}if(k==='ribbon'){x.globalAlpha=.55;x.lineWidth=9*u;x.stroke();x.globalAlpha=1;x.lineWidth=1.2*u;x.stroke();return}x.lineWidth=2.2*u;x.stroke()}):eng({fmM:{...(g().fmM||{}),[gg]:{...mkv(gg),rep:k}}});
  const mGet=(gg,k)=>()=>mkv(gg)[k],mSet=(gg,k)=>q=>setIn('fmM',gg,k,q);
  /* header previews explain the property on a neutral sample, never the current maths (12-12 2:36 AM review) */
  const PV={ink:(x,C,lw)=>{x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineWidth=lw;x.lineCap='round';x.lineJoin='round'},
