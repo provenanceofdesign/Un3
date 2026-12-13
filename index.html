@@ -4010,7 +4010,7 @@ function draw(ctx,W,H,k){
 
 /* ---------- view ---------- */
 const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');let W=0,H=0,dpr=1,pending=false,anim=0,lastT=0;
-function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.devicePixelRatio||1;dpr=Math.max(Math.min(2,r),Math.min(3,r,Math.sqrt(4.2e6/Math.max(1,W*H))))}cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
@@ -5345,7 +5345,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const begin=()=>{window.UW_SCRUB=1};const moving=()=>{if(!window.UW_DRAFT){if(window.uwGest)uwGest('Preview quality until you let go');const G=inp.closest('.grp');if(G)G.classList.add('uw-act');document.body.classList.add('uw-scrub')}window.UW_DRAFT=1};
  const finish=()=>{if(window.uwGest)uwGest('');window.UW_SCRUB=0;window.UW_DRAFT=0;uwScrubOff();if(window.uwGest)uwGest('');cur=+inp.value;draw();try{req()}catch(_){}try{record()}catch(_){}};
  let bands;
- function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(3,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
   const cs=getComputedStyle(t),ink=cs.color,TK='#5c5c58',P=ppr(),v=Q(drag||raf?cur:+inp.value),cx=w/2,X=val=>cx+(val-v)/span*P,FF=cs.fontFamily;
   const intS=stp>=1&&span/stp<=40,_nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));for(const m of [1,2,5,10])if(m*p>=r*0.999)return m*p;return 10*p},dv=intS?stp:_nice(span/40),_v0=Math.ceil(mn/dv-1e-9)*dv,minorN=Math.floor((mx-_v0)/dv+1e-9);let _mj=Math.max(dv,_nice(span/10));if(Math.abs(_mj/dv-Math.round(_mj/dv))>1e-6)_mj=dv*Math.max(1,Math.round(_mj/dv));
   if(bands===undefined){bands=null;const B=[];for(let i=0;i<=160;i++){const vv=mn+span*i/160,s2=fmtv(+vv.toFixed(4));if(!B.length||B[B.length-1][2]!==s2)B.push([vv,vv,s2]);else B[B.length-1][1]=vv}if(B.length<8&&B.some(q=>!/\d/.test(q[2]))&&B.filter(q=>/\d/.test(q[2])).length<2){for(let i=0;i<B.length-1;i++){const m=(B[i][1]+B[i+1][0])/2;B[i][1]=m;B[i+1][0]=m}B[0][0]=mn;B[B.length-1][1]=mx;bands=B}}
@@ -7323,7 +7323,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   {const t0=$('.tabs .tab[aria-selected=true]'),k=t0&&t0.dataset.tab;/* coming from the phone layout or Secret: back to Marks. Kind = the medium picker, opened by the medium button */if(!t0||k==='secret'||(k==='kind'&&!sync.was)){const m=$('.tabs .tab[data-tab=marks]');m&&m.click()}sync.was=1;B.classList.toggle('dfwPick',!!t0&&k==='kind'&&sync.was)}
   const tab=$('.tabs .tab[aria-selected=true]');let tn=tab?(tab.getAttribute('aria-label')||''):'';if(tn==='Effects')tn='Flair';if(tab&&tab.dataset.tab==='kind')tn='Mediums';el.tb.textContent=tn;
   D.querySelectorAll('.tabs .tab').forEach(t=>{if(t.getAttribute('aria-label')==='Effects'){t.setAttribute('aria-label','Flair');t.title='Flair'}const w=D.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.trim()==='Effects')n.nodeValue='Flair'});
-  const n=((el.tr.querySelector('.trN')||{}).textContent||'').trim(),src=el.tr.querySelector('.trTh');const nm=el.mbt.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;
+  const n=((el.tr.querySelector('.trN')||{}).textContent||'').trim(),src=D.getElementById('cv');/* live art copy (the old .trTh is hidden here, so it is never drawn) */const nm=el.mbt.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;
   const k=n+'|'+(src&&src.width)+'|'+Math.floor(Date.now()/4000);if(k!==thK&&src&&src.width){thK=k;const x=el.mbt.querySelector('canvas').getContext('2d');x.clearRect(0,0,96,96);const sc=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*sc)/2,(96-src.height*sc)/2,src.width*sc,src.height*sc)}catch(_){}}
   const bk=$('#back'),fw=$('#fwd');el.ub.disabled=!!(bk&&bk.disabled);el.rb.disabled=!!(fw&&fw.disabled);
   el.modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));B.dataset.dfwMode=mode;
