@@ -11,6 +11,7 @@ RP(" function lab(i){const b=hist[i],a=hist[hPar(i)]",open('hlab.txt').read().rs
 # v67 startup crash (Rin's Mac stuck on splash): pwBuild ran at startup before const relL existed (TDZ) -> hoisted function + guard
 RP("const relL=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};","function relL(c){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}")
 RP("if(S.palette==='__w')pwBuild();","if(S.palette==='__w'){try{pwBuild()}catch(e){console.error('pwBuild at start',e)}}")
+RP("const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));","function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}")
 # v66 sharp medium cards + footer thumbnail (Rin 12-12 8 PM: blurry): kind previews drawn at 3x canvas, same composition
 RP('<canvas width="152" height="96" data-pv="${pv}:${k}" aria-hidden="true">','<canvas width="${pv===\'kind\'?456:152}" height="${pv===\'kind\'?288:96}" data-pv="${pv}:${k}" aria-hidden="true">')
 RP('<button type="button" class="phType"><canvas class="trTh" width="152" height="96">','<button type="button" class="phType"><canvas class="trTh" width="456" height="288">')
@@ -45,6 +46,8 @@ RP("'flow','aurora','chart','diagram'].includes(S.kind))S.kind='glyphs';","'flow
 src=src.replace("PAL[S.palette]","PALE()")
 assert src.count("if(!PALE())S.palette='ember';")==2
 src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")
+assert src.count("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")==1
+src=src.replace("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';","if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';")  # v68 keep the working palette if its startup build failed
 
 # neutral previews (mobile audit 12-12)
 RP("function drawPv(r,c){","function drawPv(r,c){const _n=PVN;PVN=pvNeutral(c)?1:0;try{return drawPv0(r,c)}finally{PVN=_n}}\nfunction drawPv0(r,c){")
