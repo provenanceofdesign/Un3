@@ -9,3 +9,5 @@ body:is([data-kind=flow],[data-kind=diagram],[data-kind=chart],[data-kind=city],
 .krWrap .grp>.why{margin:6px 0 0;font-size:12.5px;opacity:.72;line-height:1.35}
 .krWrap .chips{flex-wrap:wrap}
 .krWrap .crBody .grp+.grp{margin-top:14px}
+.krWrap .crHead{grid-template-columns:minmax(0,1fr) 24px!important;min-height:0}
+body.sheet-ctrl .bench .krWrap .crBody .grp:not([hidden]){display:block!important}
