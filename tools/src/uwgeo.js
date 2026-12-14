@@ -9,7 +9,7 @@ const UWGEO=(()=>{
  const cl=v=>v<0?0:v>1?1:v,sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)};
  const LO=.2,HI=.84;            /* other landforms are scaled into the range the rolling terrain uses, so Contour lines mean the same */
  let FC=null,SC=null,HC=null,XC=null;           /* field cache (geography), sea cache (sorted heights) */
- const stats={field:0,sea:0,hydro:0,src:0,ms:0};
+ const stats={field:0,sea:0,hydro:0,src:0,ms:0},LAST={hs:-1,top:1},HSM=new Map();
  function landFn(land,W,H,p){
   const {n,sid,sc,wp,ph}=p,M=Math.sqrt(W*H),R=q=>hr(sid,911,q),n2=vnz(rng(sid^0x51ed27)),n3=vnz(rng(sid^0x2c1b3c6d));
   const base=(u,v)=>fbm2(n,u+wp*fbm2(n,v+3.1,u),v+wp*fbm2(n,u+7.3,v));
@@ -64,15 +64,18 @@ const UWGEO=(()=>{
   if(riv>0){const isR=q=>acc[q]>=RT&&A[q]>=hs&&!lake[q],up=new Uint8Array(N);for(let q=0;q<N;q++)if(isR(q)&&down[q]>=0)up[down[q]]=1;const seen=new Uint8Array(N);
    for(const q0 of ord){if(!isR(q0)||up[q0])continue;let q=q0;const pts=[];while(q>=0){pts.push([(q%gx)*st,((q/gx)|0)*st,acc[q]/RT]);if(seen[q]||!isR(q))break;seen[q]=1;q=down[q]}if(pts.length>2)rivers.push(pts)}}
   return rivers}
- /* spatial sources (prototype, not approved for the app yet): [type, x, y, r, strength, angle, length, falloff]
+ /* spatial sources (Rin approved 12-14 18:00 UTC): [type, x, y, r, strength, angle, length, falloff]
     x,y = fraction of the artwork frame; r, length = fraction of sqrt(W*H); strength -1..1; falloff smooth|cone|dome|steep.
     Sources shape the land after the landform and before the sea, so the sea stays at its height and a raised source becomes an island. */
+ const FALLT=['peak','depression','crater','spine','valley','island','plateau'];
  const FALL={smooth:d=>Math.exp(-d*d*2.6),cone:d=>d<1?1-d:0,dome:d=>d<1?Math.sqrt(1-d*d):0,steep:d=>d<.78?1:d<1?sm(1,.78,d):0};
- function applySrc(A0,gx,gy,st,W,H,L,sid){
-  const N=A0.length,M=Math.sqrt(W*H),A=Float32Array.from(A0),nS=vnz(rng(sid^0x7f4a7c15));
-  L.forEach((sv,k)=>{const [ty,sx,sy,sr0,sa0,an0,ln0,fo]=sv,cx=W*sx,cy=H*sy,sr=Math.max(.01,+sr0||.15)*M,sa=sa0==null?.6:+sa0,an=(+an0||0)*Math.PI/180,ln=(+ln0||0)*M,ux=Math.cos(an),uy=Math.sin(an),F=FALL[fo]||FALL.smooth,ext=sr*(fo==='smooth'||!fo?1.6:1.05)+ln/2;
+ /* Edge detail (rough 0..1): the distance to each source is bent by a smooth noise field, so coasts and ridges look found, not drawn. */
+ function applySrc(A0,gx,gy,st,W,H,L,sid,rough){
+  const N=A0.length,M=Math.sqrt(W*H),A=Float32Array.from(A0),nS=vnz(rng(sid^0x7f4a7c15)),nW=vnz(rng(sid^0x3a7d1c55)),RG=rough==null||!isFinite(+rough)?0:cl(+rough),WX=RG>0?new Float32Array(N):null,WY=RG>0?new Float32Array(N):null;
+  if(RG>0)for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const u=i*st/M,v=j*st/M,q=j*gx+i,a=RG*M*.09;WX[q]=a*((fbm2(nW,u*5,v*5)-.5)*1.6+.45*(fbm2(nW,u*14+7,v*14)-.5));WY[q]=a*((fbm2(nW,u*5+11,v*5+3)-.5)*1.6+.45*(fbm2(nW,u*14,v*14+9)-.5))}
+  L.forEach((sv,k)=>{if(!Array.isArray(sv)||!FALLT.includes(sv[0]))return;const [ty,sx,sy,sr0,sa0,an0,ln0,fo]=sv,cx=W*sx,cy=H*sy,sr=Math.max(.01,+sr0||.15)*M,sa=sa0==null?.6:+sa0,an=(+an0||0)*Math.PI/180,ln=(+ln0||0)*M,ux=Math.cos(an),uy=Math.sin(an),F=FALL[fo]||FALL.smooth,ext=sr*(fo==='smooth'||!fo?1.6:1.05)+ln/2+RG*M*.12;
    const i0=Math.max(0,Math.floor((cx-ext)/st)),i1=Math.min(gx-1,Math.ceil((cx+ext)/st)),j0=Math.max(0,Math.floor((cy-ext)/st)),j1=Math.min(gy-1,Math.ceil((cy+ext)/st)),o=k*17.3;
-   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*gx+i,px=i*st-cx,py=j*st-cy;let d,along=0;
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*gx+i,px=i*st-cx+(WX?WX[q]:0),py=j*st-cy+(WY?WY[q]:0);let d,along=0;
     if(ty==='spine'||ty==='valley'){const t=Math.max(-ln/2,Math.min(ln/2,px*ux+py*uy));along=t/(ln/2||1);d=Math.hypot(px-ux*t,py-uy*t)/sr}else d=Math.hypot(px,py)/sr;
     const wob=1+.18*(fbm2(nS,(i*st)/M*6+o,(j*st)/M*6-o)-.5);d*=wob;if(d>=1.6)continue;const f=F(d);if(!f&&ty!=='crater')continue;let v=A[q];
     if(ty==='peak'||ty==='island')v+=sa*f;
@@ -89,8 +92,13 @@ const UWGEO=(()=>{
   if(!FC||FC.k!==fk){FC={k:fk,F:field(p)};SC=null;HC=null;stats.field++}
   const F=FC.F,{gx,gy,st}=F;let A=F.A;
   let hs=-1;const sea=cl(+p.sea||0);
-  if(sea>0){if(!SC||SC.k!==fk){SC={k:fk,s:Float32Array.from(A).sort()};stats.sea++}hs=SC.s[Math.min(A.length-1,Math.floor(A.length*sea))]}
-  const SRC=Array.isArray(p.src)&&p.src.length?p.src:null,sk=SRC?JSON.stringify(SRC):'';if(SRC){if(!XC||XC.k!==fk+sk){XC={k:fk+sk,A:applySrc(A,gx,gy,st,p.W,p.H,SRC,p.sid)};stats.src++}A=XC.A}
+  /* Sea height (12-14 18:00): a number = the water's own height on the same scale as the land (0 = no sea), whatever else is on the map.
+     Without it (pieces made before) the older share-of-the-landform Sea level applies, unchanged. */
+  if(p.seaH!=null&&p.seaH!==''&&isFinite(+p.seaH)){const v=+p.seaH;hs=v>0?v:-1}
+  else if(sea>0){if(!SC||SC.k!==fk){SC={k:fk,s:Float32Array.from(A).sort()};stats.sea++}hs=SC.s[Math.min(A.length-1,Math.floor(A.length*sea))]}
+  /* Background land (base 0..1, missing = 1): how much of the landform stays under the sources; the rest settles just below the water (or mid-height without a sea) */
+  const BR=p.base==null||p.base===''||!isFinite(+p.base)?1:cl(+p.base),SRC=Array.isArray(p.src)&&p.src.length?p.src:null,RGH=SRC?cl(+p.rough||0):0,sk=(SRC?JSON.stringify(SRC):'')+(BR<1?'|b'+BR:'')+(RGH?'|r'+RGH:'');
+  if(SRC||BR<1){const xk=fk+'|'+hs+sk;if(!XC||XC.k!==xk){let A1=A;if(BR<1){const ref=hs>=0?hs:.5;A1=new Float32Array(A.length);for(let q=0;q<A.length;q++)A1[q]=ref+(A[q]-ref)*BR-(1-BR)*.06}XC={k:xk,A:SRC?applySrc(A1,gx,gy,st,p.W,p.H,SRC,p.sid,RGH):A1};stats.src++}A=XC.A}
   const carve=cl(+p.carve||0),riv=cl(+p.riv||0),lak=cl(+p.lake||0),hyd=carve>0||riv>0||lak>0;let W2=null;
   if(hyd){const k0=fk+'|'+hs+'|'+sk;if(!HC||HC.k0!==k0){HC={k0,F0:flow(A,gx,gy,st,hs,p.sid),lk:-1,ck:-1,rk:''};stats.hydro++}
    if(HC.lk!==lak){HC.lk=lak;HC.L=lakes(A,HC.F0,gx,gy,hs,lak);HC.ck=-1;HC.rk=''}
@@ -98,8 +106,9 @@ const UWGEO=(()=>{
    if(HC.rk!==String(riv)){HC.rk=String(riv);HC.R=rivers(HC.B,HC.F1,HC.L.lake,gx,gy,st,hs,riv)}
    A=HC.B;W2={lake:HC.L.lake,nLakes:HC.L.nLakes,rivers:HC.R}}
   const bil=G=>(px,py)=>{let u=px/st,v=py/st;u=u<0?0:u>gx-1.001?gx-1.001:u;v=v<0?0:v>gy-1.001?gy-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*gx+i;return(G[q]*(1-a)+G[q+1]*a)*(1-b)+(G[q+gx]*(1-a)+G[q+gx+1]*a)*b};
-  const h=F.exact&&carve<=0&&!SRC?F.exact:bil(A);
+  const h=F.exact&&carve<=0&&!SRC&&BR>=1?F.exact:bil(A);
   let top=0;for(let q=0;q<A.length;q++)if(A[q]>top)top=A[q];
-  stats.ms=performance.now()-t0;
+  stats.ms=performance.now()-t0;LAST.hs=hs;LAST.top=top;
   return {h,hs,top,A,gx,gy,st,land,lakeAt:W2&&W2.nLakes?bil(W2.lake):null,rivers:W2?W2.rivers:[]}}
- return {get,LANDS,SEA_AUTO,stats,seaOf:(land,v)=>v==null||v===''||!isFinite(+v)?(SEA_AUTO[land]||0):Math.max(0,Math.min(.85,+v))}})();
+ const sig=s=>[s.seed,s.ctLand,s.ctSea,s.scale,s.warp].join('|');HSM.set=(k,v)=>{if(HSM.size>64)HSM.clear();return Map.prototype.set.call(HSM,k,v)};
+ return {get,LANDS,SEA_AUTO,stats,LAST,HS:HSM,sig,TYPES:FALLT,seaOf:(land,v)=>v==null||v===''||!isFinite(+v)?(SEA_AUTO[land]||0):Math.max(0,Math.min(.85,+v))}})();

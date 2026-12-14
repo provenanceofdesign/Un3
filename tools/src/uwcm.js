@@ -54,3 +54,80 @@ const UWCM=(()=>{const NS='http://www.w3.org/2000/svg',all={};
   const api={show,hide,draw,get el(){return el}};all[cfg.id]=api;return api}
  return{ring,all}})();
 window.UWCM=UWCM;
+/* ===== UWCM.sources: shared on-art editing of spatial sources (Rin 12-14 18:00 UTC, Contours D1; Burst's source handles are the older case).
+   Handles are a DOM layer over the art: never drawn into the artwork, saved files, Studio, thumbnails or exports.
+   Shown only while cfg.visible() (the owning row is open). One drag = one history entry (live writes are soft, the release commits once).
+   cfg: {id, list():items, write(items,live), shape(item):{x,y,r,line,ang,len} (x,y = fraction of the frame; r,len = fraction of sqrt(W*H)),
+         apply(item,{x,y,r,ang,len}):item, name(i,item), visible(), snap():bool, changed(sel) (selection changed), remove(sel), duplicate(sel),
+         iso():bool, drawIso(canvas,W,H) (temporary isolated view, optional)} ===== */
+UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
+ const css=`.uwsL{position:fixed;inset:0;pointer-events:none;z-index:60}.uwsL[hidden]{display:none}body.ph2 .uwsL{z-index:40}
+.uwsL svg{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none}
+.uwsL .rk{fill:none;stroke:#000;stroke-opacity:.35;stroke-width:3.5}.uwsL .rw{fill:none;stroke:#fff;stroke-width:1.5}.uwsL .rw.dsh{stroke-dasharray:3 4}
+.uwsL .gd{stroke:#1f8f5a;stroke-width:1;stroke-dasharray:4 4}
+.uwsL canvas.iso{position:fixed;pointer-events:none;border-radius:inherit}
+.uwsH{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);background:rgba(17,17,17,.55);color:#fff;font:600 12px/26px -apple-system,system-ui,sans-serif;text-align:center;padding:0;pointer-events:auto;touch-action:none;cursor:grab;outline:none}
+.uwsH::before{content:'';position:absolute;inset:-8px;border-radius:50%}
+.uwsH.sel{background:#fff;color:#111;box-shadow:0 0 0 1.5px rgba(0,0,0,.7)}.uwsH.sel.prim{box-shadow:0 0 0 1.5px rgba(0,0,0,.7),0 0 0 4px rgba(255,255,255,.6)}
+.uwsH.dim{opacity:.35}.uwsH:focus-visible{box-shadow:0 0 0 3px #1f8f5a}
+.uwsK{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:1.5px solid #111;padding:0;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+.uwsK::before{content:'';position:absolute;inset:-12px;border-radius:50%}.uwsK.end{border-radius:3px;cursor:grab}.uwsK.snap{background:#1f8f5a;border-color:#1f8f5a}
+.uwsL.drag .uwsH,.uwsL.drag .uwsK{cursor:grabbing}
+@media (hover:none){.uwsH{width:34px;height:34px;margin:-17px 0 0 -17px;line-height:30px}.uwsH::before{inset:-6px}}`;
+ if(!document.getElementById('uwsCss')){const s=document.createElement('style');s.id='uwsCss';s.textContent=css;document.head.appendChild(s)}
+ const lay=document.createElement('div');lay.className='uwsL';lay.hidden=true;lay.dataset.cm=cfg.id;B.appendChild(lay);
+ const svg=document.createElementNS(NS,'svg');lay.appendChild(svg);const iso=document.createElement('canvas');iso.className='iso';iso.hidden=true;lay.insertBefore(iso,svg);
+ let sel=new Set(),prim=-1,on=false,raf=0,drag=null,hovI=-1,isoKey='',isoT=0,lp=null;
+ const L=()=>cfg.list()||[],frame=()=>{const c=document.getElementById('cv');return c?c.getBoundingClientRect():null};
+ const clampSel=()=>{const n=L().length;sel=new Set([...sel].filter(i=>i<n));if(prim>=n||!sel.has(prim))prim=sel.size?[...sel][sel.size-1]:-1};
+ const setSel=(s,p)=>{sel=new Set(s);prim=p!=null?p:(sel.size?[...sel][sel.size-1]:-1);try{cfg.changed&&cfg.changed(api)}catch(_){}draw()};
+ const scr=(r,it)=>{const g=cfg.shape(it),Mpx=Math.sqrt(r.width*r.height);return{X:r.left+g.x*r.width,Y:r.top+g.y*r.height,R:Math.max(6,g.r*Mpx),g,Mpx}};
+ const hs=[],ks={};const mkK=(cls,lbl)=>{const b=document.createElement('button');b.type='button';b.className='uwsK '+cls;b.setAttribute('aria-label',lbl);lay.appendChild(b);b.addEventListener('pointerdown',e=>down(e,cls.split(' ')[0]));return b};
+ ks.reach=mkK('reach','Change reach');ks.end=mkK('end','Turn and extend');
+ const el=(t,c)=>{const e=document.createElementNS(NS,t);if(c)e.setAttribute('class',c);svg.appendChild(e);return e};
+ function draw(){if(!on)return;const r=frame();if(!r)return;clampSel();const items=L();
+  while(hs.length>items.length)hs.pop().remove();while(hs.length<items.length){const h=document.createElement('button');h.type='button';h.className='uwsH';h.addEventListener('pointerdown',e=>down(e,'move'));h.addEventListener('pointerenter',()=>{hovI=+h.dataset.i;draw()});h.addEventListener('pointerleave',()=>{hovI=-1;draw()});h.addEventListener('keydown',key);h.addEventListener('wheel',wheel,{passive:false});lay.appendChild(h);hs.push(h)}
+  svg.innerHTML='';const focus=cfg.iso&&cfg.iso()&&sel.size;
+  items.forEach((it,i)=>{const s=scr(r,it),h=hs[i];h.dataset.i=i;h.style.left=Math.max(r.left+4,Math.min(r.right-4,s.X))+'px';h.style.top=Math.max(r.top+4,Math.min(r.bottom-4,s.Y))+'px';h.textContent=i+1;h.classList.toggle('sel',sel.has(i));h.classList.toggle('prim',i===prim);h.classList.toggle('dim',!!focus&&!sel.has(i));h.setAttribute('aria-label',cfg.name(i,it)+(sel.has(i)?', selected':'')+'. Drag to move; arrow keys nudge.');
+   if(sel.has(i)||i===hovI){const draws=(k,c)=>{if(s.g.line){const a=s.g.ang*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),hl=s.g.len*s.Mpx/2,nx=-uy*s.R,ny=ux*s.R,p=el('path',c);p.setAttribute('d',`M${s.X-ux*hl+nx},${s.Y-uy*hl+ny} L${s.X+ux*hl+nx},${s.Y+uy*hl+ny} A${s.R},${s.R} 0 0 1 ${s.X+ux*hl-nx},${s.Y+uy*hl-ny} L${s.X-ux*hl-nx},${s.Y-uy*hl-ny} A${s.R},${s.R} 0 0 1 ${s.X-ux*hl+nx},${s.Y-uy*hl+ny}Z`);const ln=el('line',c);ln.setAttribute('x1',s.X-ux*hl);ln.setAttribute('y1',s.Y-uy*hl);ln.setAttribute('x2',s.X+ux*hl);ln.setAttribute('y2',s.Y+uy*hl)}else{const c0=el('circle',c);c0.setAttribute('cx',s.X);c0.setAttribute('cy',s.Y);c0.setAttribute('r',s.R)}};draws(0,'rk');draws(0,'rw'+(i===prim?'':' dsh'))}});
+  const p=prim>=0&&items[prim]?scr(r,items[prim]):null,show=p&&!(drag&&drag.mode==='move');
+  ks.reach.hidden=!show;ks.end.hidden=!(show&&p.g.line);
+  if(show){let kx=p.X+p.R,ky=p.Y;if(p.g.line){const a=p.g.ang*Math.PI/180;kx=p.X-Math.sin(a)*p.R;ky=p.Y+Math.cos(a)*p.R;const hl=p.g.len*p.Mpx/2;ks.end.style.left=(p.X+Math.cos(a)*hl)+'px';ks.end.style.top=(p.Y+Math.sin(a)*hl)+'px';ks.end.classList.toggle('snap',!!(drag&&drag.snapA))}
+   else for(const an of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4]){const qx=p.X+p.R*Math.cos(an),qy=p.Y+p.R*Math.sin(an);if(qx>r.left+10&&qx<r.right-10&&qy>r.top+10&&qy<r.bottom-10){kx=qx;ky=qy;break}}
+   ks.reach.style.left=kx+'px';ks.reach.style.top=ky+'px'}
+  if(drag&&drag.guides)for(const g of drag.guides){const l=el('line','gd');if(g[0]==='x'){l.setAttribute('x1',g[1]);l.setAttribute('x2',g[1]);l.setAttribute('y1',r.top);l.setAttribute('y2',r.bottom)}else{l.setAttribute('y1',g[1]);l.setAttribute('y2',g[1]);l.setAttribute('x1',r.left);l.setAttribute('x2',r.right)}}
+  const tb=document.querySelector('.phBar'),top=B.classList.contains('ph2')&&tb?Math.round(tb.getBoundingClientRect().bottom+6):0,bn=document.querySelector('.bench'),bt=B.classList.contains('ph2')&&bn&&bn.getBoundingClientRect().height>0&&getComputedStyle(bn).display!=='none'?bn.getBoundingClientRect().top:innerHeight,bot=Math.max(0,Math.round(innerHeight-Math.min(innerHeight,bt)));/* handles stay on the visible art: never over the sheet or the top bar */lay.style.clipPath=top||bot?`inset(${top}px 0 ${bot}px 0)`:'';
+  isoDraw(r)}
+ function isoDraw(r){const want=!!(cfg.iso&&cfg.iso()&&sel.size&&cfg.drawIso);iso.hidden=!want;if(!want){isoKey='';return}Object.assign(iso.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  const cv=document.getElementById('cv'),W=cv.clientWidth||r.width,H=cv.clientHeight||r.height,k=JSON.stringify([[...sel],L(),W,H]);if(k===isoKey)return;const now=performance.now();if(drag&&now-isoT<120)return;isoKey=k;isoT=now;
+  const d=drag?1:Math.min(2,devicePixelRatio||1);iso.width=Math.round(W*d);iso.height=Math.round(H*d);try{cfg.drawIso(iso,W,H,d,[...sel])}catch(e){console.warn('iso',e)}}
+ /* snapping: frame centre and thirds, other sources' rows and columns; never restricts (fast moves, Alt, or snapping off skip it) */
+ function snapXY(x,y,r,i,touch,fast,alt){const g=[];if(!cfg.snap()||fast||alt)return{x,y,g};const zx=8*(touch?1.6:1)/r.width,zy=8*(touch?1.6:1)/r.height;const cx=[.5,1/3,2/3],cy=[.5,1/3,2/3];L().forEach((it,j)=>{if(j===i||sel.has(j))return;const s=cfg.shape(it);cx.push(s.x);cy.push(s.y)});
+  let bx=null,by=null;for(const c of cx)if(Math.abs(x-c)<zx&&(bx==null||Math.abs(x-c)<Math.abs(x-bx)))bx=c;for(const c of cy)if(Math.abs(y-c)<zy&&(by==null||Math.abs(y-c)<Math.abs(y-by)))by=c;
+  if(bx!=null){x=bx;g.push(['x',r.left+bx*r.width])}if(by!=null){y=by;g.push(['y',r.top+by*r.height])}return{x,y,g}}
+ function down(e,mode){e.preventDefault();e.stopPropagation();const tgt=e.currentTarget,i=mode==='move'?+tgt.dataset.i:prim;if(i<0)return;const touch=e.pointerType!=='mouse',multi=e.shiftKey||e.metaKey||e.ctrlKey;
+  if(mode==='move'){if(multi){const s=new Set(sel);s.has(i)?s.delete(i):s.add(i);setSel(s,s.has(i)?i:null);return}if(!sel.has(i))setSel([i],i);else{prim=i;draw()}}
+  try{tgt.setPointerCapture(e.pointerId)}catch(_){}const items=L().map(it=>JSON.parse(JSON.stringify(it)));drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,t:performance.now(),lx:e.clientX,ly:e.clientY,items,moved:false,touch,tgt};
+  if(touch&&mode==='move')lp=setTimeout(()=>{if(drag&&!drag.moved){const s=new Set(sel);if(s.size>1&&s.has(i))s.delete(i);else s.add(i);drag=null;lay.classList.remove('drag');setSel(s,s.has(i)?i:null);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},450);
+  const mv=ev=>move(ev),up=ev=>{tgt.removeEventListener('pointermove',mv);tgt.removeEventListener('pointerup',up);tgt.removeEventListener('pointercancel',up);end(ev)};tgt.addEventListener('pointermove',mv);tgt.addEventListener('pointerup',up);tgt.addEventListener('pointercancel',up)}
+ function move(e){if(!drag||e.pointerId!==drag.id)return;const r=frame();if(!r)return;const now=performance.now(),sp=Math.hypot(e.clientX-drag.lx,e.clientY-drag.ly)/Math.max(1,now-drag.t);drag.lx=e.clientX;drag.ly=e.clientY;drag.t=now;const fast=sp>1.2;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<(drag.touch?6:3))return;drag.moved=true;clearTimeout(lp);lay.classList.add('drag');B.classList.add('bu-drag');if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_DRAFT=1}
+  const items=drag.items.map(it=>JSON.parse(JSON.stringify(it))),Mpx=Math.sqrt(r.width*r.height);drag.guides=null;drag.snapA=false;
+  if(drag.mode==='move'){const s0=cfg.shape(drag.items[drag.i]);let nx=s0.x+(e.clientX-drag.x0)/r.width,ny=s0.y+(e.clientY-drag.y0)/r.height;const sn=snapXY(nx,ny,r,drag.i,drag.touch,fast,e.altKey);nx=sn.x;ny=sn.y;drag.guides=sn.g;const dx=nx-s0.x,dy=ny-s0.y;
+   for(const j of (sel.size?sel:[drag.i])){const s=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{x:+Math.max(-.2,Math.min(1.2,s.x+dx)).toFixed(4),y:+Math.max(-.2,Math.min(1.2,s.y+dy)).toFixed(4)})}}
+  else{const s=cfg.shape(drag.items[drag.i]),X=r.left+s.x*r.width,Y=r.top+s.y*r.height;
+   if(drag.mode==='reach'){const d=s.line?Math.abs(-(e.clientX-X)*Math.sin(s.ang*Math.PI/180)+(e.clientY-Y)*Math.cos(s.ang*Math.PI/180)):Math.hypot(e.clientX-X,e.clientY-Y),rr=+Math.max(.02,Math.min(.6,d/Mpx)).toFixed(4),k=rr/Math.max(.001,s.r);for(const j of (sel.size?sel:[drag.i])){const q=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(.02,Math.min(.6,j===drag.i?rr:q.r*k)).toFixed(4)})}}
+   else if(drag.mode==='end'){let a=Math.atan2(e.clientY-Y,e.clientX-X)*180/Math.PI;const n=Math.round(a/15)*15;if(cfg.snap()&&!fast&&!e.altKey&&Math.abs(a-n)<4*(drag.touch?1.6:1)){a=n;drag.snapA=true}const ln=+Math.max(0,Math.min(1.4,2*Math.hypot(e.clientX-X,e.clientY-Y)/Mpx)).toFixed(4);items[drag.i]=cfg.apply(items[drag.i],{ang:Math.round(a*10)/10,len:ln})}}
+  window.UW_SCRUB=1;cfg.write(items,true);draw()}
+ function end(e){clearTimeout(lp);if(!drag)return;const d=drag;drag=null;lay.classList.remove('drag');B.classList.remove('bu-drag');if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_DRAFT=0;window.UW_SCRUB=0;if(d.moved)cfg.write(L(),false);draw()}
+ function nudge(dx,dy){const items=L().map(it=>JSON.parse(JSON.stringify(it)));for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{x:+(s.x+dx).toFixed(4),y:+(s.y+dy).toFixed(4)})}cfg.write(items,false);draw()}
+ function key(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i))setSel([i],i);const st=e.shiftKey?.02:.005;
+  if(e.key==='ArrowLeft'){e.preventDefault();nudge(-st,0)}else if(e.key==='ArrowRight'){e.preventDefault();nudge(st,0)}else if(e.key==='ArrowUp'){e.preventDefault();nudge(0,-st)}else if(e.key==='ArrowDown'){e.preventDefault();nudge(0,st)}
+  else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();cfg.remove([...sel])}else if((e.metaKey||e.ctrlKey)&&(e.key==='d'||e.key==='D')){e.preventDefault();cfg.duplicate([...sel])}}
+ let wT=0;function wheel(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i))return;e.preventDefault();const items=L().map(it=>JSON.parse(JSON.stringify(it))),k=Math.exp(-e.deltaY*.0015);for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(.02,Math.min(.6,s.r*k)).toFixed(4)})}window.UW_SCRUB=1;cfg.write(items,true);draw();clearTimeout(wT);wT=setTimeout(()=>{window.UW_SCRUB=0;cfg.write(L(),false)},350)}
+ for(const ev of ['click','mousedown','mouseup','touchstart','touchend'])lay.addEventListener(ev,e=>{if(e.target.closest('.uwsH,.uwsK'))e.stopPropagation()});
+ const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();raf=requestAnimationFrame(tick)};
+ function show(){lay.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}}
+ function hide(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;lay.hidden=true;iso.hidden=true;isoKey='';if(drag)end({})}
+ const api={show,hide,draw,get sel(){clampSel();return[...sel]},get prim(){clampSel();return prim},select:(s,p)=>setSel(s,p),get on(){return on},lay};
+ return api};

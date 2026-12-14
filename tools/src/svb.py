@@ -138,6 +138,7 @@ exec(open('ctgeo_rp.py').read())  # Contours geography step 1: Landform + Sea le
 exec(open('ctwater_rp.py').read())  # Contours step 2: rivers, lakes, river valleys
 exec(open('dgfix_rp.py').read())  # Diagram rendering corrections (renderer 2026-12-14.dgfix)
 exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
+exec(open('ctsrc_rp.py').read())  # Contours spatial sources, Background land, Edge detail, Sea height (renderer 2026-12-14.ctsrc)
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()

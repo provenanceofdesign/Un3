@@ -3332,9 +3332,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-14.dgfix';
+const RVER='2026-12-14.ctsrc';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -4142,7 +4142,7 @@ const UWGEO=(()=>{
  const cl=v=>v<0?0:v>1?1:v,sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)};
  const LO=.2,HI=.84;            /* other landforms are scaled into the range the rolling terrain uses, so Contour lines mean the same */
  let FC=null,SC=null,HC=null,XC=null;           /* field cache (geography), sea cache (sorted heights) */
- const stats={field:0,sea:0,hydro:0,src:0,ms:0};
+ const stats={field:0,sea:0,hydro:0,src:0,ms:0},LAST={hs:-1,top:1},HSM=new Map();
  function landFn(land,W,H,p){
   const {n,sid,sc,wp,ph}=p,M=Math.sqrt(W*H),R=q=>hr(sid,911,q),n2=vnz(rng(sid^0x51ed27)),n3=vnz(rng(sid^0x2c1b3c6d));
   const base=(u,v)=>fbm2(n,u+wp*fbm2(n,v+3.1,u),v+wp*fbm2(n,u+7.3,v));
@@ -4197,15 +4197,18 @@ const UWGEO=(()=>{
   if(riv>0){const isR=q=>acc[q]>=RT&&A[q]>=hs&&!lake[q],up=new Uint8Array(N);for(let q=0;q<N;q++)if(isR(q)&&down[q]>=0)up[down[q]]=1;const seen=new Uint8Array(N);
    for(const q0 of ord){if(!isR(q0)||up[q0])continue;let q=q0;const pts=[];while(q>=0){pts.push([(q%gx)*st,((q/gx)|0)*st,acc[q]/RT]);if(seen[q]||!isR(q))break;seen[q]=1;q=down[q]}if(pts.length>2)rivers.push(pts)}}
   return rivers}
- /* spatial sources (prototype, not approved for the app yet): [type, x, y, r, strength, angle, length, falloff]
+ /* spatial sources (Rin approved 12-14 18:00 UTC): [type, x, y, r, strength, angle, length, falloff]
     x,y = fraction of the artwork frame; r, length = fraction of sqrt(W*H); strength -1..1; falloff smooth|cone|dome|steep.
     Sources shape the land after the landform and before the sea, so the sea stays at its height and a raised source becomes an island. */
+ const FALLT=['peak','depression','crater','spine','valley','island','plateau'];
  const FALL={smooth:d=>Math.exp(-d*d*2.6),cone:d=>d<1?1-d:0,dome:d=>d<1?Math.sqrt(1-d*d):0,steep:d=>d<.78?1:d<1?sm(1,.78,d):0};
- function applySrc(A0,gx,gy,st,W,H,L,sid){
-  const N=A0.length,M=Math.sqrt(W*H),A=Float32Array.from(A0),nS=vnz(rng(sid^0x7f4a7c15));
-  L.forEach((sv,k)=>{const [ty,sx,sy,sr0,sa0,an0,ln0,fo]=sv,cx=W*sx,cy=H*sy,sr=Math.max(.01,+sr0||.15)*M,sa=sa0==null?.6:+sa0,an=(+an0||0)*Math.PI/180,ln=(+ln0||0)*M,ux=Math.cos(an),uy=Math.sin(an),F=FALL[fo]||FALL.smooth,ext=sr*(fo==='smooth'||!fo?1.6:1.05)+ln/2;
+ /* Edge detail (rough 0..1): the distance to each source is bent by a smooth noise field, so coasts and ridges look found, not drawn. */
+ function applySrc(A0,gx,gy,st,W,H,L,sid,rough){
+  const N=A0.length,M=Math.sqrt(W*H),A=Float32Array.from(A0),nS=vnz(rng(sid^0x7f4a7c15)),nW=vnz(rng(sid^0x3a7d1c55)),RG=rough==null||!isFinite(+rough)?0:cl(+rough),WX=RG>0?new Float32Array(N):null,WY=RG>0?new Float32Array(N):null;
+  if(RG>0)for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const u=i*st/M,v=j*st/M,q=j*gx+i,a=RG*M*.09;WX[q]=a*((fbm2(nW,u*5,v*5)-.5)*1.6+.45*(fbm2(nW,u*14+7,v*14)-.5));WY[q]=a*((fbm2(nW,u*5+11,v*5+3)-.5)*1.6+.45*(fbm2(nW,u*14,v*14+9)-.5))}
+  L.forEach((sv,k)=>{if(!Array.isArray(sv)||!FALLT.includes(sv[0]))return;const [ty,sx,sy,sr0,sa0,an0,ln0,fo]=sv,cx=W*sx,cy=H*sy,sr=Math.max(.01,+sr0||.15)*M,sa=sa0==null?.6:+sa0,an=(+an0||0)*Math.PI/180,ln=(+ln0||0)*M,ux=Math.cos(an),uy=Math.sin(an),F=FALL[fo]||FALL.smooth,ext=sr*(fo==='smooth'||!fo?1.6:1.05)+ln/2+RG*M*.12;
    const i0=Math.max(0,Math.floor((cx-ext)/st)),i1=Math.min(gx-1,Math.ceil((cx+ext)/st)),j0=Math.max(0,Math.floor((cy-ext)/st)),j1=Math.min(gy-1,Math.ceil((cy+ext)/st)),o=k*17.3;
-   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*gx+i,px=i*st-cx,py=j*st-cy;let d,along=0;
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*gx+i,px=i*st-cx+(WX?WX[q]:0),py=j*st-cy+(WY?WY[q]:0);let d,along=0;
     if(ty==='spine'||ty==='valley'){const t=Math.max(-ln/2,Math.min(ln/2,px*ux+py*uy));along=t/(ln/2||1);d=Math.hypot(px-ux*t,py-uy*t)/sr}else d=Math.hypot(px,py)/sr;
     const wob=1+.18*(fbm2(nS,(i*st)/M*6+o,(j*st)/M*6-o)-.5);d*=wob;if(d>=1.6)continue;const f=F(d);if(!f&&ty!=='crater')continue;let v=A[q];
     if(ty==='peak'||ty==='island')v+=sa*f;
@@ -4222,8 +4225,13 @@ const UWGEO=(()=>{
   if(!FC||FC.k!==fk){FC={k:fk,F:field(p)};SC=null;HC=null;stats.field++}
   const F=FC.F,{gx,gy,st}=F;let A=F.A;
   let hs=-1;const sea=cl(+p.sea||0);
-  if(sea>0){if(!SC||SC.k!==fk){SC={k:fk,s:Float32Array.from(A).sort()};stats.sea++}hs=SC.s[Math.min(A.length-1,Math.floor(A.length*sea))]}
-  const SRC=Array.isArray(p.src)&&p.src.length?p.src:null,sk=SRC?JSON.stringify(SRC):'';if(SRC){if(!XC||XC.k!==fk+sk){XC={k:fk+sk,A:applySrc(A,gx,gy,st,p.W,p.H,SRC,p.sid)};stats.src++}A=XC.A}
+  /* Sea height (12-14 18:00): a number = the water's own height on the same scale as the land (0 = no sea), whatever else is on the map.
+     Without it (pieces made before) the older share-of-the-landform Sea level applies, unchanged. */
+  if(p.seaH!=null&&p.seaH!==''&&isFinite(+p.seaH)){const v=+p.seaH;hs=v>0?v:-1}
+  else if(sea>0){if(!SC||SC.k!==fk){SC={k:fk,s:Float32Array.from(A).sort()};stats.sea++}hs=SC.s[Math.min(A.length-1,Math.floor(A.length*sea))]}
+  /* Background land (base 0..1, missing = 1): how much of the landform stays under the sources; the rest settles just below the water (or mid-height without a sea) */
+  const BR=p.base==null||p.base===''||!isFinite(+p.base)?1:cl(+p.base),SRC=Array.isArray(p.src)&&p.src.length?p.src:null,RGH=SRC?cl(+p.rough||0):0,sk=(SRC?JSON.stringify(SRC):'')+(BR<1?'|b'+BR:'')+(RGH?'|r'+RGH:'');
+  if(SRC||BR<1){const xk=fk+'|'+hs+sk;if(!XC||XC.k!==xk){let A1=A;if(BR<1){const ref=hs>=0?hs:.5;A1=new Float32Array(A.length);for(let q=0;q<A.length;q++)A1[q]=ref+(A[q]-ref)*BR-(1-BR)*.06}XC={k:xk,A:SRC?applySrc(A1,gx,gy,st,p.W,p.H,SRC,p.sid,RGH):A1};stats.src++}A=XC.A}
   const carve=cl(+p.carve||0),riv=cl(+p.riv||0),lak=cl(+p.lake||0),hyd=carve>0||riv>0||lak>0;let W2=null;
   if(hyd){const k0=fk+'|'+hs+'|'+sk;if(!HC||HC.k0!==k0){HC={k0,F0:flow(A,gx,gy,st,hs,p.sid),lk:-1,ck:-1,rk:''};stats.hydro++}
    if(HC.lk!==lak){HC.lk=lak;HC.L=lakes(A,HC.F0,gx,gy,hs,lak);HC.ck=-1;HC.rk=''}
@@ -4231,11 +4239,12 @@ const UWGEO=(()=>{
    if(HC.rk!==String(riv)){HC.rk=String(riv);HC.R=rivers(HC.B,HC.F1,HC.L.lake,gx,gy,st,hs,riv)}
    A=HC.B;W2={lake:HC.L.lake,nLakes:HC.L.nLakes,rivers:HC.R}}
   const bil=G=>(px,py)=>{let u=px/st,v=py/st;u=u<0?0:u>gx-1.001?gx-1.001:u;v=v<0?0:v>gy-1.001?gy-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*gx+i;return(G[q]*(1-a)+G[q+1]*a)*(1-b)+(G[q+gx]*(1-a)+G[q+gx+1]*a)*b};
-  const h=F.exact&&carve<=0&&!SRC?F.exact:bil(A);
+  const h=F.exact&&carve<=0&&!SRC&&BR>=1?F.exact:bil(A);
   let top=0;for(let q=0;q<A.length;q++)if(A[q]>top)top=A[q];
-  stats.ms=performance.now()-t0;
+  stats.ms=performance.now()-t0;LAST.hs=hs;LAST.top=top;
   return {h,hs,top,A,gx,gy,st,land,lakeAt:W2&&W2.nLakes?bil(W2.lake):null,rivers:W2?W2.rivers:[]}}
- return {get,LANDS,SEA_AUTO,stats,seaOf:(land,v)=>v==null||v===''||!isFinite(+v)?(SEA_AUTO[land]||0):Math.max(0,Math.min(.85,+v))}})();
+ const sig=s=>[s.seed,s.ctLand,s.ctSea,s.scale,s.warp].join('|');HSM.set=(k,v)=>{if(HSM.size>64)HSM.clear();return Map.prototype.set.call(HSM,k,v)};
+ return {get,LANDS,SEA_AUTO,stats,LAST,HS:HSM,sig,TYPES:FALLT,seaOf:(land,v)=>v==null||v===''||!isFinite(+v)?(SEA_AUTO[land]||0):Math.max(0,Math.min(.85,+v))}})();
 
 function townCity(x,W,H,r,C,o){const CCF=rverAtLeast('2026-12-14.citycol'),K0=CCF?'#000000':'#000',K1=CCF?'#ffffff':'#fff';const n=vnz(r),sid=o.sid,p=PALE(),light=C.light;
  const rgb=c=>{if(c[0]==='#')return hex(c);return (c.match(/\d+/g)||[0,0,0]).slice(0,3).map(Number)},mix=(c,k,t)=>{const a=rgb(c),b=rgb(t);return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`},sh=(c,k)=>k<1?shadeC(c[0]==='#'?c:mix(c,0,c),k):mix(c,k-1,'#ffffff');
@@ -4472,7 +4481,7 @@ burst(x,W,H,r,C,o){const g=Math.max(5,o.cs*.8),cx=W*(.3+r()*.4),cy=H*(.3+r()*.4)
   const ang=RT==='out'?a:RT==='tumble'?hr(sid,ci,cj+313)*6.283+o.t*.25*(hr(sid,ci,cj+71)-.5):0;
   x.save();x.translate(px,y);if(ang)x.rotate(ang);buShape(x,pk,Math.min(g*1.08,s*1.15));x.restore()}x.globalAlpha=1},
 contours(x,W,H,r,C,o){const CTF=rverAtLeast('2026-12-14.contours'),CW=CTF?Math.sqrt(W*H):W,CH=CTF?Math.sqrt(W*H):H;const n=vnz(r),sc=o.sc*.9+1,lv=S.ctLv!=null?Math.max(2,Math.round(+S.ctLv)+1):5+Math.round(o.d*11),st=Math.max(3,W/170),ph=o.t*.25,wp=o.w*.6+o.sw*.9*Math.sin(o.ph),sid=o.sid;
- const f0=(px,py)=>{const u=px/CW*sc+ph,v=py/CH*sc;return fbm2(n,u+wp*fbm2(n,v+3.1,u),v+wp*fbm2(n,u+7.3,v))};const CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',CSEA=UWGEO.seaOf(CLD,S.ctSea),CRV=Math.max(0,Math.min(1,+S.ctRiv||0)),CLK=Math.max(0,Math.min(1,+S.ctLake||0)),CCV=Math.max(0,Math.min(1,+S.ctCarve||0)),GEO=CLD!=='rolling'||CSEA>0||CRV>0||CLK>0||CCV>0?UWGEO.get({W,H,land:CLD,sea:CSEA,sc,wp,ph,sid,n,f:f0,riv:CRV,lake:CLK,carve:CCV}):null,f=GEO?GEO.h:f0,HS=GEO?GEO.hs:-1;
+ const f0=(px,py)=>{const u=px/CW*sc+ph,v=py/CH*sc;return fbm2(n,u+wp*fbm2(n,v+3.1,u),v+wp*fbm2(n,u+7.3,v))};const CTSRC=Array.isArray(S.ctSrc)&&S.ctSrc.length?S.ctSrc:null,CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1||S.ctSeaH!=null&&S.ctSeaH!=='',CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',CSEA=UWGEO.seaOf(CLD,S.ctSea),CRV=Math.max(0,Math.min(1,+S.ctRiv||0)),CLK=Math.max(0,Math.min(1,+S.ctLake||0)),CCV=Math.max(0,Math.min(1,+S.ctCarve||0)),GEO=CLD!=='rolling'||CSEA>0||CRV>0||CLK>0||CCV>0||CTGX?UWGEO.get({W,H,land:CLD,sea:CSEA,sc,wp,ph,sid,n,f:f0,riv:CRV,lake:CLK,carve:CCV,src:CTSRC,base:S.ctBase,rough:S.ctRough,seaH:S.ctSeaH}):null,f=GEO?GEO.h:f0,HS=GEO?GEO.hs:-1;try{UWGEO.HS.set(UWGEO.sig(S),HS)}catch(_){}
  const gx=Math.ceil(W/st),gy=Math.ceil(H/st),V=new Float32Array((gx+1)*(gy+1));for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++)V[j*(gx+1)+i]=f(i*st,j*st);
  const SH=Array.isArray(S.ctSh)?S.ctSh:[],has=k=>SH.includes(k),PA=S.ctPatch==null?.4:+S.ctPatch,TR=Math.round(S.ctTr==null?0:+S.ctTr);
  const bw=Math.max(1,W/700)*(S.ctW!=null?+S.ctW:(.6+o.cs/22)),lu=lut(PALE()),ink=S.mono?C.ink:lu[58];x.lineWidth=bw;
@@ -7490,6 +7499,83 @@ const UWCM=(()=>{const NS='http://www.w3.org/2000/svg',all={};
   const api={show,hide,draw,get el(){return el}};all[cfg.id]=api;return api}
  return{ring,all}})();
 window.UWCM=UWCM;
+/* ===== UWCM.sources: shared on-art editing of spatial sources (Rin 12-14 18:00 UTC, Contours D1; Burst's source handles are the older case).
+   Handles are a DOM layer over the art: never drawn into the artwork, saved files, Studio, thumbnails or exports.
+   Shown only while cfg.visible() (the owning row is open). One drag = one history entry (live writes are soft, the release commits once).
+   cfg: {id, list():items, write(items,live), shape(item):{x,y,r,line,ang,len} (x,y = fraction of the frame; r,len = fraction of sqrt(W*H)),
+         apply(item,{x,y,r,ang,len}):item, name(i,item), visible(), snap():bool, changed(sel) (selection changed), remove(sel), duplicate(sel),
+         iso():bool, drawIso(canvas,W,H) (temporary isolated view, optional)} ===== */
+UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
+ const css=`.uwsL{position:fixed;inset:0;pointer-events:none;z-index:60}.uwsL[hidden]{display:none}body.ph2 .uwsL{z-index:40}
+.uwsL svg{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none}
+.uwsL .rk{fill:none;stroke:#000;stroke-opacity:.35;stroke-width:3.5}.uwsL .rw{fill:none;stroke:#fff;stroke-width:1.5}.uwsL .rw.dsh{stroke-dasharray:3 4}
+.uwsL .gd{stroke:#1f8f5a;stroke-width:1;stroke-dasharray:4 4}
+.uwsL canvas.iso{position:fixed;pointer-events:none;border-radius:inherit}
+.uwsH{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);background:rgba(17,17,17,.55);color:#fff;font:600 12px/26px -apple-system,system-ui,sans-serif;text-align:center;padding:0;pointer-events:auto;touch-action:none;cursor:grab;outline:none}
+.uwsH::before{content:'';position:absolute;inset:-8px;border-radius:50%}
+.uwsH.sel{background:#fff;color:#111;box-shadow:0 0 0 1.5px rgba(0,0,0,.7)}.uwsH.sel.prim{box-shadow:0 0 0 1.5px rgba(0,0,0,.7),0 0 0 4px rgba(255,255,255,.6)}
+.uwsH.dim{opacity:.35}.uwsH:focus-visible{box-shadow:0 0 0 3px #1f8f5a}
+.uwsK{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:1.5px solid #111;padding:0;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+.uwsK::before{content:'';position:absolute;inset:-12px;border-radius:50%}.uwsK.end{border-radius:3px;cursor:grab}.uwsK.snap{background:#1f8f5a;border-color:#1f8f5a}
+.uwsL.drag .uwsH,.uwsL.drag .uwsK{cursor:grabbing}
+@media (hover:none){.uwsH{width:34px;height:34px;margin:-17px 0 0 -17px;line-height:30px}.uwsH::before{inset:-6px}}`;
+ if(!document.getElementById('uwsCss')){const s=document.createElement('style');s.id='uwsCss';s.textContent=css;document.head.appendChild(s)}
+ const lay=document.createElement('div');lay.className='uwsL';lay.hidden=true;lay.dataset.cm=cfg.id;B.appendChild(lay);
+ const svg=document.createElementNS(NS,'svg');lay.appendChild(svg);const iso=document.createElement('canvas');iso.className='iso';iso.hidden=true;lay.insertBefore(iso,svg);
+ let sel=new Set(),prim=-1,on=false,raf=0,drag=null,hovI=-1,isoKey='',isoT=0,lp=null;
+ const L=()=>cfg.list()||[],frame=()=>{const c=document.getElementById('cv');return c?c.getBoundingClientRect():null};
+ const clampSel=()=>{const n=L().length;sel=new Set([...sel].filter(i=>i<n));if(prim>=n||!sel.has(prim))prim=sel.size?[...sel][sel.size-1]:-1};
+ const setSel=(s,p)=>{sel=new Set(s);prim=p!=null?p:(sel.size?[...sel][sel.size-1]:-1);try{cfg.changed&&cfg.changed(api)}catch(_){}draw()};
+ const scr=(r,it)=>{const g=cfg.shape(it),Mpx=Math.sqrt(r.width*r.height);return{X:r.left+g.x*r.width,Y:r.top+g.y*r.height,R:Math.max(6,g.r*Mpx),g,Mpx}};
+ const hs=[],ks={};const mkK=(cls,lbl)=>{const b=document.createElement('button');b.type='button';b.className='uwsK '+cls;b.setAttribute('aria-label',lbl);lay.appendChild(b);b.addEventListener('pointerdown',e=>down(e,cls.split(' ')[0]));return b};
+ ks.reach=mkK('reach','Change reach');ks.end=mkK('end','Turn and extend');
+ const el=(t,c)=>{const e=document.createElementNS(NS,t);if(c)e.setAttribute('class',c);svg.appendChild(e);return e};
+ function draw(){if(!on)return;const r=frame();if(!r)return;clampSel();const items=L();
+  while(hs.length>items.length)hs.pop().remove();while(hs.length<items.length){const h=document.createElement('button');h.type='button';h.className='uwsH';h.addEventListener('pointerdown',e=>down(e,'move'));h.addEventListener('pointerenter',()=>{hovI=+h.dataset.i;draw()});h.addEventListener('pointerleave',()=>{hovI=-1;draw()});h.addEventListener('keydown',key);h.addEventListener('wheel',wheel,{passive:false});lay.appendChild(h);hs.push(h)}
+  svg.innerHTML='';const focus=cfg.iso&&cfg.iso()&&sel.size;
+  items.forEach((it,i)=>{const s=scr(r,it),h=hs[i];h.dataset.i=i;h.style.left=Math.max(r.left+4,Math.min(r.right-4,s.X))+'px';h.style.top=Math.max(r.top+4,Math.min(r.bottom-4,s.Y))+'px';h.textContent=i+1;h.classList.toggle('sel',sel.has(i));h.classList.toggle('prim',i===prim);h.classList.toggle('dim',!!focus&&!sel.has(i));h.setAttribute('aria-label',cfg.name(i,it)+(sel.has(i)?', selected':'')+'. Drag to move; arrow keys nudge.');
+   if(sel.has(i)||i===hovI){const draws=(k,c)=>{if(s.g.line){const a=s.g.ang*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),hl=s.g.len*s.Mpx/2,nx=-uy*s.R,ny=ux*s.R,p=el('path',c);p.setAttribute('d',`M${s.X-ux*hl+nx},${s.Y-uy*hl+ny} L${s.X+ux*hl+nx},${s.Y+uy*hl+ny} A${s.R},${s.R} 0 0 1 ${s.X+ux*hl-nx},${s.Y+uy*hl-ny} L${s.X-ux*hl-nx},${s.Y-uy*hl-ny} A${s.R},${s.R} 0 0 1 ${s.X-ux*hl+nx},${s.Y-uy*hl+ny}Z`);const ln=el('line',c);ln.setAttribute('x1',s.X-ux*hl);ln.setAttribute('y1',s.Y-uy*hl);ln.setAttribute('x2',s.X+ux*hl);ln.setAttribute('y2',s.Y+uy*hl)}else{const c0=el('circle',c);c0.setAttribute('cx',s.X);c0.setAttribute('cy',s.Y);c0.setAttribute('r',s.R)}};draws(0,'rk');draws(0,'rw'+(i===prim?'':' dsh'))}});
+  const p=prim>=0&&items[prim]?scr(r,items[prim]):null,show=p&&!(drag&&drag.mode==='move');
+  ks.reach.hidden=!show;ks.end.hidden=!(show&&p.g.line);
+  if(show){let kx=p.X+p.R,ky=p.Y;if(p.g.line){const a=p.g.ang*Math.PI/180;kx=p.X-Math.sin(a)*p.R;ky=p.Y+Math.cos(a)*p.R;const hl=p.g.len*p.Mpx/2;ks.end.style.left=(p.X+Math.cos(a)*hl)+'px';ks.end.style.top=(p.Y+Math.sin(a)*hl)+'px';ks.end.classList.toggle('snap',!!(drag&&drag.snapA))}
+   else for(const an of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4]){const qx=p.X+p.R*Math.cos(an),qy=p.Y+p.R*Math.sin(an);if(qx>r.left+10&&qx<r.right-10&&qy>r.top+10&&qy<r.bottom-10){kx=qx;ky=qy;break}}
+   ks.reach.style.left=kx+'px';ks.reach.style.top=ky+'px'}
+  if(drag&&drag.guides)for(const g of drag.guides){const l=el('line','gd');if(g[0]==='x'){l.setAttribute('x1',g[1]);l.setAttribute('x2',g[1]);l.setAttribute('y1',r.top);l.setAttribute('y2',r.bottom)}else{l.setAttribute('y1',g[1]);l.setAttribute('y2',g[1]);l.setAttribute('x1',r.left);l.setAttribute('x2',r.right)}}
+  const tb=document.querySelector('.phBar'),top=B.classList.contains('ph2')&&tb?Math.round(tb.getBoundingClientRect().bottom+6):0,bn=document.querySelector('.bench'),bt=B.classList.contains('ph2')&&bn&&bn.getBoundingClientRect().height>0&&getComputedStyle(bn).display!=='none'?bn.getBoundingClientRect().top:innerHeight,bot=Math.max(0,Math.round(innerHeight-Math.min(innerHeight,bt)));/* handles stay on the visible art: never over the sheet or the top bar */lay.style.clipPath=top||bot?`inset(${top}px 0 ${bot}px 0)`:'';
+  isoDraw(r)}
+ function isoDraw(r){const want=!!(cfg.iso&&cfg.iso()&&sel.size&&cfg.drawIso);iso.hidden=!want;if(!want){isoKey='';return}Object.assign(iso.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  const cv=document.getElementById('cv'),W=cv.clientWidth||r.width,H=cv.clientHeight||r.height,k=JSON.stringify([[...sel],L(),W,H]);if(k===isoKey)return;const now=performance.now();if(drag&&now-isoT<120)return;isoKey=k;isoT=now;
+  const d=drag?1:Math.min(2,devicePixelRatio||1);iso.width=Math.round(W*d);iso.height=Math.round(H*d);try{cfg.drawIso(iso,W,H,d,[...sel])}catch(e){console.warn('iso',e)}}
+ /* snapping: frame centre and thirds, other sources' rows and columns; never restricts (fast moves, Alt, or snapping off skip it) */
+ function snapXY(x,y,r,i,touch,fast,alt){const g=[];if(!cfg.snap()||fast||alt)return{x,y,g};const zx=8*(touch?1.6:1)/r.width,zy=8*(touch?1.6:1)/r.height;const cx=[.5,1/3,2/3],cy=[.5,1/3,2/3];L().forEach((it,j)=>{if(j===i||sel.has(j))return;const s=cfg.shape(it);cx.push(s.x);cy.push(s.y)});
+  let bx=null,by=null;for(const c of cx)if(Math.abs(x-c)<zx&&(bx==null||Math.abs(x-c)<Math.abs(x-bx)))bx=c;for(const c of cy)if(Math.abs(y-c)<zy&&(by==null||Math.abs(y-c)<Math.abs(y-by)))by=c;
+  if(bx!=null){x=bx;g.push(['x',r.left+bx*r.width])}if(by!=null){y=by;g.push(['y',r.top+by*r.height])}return{x,y,g}}
+ function down(e,mode){e.preventDefault();e.stopPropagation();const tgt=e.currentTarget,i=mode==='move'?+tgt.dataset.i:prim;if(i<0)return;const touch=e.pointerType!=='mouse',multi=e.shiftKey||e.metaKey||e.ctrlKey;
+  if(mode==='move'){if(multi){const s=new Set(sel);s.has(i)?s.delete(i):s.add(i);setSel(s,s.has(i)?i:null);return}if(!sel.has(i))setSel([i],i);else{prim=i;draw()}}
+  try{tgt.setPointerCapture(e.pointerId)}catch(_){}const items=L().map(it=>JSON.parse(JSON.stringify(it)));drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,t:performance.now(),lx:e.clientX,ly:e.clientY,items,moved:false,touch,tgt};
+  if(touch&&mode==='move')lp=setTimeout(()=>{if(drag&&!drag.moved){const s=new Set(sel);if(s.size>1&&s.has(i))s.delete(i);else s.add(i);drag=null;lay.classList.remove('drag');setSel(s,s.has(i)?i:null);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},450);
+  const mv=ev=>move(ev),up=ev=>{tgt.removeEventListener('pointermove',mv);tgt.removeEventListener('pointerup',up);tgt.removeEventListener('pointercancel',up);end(ev)};tgt.addEventListener('pointermove',mv);tgt.addEventListener('pointerup',up);tgt.addEventListener('pointercancel',up)}
+ function move(e){if(!drag||e.pointerId!==drag.id)return;const r=frame();if(!r)return;const now=performance.now(),sp=Math.hypot(e.clientX-drag.lx,e.clientY-drag.ly)/Math.max(1,now-drag.t);drag.lx=e.clientX;drag.ly=e.clientY;drag.t=now;const fast=sp>1.2;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<(drag.touch?6:3))return;drag.moved=true;clearTimeout(lp);lay.classList.add('drag');B.classList.add('bu-drag');if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_DRAFT=1}
+  const items=drag.items.map(it=>JSON.parse(JSON.stringify(it))),Mpx=Math.sqrt(r.width*r.height);drag.guides=null;drag.snapA=false;
+  if(drag.mode==='move'){const s0=cfg.shape(drag.items[drag.i]);let nx=s0.x+(e.clientX-drag.x0)/r.width,ny=s0.y+(e.clientY-drag.y0)/r.height;const sn=snapXY(nx,ny,r,drag.i,drag.touch,fast,e.altKey);nx=sn.x;ny=sn.y;drag.guides=sn.g;const dx=nx-s0.x,dy=ny-s0.y;
+   for(const j of (sel.size?sel:[drag.i])){const s=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{x:+Math.max(-.2,Math.min(1.2,s.x+dx)).toFixed(4),y:+Math.max(-.2,Math.min(1.2,s.y+dy)).toFixed(4)})}}
+  else{const s=cfg.shape(drag.items[drag.i]),X=r.left+s.x*r.width,Y=r.top+s.y*r.height;
+   if(drag.mode==='reach'){const d=s.line?Math.abs(-(e.clientX-X)*Math.sin(s.ang*Math.PI/180)+(e.clientY-Y)*Math.cos(s.ang*Math.PI/180)):Math.hypot(e.clientX-X,e.clientY-Y),rr=+Math.max(.02,Math.min(.6,d/Mpx)).toFixed(4),k=rr/Math.max(.001,s.r);for(const j of (sel.size?sel:[drag.i])){const q=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(.02,Math.min(.6,j===drag.i?rr:q.r*k)).toFixed(4)})}}
+   else if(drag.mode==='end'){let a=Math.atan2(e.clientY-Y,e.clientX-X)*180/Math.PI;const n=Math.round(a/15)*15;if(cfg.snap()&&!fast&&!e.altKey&&Math.abs(a-n)<4*(drag.touch?1.6:1)){a=n;drag.snapA=true}const ln=+Math.max(0,Math.min(1.4,2*Math.hypot(e.clientX-X,e.clientY-Y)/Mpx)).toFixed(4);items[drag.i]=cfg.apply(items[drag.i],{ang:Math.round(a*10)/10,len:ln})}}
+  window.UW_SCRUB=1;cfg.write(items,true);draw()}
+ function end(e){clearTimeout(lp);if(!drag)return;const d=drag;drag=null;lay.classList.remove('drag');B.classList.remove('bu-drag');if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_DRAFT=0;window.UW_SCRUB=0;if(d.moved)cfg.write(L(),false);draw()}
+ function nudge(dx,dy){const items=L().map(it=>JSON.parse(JSON.stringify(it)));for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{x:+(s.x+dx).toFixed(4),y:+(s.y+dy).toFixed(4)})}cfg.write(items,false);draw()}
+ function key(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i))setSel([i],i);const st=e.shiftKey?.02:.005;
+  if(e.key==='ArrowLeft'){e.preventDefault();nudge(-st,0)}else if(e.key==='ArrowRight'){e.preventDefault();nudge(st,0)}else if(e.key==='ArrowUp'){e.preventDefault();nudge(0,-st)}else if(e.key==='ArrowDown'){e.preventDefault();nudge(0,st)}
+  else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();cfg.remove([...sel])}else if((e.metaKey||e.ctrlKey)&&(e.key==='d'||e.key==='D')){e.preventDefault();cfg.duplicate([...sel])}}
+ let wT=0;function wheel(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i))return;e.preventDefault();const items=L().map(it=>JSON.parse(JSON.stringify(it))),k=Math.exp(-e.deltaY*.0015);for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(.02,Math.min(.6,s.r*k)).toFixed(4)})}window.UW_SCRUB=1;cfg.write(items,true);draw();clearTimeout(wT);wT=setTimeout(()=>{window.UW_SCRUB=0;cfg.write(L(),false)},350)}
+ for(const ev of ['click','mousedown','mouseup','touchstart','touchend'])lay.addEventListener(ev,e=>{if(e.target.closest('.uwsH,.uwsK'))e.stopPropagation()});
+ const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();raf=requestAnimationFrame(tick)};
+ function show(){lay.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}}
+ function hide(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;lay.hidden=true;iso.hidden=true;isoKey='';if(drag)end({})}
+ const api={show,hide,draw,get sel(){clampSel();return[...sel]},get prim(){clampSel();return prim},select:(s,p)=>setSel(s,p),get on(){return on},lay};
+ return api};
 
 /* ===== Six mediums foundation pass (Rin 4:44 PM + 5:05 PM, 12-12): Flow, Diagram, Chart, City, Aurora, Contours.
    Same collapsed-row kit as Formula/Burst. Marks = how it is drawn; Composition = how it comes together.
@@ -7498,13 +7584,13 @@ window.UWCM=UWCM;
  const NEW={flField:'waves',flSeed:'even',flConv:0,flW:null,flLen:null,flTaper:'ends',flEnds:'none',flGrid:'on',
   dgLay:'lanes',dgNodes:9,dgDir:'up',dgNode:'dots',chRel:'',chClu:3,chAxes:'log',chGrid:'on',cyProp:0,auCur:'0',auHz:0,auRef:'off',auW:1,ctLv:null,ctW:null,
   auStShape:['dot'],auSkyT:'night',auStSz:0,auStBr:null,auStDist:'even',auMoon:'off',auMPh:.35,auMSz:.07,auMHalo:.4,auMX:.74,auMY:.2,auCld:'off',auCldAmt:.4,auCldPos:'front',auCldY:.72,auSym:[],auSymN:3,auSymMode:'scatter',auMet:null,auMetDir:'scatter',
-  cyArr:'field',cyNeg:0,cyProg:'noise',cyRep:['solid'],cyTone:'per',cyRot:45,cyElev:35.264,cyPlinth:'tiled',cyOrd:null,cyEmph:null,cyHsp:.15,cyHang:45,cyHlw:'pen',cyShd:.5,cySkt:0,cyWorld:'city',ctLand:'rolling',ctSea:null,ctRiv:0,ctLake:0,ctCarve:0,cyMPlinth:'round',cyMLay:'lanes',cyMBr:2,cyMHouse:.8,cyMSpace:.62,cyMRoofs:['gable','hip','pyramid','saltbox','shed'],cyMTow:0,cyMRiver:0,cyMMean:.28,cyMRw:.42,cyMRbr:0,cyMLake:0,cyMCoast:0,cyMHills:1,cyMSnow:0,cyMWoods:.5,cyMTrees:['round','conifer','poplar','bush'],cyMFields:3,cyMDet:['gardens','lamps','cars','sheep'],chSer:1,chDot2:'ring',chDot3:'diamond',chDot4:'cross',chCon:'none',chMSz:'fixed',chBand:'0',chCoord:'cart',chCol:'off'};
+  cyArr:'field',cyNeg:0,cyProg:'noise',cyRep:['solid'],cyTone:'per',cyRot:45,cyElev:35.264,cyPlinth:'tiled',cyOrd:null,cyEmph:null,cyHsp:.15,cyHang:45,cyHlw:'pen',cyShd:.5,cySkt:0,cyWorld:'city',ctLand:'rolling',ctSea:null,ctRiv:0,ctLake:0,ctCarve:0,ctSrc:[],ctBase:1,ctRough:0,ctSeaH:null,cyMPlinth:'round',cyMLay:'lanes',cyMBr:2,cyMHouse:.8,cyMSpace:.62,cyMRoofs:['gable','hip','pyramid','saltbox','shed'],cyMTow:0,cyMRiver:0,cyMMean:.28,cyMRw:.42,cyMRbr:0,cyMLake:0,cyMCoast:0,cyMHills:1,cyMSnow:0,cyMWoods:.5,cyMTrees:['round','conifer','poplar','bush'],cyMFields:3,cyMDet:['gardens','lamps','cars','sheep'],chSer:1,chDot2:'ring',chDot3:'diamond',chDot4:'cross',chCon:'none',chMSz:'fixed',chBand:'0',chCoord:'cart',chCol:'off'};
  for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
  const NAMES={flField:'Field',flSeed:'Seeding',flConv:'Path overlap',flW:'Line weight',flLen:'Path length',flTaper:'Taper',flEnds:'Ends',flGrid:'Chart grid',dgLay:'Arrangement',dgNodes:'Nodes',dgDir:'Direction',dgNode:'Node style',chRel:'Relationship',chClu:'Clusters',chAxes:'Axes',chGrid:'Grid',cyProp:'Proportions',auCur:'Curtains',auHz:'Horizon height',auRef:'Reflection',auW:'Curtain width',ctLv:'Contour interval',ctW:'Line weight',auStShape:'Star shape',auSkyT:'Sky tone',auStSz:'Star size range',auStBr:'Star brightness',auStDist:'Star distribution',auMoon:'Moon',auMPh:'Moon phase',auMSz:'Moon size',auMHalo:'Moon halo',auMX:'Moon position',auMY:'Moon height',auCld:'Clouds',auCldAmt:'Cloud cover',auCldPos:'Cloud layer',auCldY:'Cloud height',auSym:'Symbols',auSymN:'Symbol count',auSymMode:'Symbol placement',auMet:'Meteors',auMetDir:'Meteor direction',cyArr:'Arrangement',cyNeg:'Negative space',cyProg:'Height progression',cyRep:'Representation',cyTone:'Tone',chSer:'Series',chDot2:'Series 2 marker',chDot3:'Series 3 marker',chDot4:'Series 4 marker',chCon:'Connect',chMSz:'Marker size',chBand:'Distribution bands',chCoord:'Coordinates',chCol:'Columns'};
- setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
+ Object.assign(NAMES,{ctSrc:'Sources',ctBase:'Background land',ctRough:'Edge detail',ctSeaH:'Sea height'});setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
  const STRUCT=new Set(['dgLay','dgNodes','dgN','dgDir']),FORM=new Set(['marks','cyProp']);
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
- const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&(k==='marks'||k==='ctLand'||k==='ctSea'||k==='ctRiv'||k==='ctLake'||k==='ctCarve'))S.rver=RVER;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
+ const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&(k==='marks'||k==='ctLand'||k==='ctSea'||k==='ctRiv'||k==='ctLake'||k==='ctCarve'||k==='ctSrc'||k==='ctBase'||k==='ctRough'||k==='ctSeaH'))S.rver=RVER;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  /* control specs: C chips, T ruler, G multi-select (array key), O on/off of one item in an array key */
  const X=(k,l,b,x)=>({t:'x',k,l,b,...(x||{})}),C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
  const ONOFF={on:'On',off:'Off'},num=v=>String(Math.round(v));
@@ -7624,10 +7710,51 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   {id:'auCldY',n:'Cloud height',q:'Where do the clouds sit?',hide:()=>(S.auCld||'off')==='off',ctl:[T('auCldY','Cloud height',.2,.92,.01,v=>pct(1-v))]}];
  /* ---- Contours: interval, weight and labels redraw the same terrain; only Terrain scale × Ruggedness (or the seed) regenerates it ---- */
  const lvNow=()=>S.ctLv!=null?Math.round(+S.ctLv):4+Math.round((1-S.sparsity)*11);
+ /* ---- Contours sources (Rin 12-14 18:00 UTC D1): [type, x, y, reach, strength, direction, length, edge]; on-art editing through UWCM.sources ---- */
+ const SRCT={peak:'Peak',depression:'Depression',crater:'Crater',spine:'Mountain spine',valley:'Valley',island:'Island centre',plateau:'Plateau'},SRCD={peak:[.12,.5,0,0,'smooth'],depression:[.1,.35,0,0,'smooth'],crater:[.06,.5,0,0,'smooth'],spine:[.06,.45,-30,.4,'smooth'],valley:[.05,.3,30,.35,'smooth'],island:[.22,.5,0,0,'dome'],plateau:[.1,.25,0,0,'steep']},EDGE={smooth:'Smooth',cone:'Cone',dome:'Dome',steep:'Steep edge'},SRCMAX=12;
+ const srcL=()=>Array.isArray(S.ctSrc)?S.ctSrc.filter(v=>Array.isArray(v)&&SRCT[v[0]]):[];const isLine=t=>t==='spine'||t==='valley';
+ let SRCED=null,srcIso=false,srcSnap=true;
+ function srcWrite(L,live){S.ctSrc=L.map(v=>v.slice());if(live)commit('ctSrc',700,true);else{window.UW_SCRUB=0;commit('ctSrc',0)}}
+ function srcFree(L){let best=[.5,.5],bd=-1;for(let j=1;j<6;j++)for(let i=1;i<6;i++){const x=i/6,y=j/6;let d=9;for(const s of L)d=Math.min(d,Math.hypot(s[1]-x,s[2]-y));d+=(.5-Math.hypot(x-.5,y-.5))*.25;if(d>bd){bd=d;best=[x,y]}}return best}
+ function mkSrc(G,a){const box=mk('div','ctSrcBox');G.insertBefore(box,G.querySelector('.why'));
+  box.innerHTML=`<div class="chips ctSrcList" role="listbox" aria-label="Sources" aria-multiselectable="true"></div><div class="chips ctSrcAdd"></div><div class="chips ctSrcAct"><button type="button" class="chip" data-a="dup"><span>Duplicate</span></button><button type="button" class="chip" data-a="del"><span>Remove</span></button><button type="button" class="chip" data-a="iso" aria-pressed="false"><span>Show only selected</span></button><button type="button" class="chip" data-a="snap" aria-pressed="true"><span>Snapping</span></button></div><div class="ctSrcSel"></div>`;
+  const list=box.querySelector('.ctSrcList'),add=box.querySelector('.ctSrcAdd'),act=box.querySelector('.ctSrcAct'),ed=box.querySelector('.ctSrcSel');
+  for(const t in SRCT){const b=mk('button','chip');b.type='button';b.dataset.t=t;b.innerHTML=`<span>+ ${esc(SRCT[t])}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();if(L.length>=SRCMAX)return;const [x,y]=srcFree(L),d=SRCD[t];L.push([t,+x.toFixed(4),+y.toFixed(4),...d]);srcWrite(L,false);if(SRCED)SRCED.select([L.length-1],L.length-1);rf()};add.appendChild(b)}
+  const selN=()=>SRCED?SRCED.sel:[],prim=()=>SRCED?SRCED.prim:-1;
+  act.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const A=b.dataset.a,L=srcL(),sl=selN();
+   if(A==='dup'&&sl.length){const nw=sl.map(i=>{const v=L[i].slice();v[1]=+(v[1]+.04).toFixed(4);v[2]=+(v[2]+.04).toFixed(4);return v}).slice(0,Math.max(0,SRCMAX-L.length));if(!nw.length)return;const n0=L.length;srcWrite(L.concat(nw),false);SRCED.select(nw.map((_,k)=>n0+k))}
+   if(A==='del'&&sl.length)srcRemove(sl);
+   if(A==='iso'){srcIso=!srcIso}
+   if(A==='snap'){srcSnap=!srcSnap}rf()};
+  function srcRemove(sl){const L=srcL().filter((_,i)=>!sl.includes(i));srcWrite(L,false);if(SRCED)SRCED.select([],-1);rf()}
+  /* selected source: one set of tuners; with several selected, a change applies to all of them */
+  const tn={},mkT=(id,label,mn,mx,st,fmt,get,put)=>{const g2=mk('div','grp wide svG ctSrcT');ed.appendChild(g2);g2.appendChild(mk('p','why'));tn[id]={g:g2,api:tuner(g2,null,label,mn,mx,st,fmt,()=>{const p=prim(),L=srcL();return p>=0&&L[p]?get(L[p]):mn},v=>{const L=srcL();for(const i of selN())if(L[i])put(L[i],+v);S.ctSrc=L},(ms,soft)=>{if(soft){window.UW_SCRUB=1;commit('ctSrc',ms,true)}else{window.UW_SCRUB=0;commit('ctSrc',0)}})}};
+  mkT('str','Strength',0,1,.01,v=>pct(v),s=>+s[4],(s,v)=>{s[4]=+v.toFixed(3)});
+  mkT('rad','Reach',.02,.6,.005,v=>pct(v),s=>+s[3],(s,v)=>{s[3]=+v.toFixed(4)});
+  mkT('len','Length',0,1.4,.01,v=>pct(v),s=>+s[6],(s,v)=>{if(isLine(s[0]))s[6]=+v.toFixed(4)});
+  mkT('ang','Direction',-180,180,1,v=>Math.round(v)+'°',s=>+s[5],(s,v)=>{if(isLine(s[0]))s[5]=Math.round(v)});
+  mkT('x','Across',0,1,.005,v=>pct(v),s=>+s[1],(s,v)=>{s[1]=+v.toFixed(4)});
+  mkT('y','Down',0,1,.005,v=>pct(v),s=>+s[2],(s,v)=>{s[2]=+v.toFixed(4)});
+  const eg=mk('div','grp wide svG ctSrcT');ed.appendChild(eg);eg.appendChild(mk('div','lbl','Edge'));const ech=mk('div','chips');eg.appendChild(ech);const eb={};for(const k in EDGE){const b=mk('button','chip');b.type='button';b.innerHTML=`<span>${EDGE[k]}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();for(const i of selN())if(L[i])L[i][7]=k;srcWrite(L,false);rf()};ech.appendChild(b);eb[k]=b}
+  const rowOpen=()=>{const r=box.closest('.crow');return !!(r&&r.classList.contains('open')&&box.offsetParent!==null&&S.kind==='contours')};
+  if(typeof UWCM!=='undefined'&&UWCM.sources&&!SRCED)SRCED=UWCM.sources({id:'ctSrc',list:srcL,write:srcWrite,visible:rowOpen,snap:()=>srcSnap,iso:()=>srcIso,
+   shape:s=>({x:+s[1],y:+s[2],r:+s[3],line:isLine(s[0]),ang:+s[5]||0,len:+s[6]||0}),
+   apply:(s,c)=>{s=s.slice();if(c.x!=null)s[1]=c.x;if(c.y!=null)s[2]=c.y;if(c.r!=null)s[3]=c.r;if(c.ang!=null)s[5]=c.ang;if(c.len!=null)s[6]=c.len;return s},
+   name:(i,s)=>(i+1)+' · '+SRCT[s[0]],changed:()=>rf(),remove:sl=>srcRemove(sl),duplicate:sl=>{act.querySelector('[data-a=dup]').click()},
+   drawIso:(c,W,H,d,sl)=>{const keep=S.ctSrc;try{S.ctSrc=srcL().filter((_,i)=>sl.includes(i));const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);draw(q,W,H,d)}finally{S.ctSrc=keep}}});
+  function rf(){const L=srcL(),sl=selN(),p=prim();
+   list.innerHTML='';L.forEach((s,i)=>{const b=mk('button','chip');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',sl.includes(i));b.setAttribute('aria-pressed',sl.includes(i));b.innerHTML=`<span>${i+1} · ${esc(SRCT[s[0]])}</span>`;b.onclick=e=>{e.stopPropagation();if(!SRCED)return;if(e.shiftKey||e.metaKey||e.ctrlKey){const n=new Set(sl);n.has(i)?n.delete(i):n.add(i);SRCED.select([...n],n.has(i)?i:null)}else SRCED.select(sl.length===1&&sl[0]===i?[]:[i],i)};list.appendChild(b)});
+   list.hidden=!L.length;add.querySelectorAll('.chip').forEach(b=>b.hidden=L.length>=SRCMAX);
+   act.hidden=!L.length;act.querySelector('[data-a=dup]').hidden=!sl.length;act.querySelector('[data-a=del]').hidden=!sl.length;const ib=act.querySelector('[data-a=iso]');ib.hidden=!sl.length;ib.setAttribute('aria-pressed',srcIso);act.querySelector('[data-a=snap]').setAttribute('aria-pressed',srcSnap);
+   const ps=p>=0?L[p]:null;ed.hidden=!ps;if(ps){const ln=sl.some(i=>L[i]&&isLine(L[i][0]));const lbl=ed.querySelector('.ctSrcHd')||ed.insertBefore(mk('div','lbl ctSrcHd'),ed.firstChild);lbl.textContent=sl.length>1?sl.length+' sources selected':((p+1)+' · '+SRCT[ps[0]]);
+    for(const id in tn){const h=(id==='len'||id==='ang')&&!ln||(id==='x'||id==='y')&&sl.length>1;tn[id].g.hidden=h;tn[id].g.style.display=h?'none':'';if(!h)tn[id].api.refresh()}for(const k in eb)eb[k].setAttribute('aria-pressed',(ps[7]||'smooth')===k)}
+   if(SRCED){if(rowOpen()&&L.length)SRCED.show();else SRCED.hide()}}
+  return{box,refresh:rf}}
  LAYOUT.contours=[
   {id:'ctLand',n:'Landform',q:'What kind of land is it?',ctl:[C('ctLand',null,{rolling:'Rolling hills',ridges:'Ridges',range:'Mountain range',canyon:'Canyons',mesa:'Mesas',dunes:'Dunes',island:'Island',archipelago:'Archipelago',crater:'Craters'},{get:()=>UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling'})]},
   {id:'ctTer',n:'Terrain',q:'What does the land look like?',ctl:[T('scale','Terrain scale',.6,8,.1,v=>v.toFixed(1)),T('warp','Ruggedness',0,2,.02,v=>Math.round(v*50)+'%')]},
-  {id:'ctSea',n:'Sea level',q:'How much of the map is under water?',ctl:[T('ctSea','Sea level',0,.85,.01,v=>v>0?pct(v)+' water':'No sea',{auto:1,get:()=>UWGEO.seaOf(UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',S.ctSea)})]},
+  {id:'ctSrcR',n:'Sources',q:'Where are the peaks, valleys and islands?',ctl:[X('ctSrc',null,(G,a)=>mkSrc(G,a),{tag:()=>{const n=srcL().length;return n?n+(n===1?' source':' sources'):'None'}}),T('ctRough','Edge detail',0,1,.01,v=>v>0?pct(v):'Smooth',{hide:()=>!srcL().length}),T('ctBase','Background land',0,1,.01,v=>pct(v),{hide:()=>!srcL().length})],why:()=>srcL().length?'Drag a source on the art to move it; drag its ring to change its reach. Background land is how much of the landform stays around your sources.':'Add a source, then shape it on the art.'},
+  {id:'ctSea',n:'Sea height',q:'How high does the water reach?',ctl:[T('ctSeaH','Sea height',0,1,.005,v=>v>0?pct(v):'No sea',{auto:1,get:()=>S.ctSeaH!=null&&S.ctSeaH!==''?+S.ctSeaH:Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0)),set:v=>{S.ctSeaH=+(+v).toFixed(3)}})],why:()=>'The water\'s own height on the same scale as the land, so it stays put when you shape the land.'},
   {id:'ctWat',n:'Rivers and lakes',q:'Where does the water run?',ctl:[T('ctRiv','Rivers',0,1,.01,v=>v>0?pct(v):'None'),T('ctLake','Lakes',0,1,.01,v=>v>0?pct(v):'None'),T('ctCarve','River valleys',0,1,.01,v=>v>0?pct(v):'None')]},
   {id:'ctLv',n:'Contour interval',q:'How many lines across the rise?',ctl:[T('ctLv','Contour lines',2,30,1,num,{auto:1,get:lvNow})]}];
  MARKS.contours=[
