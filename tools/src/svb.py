@@ -133,6 +133,7 @@ exec(open('citycol_rp.py').read())  # City 6-digit colour codes H1 (renderer 202
 exec(open('cityview_rp.py').read())  # City View angle + Drawing modes (renderer 2026-12-14.cityview)
 exec(open('rank_rp.py').read())  # City B heights by rank + Emphasis (renderer 2026-12-14.cityrank)
 exec(open('world_rp.py').read())  # City H3 World: City / Miniature (cyWorld, uwworld.js)
+exec(open('contours_rp.py').read())  # Contours C1/C3/C4 (renderer 2026-12-14.contours)
 exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1

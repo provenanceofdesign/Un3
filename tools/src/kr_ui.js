@@ -137,7 +137,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
  MARKS.contours=[
   {id:'ctLab',n:'Labels',q:'What is written on the map?',ctl:[C('marks',null,{map:'Map labels',digits:'Elevation numbers',letters:'Letters',none:'None'},{get:()=>S.marks==='ones'?'digits':(S.marks||'digits')}),T('sparsity','Label density',0,.8,.01,v=>pct(1-v),{hide:()=>S.marks==='none',get:()=>+S.sparsity,set:v=>{if(S.ctLv==null)S.ctLv=lvNow();S.sparsity=v}}),T('cell','Label size',5,64,1,v=>Math.round(v)+'px',{hide:()=>S.marks==='none',set:v=>{if(S.ctW==null)S.ctW=+(.6+(+S.cell||12)/22).toFixed(2);S.cell=v}})]},
   {id:'ctW',n:'Line weight',q:'How heavy are the contour lines?',ctl:[T('ctW','Line weight',.3,3,.05,v=>v.toFixed(2)+'×',{auto:1,get:()=>S.ctW==null?+(.6+(+S.cell||12)/22).toFixed(2):+S.ctW})]},
-  {id:'ctSh',n:'Shading',q:'Which areas are filled in?',ctl:[G('ctSh',null,()=>CTSH),T('ctPatch','Patches',0,1,.01,v=>v?pct(v):'None')]},
+  {id:'ctSh',n:'Shading',q:'Which areas are filled in?',ctl:[G('ctSh',null,()=>CTSH),T('ctPatch','Patches',0,1,.01,v=>v?pct(v):'None',{hide:()=>!(Array.isArray(S.ctSh)?S.ctSh:[]).some(k=>['dots','hatch','stripes','haze'].includes(k))})]},
   {id:'ctTr',n:'Trails',q:'Any routes across the land?',ctl:[T('ctTr','Trails',0,10,1,v=>v?num(v):'None')]}];
  /* ---- build rows ---- */
   function build(row){return b=>{const ctrls=[];let G0=null;for(const c of row.ctl){const Gx=c.l||!G0?grp(b,c.t==='t'||c.t==='x'?null:c.l):G0;G0=Gx;let api;
