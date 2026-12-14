@@ -92,4 +92,18 @@ TR("if(alongI){const vm=(v0+v1)/2;",
 # roof gardens: a drawn outline in drawing modes, not a green fill
 TR("x.fillStyle=GRASS;x.beginPath();x.moveTo(...a2);x.lineTo(...b2);x.lineTo(...c2);x.lineTo(...d3);x.closePath();x.fill();",
    "if(GDM){if(REPm!=='silhouette'){x.fillStyle=bgc;x.beginPath();x.moveTo(...a2);x.lineTo(...b2);x.lineTo(...c2);x.lineTo(...d3);x.closePath();x.fill();EDG([a2,b2,c2,d3],LWb*.6)}}else{x.fillStyle=GRASS;x.beginPath();x.moveTo(...a2);x.lineTo(...b2);x.lineTo(...c2);x.lineTo(...d3);x.closePath();x.fill();}")
+# --- H5 plinth (island): 'tiled' (today), 'round' (disc, smooth side band, content outside not drawn), 'none' (land floats).
+#     The land is decided first; the plinth only hides what falls outside the disc.
+TR("const DM=k=>","const PLN=CA==='island'&&(S.cyPlinth==='round'||S.cyPlinth==='none')?S.cyPlinth:'tiled',RNDc=PLN==='round';let PLc=null;const DM=k=>")
+TR("VW=true;if(CA!=='field'){let x0=1e9",
+   "if(RNDc){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const tl of tiles.values()){if(tl.t==='void')continue;a0=Math.min(a0,tl.i);a1=Math.max(a1,tl.i+1);b0=Math.min(b0,tl.j);b1=Math.max(b1,tl.j+1)}if(a1>a0){PLc={i:(a0+a1)/2,j:(b0+b1)/2,r:.92*Math.min(a1-a0,b1-b0)/2};const ins=(i,j)=>Math.hypot(i-PLc.i,j-PLc.j)<=PLc.r;for(const tl of tiles.values())if(tl.t!=='void'&&!ins(tl.i+.5,tl.j+.5))tl.t='void';for(let q=objs.length-1;q>=0;q--){const ob=objs[q],cen=ob.k==='tower'||ob.k==='house';if(!ins(ob.i+(cen?.5:0),ob.j+(cen?.5:0)))objs.splice(q,1)}}}"
+   "VW=true;if(CA!=='field'){let x0=1e9")
+TR("if(CA==='island'){const hz=s*1.6,L=","if(CA==='island'&&PLN!=='tiled'){if(RNDc&&PLc){const hz=s*1.6,NS=96,ring=z=>{const o=[];for(let q=0;q<NS;q++){const t=q/NS*6.283185;o.push(P(PLc.i+PLc.r*Math.cos(t),PLc.j+PLc.r*Math.sin(t),z))}return o},th0=Math.atan2(cA,sA),fr=[],bk=[];"
+   "for(let q=0;q<=48;q++){const t=th0-Math.PI/2+q/48*Math.PI;fr.push(P(PLc.i+PLc.r*Math.cos(t),PLc.j+PLc.r*Math.sin(t),0));bk.push(P(PLc.i+PLc.r*Math.cos(t),PLc.j+PLc.r*Math.sin(t),-hz))}"
+   "x.beginPath();x.moveTo(...fr[0]);for(const q of fr)x.lineTo(...q);for(let q=bk.length-1;q>=0;q--)x.lineTo(...bk[q]);x.closePath();"
+   "if(SILg){x.fillStyle=C.ink;x.fill()}else if(GDM){x.fillStyle=bgc;x.fill();if(CRP.includes('hatched')){const pts=[...fr,...bk.slice().reverse()];HIN(pts,s*HSP*.8,Math.PI/2,LWb*.5,.6)}EDG([...fr,...bk.slice().reverse()],LWb*.9)}"
+   "else{let xa=1e9,xb=-1e9;for(const q of fr){xa=Math.min(xa,q[0]);xb=Math.max(xb,q[0])}const g=x.createLinearGradient(xa,0,Math.max(xa+1,xb),0);for(let q=0;q<=12;q++){const t=th0-Math.PI/2+q/12*Math.PI,nx=Math.cos(t),ny=Math.sin(t),sx=nx*cA-ny*sA,dp=nx*sA+ny*cA,k=.55+.2546*dp-.1273*sx,dk=light?.3+(.82-k)/.18*.18:.45+(.82-k)/.18*.15,px=P(PLc.i+PLc.r*nx,PLc.j+PLc.r*ny,0)[0];g.addColorStop(Math.max(0,Math.min(1,(px-xa)/Math.max(1,xb-xa))),mix(GD,Math.max(0,Math.min(.8,dk)),'#000000'))}x.fillStyle=g;x.fill()}"
+   "const top=ring(0);x.beginPath();x.moveTo(...top[0]);for(const q of top)x.lineTo(...q);x.closePath();x.fillStyle=SILg?bgc:GD;x.fill();if(GDM&&!SILg)EDG(top,LWb*.9);x.save();x.clip()}}"
+   "else if(CA==='island'){const hz=s*1.6,L=")
+TR("x.globalAlpha=1}};if(CA==='field'&&!VD)__gd();","x.globalAlpha=1}if(RNDc&&PLc)x.restore()};if(CA==='field'&&!VD)__gd();")
 src=src[:_i]+_b+src[_j:]
