@@ -27,3 +27,5 @@ body.sheet-ctrl .bench .krWrap .crBody .grp:not([hidden]){display:block!importan
 .krWrap .cvElev{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .krWrap .cvElev .cvNum{display:inline-flex;align-items:center;gap:2px;font-size:13px}
 .krWrap .cvElev .cvNum input{width:58px;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;text-align:right}
+.krWrap .cvDial .cvDh:hover{stroke:currentColor;stroke-opacity:.35;stroke-width:1.5}
+.krWrap .cvDial .cvDa{transition:none}

@@ -131,6 +131,7 @@ exec(open('city_rp.py').read())  # City C5 + Greenery E + Negative space F (rend
 exec(open('relscale_rp.py').read())  # artwork-relative scale, City first (renderer 2026-12-14.relscale)
 exec(open('citycol_rp.py').read())  # City 6-digit colour codes H1 (renderer 2026-12-14.citycol)
 exec(open('cityview_rp.py').read())  # City View angle + Drawing modes (renderer 2026-12-14.cityview)
+exec(open('rank_rp.py').read())  # City B heights by rank + Emphasis (renderer 2026-12-14.cityrank)
 exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
@@ -140,7 +141,7 @@ import json as _j
 ST_SRC=open('st_studio.js').read().replace('__ST_DIALS__',open('st_dials.json').read())
 _g='/mnt/project-files/glyph-loom/pricing/out/studio_gate.js'
 ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) else "const STUDIO_PRICE_USD=null,STUDIO_TRIAL_PIECES=0,STUDIO_GATE={};")
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
