@@ -24,7 +24,7 @@
  'city-civic':{b:'city0',cyArr:'cluster',cyNeg:.6,cyProg:'centre',cyOrd:1,cySky:'flat',cyEmph:.7,cyTone:'one',cyDet:[],rver:SIX},
  'city-drawing':{b:'city0',cyArr:'cluster',cyNeg:.35,cyRep:['outline','wire'],cyBlock:7,cyDet:['lines'],rver:SIX},
  'city-miniature':{b:'city0',cyArr:'island',cyNeg:.5,cySky:'low',cyDet:['windows','roofs'],rver:SIX},
- 'city-rise':{b:'city2',cyArr:'cluster',cyNeg:.35,cyProg:'centre',cySky:'downtown',cyOrd:.97,cyEmph:.4,sparsity:.4,cyDet:['windows','roofs'],rver:SIX},
+ 'city-rise':{b:'city2',cyArr:'cluster',cyNeg:.35,cyProg:'centre',cySky:'mixed',cyOrd:.97,cyEmph:.2,sparsity:.4,cyDet:['windows','roofs'],rver:SIX},
  'city-composition':{b:'city0',cyArr:'cluster',cyNeg:.55,sparsity:.88,cyGreen:0,cyProg:'centre',cyOrd:1,cySky:'flat',cyEmph:.7,cyRep:['solid','wire'],cyTone:'one',cyDet:['windows'],cyBlock:6,rver:SIX},
  'city-needles':{b:'city0',cyArr:'scattered',cyNeg:.5,marks:'towers',cyProp:-.9,sparsity:.6,cySky:'towers',rver:SIX},
  'chart-specimens':{b:'chart0',chRel:'cycle',chSer:3,chCon:'line',chDot:'tone',chDot2:'ring',chDot3:'diamond'},
