@@ -81,7 +81,9 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  const L=()=>cfg.list()||[],frame=()=>{const c=document.getElementById('cv');return c?c.getBoundingClientRect():null};
  const clampSel=()=>{const n=L().length;sel=new Set([...sel].filter(i=>i<n));if(prim>=n||!sel.has(prim))prim=sel.size?[...sel][sel.size-1]:-1};
  const setSel=(s,p)=>{sel=new Set(s);prim=p!=null?p:(sel.size?[...sel][sel.size-1]:-1);try{cfg.changed&&cfg.changed(api)}catch(_){}draw()};
- const scr=(r,it)=>{const g=cfg.shape(it),Mpx=Math.sqrt(r.width*r.height);return{X:r.left+g.x*r.width,Y:r.top+g.y*r.height,R:Math.max(6,g.r*Mpx),g,Mpx}};
+ /* cfg.anchor 'centre': x,y are around the frame centre in units of sqrt(W*H) (same world on every frame); default 'frame': fractions of the frame */
+ const CEN=cfg.anchor==='centre',toS=(r,x,y)=>{const Mpx=Math.sqrt(r.width*r.height);return CEN?[r.left+r.width/2+(x-.5)*Mpx,r.top+r.height/2+(y-.5)*Mpx]:[r.left+x*r.width,r.top+y*r.height]},fromS=(r,X,Y)=>{const Mpx=Math.sqrt(r.width*r.height);return CEN?[.5+(X-r.left-r.width/2)/Mpx,.5+(Y-r.top-r.height/2)/Mpx]:[(X-r.left)/r.width,(Y-r.top)/r.height]};
+ const scr=(r,it)=>{const g=cfg.shape(it),Mpx=Math.sqrt(r.width*r.height),[X,Y]=toS(r,g.x,g.y);return{X,Y,R:Math.max(6,g.r*Mpx),g,Mpx}};
  const hs=[],ks={};const mkK=(cls,lbl)=>{const b=document.createElement('button');b.type='button';b.className='uwsK '+cls;b.setAttribute('aria-label',lbl);lay.appendChild(b);b.addEventListener('pointerdown',e=>down(e,cls.split(' ')[0]));return b};
  ks.reach=mkK('reach','Change reach');ks.end=mkK('end','Turn and extend');
  const el=(t,c)=>{const e=document.createElementNS(NS,t);if(c)e.setAttribute('class',c);svg.appendChild(e);return e};
@@ -102,9 +104,9 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
   const cv=document.getElementById('cv'),W=cv.clientWidth||r.width,H=cv.clientHeight||r.height,k=JSON.stringify([[...sel],L(),W,H]);if(k===isoKey)return;const now=performance.now();if(drag&&now-isoT<120)return;isoKey=k;isoT=now;
   const d=drag?1:Math.min(2,devicePixelRatio||1);iso.width=Math.round(W*d);iso.height=Math.round(H*d);try{cfg.drawIso(iso,W,H,d,[...sel])}catch(e){console.warn('iso',e)}}
  /* snapping: frame centre and thirds, other sources' rows and columns; never restricts (fast moves, Alt, or snapping off skip it) */
- function snapXY(x,y,r,i,touch,fast,alt){const g=[];if(!cfg.snap()||fast||alt)return{x,y,g};const zx=8*(touch?1.6:1)/r.width,zy=8*(touch?1.6:1)/r.height;const cx=[.5,1/3,2/3],cy=[.5,1/3,2/3];L().forEach((it,j)=>{if(j===i||sel.has(j))return;const s=cfg.shape(it);cx.push(s.x);cy.push(s.y)});
-  let bx=null,by=null;for(const c of cx)if(Math.abs(x-c)<zx&&(bx==null||Math.abs(x-c)<Math.abs(x-bx)))bx=c;for(const c of cy)if(Math.abs(y-c)<zy&&(by==null||Math.abs(y-c)<Math.abs(y-by)))by=c;
-  if(bx!=null){x=bx;g.push(['x',r.left+bx*r.width])}if(by!=null){y=by;g.push(['y',r.top+by*r.height])}return{x,y,g}}
+ function snapXY(x,y,r,i,touch,fast,alt){const g=[];if(!cfg.snap()||fast||alt)return{x,y,g};const z=8*(touch?1.6:1);let [X,Y]=toS(r,x,y);const cx=[.5,1/3,2/3].map(f=>r.left+f*r.width),cy=[.5,1/3,2/3].map(f=>r.top+f*r.height);L().forEach((it,j)=>{if(j===i||sel.has(j))return;const s=scr(r,it);cx.push(s.X);cy.push(s.Y)});
+  let bx=null,by=null;for(const c of cx)if(Math.abs(X-c)<z&&(bx==null||Math.abs(X-c)<Math.abs(X-bx)))bx=c;for(const c of cy)if(Math.abs(Y-c)<z&&(by==null||Math.abs(Y-c)<Math.abs(Y-by)))by=c;
+  if(bx!=null){X=bx;g.push(['x',bx])}if(by!=null){Y=by;g.push(['y',by])}[x,y]=fromS(r,X,Y);return{x,y,g}}
  function down(e,mode){e.preventDefault();e.stopPropagation();const tgt=e.currentTarget,i=mode==='move'?+tgt.dataset.i:prim;if(i<0)return;const touch=e.pointerType!=='mouse',multi=e.shiftKey||e.metaKey||e.ctrlKey;
   if(mode==='move'){if(multi){const s=new Set(sel);s.has(i)?s.delete(i):s.add(i);setSel(s,s.has(i)?i:null);return}if(!sel.has(i))setSel([i],i);else{prim=i;draw()}}
   try{tgt.setPointerCapture(e.pointerId)}catch(_){}const items=L().map(it=>JSON.parse(JSON.stringify(it)));drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,t:performance.now(),lx:e.clientX,ly:e.clientY,items,moved:false,touch,tgt};
@@ -113,9 +115,9 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  function move(e){if(!drag||e.pointerId!==drag.id)return;const r=frame();if(!r)return;const now=performance.now(),sp=Math.hypot(e.clientX-drag.lx,e.clientY-drag.ly)/Math.max(1,now-drag.t);drag.lx=e.clientX;drag.ly=e.clientY;drag.t=now;const fast=sp>1.2;
   if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<(drag.touch?6:3))return;drag.moved=true;clearTimeout(lp);lay.classList.add('drag');B.classList.add('bu-drag');if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_DRAFT=1}
   const items=drag.items.map(it=>JSON.parse(JSON.stringify(it))),Mpx=Math.sqrt(r.width*r.height);drag.guides=null;drag.snapA=false;
-  if(drag.mode==='move'){const s0=cfg.shape(drag.items[drag.i]);let nx=s0.x+(e.clientX-drag.x0)/r.width,ny=s0.y+(e.clientY-drag.y0)/r.height;const sn=snapXY(nx,ny,r,drag.i,drag.touch,fast,e.altKey);nx=sn.x;ny=sn.y;drag.guides=sn.g;const dx=nx-s0.x,dy=ny-s0.y;
-   for(const j of (sel.size?sel:[drag.i])){const s=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{x:+Math.max(-.2,Math.min(1.2,s.x+dx)).toFixed(4),y:+Math.max(-.2,Math.min(1.2,s.y+dy)).toFixed(4)})}}
-  else{const s=cfg.shape(drag.items[drag.i]),X=r.left+s.x*r.width,Y=r.top+s.y*r.height;
+  if(drag.mode==='move'){const s0=cfg.shape(drag.items[drag.i]);const [sx0,sy0]=toS(r,s0.x,s0.y);let [nx,ny]=fromS(r,sx0+e.clientX-drag.x0,sy0+e.clientY-drag.y0);const sn=snapXY(nx,ny,r,drag.i,drag.touch,fast,e.altKey);nx=sn.x;ny=sn.y;drag.guides=sn.g;const dx=nx-s0.x,dy=ny-s0.y;
+   for(const j of (sel.size?sel:[drag.i])){const s=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{x:+Math.max(-1,Math.min(2,s.x+dx)).toFixed(4),y:+Math.max(-1,Math.min(2,s.y+dy)).toFixed(4)})}}
+  else{const s=cfg.shape(drag.items[drag.i]),[X,Y]=toS(r,s.x,s.y);
    if(drag.mode==='reach'){const d=s.line?Math.abs(-(e.clientX-X)*Math.sin(s.ang*Math.PI/180)+(e.clientY-Y)*Math.cos(s.ang*Math.PI/180)):Math.hypot(e.clientX-X,e.clientY-Y),rr=+Math.max(.02,Math.min(.6,d/Mpx)).toFixed(4),k=rr/Math.max(.001,s.r);for(const j of (sel.size?sel:[drag.i])){const q=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(.02,Math.min(.6,j===drag.i?rr:q.r*k)).toFixed(4)})}}
    else if(drag.mode==='end'){let a=Math.atan2(e.clientY-Y,e.clientX-X)*180/Math.PI;const n=Math.round(a/15)*15;if(cfg.snap()&&!fast&&!e.altKey&&Math.abs(a-n)<4*(drag.touch?1.6:1)){a=n;drag.snapA=true}const ln=+Math.max(0,Math.min(1.4,2*Math.hypot(e.clientX-X,e.clientY-Y)/Mpx)).toFixed(4);items[drag.i]=cfg.apply(items[drag.i],{ang:Math.round(a*10)/10,len:ln})}}
   window.UW_SCRUB=1;cfg.write(items,true);draw()}

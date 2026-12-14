@@ -131,19 +131,19 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   {id:'auCldY',n:'Cloud height',q:'Where do the clouds sit?',hide:()=>(S.auCld||'off')==='off',ctl:[T('auCldY','Cloud height',.2,.92,.01,v=>pct(1-v))]}];
  /* ---- Contours: interval, weight and labels redraw the same terrain; only Terrain scale × Ruggedness (or the seed) regenerates it ---- */
  const lvNow=()=>S.ctLv!=null?Math.round(+S.ctLv):4+Math.round((1-S.sparsity)*11);
- /* ---- Contours sources (Rin 12-14 18:00 UTC D1): [type, x, y, reach, strength, direction, length, edge]; on-art editing through UWCM.sources ---- */
+ /* ---- Contours sources (Rin 12-14 18:00 UTC D1): [type, x, y, reach, strength, direction, length, edge, id] (id keeps each source's own shape when others change); on-art editing through UWCM.sources ---- */
  const SRCT={peak:'Peak',depression:'Depression',crater:'Crater',spine:'Mountain spine',valley:'Valley',island:'Island centre',plateau:'Plateau'},SRCD={peak:[.12,.5,0,0,'smooth'],depression:[.1,.35,0,0,'smooth'],crater:[.06,.5,0,0,'smooth'],spine:[.06,.45,-30,.4,'smooth'],valley:[.05,.3,30,.35,'smooth'],island:[.22,.5,0,0,'dome'],plateau:[.1,.25,0,0,'steep']},EDGE={smooth:'Smooth',cone:'Cone',dome:'Dome',steep:'Steep edge'},SRCMAX=12;
- const srcL=()=>Array.isArray(S.ctSrc)?S.ctSrc.filter(v=>Array.isArray(v)&&SRCT[v[0]]):[];const isLine=t=>t==='spine'||t==='valley';
+ const srcId=L=>1+L.reduce((m,s)=>Math.max(m,+s[8]||0),0),srcL=()=>Array.isArray(S.ctSrc)?S.ctSrc.filter(v=>Array.isArray(v)&&SRCT[v[0]]):[];const isLine=t=>t==='spine'||t==='valley';
  let SRCED=null,srcIso=false,srcSnap=true;
  function srcWrite(L,live){S.ctSrc=L.map(v=>v.slice());if(live)commit('ctSrc',700,true);else{window.UW_SCRUB=0;commit('ctSrc',0)}}
- function srcFree(L){let best=[.5,.5],bd=-1;for(let j=1;j<6;j++)for(let i=1;i<6;i++){const x=i/6,y=j/6;let d=9;for(const s of L)d=Math.min(d,Math.hypot(s[1]-x,s[2]-y));d+=(.5-Math.hypot(x-.5,y-.5))*.25;if(d>bd){bd=d;best=[x,y]}}return best}
+ function srcFree(L){const c=document.getElementById('cv'),W=c&&c.clientWidth||390,H=c&&c.clientHeight||648,M=Math.sqrt(W*H);let best=[.5,.5],bd=-1;for(let j=1;j<6;j++)for(let i=1;i<6;i++){const x=.5+(i/6-.5)*W/M,y=.5+(j/6-.5)*H/M;let d=9;for(const s of L)d=Math.min(d,Math.hypot(s[1]-x,s[2]-y));d+=(.5-Math.hypot(x-.5,y-.5))*.25;if(d>bd){bd=d;best=[x,y]}}return best}
  function mkSrc(G,a){const box=mk('div','ctSrcBox');G.insertBefore(box,G.querySelector('.why'));
   box.innerHTML=`<div class="chips ctSrcList" role="listbox" aria-label="Sources" aria-multiselectable="true"></div><div class="chips ctSrcAdd"></div><div class="chips ctSrcAct"><button type="button" class="chip" data-a="dup"><span>Duplicate</span></button><button type="button" class="chip" data-a="del"><span>Remove</span></button><button type="button" class="chip" data-a="iso" aria-pressed="false"><span>Show only selected</span></button><button type="button" class="chip" data-a="snap" aria-pressed="true"><span>Snapping</span></button></div><div class="ctSrcSel"></div>`;
   const list=box.querySelector('.ctSrcList'),add=box.querySelector('.ctSrcAdd'),act=box.querySelector('.ctSrcAct'),ed=box.querySelector('.ctSrcSel');
-  for(const t in SRCT){const b=mk('button','chip');b.type='button';b.dataset.t=t;b.innerHTML=`<span>+ ${esc(SRCT[t])}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();if(L.length>=SRCMAX)return;const [x,y]=srcFree(L),d=SRCD[t];L.push([t,+x.toFixed(4),+y.toFixed(4),...d]);srcWrite(L,false);if(SRCED)SRCED.select([L.length-1],L.length-1);rf()};add.appendChild(b)}
+  for(const t in SRCT){const b=mk('button','chip');b.type='button';b.dataset.t=t;b.innerHTML=`<span>+ ${esc(SRCT[t])}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();if(L.length>=SRCMAX)return;const [x,y]=srcFree(L),d=SRCD[t];L.push([t,+x.toFixed(4),+y.toFixed(4),...d,srcId(L)]);srcWrite(L,false);if(SRCED)SRCED.select([L.length-1],L.length-1);rf()};add.appendChild(b)}
   const selN=()=>SRCED?SRCED.sel:[],prim=()=>SRCED?SRCED.prim:-1;
   act.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const A=b.dataset.a,L=srcL(),sl=selN();
-   if(A==='dup'&&sl.length){const nw=sl.map(i=>{const v=L[i].slice();v[1]=+(v[1]+.04).toFixed(4);v[2]=+(v[2]+.04).toFixed(4);return v}).slice(0,Math.max(0,SRCMAX-L.length));if(!nw.length)return;const n0=L.length;srcWrite(L.concat(nw),false);SRCED.select(nw.map((_,k)=>n0+k))}
+   if(A==='dup'&&sl.length){let nid=srcId(L);const nw=sl.map(i=>{const v=L[i].slice();v[1]=+(v[1]+.04).toFixed(4);v[2]=+(v[2]+.04).toFixed(4);v[8]=nid++;return v}).slice(0,Math.max(0,SRCMAX-L.length));if(!nw.length)return;const n0=L.length;srcWrite(L.concat(nw),false);SRCED.select(nw.map((_,k)=>n0+k))}
    if(A==='del'&&sl.length)srcRemove(sl);
    if(A==='iso'){srcIso=!srcIso}
    if(A==='snap'){srcSnap=!srcSnap}rf()};
@@ -154,11 +154,11 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   mkT('rad','Reach',.02,.6,.005,v=>pct(v),s=>+s[3],(s,v)=>{s[3]=+v.toFixed(4)});
   mkT('len','Length',0,1.4,.01,v=>pct(v),s=>+s[6],(s,v)=>{if(isLine(s[0]))s[6]=+v.toFixed(4)});
   mkT('ang','Direction',-180,180,1,v=>Math.round(v)+'°',s=>+s[5],(s,v)=>{if(isLine(s[0]))s[5]=Math.round(v)});
-  mkT('x','Across',0,1,.005,v=>pct(v),s=>+s[1],(s,v)=>{s[1]=+v.toFixed(4)});
-  mkT('y','Down',0,1,.005,v=>pct(v),s=>+s[2],(s,v)=>{s[2]=+v.toFixed(4)});
+  mkT('x','Across',-.5,1.5,.005,v=>pct(v),s=>+s[1],(s,v)=>{s[1]=+v.toFixed(4)});
+  mkT('y','Down',-.5,1.5,.005,v=>pct(v),s=>+s[2],(s,v)=>{s[2]=+v.toFixed(4)});
   const eg=mk('div','grp wide svG ctSrcT');ed.appendChild(eg);eg.appendChild(mk('div','lbl','Edge'));const ech=mk('div','chips');eg.appendChild(ech);const eb={};for(const k in EDGE){const b=mk('button','chip');b.type='button';b.innerHTML=`<span>${EDGE[k]}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();for(const i of selN())if(L[i])L[i][7]=k;srcWrite(L,false);rf()};ech.appendChild(b);eb[k]=b}
   const rowOpen=()=>{const r=box.closest('.crow');return !!(r&&r.classList.contains('open')&&box.offsetParent!==null&&S.kind==='contours')};
-  if(typeof UWCM!=='undefined'&&UWCM.sources&&!SRCED)SRCED=UWCM.sources({id:'ctSrc',list:srcL,write:srcWrite,visible:rowOpen,snap:()=>srcSnap,iso:()=>srcIso,
+  if(typeof UWCM!=='undefined'&&UWCM.sources&&!SRCED)SRCED=UWCM.sources({id:'ctSrc',anchor:'centre',list:srcL,write:srcWrite,visible:rowOpen,snap:()=>srcSnap,iso:()=>srcIso,
    shape:s=>({x:+s[1],y:+s[2],r:+s[3],line:isLine(s[0]),ang:+s[5]||0,len:+s[6]||0}),
    apply:(s,c)=>{s=s.slice();if(c.x!=null)s[1]=c.x;if(c.y!=null)s[2]=c.y;if(c.r!=null)s[3]=c.r;if(c.ang!=null)s[5]=c.ang;if(c.len!=null)s[6]=c.len;return s},
    name:(i,s)=>(i+1)+' · '+SRCT[s[0]],changed:()=>rf(),remove:sl=>srcRemove(sl),duplicate:sl=>{act.querySelector('[data-a=dup]').click()},

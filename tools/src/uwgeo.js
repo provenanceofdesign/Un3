@@ -64,25 +64,25 @@ const UWGEO=(()=>{
   if(riv>0){const isR=q=>acc[q]>=RT&&A[q]>=hs&&!lake[q],up=new Uint8Array(N);for(let q=0;q<N;q++)if(isR(q)&&down[q]>=0)up[down[q]]=1;const seen=new Uint8Array(N);
    for(const q0 of ord){if(!isR(q0)||up[q0])continue;let q=q0;const pts=[];while(q>=0){pts.push([(q%gx)*st,((q/gx)|0)*st,acc[q]/RT]);if(seen[q]||!isR(q))break;seen[q]=1;q=down[q]}if(pts.length>2)rivers.push(pts)}}
   return rivers}
- /* spatial sources (Rin approved 12-14 18:00 UTC): [type, x, y, r, strength, angle, length, falloff]
-    x,y = fraction of the artwork frame; r, length = fraction of sqrt(W*H); strength -1..1; falloff smooth|cone|dome|steep.
+ /* spatial sources (Rin approved 12-14 18:00 UTC): [type, x, y, r, strength, angle, length, falloff, id]
+    x,y = position around the frame centre in units of sqrt(W*H) (.5,.5 = centre), so the same world keeps its shape on every frame (wider frames show more of it);
+    r, length = fraction of sqrt(W*H); strength -1..1; falloff smooth|cone|dome|steep.
     Sources shape the land after the landform and before the sea, so the sea stays at its height and a raised source becomes an island. */
  const FALLT=['peak','depression','crater','spine','valley','island','plateau'];
  const FALL={smooth:d=>Math.exp(-d*d*2.6),cone:d=>d<1?1-d:0,dome:d=>d<1?Math.sqrt(1-d*d):0,steep:d=>d<.78?1:d<1?sm(1,.78,d):0};
  /* Edge detail (rough 0..1): the distance to each source is bent by a smooth noise field, so coasts and ridges look found, not drawn. */
  function applySrc(A0,gx,gy,st,W,H,L,sid,rough){
-  const N=A0.length,M=Math.sqrt(W*H),A=Float32Array.from(A0),nS=vnz(rng(sid^0x7f4a7c15)),nW=vnz(rng(sid^0x3a7d1c55)),RG=rough==null||!isFinite(+rough)?0:cl(+rough),WX=RG>0?new Float32Array(N):null,WY=RG>0?new Float32Array(N):null;
-  if(RG>0)for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const u=i*st/M,v=j*st/M,q=j*gx+i,a=RG*M*.09;WX[q]=a*((fbm2(nW,u*5,v*5)-.5)*1.6+.45*(fbm2(nW,u*14+7,v*14)-.5));WY[q]=a*((fbm2(nW,u*5+11,v*5+3)-.5)*1.6+.45*(fbm2(nW,u*14,v*14+9)-.5))}
-  L.forEach((sv,k)=>{if(!Array.isArray(sv)||!FALLT.includes(sv[0]))return;const [ty,sx,sy,sr0,sa0,an0,ln0,fo]=sv,cx=W*sx,cy=H*sy,sr=Math.max(.01,+sr0||.15)*M,sa=sa0==null?.6:+sa0,an=(+an0||0)*Math.PI/180,ln=(+ln0||0)*M,ux=Math.cos(an),uy=Math.sin(an),F=FALL[fo]||FALL.smooth,ext=sr*(fo==='smooth'||!fo?1.6:1.05)+ln/2+RG*M*.12;
-   const i0=Math.max(0,Math.floor((cx-ext)/st)),i1=Math.min(gx-1,Math.ceil((cx+ext)/st)),j0=Math.max(0,Math.floor((cy-ext)/st)),j1=Math.min(gy-1,Math.ceil((cy+ext)/st)),o=k*17.3;
-   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*gx+i,px=i*st-cx+(WX?WX[q]:0),py=j*st-cy+(WY?WY[q]:0);let d,along=0;
+  const N=A0.length,M=Math.sqrt(W*H),A=Float32Array.from(A0),nS=vnz(rng(sid^0x7f4a7c15)),nW=vnz(rng(sid^0x3a7d1c55)),RG=rough==null||!isFinite(+rough)?0:cl(+rough),a=RG*M*.09;
+  L.forEach((sv,k)=>{if(!Array.isArray(sv)||!FALLT.includes(sv[0]))return;const [ty,sx,sy,sr0,sa0,an0,ln0,fo]=sv,cx=W/2+(sx-.5)*M,cy=H/2+(sy-.5)*M,sr=Math.max(.01,+sr0||.15)*M,sa=sa0==null?.6:+sa0,an=(+an0||0)*Math.PI/180,ln=(+ln0||0)*M,ux=Math.cos(an),uy=Math.sin(an),F=FALL[fo]||FALL.smooth,ext=sr*(fo==='smooth'||!fo?1.6:1.05)+ln/2+RG*M*.12;
+   const i0=Math.max(0,Math.floor((cx-ext)/st)),i1=Math.min(gx-1,Math.ceil((cx+ext)/st)),j0=Math.max(0,Math.floor((cy-ext)/st)),j1=Math.min(gy-1,Math.ceil((cy+ext)/st)),o=(isFinite(+sv[8])&&+sv[8]>0?+sv[8]:k+1)*17.3;
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){/* every noise is read around the source's own centre and id, so a source keeps its shape when it moves, on any frame, and when others are added or removed */const q=j*gx+i,rx=i*st-cx,ry=j*st-cy,u=rx/M,w=ry/M,px=rx+(RG>0?a*((fbm2(nW,u*5+o,w*5)-.5)*1.6+.45*(fbm2(nW,u*14+7+o,w*14)-.5)):0),py=ry+(RG>0?a*((fbm2(nW,u*5+11+o,w*5+3)-.5)*1.6+.45*(fbm2(nW,u*14+o,w*14+9)-.5)):0);let d,along=0;
     if(ty==='spine'||ty==='valley'){const t=Math.max(-ln/2,Math.min(ln/2,px*ux+py*uy));along=t/(ln/2||1);d=Math.hypot(px-ux*t,py-uy*t)/sr}else d=Math.hypot(px,py)/sr;
-    const wob=1+.18*(fbm2(nS,(i*st)/M*6+o,(j*st)/M*6-o)-.5);d*=wob;if(d>=1.6)continue;const f=F(d);if(!f&&ty!=='crater')continue;let v=A[q];
+    const wob=1+.18*(fbm2(nS,u*6+o,w*6-o)-.5);d*=wob;if(d>=1.6)continue;const f=F(d);if(!f&&ty!=='crater')continue;let v=A[q];
     if(ty==='peak'||ty==='island')v+=sa*f;
     else if(ty==='depression')v-=sa*f;
-    else if(ty==='spine'){const rg=1-Math.abs(2*fbm2(nS,(i*st)/M*9+o,(j*st)/M*9)-1);v+=sa*f*(.65+.45*rg*rg)*(1-.35*along*along)}
+    else if(ty==='spine'){const rg=1-Math.abs(2*fbm2(nS,u*9+o,w*9)-1);v+=sa*f*(.65+.45*rg*rg)*(1-.35*along*along)}
     else if(ty==='valley')v-=sa*f*(1-.25*along*along);
-    else if(ty==='plateau'){const top=Math.max(v,A0[Math.round(cy/st)*gx+Math.round(cx/st)]||v)+sa*.5,ff=FALL.steep(d);v=v*(1-ff)+(top+.012*(fbm2(nS,(i*st)/M*14+o,(j*st)/M*14)-.5))*ff}
+    else if(ty==='plateau'){const top=Math.max(v,A0[Math.round(cy/st)*gx+Math.round(cx/st)]||v)+sa*.5,ff=FALL.steep(d);v=v*(1-ff)+(top+.012*(fbm2(nS,u*14+o,w*14)-.5))*ff}
     else if(ty==='crater'){const rim=Math.exp(-((d-.8)**2)/.012),bowl=d<.8?(1-(d/.8)**2):0;v+=sa*(.32*rim-.5*bowl)}
     A[q]=v<0?0:v>1.5?1.5:v}});
   return A}
