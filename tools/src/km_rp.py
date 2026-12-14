@@ -41,7 +41,7 @@ RP("const sup=['⁻⁴','⁻³','⁻²','⁻¹','',''];for(let i=0;i<dec;i++){co
    "const sup=['⁻⁴','⁻³','⁻²','⁻¹','',''];if(AXM==='log'){for(let i=0;i<dec;i++){const lab=i<4?'10'+sup[i]:i===4?'1':'10';x.fillText(lab,X0+PW*i/dec,Y0+PH+fs*.6)}}else if(AXM==='linear'){for(let i=0;i<=XN;i++)x.fillText(String(i*20),X0+PW*i/XN,Y0+PH+fs*.6)}\n x.textAlign='right';x.textBaseline='middle';if(AXM!=='hidden')for(const v of YT)x.fillText(String(v),X0-fs*.6,Y0+PH*LV(v));")
 RP("  else if(DS==='tick'){","  else if(DS==='none'){}\n  else if(DS==='tick'){")
 # ---- Diagram ----
-RP("NA=Math.round(S.dgN==null?18:+S.dgN);\n","NA=Math.round(S.dgN==null?18:+S.dgN);\n if(S.dgLay&&S.dgLay!=='lanes'&&window.__dgGraph){window.__dgGraph(x,W,H,r,C,o,{L,fs,cs,HD,AR,HT,NG,DM,NA});return}\n")
+RP("NA=Math.round(S.dgN==null?18:+S.dgN);\n","NA=Math.round(S.dgN==null?18:+S.dgN);\n if(S.dgLay&&S.dgLay!=='lanes'&&window.__dgGraph){window.__dgGraph(x,W,H,r,C,o,{L,fs,cs,HD,AR,HT,NG,DM,NA});return}\n if((!S.dgLay||S.dgLay==='lanes')&&window.__dgLanes&&window.__dgFix&&window.__dgFix()){window.__dgLanes(x,W,H,r,C,o,{L,fs,cs,HD,AR,HT,NG,DM,NA});return}\n")
 RP(" const arrow=(x1,y1,x2,y2,col)=>{ai++;"," const DN=rverAtLeast('2026-12-12.six'),rq=q=>DN?hr(o.sid,ai*13+q,211):r();\n const arrow=(x1,y1,x2,y2,col)=>{ai++;")
 RP("const mxx=x1+(x2-x1)*(.5+(r()-.5)*","const mxx=x1+(x2-x1)*(.5+(rq(1)-.5)*")
 RP("const lp=AR==='loop',mx=(x1+x2)/2+(r()-.5)*W*","const lp=AR==='loop',mx=(x1+x2)/2+(rq(2)-.5)*W*")
