@@ -22,6 +22,20 @@ window.UWB=(()=>{
   for(let i=0;i<N;i+=4){const al=d[i+3];a[i]=d[i]*al;a[i+1]=d[i+1]*al;a[i+2]=d[i+2]*al;a[i+3]=al*255}
   for(const r of boxes(sig)){const R=Math.round(r);if(R<1)continue;passH(a,b,w,h,R);passV(b,a,w,h,R)}
   for(let i=0;i<N;i+=4){const A=a[i+3];if(A>=128){const k=255/A;d[i]=a[i]*k;d[i+1]=a[i+1]*k;d[i+2]=a[i+2]*k;d[i+3]=A/255}else{d[i]=d[i+1]=d[i+2]=0;d[i+3]=0}}}
+
+ /* Gaussian on the GPU: pad by R with the edge pixels stretched outwards, then a horizontal and a vertical pass of 2R+1
+    weighted copies (opaque sources only: used for Glow, which blurs the finished artwork). */
+ function gpuGauss(src,w,h,s){const R=Math.max(1,Math.ceil(s*3)),wt=[];let t=0;for(let i=-R;i<=R;i++){const v=Math.exp(-i*i/(2*s*s));wt.push(v);t+=v}for(let i=0;i<wt.length;i++)wt[i]/=t;
+  const P=mk(w+2*R,h+2*R),pq=P.getContext('2d');pq.imageSmoothingEnabled=false;pq.drawImage(src,0,0,w,h,R,R,w,h);
+  pq.drawImage(src,0,0,w,1,R,0,w,R);pq.drawImage(src,0,h-1,w,1,R,h+R,w,R);pq.drawImage(P,R,0,1,h+2*R,0,0,R,h+2*R);pq.drawImage(P,w+R-1,0,1,h+2*R,w+R,0,R,h+2*R);
+  /* running weighted average with source-over (alpha = this weight / weights so far): rounding errors stay unbiased,
+     where adding small weighted copies with 'lighter' brightened the whole picture by ~5 levels. Needs an opaque source. */
+  /* neighbouring taps are paired into one bilinear sample at their weighted offset: half the draws, half the rounding */
+  const tp=[];for(let i=0;i<wt.length;i+=2){if(i+1<wt.length){const a=wt[i],b=wt[i+1];tp.push([a+b,i+b/(a+b)])}else tp.push([wt[i],i])}
+  const ord=tp.map((v,i)=>i).sort((a,b)=>tp[a][0]-tp[b][0]);
+  const pass=(S0,dw,dh,dx,dy)=>{const D=mk(dw,dh),q=D.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='low';let acc=0;for(const i of ord){const [v,off]=tp[i];acc+=v;q.globalAlpha=Math.min(1,v/acc);q.drawImage(S0,dx*off,dy*off,dw,dh,0,0,dw,dh)}return D};
+  const A=pass(P,w,h+2*R,1,0),B=pass(A,w,h,0,1);
+  return B}
  /* blur(src, sigma) -> new canvas, same size as src. opts.raw returns the reduced working canvas instead (draw it scaled up
     with smoothing: saves one full-size copy). opts.max caps the work canvas (pixels). */
  function blur(src,sig,opts){const W=src.width,H=src.height;if(!(sig>0.25)||!W||!H){const o=mk(W,H);o.getContext('2d').drawImage(src,0,0);return o}
@@ -29,6 +43,13 @@ window.UWB=(()=>{
   while((s>2.5||(cap&&w*h>cap))&&w>8&&h>8){const nw=Math.max(1,Math.round(w/2)),nh=Math.max(1,Math.round(h/2)),n=mk(nw,nh),q=n.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='low';q.drawImage(cur,0,0,w,h,0,0,nw,nh);
    /* halving with a 2x2 average adds about 0.5 px of blur at the new size: take it off the remaining radius */
    s=Math.sqrt(Math.max(0,(s/2)*(s/2)-0.25));cur=n;w=nw;h=nh}
+  /* during a gesture (uwLive.on): no read-back. getImageData makes WebKit finish the whole frame on the GPU and copy it to
+     the CPU, which was most of Glow's cost while dragging (Rin 12-14). Same reduction as below, then the same Gaussian done
+     on the GPU as two passes of weighted shifted copies, with edges extended like the exact blur. Opt-in (opts.live):
+     Glow only, whose source is the opaque finished frame. Within a few
+     levels of 8-bit rounding of the exact result; the exact one is drawn again when the gesture ends (uwLive.ax). */
+  if(s>0.25&&opts&&opts.live&&window.uwLive&&uwLive.on()){const o2=gpuGauss(cur,w,h,s);uwLive.ax=1;
+   if(opts&&opts.raw||(w===W&&h===H))return o2;const o=mk(W,H),oq=o.getContext('2d');oq.imageSmoothingEnabled=true;oq.imageSmoothingQuality='low';oq.drawImage(o2,0,0,w,h,0,0,W,H);return o}
   let sm=cur;if(sm===src){sm=mk(w,h);sm.getContext('2d').drawImage(src,0,0)}
   const sq=sm.getContext('2d'),id=sq.getImageData(0,0,w,h);if(s>0.25)blurData(id.data,w,h,s);sq.putImageData(id,0,0);
   if(opts&&opts.raw||(w===W&&h===H))return sm;const o=mk(W,H),oq=o.getContext('2d');oq.imageSmoothingEnabled=true;oq.imageSmoothingQuality='low';oq.drawImage(sm,0,0,w,h,0,0,W,H);return o}
