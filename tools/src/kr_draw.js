@@ -75,7 +75,7 @@ function dgQuadFit(p0,c,p2,box){/* shrink the control point toward the chord mid
  for(let i=0;i<40;i++){q=[mx+(c[0]-mx)*s,my+(c[1]-my)*s];const ex=ext(p0[0],q[0],p2[0]),ey=ext(p0[1],q[1],p2[1]);if(ex[0]>=box[0]&&ex[1]<=box[2]&&ey[0]>=box[1]&&ey[1]<=box[3])return q;s*=.88}
  return[mx,my]}
 function dgGraphV2(x,W,H,r,C,o,E){
- const TAU=Math.PI*2,sid=o.sid,SS=(i,q)=>hr(sid^0x6d2b79f5,i*31+7,q),LAY=S.dgLay,DIR=S.dgDir||'up',NS=S.dgNode||'dots';
+ const TAU=Math.PI*2,sid=o.sid,SS=(i,q)=>hr(sid^0x6d2b79f5,i*31+7,q),LAY=S.dgLay||'lanes',DIR=S.dgDir||'up',NS=S.dgNode||'dots';
  const NN=Math.max(3,Math.min(24,Math.round(S.dgNodes==null?9:+S.dgNodes))),{L,fs,cs,HD,AR,HT,NG,DM,NA}=E;
  const lw0=x.lineWidth,mL=W*.1,mR=W*.1,mT=H*.1,mB=DM==='none'?H*.1:H*.24,X0=mL,X1=W-mR,Y0=mT,Y1=H-mB,RW=X1-X0,RH=Y1-Y0,cx=(X0+X1)/2;
  const RH0=H-mT-H*.1,cy0=Y0+RH0/2,M=Math.min(W,H)*.035;/* structure frame (as if no measuring lines) and the canvas safe margin */
@@ -88,7 +88,7 @@ function dgGraphV2(x,W,H,r,C,o,E){
  for(let i=0;i<NN;i++)sizeN(i);
  /* ---- structure (V1 rules, in the structure frame) ---- */
  const N=[],Ed=[],has=new Set(),add=(a,b)=>{if(a===b)return false;const k=a<b?a+'-'+b:b+'-'+a;if(has.has(k))return false;has.add(k);Ed.push([a,b]);return true};
- let LEV=null;const TOFF=new Array(NN).fill(0);
+ let LEV=null,LANEOF=null,LK=0;const KL=Math.max(1,Math.min(6,Math.round(S.dgLanes==null?3:+S.dgLanes))),LNAME=(LAY==='lanes')?(()=>{const sd=ownList(S.dgSide),p2=lexPick(words,NN+3+8,wid).slice(NN+3);return [...Array(KL)].map((_,i)=>cs(sd[i]||p2[i]||''))})():[],LW0=LNAME.length?Math.max(...LNAME.map(t=>x.measureText(t).width))+fs*1.4:0;const TOFF=new Array(NN).fill(0);
  if(LAY==='radial'){N.push([cx,cy0]);const n1=Math.min(NN-1,7),n2=NN-1-n1,R1=Math.min(RW,RH0)*(n2?.24:.4),R2=Math.min(RW,RH0)*.47,a0=SS(1,1)*TAU;
   for(let i=0;i<n1;i++){const a=a0+i/n1*TAU;N.push([cx+Math.cos(a)*R1*(RW>RH0?1.25:1),cy0+Math.sin(a)*R1])}
   for(let i=0;i<n2;i++){const a=a0+(i+.5)/n2*TAU+(SS(i,2)-.5)*.2;N.push([cx+Math.cos(a)*R2*(RW>RH0?1.25:1),cy0+Math.sin(a)*R2])}
@@ -110,11 +110,21 @@ function dgGraphV2(x,W,H,r,C,o,E){
    ids.forEach((i,j)=>{X[i]=mid+(P[j]-mid)*k+sh;TOFF[i]=T>1?(j%T)*TO:0});const [l2,h2]=ext(ids.map(i=>X[i])),s2=l2<A0?A0-l2:h2>A1?A1-h2:0;ids.forEach(i=>X[i]+=s2)}
   for(let i=0;i<NN;i++)N.push([X[i],Y0+RH0*(D?lev[i]/D:.5)]);
   for(let i=1;i<NN;i++)add(Math.floor((i-1)/br),i)}
+ else if(LAY==='lanes'){/* Lanes (2026-12-14.lanes2): Lanes count bands x stages; nodes take distinct lane/stage cells; links follow proximity, looser along the stage axis */
+  const K=KL,CM=Math.max(3,Math.min(9,Math.floor((W-2*M-LW0)/(fs*9)))),Cn=Math.max(2,Math.min(CM,Math.ceil(NN/K)+1)),R=Math.max(1,Math.ceil(NN/(K*Math.max(1,Cn-1)))),lx0=M+LW0+fs*.8,lx1=W-M-fs*2.5;
+  const cells=[];for(let l=0;l<K;l++)for(let rr=0;rr<R;rr++)for(let c=0;c<Cn;c++)cells.push([l,c,SS(l*97+c+rr*7919,13),rr]);cells.sort((a,b)=>a[2]-b[2]);
+  const used=[];for(let l=0;l<K&&used.length<NN;l++){const c=cells.find(q=>q[0]===l&&!used.includes(q));used.push(c)}for(const c of cells){if(used.length>=NN)break;if(!used.includes(c))used.push(c)}
+  used.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);LANEOF=[];LK=K;
+  used.forEach(([l,c,,rr],i)=>{LANEOF[i]=l;N.push([lx0+(lx1-lx0)*(c+.5+(SS(i,14)-.5)*.35)/Cn,Y0+RH0*(l+(rr+.5)/R)/K])});LEV=LANEOF;
+  const pr=[];for(let i=0;i<NN;i++)for(let j=i+1;j<NN;j++){const dx=Math.abs(N[i][0]-N[j][0]),dy=Math.abs(N[i][1]-N[j][1]);pr.push([Math.hypot(dx*.85,dy)*(.85+.3*SS(i*41+j,7)),i,j])}pr.sort((a,b)=>a[0]-b[0]);
+  const deg=new Array(NN).fill(0);for(const [,i,j] of pr){if(Ed.length>=NA)break;if(deg[i]&&deg[j])continue;if(add(i,j)){deg[i]++;deg[j]++}}
+  for(const [,i,j] of pr){if(Ed.length>=NA)break;if(deg[i]>4||deg[j]>4)continue;if(add(i,j)){deg[i]++;deg[j]++}}}
  else{const md=Math.sqrt(RW*RH0/NN)*.62;for(let i=0;i<NN;i++){let best=null,bd=-1;for(let t=0;t<24;t++){const p=[X0+SS(i*24+t,5)*RW,Y0+SS(i*24+t,6)*RH0];let d=1e9;for(const q of N)d=Math.min(d,Math.hypot(q[0]-p[0],q[1]-p[1]));if(d>=md){best=p;break}if(d>bd){bd=d;best=p}}N.push(best)}
   const pr=[];for(let i=0;i<NN;i++)for(let j=i+1;j<NN;j++)pr.push([Math.hypot(N[i][0]-N[j][0],N[i][1]-N[j][1])*(.85+.3*SS(i*41+j,7)),i,j]);pr.sort((a,b)=>a[0]-b[0]);
   const deg=new Array(NN).fill(0);
   for(const [,i,j] of pr){if(Ed.length>=NA)break;if(deg[i]&&deg[j])continue;if(add(i,j)){deg[i]++;deg[j]++}}
   for(const [,i,j] of pr){if(Ed.length>=NA)break;if(deg[i]>4||deg[j]>4)continue;if(add(i,j)){deg[i]++;deg[j]++}}}
+ const PY=N.map(p=>p[1]);
  /* direction (structure, from structure-frame positions) */
  const gx=N.reduce((s,p)=>s+p[0],0)/N.length,gy=N.reduce((s,p)=>s+p[1],0)/N.length;
  const E2=Ed.map(([a,b],k)=>{const A=N[a],B=N[b];let f=true;
@@ -135,7 +145,18 @@ function dgGraphV2(x,W,H,r,C,o,E){
  const BX=N.map((p,i)=>NS==='dots'?null:[p[0]-BW[i]/2,p[1]-BHn[i]/2,BW[i],BHn[i]]);
  const clipEnd=(i,ax,ay)=>{const p=N[i];if(NS==='dots'){const d=Math.hypot(ax-p[0],ay-p[1])||1,k=(nr+L*.4)/d;return[p[0]+(ax-p[0])*k,p[1]+(ay-p[1])*k]}const b=BX[i],hw=b[2]/2+L*.35,hh=b[3]/2+L*.35,dx=ax-p[0],dy=ay-p[1],k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9,1);return[p[0]+dx*k,p[1]+dy*k]};
  /* guide lines (annotation) */
- x.strokeStyle=C.cols[1]||C.mid;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const yy=Y0+RH*i/(NG+1);x.beginPath();x.moveTo(W*.04,yy);x.lineTo(W*.96,yy);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0;
+ if(LANEOF){/* lane bands: the structure-frame lane centres mapped through the same transform as the nodes */
+  let ka=1,kb=0;{let i0=0,j0=-1;for(let j=1;j<NN;j++)if(Math.abs(PY[j]-PY[i0])>1e-6){j0=j;break}if(j0>0){ka=(N[j0][1]-N[i0][1])/(PY[j0]-PY[i0]);kb=N[i0][1]-ka*PY[i0]}else{const k2=RH/RH0;ka=k2;kb=N[i0][1]-k2*PY[i0]}}
+  const cy=[...Array(LK)].map((_,l)=>ka*(Y0+RH0*(l+.5)/LK)+kb),sp=ka*RH0/LK;
+  const xs=N.map((p,i)=>p[0]-(BW[i]||nr*2)/2),xe=N.map((p,i)=>p[0]+(BW[i]||nr*2)/2),bx0=Math.max(M+LW0-fs*.3,Math.min(Math.min(...xs)-fs*1.2,M+LW0+fs*.2)),bx1=Math.min(W-M,Math.max(...xe)+fs*1.2),top=cy[0]-sp/2,bot=cy[LK-1]+sp/2;
+  if(HT!=='none'){const hs=Math.max(3,W/(14+o.sc*16));x.save();x.strokeStyle=C.cols[1]||C.mid;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);for(let l=1;l<LK;l+=2){const by=cy[l]-sp/2,bh=sp,bw=bx1-bx0;x.save();x.beginPath();x.rect(bx0,by,bw,bh);x.clip();
+   if(HT==='dots'){const rr=Math.max(.8,lw0*.9);for(let py=by+hs/2;py<by+bh;py+=hs)for(let px=bx0+hs/2;px<bx0+bw;px+=hs){x.beginPath();x.arc(px,py,rr,0,TAU);x.fill()}}
+   else{const ln=HT==='vertical'?0:bh*.6;for(let px=bx0-ln-hs;px<bx0+bw+hs;px+=hs){x.beginPath();x.moveTo(px,by);x.lineTo(px+ln,by+bh);x.stroke();if(HT==='cross'){x.beginPath();x.moveTo(px+ln,by);x.lineTo(px,by+bh);x.stroke()}}}x.restore()}x.restore()}
+  x.strokeStyle=C.ink;x.lineWidth=lw0;for(let l=0;l<=LK;l++){const yy=top+sp*l;x.globalAlpha=(l===0||l===LK)?1:.45;x.beginPath();x.moveTo(M,yy);x.lineTo(bx1,yy);x.stroke()}x.globalAlpha=1;
+  x.beginPath();x.moveTo(bx0,top);x.lineTo(bx0,bot);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='left';x.textBaseline='middle';for(let l=0;l<LK;l++)x.fillText(LNAME[l],M+fs*.2,cy[l]);x.textBaseline='alphabetic';
+  x.strokeStyle=C.cols[1]||C.mid;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const xx=bx0+(bx1-bx0)*i/(NG+1);x.beginPath();x.moveTo(xx,top-fs*.6);x.lineTo(xx,bot+fs*.6);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
+ else{x.strokeStyle=C.cols[1]||C.mid;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const yy=Y0+RH*i/(NG+1);x.beginPath();x.moveTo(W*.04,yy);x.lineTo(W*.96,yy);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
  const head=(x2,y2,a,col)=>{x.fillStyle=col;x.strokeStyle=col;const hl=L*.6;if(HD==='filled'){x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-hl*Math.cos(a-.4),y2-hl*Math.sin(a-.4));x.lineTo(x2-hl*Math.cos(a+.4),y2-hl*Math.sin(a+.4));x.fill()}else if(HD==='open'){x.beginPath();x.moveTo(x2-hl*Math.cos(a-.5),y2-hl*Math.sin(a-.5));x.lineTo(x2,y2);x.lineTo(x2-hl*Math.cos(a+.5),y2-hl*Math.sin(a+.5));x.stroke()}else if(HD==='dot'){x.beginPath();x.arc(x2,y2,L*.22,0,TAU);x.fill()}};
  const bend=.08+Math.min(2,o.w)*.3,CB=[M,M,W-M,H-M],SMP=[];
  E2.forEach(([a,b,k],ii)=>{const A=N[a],B=N[b],col=SS(k,9)<.65?C.ink:C.acc,sd=SS(k,10)<.5?1:-1,sw=o.sw?o.sw*.25*Math.sin(o.ph+ii*.7):0;
@@ -175,7 +196,7 @@ function dgGraphV2(x,W,H,r,C,o,E){
    - curves, loops and elbows stay inside the box (the bulge shrinks toward the chord until it fits)
    - every connection and arrowhead is cut out of the hatching with a thin paper-coloured edge, so blue lines never vanish
      into blue hatching; where two connections cross, the later one passes over the earlier with a small gap */
-window.__dgLanes=function(x,W,H,r,C,o,E){const {L,fs,cs,HD,AR,HT,NG,DM,NA}=E;
+window.__dgLanes=function(x,W,H,r,C,o,E){if(rverAtLeast('2026-12-14.lanes2'))return window.__dgGraph(x,W,H,r,C,o,E);const {L,fs,cs,HD,AR,HT,NG,DM,NA}=E;
  let bx=W*(.24+r()*.08);const by=H*(.16+r()*.08);let bw=W*(.56+r()*.1);const bh=H*(.38+r()*.12),hs=Math.max(3,W/(14+o.sc*16)),lean=bh*(o.w+o.sw*1.3*Math.sin(o.ph))*.15;
  const M=Math.min(W,H)*.035,words=LX().D,wid=hash(S.seed+'|w'+(S.wseed||0)),pick=lexPick(words,11,wid),side=ownList(S.dgSide),bot=ownList(S.dgBot),SL=side.length?side:pick.slice(0,8);
  {const need=Math.max(0,...SL.map(t=>x.measureText(cs(t)).width))+6+M;if(bx<need){const r1=bx+bw;bx=Math.min(need,r1-W*.3);bw=r1-bx}}

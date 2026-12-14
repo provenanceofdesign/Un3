@@ -143,6 +143,7 @@ exec(open('ctlab_rp.py').read())  # Contours: labels stay put while sources or S
 exec(open('ctlines_rp.py').read())  # Contours: fixed-height lines with Sea height
 exec(open('flowfix_rp.py').read())  # Flow audit F1 thumbnails keep Highlights, F2 invalid Mark size clamp
 exec(open('dgfirst_rp.py').read())  # Diagram first open uses Switchboard's arrangement (originality policy)
+exec(open('lanes2_rp.py').read())  # Diagram R6 rebuilt Lanes, renderer 2026-12-14.lanes2 (newest RVER)
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
