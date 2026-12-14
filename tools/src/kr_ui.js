@@ -73,12 +73,12 @@
   {id:'cyTone',n:'Tone',q:'How are buildings coloured?',hide:()=>!town(),ctl:[C('cyTone',null,{per:'Per building',one:'One material'})]}];
  const has=q=>(Array.isArray(S.cyDet)?S.cyDet:DV.cyDet).includes(q);
  LAYOUT.city=[
-  {id:'cyArr',n:'Arrangement',q:'How does the city sit in the frame?',hide:()=>!town(),ctl:[C('cyArr',null,{field:'Field',cluster:'Cluster',island:'Island',scattered:'Scattered'}),T('cyNeg','Negative space',0,.95,.01,pct,{hide:()=>(S.cyArr||'field')==='field'})]},
+  {id:'cyArr',n:'Arrangement',q:'How does the city sit in the frame?',hide:()=>!town(),ctl:[C('cyArr',null,{field:'Field',cluster:'Cluster',island:'Island',scattered:'Scattered'}),T('cyNeg','Negative space',0,1.08,.01,v=>pct(v/1.08),{hide:()=>(S.cyArr||'field')==='field'})]},
   {id:'cyProg',n:'Height progression',q:'How do heights change across the city?',hide:()=>!town(),ctl:[C('cyProg',null,{noise:'Noise',centre:'Toward a centre',side:'Rising to one side',landmark:'Flat with one landmark'})]},
   {id:'cySky',n:'Height distribution',q:'Where do buildings rise?',hide:()=>!town(),ctl:[C('cySky',null,()=>CYSKY)]},
-  {id:'cyDen',n:'Density',q:'How built-up is it?',ctl:[T('sparsity','Density',0,.73,.01,v=>v<.01?'Sparsest':v>.72?'Densest':pct(v/.73),{get:()=>Math.max(0,Math.min(.73,.8-(+S.sparsity))),set:v=>{S.sparsity=+(.8-v).toFixed(2)},inv:.8})]},
+  {id:'cyDen',n:'Density',q:'How built-up is it?',ctl:[T('sparsity','Density',0,.93,.01,v=>v<.01?'Sparsest':v>.92?'Densest':pct(v/.93),{get:()=>Math.max(0,Math.min(.93,1-(+S.sparsity))),set:v=>{S.sparsity=+(1-v).toFixed(2)},inv:1})]},
   {id:'cyLay',n:'Street layout',q:'How are the streets arranged?',ctl:[C('cyLay',null,{grid:'Grid',irregular:'Offset',river:'River',island:'Island',abstract:'Abstract field'}),T('scale','Height noise',.6,8,.1,v=>v.toFixed(1),{hide:town}),T('warp','Distortion',0,2,.02,v=>Math.round(v*50)+'%',{hide:town}),T('scale','Building detail',.6,8,.1,v=>v.toFixed(1),{hide:()=>!town()}),T('warp','Height ripple',0,1.84,.02,v=>v?Math.round(Math.min(1,v/1.84)*100)+'%':'None',{hide:()=>!town(),get:()=>Math.min(1.84,+S.warp||0)}),T('cell','Scale',5,64,1,v=>Math.round(v)+'px',{hide:town})]},
-  {id:'cyBlock',n:'Block size',q:'How big is each block?',hide:()=>!town(),ctl:[T('cyBlock','Block size',1,14,1,num),T('cell','Scale',5,64,1,v=>Math.round(v)+'px')]},
+  {id:'cyBlock',n:'Block size',q:'How big is each block?',hide:()=>!town(),ctl:[T('cyBlock','Block size',1,14,1,num),T('cell','Scale',5,64,1,v=>Math.round(v/14*100)+'%')]},
   {id:'cyLife',n:'Street life',q:'What fills the streets?',hide:()=>!town(),ctl:[G('cyDet',null,{trees:'Trees',cars:'Cars',lines:'Road lines'},{fm:1}),T('cyGreen','Greenery',0,1,.01,pct)]}];
  /* ---- Aurora: the light (Marks) vs the sky (Composition) ---- */
  MARKS.aurora=[
