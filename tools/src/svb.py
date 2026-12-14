@@ -134,6 +134,8 @@ exec(open('cityview_rp.py').read())  # City View angle + Drawing modes (renderer
 exec(open('rank_rp.py').read())  # City B heights by rank + Emphasis (renderer 2026-12-14.cityrank)
 exec(open('world_rp.py').read())  # City H3 World: City / Miniature (cyWorld, uwworld.js)
 exec(open('contours_rp.py').read())  # Contours C1/C3/C4 (renderer 2026-12-14.contours)
+exec(open('ctgeo_rp.py').read())  # Contours geography step 1: Landform + Sea level (uwgeo.js)
+exec(open('ctwater_rp.py').read())  # Contours step 2: rivers, lakes, river valleys
 exec(open('dgfix_rp.py').read())  # Diagram rendering corrections (renderer 2026-12-14.dgfix)
 exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
 M='/* credits (licensing rule 12-12) */'
