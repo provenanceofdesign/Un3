@@ -128,6 +128,7 @@ if not os.environ.get('NOPERF'): exec(open('perf_rp.py').read())
 exec(open('blur_rp.py').read())  # Glow/diffusion correction, renderer 2026-12-13.diffuse
 exec(open('live_rp.py').read())  # live drag previews, adaptive resolution, one history entry per gesture
 exec(open('city_rp.py').read())  # City defects C4/C5 (renderer 2026-12-14.city)
+exec(open('relscale_rp.py').read())  # artwork-relative scale, City first (renderer 2026-12-14.relscale)
 exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
