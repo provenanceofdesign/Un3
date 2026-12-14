@@ -155,7 +155,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   const mkT=(id,label,mn,mx,st,fmt,get,put)=>{const g2=mk('div','grp wide svG ctSrcT');ed.appendChild(g2);const wy=mk('p','why');g2.appendChild(wy);let g0=null;
    tn[id]={g:g2,get,wy,api:tuner(g2,null,label,mn,mx,st,fmt,()=>{const p=prim(),L=srcL();return p>=0&&L[p]?get(L[p]):mn},v=>{const L=srcL(),sl=selN().filter(i=>L[i]);v=+v;
      if(!g0){const pv=prim()>=0&&L[prim()]?get(L[prim()]):v;g0={v0:pv,m:isMixed(get),b:new Map(sl.map(i=>[i,get(L[i])]))}}
-     for(const i of sl){let w=v;if(g0.m&&g0.b.has(i)){const b=g0.b.get(i);w=REL[id]==='mul'?(g0.v0>1e-6?b*v/g0.v0:b+(v-g0.v0)):b+(v-g0.v0);w=Math.max(mn,Math.min(mx,w))}put(L[i],w)}S.ctSrc=L},
+     /* at a range end the whole group stops, so the sources keep their differences (no single source is squashed against the limit) */if(g0.m&&id!=='ang'){const bs=[...g0.b.values()],mul=REL[id]==='mul'&&g0.v0>1e-6&&bs.every(b=>b>1e-6);if(mul){const lo=Math.max(...bs.map(b=>mn/b)),hi=Math.min(...bs.map(b=>mx/b));v=g0.v0*Math.max(lo,Math.min(hi,v/g0.v0))}else{const lo=Math.max(...bs.map(b=>mn-b)),hi=Math.min(...bs.map(b=>mx-b));v=g0.v0+Math.max(lo,Math.min(hi,v-g0.v0))}g0.mul=mul}for(const i of sl){let w=v;if(g0.m&&g0.b.has(i)){const b=g0.b.get(i);w=g0.mul?b*v/g0.v0:b+(v-g0.v0);w=id==='ang'?((w+180)%360+360)%360-180:Math.max(mn,Math.min(mx,w))}/* directions turn round, never stop */put(L[i],w)}S.ctSrc=L},
     (ms,soft)=>{if(soft){window.UW_SCRUB=1;commit('ctSrc',ms,true)}else{g0=null;window.UW_SCRUB=0;commit('ctSrc',0)}})}};
   mkT('str','Strength',0,1,.01,v=>pct(v),s=>+s[4],(s,v)=>{s[4]=+v.toFixed(3)});
   mkT('rad','Reach',.02,.6,.005,v=>pct(v),s=>+s[3],(s,v)=>{s[3]=+v.toFixed(4)});

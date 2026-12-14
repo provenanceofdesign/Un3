@@ -139,6 +139,7 @@ exec(open('ctwater_rp.py').read())  # Contours step 2: rivers, lakes, river vall
 exec(open('dgfix_rp.py').read())  # Diagram rendering corrections (renderer 2026-12-14.dgfix)
 exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
 exec(open('ctsrc_rp.py').read())  # Contours spatial sources, Background land, Edge detail, Sea height (renderer 2026-12-14.ctsrc)
+exec(open('ctlab_rp.py').read())  # Contours: labels stay put while sources or Sea height change (cells)
 exec(open('flowfix_rp.py').read())  # Flow audit F1 thumbnails keep Highlights, F2 invalid Mark size clamp
 exec(open('dgfirst_rp.py').read())  # Diagram first open uses Switchboard's arrangement (originality policy)
 M='/* credits (licensing rule 12-12) */'
