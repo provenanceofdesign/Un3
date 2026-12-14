@@ -12,6 +12,10 @@
   aur4:{n:'Twin curtains',kind:'aurora',auCur:'2',auHz:.16,auRef:'off',auW:2.4,auSky:['glints'],auRay:1.7,auGap:.15,auStr:.5,auStars:.5,palette:'aurora',sparsity:.4,scale:2.2,warp:1,cell:14}});
  for(const k in PRESETS)if(PRESETS[k].kind==='aurora')delete PRESETS[k].cell;/* Aurora never used Mark size */
  PRESETS.dia1.rver=SIX;PRESETS.chart2.scale=1.2;PRESETS.chart2.chRel='scatter';PRESETS.chart2.chTrend='down';delete PRESETS.dia1.marks;Object.assign(PRESETS.cont2,{marks:'digits',sparsity:.8,ctLv:11,rver:SIX});PRESETS.cont1.rver=SIX;
+ /* 12-14 originality policy (Rin): 'Design process' (dia1) is reference-derived, so it leaves the starting-point list. Definition kept, unlisted. Diagram opens on Switchboard; order Switchboard, Orbit, Lineage. */
+ window.UW_RETIRED=Object.assign(window.UW_RETIRED||{},{dia1:PRESETS.dia1,flow1:PRESETS.flow1});delete PRESETS.dia1;delete PRESETS.flow1;/* 'Weather chart' (flow1) too: reproduces a Pinterest reference (REFERENCE_REGISTER R-001f). Flow opens on Drain. */{const o3=PRESETS.dia3,o4=PRESETS.dia4;delete PRESETS.dia3;delete PRESETS.dia4;PRESETS.dia3=o3;PRESETS.dia4=o4}
+ /* Flow audit F1 (12-14): Flow starting points carry their own Highlights (sparks), the value they were verified with in v60, instead of inheriting the previous piece's. */
+ for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
 })();
 /* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
    window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */

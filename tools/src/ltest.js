@@ -4,7 +4,7 @@
    longest main-thread stall, renders still running after release, whether the canvas matches the final settings,
    history entries added, and preview canvases that were stale (would draw differently if forced). Also checks that
    drawing a canvas onto itself (the iPhone draft path) works in this engine. Nothing is saved. ===== */
-(()=>{const MEDS=[['glyphs','babel'],['score','score0'],['burst','bx5'],['contours','cont0'],['city','city0'],['flow','flow1'],['aurora','aur1'],['chart','chart1'],['diagram','dia1'],['formula','fs3']],TABS=['Marks','Composition','Colour','Flair'];
+(()=>{const MEDS=[['glyphs','babel'],['score','score0'],['burst','bx5'],['contours','cont0'],['city','city0'],['flow','flow3'],['aurora','aur1'],['chart','chart1'],['diagram','dia5'],['formula','fs3']],TABS=['Marks','Composition','Colour','Flair'];
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
  const btnText=t=>[...document.querySelectorAll('button')].find(e=>vis(e)&&e.textContent.trim()===t);
  async function medium(k,pr){const mb=document.querySelector('.dfMedBtn');if(mb)mb.click();await sleep(600);const c=[...document.querySelectorAll('button.chip.pv[data-k="'+k+'"]')].find(vis);if(!c)return false;c.click();await sleep(700);

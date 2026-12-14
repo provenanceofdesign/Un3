@@ -3696,7 +3696,7 @@ function lut(p){const lk=p.bg+p.s.join()+p.n;if(lutC[lk])return lutC[lk];const s
 
 /* ---------- composition ---------- */
 let G=null,T=0;
-function compute(W,H,t){const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}
+function compute(W,H,t){{const _cn=+S.cell;if(!isFinite(_cn)||_cn<1)S.cell=Math.min(64,Math.max(5,+DV.cell||12))}const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}
 function compute0(W,H,t){
  const cw=S.cell,ch=Math.round(S.cell*1.12),cols=Math.max(4,Math.floor(W/cw)),rows=Math.max(4,Math.floor(H/ch));
  const base=hash(S.seed),r=rng(base),n=makeNoise(rng(base^0x9e3779b9)),nz=makeNoise(rng(base^0x51ed27));
@@ -4787,7 +4787,7 @@ function previews(){if(!ready)return;const keep=S,keepG=G;
   S={...keep,[kind]:val,bloom:false,sparks:false,mono:false,contours:kind==='field'?0:keep.contours,cell:7};
   if(kind==='mix'&&keep.scripts.length<2)S.scripts=[keep.scripts[0],keep.scripts[0]==='braille'?'latin':'braille'];
   const x=c.getContext('2d');
-  if(kind==='kind'){{const kk=val+'|'+keep.seed+'|'+c.width+'|'+curFont+'|'+(window.RVER||'');if(c.dataset.pvk===kk)return;c.dataset.pvk=kk}const pk=Object.keys(PRESETS).find(p=>(PRESETS[p].kind||'glyphs')===val);if(pk){presetApply(pk,S);S.seed=keep.seed}else{const q=KD[val];if(q.pal)S.palette=q.pal;S.marks=q.marks?Object.keys(q.marks)[0]:''}S.bloom=0;S.sparks=0;S.secret='';if(val!=='glyphs'){const TW=608,TH=Math.round(608*c.height/c.width);G=compute(TW,TH,0);draw(x,TW,TH,c.width/TW);boostThumb(c);return}S.cell=Math.max(5,Math.round(S.cell*.5));S.sparsity=Math.min(.3,S.sparsity);G=compute(76,48,0);draw(x,76,48,c.width/76);boostThumb(c);return}
+  if(kind==='kind'){{const kk=val+'|'+keep.seed+'|'+c.width+'|'+curFont+'|'+(window.RVER||'');if(c.dataset.pvk===kk)return;c.dataset.pvk=kk}const pk=Object.keys(PRESETS).find(p=>(PRESETS[p].kind||'glyphs')===val);if(pk){presetApply(pk,S);S.seed=keep.seed}else{const q=KD[val];if(q.pal)S.palette=q.pal;S.marks=q.marks?Object.keys(q.marks)[0]:''}S.bloom=0;S.sparks=val==='flow'&&pk&&PRESETS[pk].sparks!=null?PRESETS[pk].sparks:0;S.secret='';if(val!=='glyphs'){const TW=608,TH=Math.round(608*c.height/c.width);G=compute(TW,TH,0);draw(x,TW,TH,c.width/TW);boostThumb(c);return}S.cell=Math.max(5,Math.round(S.cell*.5));S.sparsity=Math.min(.3,S.sparsity);G=compute(76,48,0);draw(x,76,48,c.width/76);boostThumb(c);return}
   if(PVI[kind]||kind.startsWith('bg')){S=keep;x.setTransform(2,0,0,2,0,0);x.fillStyle='#111';x.fillRect(0,0,76,48);x.save();try{if(kind.startsWith('bg'))PVI.bg(x,kind,val);else PVI[kind](x,val)}finally{x.restore();x.setTransform(1,0,0,1,0,0)}return}
   if(kind==='mix'){mixIcon(x,val);return}
   if(kind==='move'){S=keep;moveIcon(x,val);return}
@@ -5258,7 +5258,7 @@ function presetApply(k,T0){const t=T0||S,p=PRESETS[k];for(const d in DV)if(!PRES
 function buildCrate(){const el=$('presets');if(!ready||crateBuilt===curFont)return;crateBuilt=curFont;
  el.innerHTML=Object.keys(PRESETS).map(k=>`<button class="chip sty" data-k="${k}" aria-pressed="false" title="${esc(presetMeta(k))}"><canvas width="352" height="224" aria-hidden="true"></canvas><span>${esc(PRESETS[k].n)}</span></button>`).join('');
  const recs=[...el.children];const step=()=>{if(uwBusy()){window.__crRun=setTimeout(step,250);return}const b=recs.find(r=>!r.dataset.dn&&(PRESETS[r.dataset.k].kind||'glyphs')===S.kind);if(!b){window.__crRun=0;return}b.dataset.dn=1;window.__crRun=1;const c=b.querySelector('canvas'),keep=JSON.stringify(S),g0=G,t0=T;
-  try{presetApply(b.dataset.k);if(!('mono' in PRESETS[b.dataset.k]))S.mono=false;S.secret='';S.bloom=0;S.sparks=0;if((S.kind||'glyphs')!=='glyphs'){const TW=c.width*2,TH=c.height*2;G=compute(TW,TH,0);draw(c.getContext('2d'),TW,TH,c.width/TW)}else{S.cell=Math.max(7,Math.round(S.cell*0.7));G=compute(176,112,0);draw(c.getContext('2d'),176,112,2)}boostThumb(c)}catch(e){}finally{const o=JSON.parse(keep);Object.keys(S).forEach(k=>{if(!(k in o))delete S[k]});Object.assign(S,o);G=g0;T=t0}
+  try{presetApply(b.dataset.k);if(!('mono' in PRESETS[b.dataset.k]))S.mono=false;S.secret='';S.bloom=0;S.sparks=S.kind==='flow'&&PRESETS[b.dataset.k].sparks!=null?PRESETS[b.dataset.k].sparks:0;if((S.kind||'glyphs')!=='glyphs'){const TW=c.width*2,TH=c.height*2;G=compute(TW,TH,0);draw(c.getContext('2d'),TW,TH,c.width/TW)}else{S.cell=Math.max(7,Math.round(S.cell*0.7));G=compute(176,112,0);draw(c.getContext('2d'),176,112,2)}boostThumb(c)}catch(e){}finally{const o=JSON.parse(keep);Object.keys(S).forEach(k=>{if(!(k in o))delete S[k]});Object.assign(S,o);G=g0;T=t0}
   window.__crRun=setTimeout(step,30)};window.__crStep=step;step();crateSync()}
 function crateSync(){const el=$('presets');if(!el)return;if(!el.children.length)buildCrate();if(window.__crStep&&!window.__crRun)window.__crRun=setTimeout(window.__crStep,300);el.querySelectorAll('.chip').forEach(b=>{b.setAttribute('aria-pressed',S.preset===b.dataset.k);b.hidden=(PRESETS[b.dataset.k].kind||'glyphs')!==S.kind})}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,LK=lookGet();presetApply(k);if(S.palette==='__w')try{pwBuild()}catch(_){}if(S.kind==='formula'&&window.__fmAPI)try{__fmAPI.frz()}catch(_){}S.preset=k;T=0;sync();req();try{record()}catch(_){}});
@@ -8726,7 +8726,7 @@ window.RT_REFL={"babel":"GhITJxwZKiAcJB0cKR0aIhUVGRIUFRASFRASHhYVMywpKB0bJRsZFRA
    longest main-thread stall, renders still running after release, whether the canvas matches the final settings,
    history entries added, and preview canvases that were stale (would draw differently if forced). Also checks that
    drawing a canvas onto itself (the iPhone draft path) works in this engine. Nothing is saved. ===== */
-(()=>{const MEDS=[['glyphs','babel'],['score','score0'],['burst','bx5'],['contours','cont0'],['city','city0'],['flow','flow1'],['aurora','aur1'],['chart','chart1'],['diagram','dia1'],['formula','fs3']],TABS=['Marks','Composition','Colour','Flair'];
+(()=>{const MEDS=[['glyphs','babel'],['score','score0'],['burst','bx5'],['contours','cont0'],['city','city0'],['flow','flow3'],['aurora','aur1'],['chart','chart1'],['diagram','dia5'],['formula','fs3']],TABS=['Marks','Composition','Colour','Flair'];
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
  const btnText=t=>[...document.querySelectorAll('button')].find(e=>vis(e)&&e.textContent.trim()===t);
  async function medium(k,pr){const mb=document.querySelector('.dfMedBtn');if(mb)mb.click();await sleep(600);const c=[...document.querySelectorAll('button.chip.pv[data-k="'+k+'"]')].find(vis);if(!c)return false;c.click();await sleep(700);
@@ -8798,6 +8798,10 @@ window.RT_REFL={"babel":"GhITJxwZKiAcJB0cKR0aIhUVGRIUFRASFRASHhYVMywpKB0bJRsZFRA
   aur4:{n:'Twin curtains',kind:'aurora',auCur:'2',auHz:.16,auRef:'off',auW:2.4,auSky:['glints'],auRay:1.7,auGap:.15,auStr:.5,auStars:.5,palette:'aurora',sparsity:.4,scale:2.2,warp:1,cell:14}});
  for(const k in PRESETS)if(PRESETS[k].kind==='aurora')delete PRESETS[k].cell;/* Aurora never used Mark size */
  PRESETS.dia1.rver=SIX;PRESETS.chart2.scale=1.2;PRESETS.chart2.chRel='scatter';PRESETS.chart2.chTrend='down';delete PRESETS.dia1.marks;Object.assign(PRESETS.cont2,{marks:'digits',sparsity:.8,ctLv:11,rver:SIX});PRESETS.cont1.rver=SIX;
+ /* 12-14 originality policy (Rin): 'Design process' (dia1) is reference-derived, so it leaves the starting-point list. Definition kept, unlisted. Diagram opens on Switchboard; order Switchboard, Orbit, Lineage. */
+ window.UW_RETIRED=Object.assign(window.UW_RETIRED||{},{dia1:PRESETS.dia1,flow1:PRESETS.flow1});delete PRESETS.dia1;delete PRESETS.flow1;/* 'Weather chart' (flow1) too: reproduces a Pinterest reference (REFERENCE_REGISTER R-001f). Flow opens on Drain. */{const o3=PRESETS.dia3,o4=PRESETS.dia4;delete PRESETS.dia3;delete PRESETS.dia4;PRESETS.dia3=o3;PRESETS.dia4=o4}
+ /* Flow audit F1 (12-14): Flow starting points carry their own Highlights (sparks), the value they were verified with in v60, instead of inheriting the previous piece's. */
+ for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
 })();
 /* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
    window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */
