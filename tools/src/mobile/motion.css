@@ -1,0 +1,49 @@
+/* ===== 12-14 Motion system (Rin approved 12-14; prototype https://claude.ai/artifact/DTksd5auxLKQDCA3E2nXEz)
+   Tokens: follow 1:1 · press 60 ms in / 220 ms out · hover 120 in / 200 out · quick 200 ms ease-out ·
+   standard 300 ms cubic-bezier(.32,.72,0,1) · sheet spring (motion.js) · thumb 340 ms soft settle.
+   Reduce Motion: no sliding, springs or pops; fades only. ===== */
+:root{--mv-std:cubic-bezier(.32,.72,0,1);--mv-settle:cubic-bezier(.3,1.18,.5,1)}
+/* the drawer is moved by motion.js only: no CSS height transitions fighting it (v104 still had .22s here = open flicker) */
+html body.mvOn.ph2 .bench,html body.mvOn.ph2.shOpen .bench{transition:opacity .2s!important}
+html body.mvOn.dfUI .dfFloat{transition:none!important}
+html body.mvOn.dfUI .shbar{touch-action:none;cursor:grab}
+html body.mvOn.dfUI.ph2 .bench>.stabs:not(#_){position:relative!important;z-index:3!important;background:var(--df-bg,#fff)!important}
+html body.mvOn.dfUI .shbar:active{cursor:grabbing}
+/* rows: motion.js animates open and close; content fades in */
+html body.mvOn .crow.mvClose>.crBody{display:block!important}
+html body.mvOn:is(.dfUI,.dfW) .crow.open>.crBody:not(#_){animation:none}
+html body.mvOn:is(.dfUI,.dfW) .crow:not(#_) .crChev{transition:transform .3s var(--mv-std)}
+/* segmented thumb: soft settle instead of a 160 ms snap */
+html body.mvOn .dfThumb{transition:transform .34s var(--mv-settle),width .3s var(--mv-std),opacity .2s ease}
+/* press: instant in, visible release */
+html body.mvOn:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab,.dfBtn,.dfSeg,.dfUi,.dfMedBtn,.dfMode,.dfDone,.dfPvA,.dfPvB,.dfCard,.dfRow,.stabs button,.shDone,.shDice):not(#_){transition:transform .22s var(--mv-std),opacity .22s ease,filter .2s ease,background-color .2s ease,color .2s ease}
+html body.mvOn:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab,.dfBtn,.dfSeg,.dfUi,.dfMedBtn,.dfMode,.dfDone,.dfPvA,.dfPvB,.dfCard,.dfRow,.stabs button,.shDone,.shDice):not(#_):active{transform:scale(.97);transition:transform 60ms ease-out,opacity 60ms ease-out,filter 60ms ease-out}
+html body.mvOn:is(.dfUI,.dfW) .crHead:not(#_){transition:background-color .22s ease}
+html body.mvOn:is(.dfUI,.dfW) .crHead:not(#_):active{transition:none}
+/* Collect: the star never stays filled; motion.js plays the sock mark instead */
+html body.mvOn .dfCollect.on svg{fill:none}
+.mvPop{position:fixed;left:0;top:0;z-index:90;pointer-events:none;will-change:transform,opacity}
+/* hover: only for a mouse or trackpad (Mac, iPad with trackpad); touch never sees it */
+@media (hover:hover) and (pointer:fine){
+ html body.mvOn:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab,.dfBtn,.dfSeg,.dfUi,.dfMedBtn,.dfMode,.dfDone,.dfPvA,.dfPvB,.dfCard,.dfRow,.stabs button,.shDone,.shDice,.dfAltTab,.dfKDice):not(#_):not(:disabled):hover{filter:brightness(.95);transition:filter .12s ease-out,transform .22s var(--mv-std),background-color .12s ease-out}
+ html[data-df-mode=dark] body.mvOn:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab,.dfBtn,.dfSeg,.dfUi,.dfMedBtn,.dfMode,.dfDone,.dfPvA,.dfPvB,.dfCard,.dfRow,.stabs button,.shDone,.shDice,.dfAltTab,.dfKDice):not(#_):not(:disabled):hover{filter:brightness(1.18)}
+ /* buttons with no fill of their own get a soft tint instead */
+ html body.mvOn:is(.dfUI,.dfW) :is(.tab:not([aria-selected=true]),.dfMode:not(.on),.stabs button:not([aria-selected=true]),.dfUi,.shDice,.dfKDice):not(#_):not(:disabled):hover{background-color:color-mix(in srgb,var(--df-pri) 6%,transparent)!important;filter:none}
+ html body.mvOn:is(.dfUI,.dfW) .crHead:not(#_):hover{background:color-mix(in srgb,var(--df-pri) 4%,transparent)!important;transition:background-color .12s ease-out}
+ html body.mvOn:is(.dfUI,.dfW) .crHead:not(#_):hover .crChev{color:var(--df-pri)!important;stroke:var(--df-pri)!important}
+ html body.mvOn:is(.dfUI,.dfW) .tuner{cursor:pointer}
+ html body.mvOn:is(.dfUI,.dfW) .tuner.on{cursor:grabbing}
+ html body.mvOn:is(.dfUI,.dfW) :is(button,[role=button],.chip,.crHead):not(:disabled){cursor:pointer}
+}
+@media (prefers-reduced-motion:reduce){
+ #stage{transition:none!important}
+ html body.mvOn .dfThumb{transition:opacity .15s ease}
+ html body.mvOn:is(.dfUI,.dfW) :is(.chip,.ckStep button,.ckPre button,.tab,.dfBtn,.dfSeg,.dfUi,.dfMedBtn,.dfMode,.dfDone,.dfPvA,.dfPvB,.dfCard,.dfRow,.stabs button,.shDone,.shDice):not(#_):active{transform:none}
+ html body.mvOn:is(.dfUI,.dfW) .crow:not(#_) .crChev{transition:none}
+}
+/* 12-14 spacing pass: iPad portrait uses the phone shell at up to 820 pt wide; rows stretched edge to edge put names and values
+   ~700 pt apart. Drawer content and its tab bar keep a 640 pt reading column, centred; the sheet itself and the art stay full width. */
+@media (min-width:600px){
+ html body.dfUI.ph2 .bench>:is(.shbar,.panels,.stabs,.dfMed):not(#_){width:100%!important;max-width:640px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+ html body.dfUI.ph2 .dfFloat{left:max(16px,calc(50% - 320px))!important;right:max(16px,calc(50% - 320px))!important}
+}

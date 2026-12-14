@@ -42,7 +42,7 @@
  function fit(){let tf='';geo=null;const bn=document.querySelector('.bench'),iw=innerWidth;
   const ed=B.classList.contains('bu-edit')&&iw<=820&&document.querySelector('.buEdit:not([hidden])');
   if(ed){const T=topOf(),A=ed.getBoundingClientRect().top-12-T,H0=st.offsetHeight||innerHeight,W0=st.offsetWidth||iw,s=Math.min(1,A/H0,(iw-24)/W0);tf=`translate(${(iw/2-s*W0/2).toFixed(1)}px,${(T+A/2-s*H0/2-O()).toFixed(1)}px) scale(${s.toFixed(4)})`;lab.hidden=true;st.classList.remove('vpZoom')}
-  else if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=='none'){const top=bn.getBoundingClientRect().top,T=topOf(),A=top-(DF()?0:12)-T,H=innerHeight;
+  else if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=='none'){const top=window.uwSheetTop?uwSheetTop(bn):bn.getBoundingClientRect().top,T=topOf(),A=top-(DF()?0:12)-T,H=innerHeight;
    if(A>60&&top<H-40){if(B.classList.contains('uw-scrub')||gest){apply(last);return}
     const S=gS();const k=[S.kind,S.fmSys||'',S.preset||'',Math.round(A/8),Math.round(T),full?1:0].join('|');if(k!==key){key=k;refitTil=Date.now()+1500;usr={z:1,x:0,y:0}}if(!base||Date.now()<refitTil)base=fitBase(T,A);
     const s=base.s*usr.z,tx=iw/2-s*base.cx+usr.x,ty=T+A/2-s*base.cy+usr.y,W0=st.offsetWidth||iw,H0=st.offsetHeight||H;tf=`translate(${tx.toFixed(1)}px,${(ty-O()).toFixed(1)}px) scale(${s.toFixed(4)})`;
@@ -50,6 +50,7 @@
     lab.hidden=!(zoomed||full);lab.textContent=full?'Full frame · tap to zoom in':'Preview zoomed · tap for the full frame';lab.style.top=(T+6)+'px'}}
   if(!geo&&!ed){if(!B.classList.contains('uw-scrub')){key='';base=null;usr={z:1,x:0,y:0};full=false}lab.hidden=true;st.classList.remove('vpZoom')}
   if(B.classList.contains('uw-scrub')&&!geo&&!ed)tf=last;apply(tf)}
+ window.uwVpFit=fit;/* 12-14 motion.js places the art from the drawer's visual edge every frame */
  lab.addEventListener('click',e=>{e.stopPropagation();full=!full;key='';fit()});
  /* gestures on the art while the sheet is open: viewport only (the art's own pinch is untouched when the sheet is closed) */
  const P=new Map();let g0=null,tapT=0,tapX=0,tapY=0,moved=false;
