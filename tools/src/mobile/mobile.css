@@ -24,7 +24,7 @@
 /* ---------- Sheet ---------- */
 /* Half state was capped at 500px (≈340px usable on iPhone 17). Give it more room,
    and let it grow when a row is open instead of trapping controls. */
-body.ph2.shOpen .bench{transition:height .26s cubic-bezier(.2,.8,.2,1)}
+/* 12-14: no height transition here; the copy.js FLIP glides the drawer (the two fought and made it flicker) */
 body.ph2.shOpen[data-sh=half] .bench{height:min(54svh,480px)!important}   /* Rin 12-12: half height so the whole artwork stays in view above; drag up for Full */
 body.ph2.shOpen.m-rowopen[data-sh=half] .bench{height:min(60svh,560px)!important}
 /* while a ruler or source is dragged, the sheet steps back so the change can be judged */

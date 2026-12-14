@@ -11,3 +11,19 @@ body:is([data-kind=flow],[data-kind=diagram],[data-kind=chart],[data-kind=city],
 .krWrap .crBody .grp+.grp{margin-top:14px}
 .krWrap .crHead{grid-template-columns:minmax(0,1fr) 24px!important;min-height:0}
 body.sheet-ctrl .bench .krWrap .crBody .grp:not([hidden]){display:block!important}
+/* City View dial + elevation landmarks (12-14 round 3) */
+.krWrap .cvDial{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:2px 0 6px}
+.krWrap .cvDial .cvDs{width:104px;height:104px;touch-action:none;overflow:visible}
+.krWrap .cvDial .cvDr{fill:none;stroke:currentColor;stroke-opacity:.22;stroke-width:1.5}
+.krWrap .cvDial .cvDt line{stroke:currentColor;stroke-opacity:.35;stroke-width:1.2}
+.krWrap .cvDial .cvDa line{stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.krWrap .cvDial .cvDa path{fill:currentColor}
+.krWrap .cvDial .cvDa.snap line{stroke:#2fa36b}.krWrap .cvDial .cvDa.snap path{fill:#2fa36b}
+.krWrap .cvDial .cvDh{fill:transparent;cursor:grab;outline:none}
+.krWrap .cvDial.drag .cvDh{cursor:grabbing}
+.krWrap .cvDial .cvDh:focus-visible{stroke:currentColor;stroke-opacity:.5;stroke-width:1.5}
+.krWrap .cvCube polygon{stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+.krWrap .cvCube .c0{fill:currentColor;fill-opacity:.08}.krWrap .cvCube .c1{fill:currentColor;fill-opacity:.22}.krWrap .cvCube .c2{fill:currentColor;fill-opacity:.38}
+.krWrap .cvElev{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.krWrap .cvElev .cvNum{display:inline-flex;align-items:center;gap:2px;font-size:13px}
+.krWrap .cvElev .cvNum input{width:58px;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;text-align:right}

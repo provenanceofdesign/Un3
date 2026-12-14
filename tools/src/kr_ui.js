@@ -5,7 +5,7 @@
  const NEW={flField:'waves',flSeed:'even',flConv:0,flW:null,flLen:null,flTaper:'ends',flEnds:'none',flGrid:'on',
   dgLay:'lanes',dgNodes:9,dgDir:'up',dgNode:'dots',chRel:'',chClu:3,chAxes:'log',chGrid:'on',cyProp:0,auCur:'0',auHz:0,auRef:'off',auW:1,ctLv:null,ctW:null,
   auStShape:['dot'],auSkyT:'night',auStSz:0,auStBr:null,auStDist:'even',auMoon:'off',auMPh:.35,auMSz:.07,auMHalo:.4,auMX:.74,auMY:.2,auCld:'off',auCldAmt:.4,auCldPos:'front',auCldY:.72,auSym:[],auSymN:3,auSymMode:'scatter',auMet:null,auMetDir:'scatter',
-  cyArr:'field',cyNeg:0,cyProg:'noise',cyRep:['solid'],cyTone:'per',chSer:1,chDot2:'ring',chDot3:'diamond',chDot4:'cross',chCon:'none',chMSz:'fixed',chBand:'0',chCoord:'cart',chCol:'off'};
+  cyArr:'field',cyNeg:0,cyProg:'noise',cyRep:['solid'],cyTone:'per',cyRot:45,cyElev:35.264,cyHsp:.15,cyHang:45,cyHlw:'pen',cyShd:.5,cySkt:0,chSer:1,chDot2:'ring',chDot3:'diamond',chDot4:'cross',chCon:'none',chMSz:'fixed',chBand:'0',chCoord:'cart',chCol:'off'};
  for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
  const NAMES={flField:'Field',flSeed:'Seeding',flConv:'Path overlap',flW:'Line weight',flLen:'Path length',flTaper:'Taper',flEnds:'Ends',flGrid:'Chart grid',dgLay:'Arrangement',dgNodes:'Nodes',dgDir:'Direction',dgNode:'Node style',chRel:'Relationship',chClu:'Clusters',chAxes:'Axes',chGrid:'Grid',cyProp:'Proportions',auCur:'Curtains',auHz:'Horizon height',auRef:'Reflection',auW:'Curtain width',ctLv:'Contour interval',ctW:'Line weight',auStShape:'Star shape',auSkyT:'Sky tone',auStSz:'Star size range',auStBr:'Star brightness',auStDist:'Star distribution',auMoon:'Moon',auMPh:'Moon phase',auMSz:'Moon size',auMHalo:'Moon halo',auMX:'Moon position',auMY:'Moon height',auCld:'Clouds',auCldAmt:'Cloud cover',auCldPos:'Cloud layer',auCldY:'Cloud height',auSym:'Symbols',auSymN:'Symbol count',auSymMode:'Symbol placement',auMet:'Meteors',auMetDir:'Meteor direction',cyArr:'Arrangement',cyNeg:'Negative space',cyProg:'Height progression',cyRep:'Representation',cyTone:'Tone',chSer:'Series',chDot2:'Series 2 marker',chDot3:'Series 3 marker',chDot4:'Series 4 marker',chCon:'Connect',chMSz:'Marker size',chBand:'Distribution bands',chCoord:'Coordinates',chCol:'Columns'};
  setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
@@ -13,7 +13,7 @@
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
  const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&k==='marks')S.rver=RVER;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  /* control specs: C chips, T ruler, G multi-select (array key), O on/off of one item in an array key */
- const C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
+ const X=(k,l,b,x)=>({t:'x',k,l,b,...(x||{})}),C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
  const ONOFF={on:'On',off:'Off'},num=v=>String(Math.round(v));
  const getv=c=>c.get?c.get():val(c.k),setv=(c,v)=>{if(c.set)c.set(v);else S[c.k]=v};
  const tagOf=c=>{if(c.tag)return c.tag();const v=getv(c);if(c.t==='c'){const o=opts(c);return o[v]!=null?o[v]:String(v)}if(c.t==='t')return c.f(+v);if(c.t==='g'){const oo=opts(c),L=(Array.isArray(v)?v:[]).map(q=>oo[q]).filter(Boolean);return L.length?L.join(', '):'None'}if(c.t==='o')return(Array.isArray(v)?v:[]).includes(c.item)?c.l+' on':c.l+' off';return''};
@@ -63,16 +63,36 @@
   {id:'chType',n:'Typeface',q:'How do the words look?',ctl:[C('chType',null,()=>Object.fromEntries(Object.entries(CHTYPE).map(([k,v])=>[k,v.n])),{get:()=>S.chType||'mono'}),C('chWt','Weight',()=>CHWT),C('chCase','Case',()=>CHCASE)]},
   {id:'chWords',n:'Words',q:'Which words appear?',words:['lex','chNames','chXT','chYT','chXlo','chXhi','chYlo','chYhi'],ctl:[]}];
  /* ---- City: the building (Marks) vs the city (Composition) ---- */
- const town=()=>(S.cyLay||'grid')!=='abstract';
+ const town=()=>(S.cyLay||'grid')!=='abstract';const repHas=k=>(Array.isArray(S.cyRep)?S.cyRep:['solid']).includes(k);
+ /* View dial (Rin's dial feel 12-13): only the arrow is grabbed, 15° snaps, the arrow turns green on a snap */
+ function mkDial(G,label,a,o){const box=mk('div','cvDial');const tk=Array.from({length:24},(_,q)=>{const r=q*15*Math.PI/180,l=q%6?4:8;return `<line x1="${50+44*Math.sin(r)}" y1="${50-44*Math.cos(r)}" x2="${50+(44-l)*Math.sin(r)}" y2="${50-(44-l)*Math.cos(r)}"/>`}).join('');
+  box.innerHTML=`<div class="lbl"><span class="lt">${esc(label)}</span> <b></b></div><svg viewBox="0 0 100 100" class="cvDs" aria-hidden="true"><circle cx="50" cy="50" r="44" class="cvDr"/><g class="cvDt">${tk}</g>${o.cube?'<g class="cvCube"></g>':''}<g class="cvDa"><line x1="50" y1="50" x2="50" y2="14"/><path d="M50 4 L58 17 L42 17Z"/><circle cx="50" cy="12" r="13" class="cvDh" tabindex="0" role="slider" aria-label="${esc(label)}"/></g></svg>`;
+  G.insertBefore(box,G.querySelector('.why'));const sv=box.querySelector('svg'),ga=box.querySelector('.cvDa'),hd=box.querySelector('.cvDh'),vb=box.querySelector('b');let snapOn=false;
+  const show=v=>{ga.setAttribute('transform',`rotate(${v} 50 50)`);vb.textContent=o.fmt(v);hd.setAttribute('aria-valuenow',Math.round(v));ga.classList.toggle('snap',snapOn);if(o.cube){const g=box.querySelector('.cvCube');g.innerHTML=cubeSvg(v,+val('cyElev'))}};
+  const put=(v,live)=>{v=((v%360)+360)%360;const n=Math.round(v/o.snap)*o.snap%360;snapOn=Math.abs(((v-n+540)%360)-180)<4;if(snapOn)v=n;else v=Math.round(v);a.set(v);show(v);a.commit(live?700:0,!!live)};
+  const ang=e=>{const r=sv.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI};
+  hd.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{hd.setPointerCapture(e.pointerId)}catch(_){}box.classList.add('drag');const mv=ev=>put(ang(ev),true),up=ev=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);box.classList.remove('drag');put(ang(ev),false)};hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
+  hd.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?o.snap:e.key==='ArrowLeft'||e.key==='ArrowDown'?-o.snap:0;if(!d)return;e.preventDefault();put(Math.round(+a.get()/o.snap)*o.snap+d,false)});
+  return{box,refresh(){const v=+a.get();snapOn=Math.abs(v/o.snap-Math.round(v/o.snap))<1e-6;show(v)}}}
+ /* small cube at the current turn and elevation (collapsed summary + dial centre) */
+ function cubeSvg(rot,el){const A=rot*Math.PI/180,cA=Math.cos(A),sA=Math.sin(A),kY=Math.sin(el*Math.PI/180),kZ=Math.cos(el*Math.PI/180)/.816497,L=11,P=(i,j,z)=>[50+((i-.5)*cA-(j-.5)*sA)*L*1.22,50+((i-.5)*sA+(j-.5)*cA)*L*1.22*kY-(z-.5)*L*kZ];const f=pp=>pp.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ');
+  const vv=cA>0?1:0,uu=sA>0?1:0;return `<polygon class="c1" points="${f([P(0,vv,1),P(1,vv,1),P(1,vv,0),P(0,vv,0)])}"/><polygon class="c2" points="${f([P(uu,0,1),P(uu,1,1),P(uu,1,0),P(uu,0,0)])}"/><polygon class="c0" points="${f([P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)])}"/>`}
+ /* Elevation landmarks + exact numeric field */
+ function mkElev(G){const box=mk('div','cvElev');box.innerHTML=`<div class="chips">${ELM.map(e=>`<button type="button" class="chip" data-v="${e[0]}"><span>${e[1]}</span></button>`).join('')}</div><label class="cvNum"><input type="number" min="0" max="90" step="0.5" inputmode="decimal" aria-label="Elevation in degrees">°</label>`;G.insertBefore(box,G.querySelector('.why'));const inp=box.querySelector('input');
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=e=>{e.stopPropagation();S.cyElev=+b.dataset.v;commit('cyElev',0)});inp.onchange=e=>{const v=Math.max(0,Math.min(90,+inp.value||0));S.cyElev=v;commit('cyElev',0)};inp.onclick=e=>e.stopPropagation();
+  return{box,refresh(){const v=+val('cyElev');box.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-v)<.01));if(document.activeElement!==inp)inp.value=+v.toFixed(1)}}}
  MARKS.city=[
   {id:'cyForm',n:'Building form',q:'What kind of buildings?',ctl:[C('marks',null,{blocks:'Blocks',towers:'Towers',slabs:'Slabs'},{get:()=>['towers','slabs'].includes(S.marks)?S.marks:'blocks'})]},
   {id:'cyProp',n:'Proportions',q:'Slender or broad?',hide:()=>!town(),ctl:[T('cyProp','Proportions',-1,1,.05,v=>Math.abs(v)<.03?'As built':v<0?'Slender '+pct(-v):'Broad '+pct(v))]},
   {id:'cyWin',n:'Windows',q:'Do buildings have windows?',hide:()=>!town(),ctl:[O('cyDet','windows','Windows',{nokey:1,tag:()=>has('windows')?'On':'Off'})]},
   {id:'cyRoof',n:'Rooftops',q:'Is there anything on the roofs?',hide:()=>!town(),ctl:[O('cyDet','roofs','Rooftops',{nokey:1,tag:()=>has('roofs')?'On':'Off'})]},
-  {id:'cyRep',n:'Representation',q:'How are buildings drawn?',hide:()=>!town(),ctl:[G('cyRep',null,{solid:'Solid',outline:'Outlined',wire:'Wireframe'},{min1:1})],why:()=>'Pick one or more; buildings are shared out among them.'},
+  {id:'cyRep',n:'Representation',q:'How are buildings drawn?',hide:()=>!town(),ctl:[G('cyRep',null,{solid:'Solid',outline:'Outlined',wire:'Wireframe',hatched:'Hatched',silhouette:'Silhouette'},{min1:1})],why:()=>'Pick one or more; buildings are shared out among them.'},
+  {id:'cyDraw',n:'Drawing',q:'How are the lines laid down?',hide:()=>!town()||!(repHas('hatched')||repHas('outline')),ctl:[X('cyHang','Hatch angle',(G,a)=>mkDial(G,'Hatch angle',a,{snap:15,fmt:v=>Math.round(v)+'°'}),{hide:()=>!repHas('hatched'),tag:()=>'Hatch '+Math.round(+val('cyHang'))+'°'}),T('cyHsp','Line spacing',.06,.4,.01,v=>Math.max(1,Math.round(1/v))+' lines per lot',{hide:()=>!repHas('hatched')}),T('cyShd','Shading depth',0,1,.01,v=>v<.01?'One direction':pct(v),{hide:()=>!repHas('hatched')}),C('cyHlw','Line weight',{hairline:'Hairline',fine:'Fine',pen:'Pen',marker:'Marker'}),T('cySkt','Sketch',0,1,.01,v=>v?pct(v):'Off')],why:()=>repHas('hatched')?'Darker faces get closer lines and, with more shading depth, extra directions.':''},
   {id:'cyTone',n:'Tone',q:'How are buildings coloured?',hide:()=>!town(),ctl:[C('cyTone',null,{per:'Per building',one:'One material'})]}];
  const has=q=>(Array.isArray(S.cyDet)?S.cyDet:DV.cyDet).includes(q);
+const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{const m=ELM.find(e=>Math.abs(e[0]-v)<.01);return m?m[1]:Math.round(v)+'°'};
  LAYOUT.city=[
+  {id:'cyView',n:'View',q:'From which angle do we look?',hide:()=>!town(),ctl:[X('cyRot','Turn',(G,a)=>mkDial(G,'Turn',a,{snap:15,fmt:v=>Math.round(v)+'°',cube:1}),{tag:()=>'Turn '+Math.round(+val('cyRot'))+'°'}),T('cyElev','Elevation',0,90,.001,v=>elName(+v),{nodice:1,set:v=>{const m=ELM.find(e=>Math.abs(e[0]-v)<2.2);S.cyElev=m?m[0]:+(+v).toFixed(1)}}),X('cyElevF',null,(G,a)=>mkElev(G),{tag:()=>''})]},
   {id:'cyArr',n:'Arrangement',q:'How does the city sit in the frame?',hide:()=>!town(),ctl:[C('cyArr',null,{field:'Field',cluster:'Cluster',island:'Island',scattered:'Scattered'}),T('cyNeg','Negative space',0,1.08,.01,v=>pct(v/1.08),{hide:()=>(S.cyArr||'field')==='field'})]},
   {id:'cyProg',n:'Height progression',q:'How do heights change across the city?',hide:()=>!town(),ctl:[C('cyProg',null,{noise:'Noise',centre:'Toward a centre',side:'Rising to one side',landmark:'Flat with one landmark'})]},
   {id:'cySky',n:'Height distribution',q:'Where do buildings rise?',hide:()=>!town(),ctl:[C('cySky',null,()=>CYSKY)]},
@@ -108,8 +128,9 @@
   {id:'ctSh',n:'Shading',q:'Which areas are filled in?',ctl:[G('ctSh',null,()=>CTSH),T('ctPatch','Patches',0,1,.01,v=>v?pct(v):'None')]},
   {id:'ctTr',n:'Trails',q:'Any routes across the land?',ctl:[T('ctTr','Trails',0,10,1,v=>v?num(v):'None')]}];
  /* ---- build rows ---- */
-  function build(row){return b=>{const ctrls=[];let G0=null;for(const c of row.ctl){const Gx=c.l||!G0?grp(b,c.t==='t'?null:c.l):G0;G0=Gx;let api;
+  function build(row){return b=>{const ctrls=[];let G0=null;for(const c of row.ctl){const Gx=c.l||!G0?grp(b,c.t==='t'||c.t==='x'?null:c.l):G0;G0=Gx;let api;
    if(c.t==='c'){const o=opts(c);api=chipset(Gx,c.k,o,{get:()=>String(getv(c)),set:k=>setv(c,k),commit:()=>commit(c.k,0),off:k=>c.off?c.off(k):false});if(c.fm){delete api.box.dataset.key;api.box.dataset.fmkey=c.k;const r0=api.refresh;api.refresh=()=>{r0();api.box.dataset.val=String(getv(c))}}else api.box.dataset.key=c.k;if(c.k.length>2&&!document.getElementById(c.k)&&!['marks','scale','warp','cell','sparsity'].includes(c.k))api.box.id='kr_'+c.k}
+   else if(c.t==='x'){api=c.b(Gx,{get:()=>getv(c),set:v=>setv(c,v),commit:(ms,soft)=>commit(c.k,ms,soft)})}
    else if(c.t==='t'){api=tuner(Gx,c.k,c.l,c.mn,c.mx,c.st,c.f,()=>+getv(c),v=>setv(c,v),(ms,soft)=>commit(c.k,ms,soft));if(c.inv!=null&&api&&api.inp)api.inp.dataset.inv=c.inv}
    else if(c.t==='g'||c.t==='o'){const o=c.t==='o'?{off:'Off',on:'On'}:opts(c),box=mk('div','chips');if(c.fm){box.dataset.fmkey=c.k}else if(!c.nokey){box.dataset.key=c.k;if(c.t==='g'){box.id='kr_'+c.k+'_'+row.id;try{MULTI.add(box.id)}catch(_){}}}Gx.insertBefore(box,Gx.querySelector('.why'));const btn={};
     for(const k in o){const bt=mk('button','chip');bt.type='button';bt.dataset.k=k;bt.innerHTML=`<span>${esc(o[k])}</span>`;bt.onclick=e=>{e.stopPropagation();const L=(Array.isArray(val(c.k))?val(c.k):[]).slice();const item=c.t==='o'?c.item:k,i=L.indexOf(item);
@@ -129,7 +150,7 @@
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
  /* Shuffle this tab: randomise this medium's own visible controls (same scope as the rows) */
  try{const _d=diceMod;diceMod=function(k,quiet){if(!on6()||(k!=='marks'&&k!=='layout'))return _d.apply(this,arguments);const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],list=(k==='marks'?MARKS:LAYOUT)[S.kind];
-   for(const r of list){if(r.hide&&r.hide())continue;for(const c of r.ctl){if(c.hide&&c.hide())continue;if(c.k==='cell')continue;
+   for(const r of list){if(r.hide&&r.hide())continue;for(const c of r.ctl){if(c.hide&&c.hide())continue;if(c.k==='cell'||c.nodice)continue;
     if(c.t==='c'){const ks=Object.keys(opts(c)).filter(q=>!(c.off&&c.off(q)));setv(c,pick(ks))}
     else if(c.t==='t'){let v=c.mn+R()*(c.mx-c.mn);v=Math.round((v-c.mn)/c.st)*c.st+c.mn;setv(c,+v.toFixed(4))}
     else if(c.t==='g'){const all=Object.keys(opts(c)),keep=(Array.isArray(val(c.k))?val(c.k):[]).filter(q=>!all.includes(q)),pickd=all.filter(()=>R()<.45);S[c.k]=[...keep,...pickd]}
