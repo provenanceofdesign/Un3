@@ -258,3 +258,11 @@ html body:is(.dfUI,.dfW) .crow:not(#_):not(#__) .crHead{padding-top:6px!importan
 /* v92: hidden segment chips stay hidden (the D5 display:flex rule outranked [hidden]); long single words may hyphenate in narrow segments */
 html body:is(.dfUI,.dfW) .crow .chips.seg .chip[hidden]:not(#_):not(#__){display:none!important}
 html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not(#_):not(#__){-webkit-hyphens:auto;hyphens:auto}
+/* Colourways: optional name, preview bar (Back / Apply), cross-medium note */
+.ctNameIn{display:block;width:100%;box-sizing:border-box;margin-top:12px;height:40px;border:0;border-radius:10px;background:var(--df-ctrl);color:var(--df-pri);font:400 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:0 12px;outline:0}
+.ctNameIn:focus-visible{box-shadow:0 0 0 2px var(--df-pri)}
+.ctNameIn::placeholder{color:var(--df-sec)}
+.ctPv{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.ctPv .pill{height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--df-ctrl);color:var(--df-pri);font:600 14.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer}
+.ctPv .ctAp{background:var(--df-sel);color:var(--df-onsel)}
+.ctX{font:400 13px/1.4 -apple-system,system-ui,sans-serif;color:var(--df-sec);margin:8px 0 0}

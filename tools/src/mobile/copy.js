@@ -54,3 +54,6 @@
 .dfKDice:focus-visible{outline:2px solid var(--df-pri);outline-offset:2px}
 html body:is(.dfUI,.dfW) .panel[data-panel=kind] .chips.kinds>.chip{position:relative!important}
 @media (prefers-reduced-motion:reduce){.dfKDice.spin svg{animation:none}}`;D.head.appendChild(st)})();
+/* v95 (Round 2 decision D): one expanded row per tab on every layout (iPhone, iPad, Mac), across every row group in the tab (e.g. Burst Flair's Plates group). Pinning is not built. */
+(()=>{const D=document;D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW')||D.body.classList.contains('bu-edit'))return;const row=h.closest('.crow'),pn=row&&(row.closest('.panel')||row.closest('.bench'));if(!pn)return;
+ setTimeout(()=>{if(!row.classList.contains('open'))return;pn.querySelectorAll('.crow.open').forEach(r=>{if(r===row||r.contains(row)||row.contains(r)||!r.offsetParent)return;const hh=r.querySelector(':scope>.crHead');hh&&hh.click()})},0)},true)})();
