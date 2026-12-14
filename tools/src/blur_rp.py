@@ -7,7 +7,7 @@ RP("function rverAtLeast(v){",open('blur.js').read()+"\nfunction uwDif(){return 
 # Flair > Glow: halo sigma = (1+3*amount) * 0.9625% of the artwork's size (sqrt(W*H)); calibrated so a 240x180 board tile
 # matches the board previews Rin preferred. Blurred straight from the art through the halving pyramid (no quarter copy).
 RP("bx.filter=`blur(${(1+bs*3).toFixed(2)}px)`;bx.drawImage(ctx.canvas,0,0,b.width,b.height);",
-   "if(uwDif()){const gb=UWB.blur(ctx.canvas,(1+bs*3)*Math.sqrt(W*H)*.009625*k,{raw:1});b.width=gb.width;b.height=gb.height;bx.drawImage(gb,0,0)}else{bx.filter=`blur(${(1+bs*3).toFixed(2)}px)`;bx.drawImage(ctx.canvas,0,0,b.width,b.height)}")
+   "if(uwDif()){const gb=UWB.blur(ctx.canvas,(1+bs*3)*Math.sqrt(W*H)*.009625*k,{raw:1,live:1});b.width=gb.width;b.height=gb.height;bx.drawImage(gb,0,0)}else{bx.filter=`blur(${(1+bs*3).toFixed(2)}px)`;bx.drawImage(ctx.canvas,0,0,b.width,b.height)}")
 # Glyphs: glyph-shaped field mask (0.8 grid cells of softness)
 RP("m.scale(1/cw,1/ch);m.filter='blur(0.8px)';","m.scale(1/cw,1/ch);if(!uwDif())m.filter='blur(0.8px)';")
 RP("const d=m.getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);","const d=(uwDif()?UWB.blur(mc,.8).getContext('2d'):m).getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);")
