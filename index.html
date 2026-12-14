@@ -4141,7 +4141,7 @@ const UWGEO=(()=>{
  const SEA_AUTO={island:.45,archipelago:.55};
  const cl=v=>v<0?0:v>1?1:v,sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)};
  const LO=.2,HI=.84;            /* other landforms are scaled into the range the rolling terrain uses, so Contour lines mean the same */
- let FC=null,SC=null,HC=null,XC=null;           /* field cache (geography), sea cache (sorted heights) */
+ let FC=null,SC=null,HC=null,XC=null,HL=null;           /* field cache (geography), sea cache (sorted heights) */
  const stats={field:0,sea:0,hydro:0,src:0,ms:0},LAST={hs:-1,top:1},HSM=new Map();
  function landFn(land,W,H,p){
   const {n,sid,sc,wp,ph}=p,M=Math.sqrt(W*H),R=q=>hr(sid,911,q),n2=vnz(rng(sid^0x51ed27)),n3=vnz(rng(sid^0x2c1b3c6d));
@@ -4223,7 +4223,7 @@ const UWGEO=(()=>{
   const t0=performance.now(),land=LANDS.includes(p.land)?p.land:'rolling';p.land=land;
   const fk=[p.W,p.H,land,p.sc,p.wp,p.ph,p.sid].join('|');
   if(!FC||FC.k!==fk){FC={k:fk,F:field(p)};SC=null;HC=null;stats.field++}
-  const F=FC.F,{gx,gy,st}=F;let A=F.A;
+  const F=FC.F,{gx,gy,st}=F,GX=gx,GY=gy,ST=st;let A=F.A;
   let hs=-1;const sea=cl(+p.sea||0);
   /* Sea height (12-14 18:00): a number = the water's own height on the same scale as the land (0 = no sea), whatever else is on the map.
      Without it (pieces made before) the older share-of-the-landform Sea level applies, unchanged. */
@@ -4233,16 +4233,25 @@ const UWGEO=(()=>{
   const BR=p.base==null||p.base===''||!isFinite(+p.base)?1:cl(+p.base),SRC=Array.isArray(p.src)&&p.src.length?p.src:null,RGH=SRC?cl(+p.rough||0):0,sk=(SRC?JSON.stringify(SRC):'')+(BR<1?'|b'+BR:'')+(RGH?'|r'+RGH:'');
   if(SRC||BR<1){const xk=fk+'|'+hs+sk;if(!XC||XC.k!==xk){let A1=A;if(BR<1){const ref=hs>=0?hs:.5;A1=new Float32Array(A.length);for(let q=0;q<A.length;q++)A1[q]=ref+(A[q]-ref)*BR-(1-BR)*.06}XC={k:xk,A:SRC?applySrc(A1,gx,gy,st,p.W,p.H,SRC,p.sid,RGH):A1};stats.src++}A=XC.A}
   const carve=cl(+p.carve||0),riv=cl(+p.riv||0),lak=cl(+p.lake||0),hyd=carve>0||riv>0||lak>0;let W2=null;
-  if(hyd){const k0=fk+'|'+hs+'|'+sk;if(!HC||HC.k0!==k0){HC={k0,F0:flow(A,gx,gy,st,hs,p.sid),lk:-1,ck:-1,rk:''};stats.hydro++}
+  /* while a control or source is being dragged (UW_SCRUB), rivers, lakes and valleys are worked out on a grid half as fine (about 4x less work);
+     letting go renders them again at full quality. Land, sea and contour lines stay full detail throughout. */
+  let LG=null;const LO=hyd&&typeof window!=='undefined'&&window.UW_SCRUB&&gx>40&&gy>40;
+  if(LO){const k1=fk+'|'+hs+'|'+sk+'|'+lak+'|'+carve+'|'+riv;if(!HL||HL.k!==k1){const g2=(gx+1)>>1,h2=(gy+1)>>1,s2=st*2,A2=new Float32Array(g2*h2);
+    for(let j=0;j<h2;j++)for(let i=0;i<g2;i++){let t=0,c=0;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const x0=2*i+a,y0=2*j+b;if(x0<gx&&y0<gy){t+=A[y0*gx+x0];c++}}A2[j*g2+i]=t/c}
+    const F0=flow(A2,g2,h2,s2,hs,p.sid),Lk=lakes(A2,F0,g2,h2,hs,lak);let B2=A2,F1=F0;if(carve>0){B2=carveA(A2,g2,h2,s2,hs,carve,{acc:F0.acc,lake:Lk.lake});F1=flow(B2,g2,h2,s2,hs,p.sid)}
+    let Bf=A;if(carve>0){Bf=new Float32Array(A.length);for(let j=0;j<gy;j++){const v=Math.min(h2-1.001,j/2),jj=v|0,b=v-jj;for(let i=0;i<gx;i++){const u=Math.min(g2-1.001,i/2),ii=u|0,a=u-ii,q=jj*g2+ii,d=((B2[q]-A2[q])*(1-a)+(B2[q+1]-A2[q+1])*a)*(1-b)+((B2[q+g2]-A2[q+g2])*(1-a)+(B2[q+g2+1]-A2[q+g2+1])*a)*b;Bf[j*gx+i]=A[j*gx+i]+d}}}
+    HL={k:k1,B:Bf,lake:Lk.lake,nL:Lk.nLakes,R:rivers(B2,F1,Lk.lake,g2,h2,s2,hs,riv),g2,h2,s2};stats.hydroLo=(stats.hydroLo||0)+1}
+   A=HL.B;W2={lake:HL.lake,nLakes:HL.nL,rivers:HL.R};LG=HL}
+  else if(hyd){const k0=fk+'|'+hs+'|'+sk;if(!HC||HC.k0!==k0){HC={k0,F0:flow(A,gx,gy,st,hs,p.sid),lk:-1,ck:-1,rk:''};stats.hydro++}
    if(HC.lk!==lak){HC.lk=lak;HC.L=lakes(A,HC.F0,gx,gy,hs,lak);HC.ck=-1;HC.rk=''}
    if(HC.ck!==carve){HC.ck=carve;if(carve>0){HC.B=carveA(A,gx,gy,st,hs,carve,{acc:HC.F0.acc,lake:HC.L.lake});HC.F1=flow(HC.B,gx,gy,st,hs,p.sid);stats.hydro++}else{HC.B=A;HC.F1=HC.F0}HC.rk=''}
    if(HC.rk!==String(riv)){HC.rk=String(riv);HC.R=rivers(HC.B,HC.F1,HC.L.lake,gx,gy,st,hs,riv)}
    A=HC.B;W2={lake:HC.L.lake,nLakes:HC.L.nLakes,rivers:HC.R}}
-  const bil=G=>(px,py)=>{let u=px/st,v=py/st;u=u<0?0:u>gx-1.001?gx-1.001:u;v=v<0?0:v>gy-1.001?gy-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*gx+i;return(G[q]*(1-a)+G[q+1]*a)*(1-b)+(G[q+gx]*(1-a)+G[q+gx+1]*a)*b};
+  const bil=(G,gx=GX,gy=GY,st=ST)=>(px,py)=>{let u=px/st,v=py/st;u=u<0?0:u>gx-1.001?gx-1.001:u;v=v<0?0:v>gy-1.001?gy-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*gx+i;return(G[q]*(1-a)+G[q+1]*a)*(1-b)+(G[q+gx]*(1-a)+G[q+gx+1]*a)*b};
   const h=F.exact&&carve<=0&&!SRC&&BR>=1?F.exact:bil(A);
   let top=0;for(let q=0;q<A.length;q++)if(A[q]>top)top=A[q];
   stats.ms=performance.now()-t0;LAST.hs=hs;LAST.top=top;
-  return {h,hs,top,A,gx,gy,st,land,lakeAt:W2&&W2.nLakes?bil(W2.lake):null,rivers:W2?W2.rivers:[]}}
+  return {h,hs,top,A,gx,gy,st,land,lakeAt:W2&&W2.nLakes?(LG?bil(W2.lake,LG.g2,LG.h2,LG.s2):bil(W2.lake)):null,rivers:W2?W2.rivers:[]}}
  const sig=s=>[s.seed,s.ctLand,s.ctSea,s.scale,s.warp].join('|');HSM.set=(k,v)=>{if(HSM.size>64)HSM.clear();return Map.prototype.set.call(HSM,k,v)};
  return {get,LANDS,SEA_AUTO,stats,LAST,HS:HSM,sig,TYPES:FALLT,seaOf:(land,v)=>v==null||v===''||!isFinite(+v)?(SEA_AUTO[land]||0):Math.max(0,Math.min(.85,+v))}})();
 
@@ -4481,7 +4490,7 @@ burst(x,W,H,r,C,o){const g=Math.max(5,o.cs*.8),cx=W*(.3+r()*.4),cy=H*(.3+r()*.4)
   const ang=RT==='out'?a:RT==='tumble'?hr(sid,ci,cj+313)*6.283+o.t*.25*(hr(sid,ci,cj+71)-.5):0;
   x.save();x.translate(px,y);if(ang)x.rotate(ang);buShape(x,pk,Math.min(g*1.08,s*1.15));x.restore()}x.globalAlpha=1},
 contours(x,W,H,r,C,o){const CTF=rverAtLeast('2026-12-14.contours'),CW=CTF?Math.sqrt(W*H):W,CH=CTF?Math.sqrt(W*H):H;const n=vnz(r),sc=o.sc*.9+1,lv=S.ctLv!=null?Math.max(2,Math.round(+S.ctLv)+1):5+Math.round(o.d*11),st=Math.max(3,W/170),ph=o.t*.25,wp=o.w*.6+o.sw*.9*Math.sin(o.ph),sid=o.sid;
- const f0=(px,py)=>{const u=px/CW*sc+ph,v=py/CH*sc;return fbm2(n,u+wp*fbm2(n,v+3.1,u),v+wp*fbm2(n,u+7.3,v))};const CTSRC=Array.isArray(S.ctSrc)&&S.ctSrc.length?S.ctSrc:null,CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1||S.ctSeaH!=null&&S.ctSeaH!=='',CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',CSEA=UWGEO.seaOf(CLD,S.ctSea),CRV=Math.max(0,Math.min(1,+S.ctRiv||0)),CLK=Math.max(0,Math.min(1,+S.ctLake||0)),CCV=Math.max(0,Math.min(1,+S.ctCarve||0)),GEO=CLD!=='rolling'||CSEA>0||CRV>0||CLK>0||CCV>0||CTGX?UWGEO.get({W,H,land:CLD,sea:CSEA,sc,wp,ph,sid,n,f:f0,riv:CRV,lake:CLK,carve:CCV,src:CTSRC,base:S.ctBase,rough:S.ctRough,seaH:S.ctSeaH}):null,f=GEO?GEO.h:f0,HS=GEO?GEO.hs:-1;try{UWGEO.HS.set(UWGEO.sig(S),HS)}catch(_){}
+ const f0=(px,py)=>{const u=px/CW*sc+ph,v=py/CH*sc;return fbm2(n,u+wp*fbm2(n,v+3.1,u),v+wp*fbm2(n,u+7.3,v))};const CTSRC=Array.isArray(S.ctSrc)&&S.ctSrc.length?S.ctSrc:null,CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1||+S.ctSeaH>0,CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',CSEA=UWGEO.seaOf(CLD,S.ctSea),CRV=Math.max(0,Math.min(1,+S.ctRiv||0)),CLK=Math.max(0,Math.min(1,+S.ctLake||0)),CCV=Math.max(0,Math.min(1,+S.ctCarve||0)),GEO=CLD!=='rolling'||CSEA>0||CRV>0||CLK>0||CCV>0||CTGX?UWGEO.get({W,H,land:CLD,sea:CSEA,sc,wp,ph,sid,n,f:f0,riv:CRV,lake:CLK,carve:CCV,src:CTSRC,base:S.ctBase,rough:S.ctRough,seaH:S.ctSeaH}):null,f=GEO?GEO.h:f0,HS=GEO?GEO.hs:-1;try{UWGEO.HS.set(UWGEO.sig(S),HS)}catch(_){}
  const gx=Math.ceil(W/st),gy=Math.ceil(H/st),V=new Float32Array((gx+1)*(gy+1));for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++)V[j*(gx+1)+i]=f(i*st,j*st);
  const SH=Array.isArray(S.ctSh)?S.ctSh:[],has=k=>SH.includes(k),PA=S.ctPatch==null?.4:+S.ctPatch,TR=Math.round(S.ctTr==null?0:+S.ctTr);
  const bw=Math.max(1,W/700)*(S.ctW!=null?+S.ctW:(.6+o.cs/22)),lu=lut(PALE()),ink=S.mono?C.ink:lu[58];x.lineWidth=bw;
@@ -7504,7 +7513,7 @@ window.UWCM=UWCM;
    Shown only while cfg.visible() (the owning row is open). One drag = one history entry (live writes are soft, the release commits once).
    cfg: {id, list():items, write(items,live), shape(item):{x,y,r,line,ang,len} (x,y = fraction of the frame; r,len = fraction of sqrt(W*H)),
          apply(item,{x,y,r,ang,len}):item, name(i,item), visible(), snap():bool, changed(sel) (selection changed), remove(sel), duplicate(sel),
-         iso():bool, drawIso(canvas,W,H) (temporary isolated view, optional)} ===== */
+         iso():bool, drawIso(canvas,W,H) (temporary isolated view, optional), onlySel():bool (show only the selected sources' handles; the art stays whole)} ===== */
 UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  const css=`.uwsL{position:fixed;inset:0;pointer-events:none;z-index:60}.uwsL[hidden]{display:none}body.ph2 .uwsL{z-index:40}
 .uwsL svg{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none}
@@ -7514,7 +7523,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
 .uwsH{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);background:rgba(17,17,17,.55);color:#fff;font:600 12px/26px -apple-system,system-ui,sans-serif;text-align:center;padding:0;pointer-events:auto;touch-action:none;cursor:grab;outline:none}
 .uwsH::before{content:'';position:absolute;inset:-8px;border-radius:50%}
 .uwsH.sel{background:#fff;color:#111;box-shadow:0 0 0 1.5px rgba(0,0,0,.7)}.uwsH.sel.prim{box-shadow:0 0 0 1.5px rgba(0,0,0,.7),0 0 0 4px rgba(255,255,255,.6)}
-.uwsH.dim{opacity:.35}.uwsH:focus-visible{box-shadow:0 0 0 3px #1f8f5a}
+.uwsH.dim{opacity:.35}.uwsH[hidden]{display:none}.uwsH:focus-visible{box-shadow:0 0 0 3px #1f8f5a}
 .uwsK{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:1.5px solid #111;padding:0;pointer-events:auto;touch-action:none;cursor:nwse-resize}
 .uwsK::before{content:'';position:absolute;inset:-12px;border-radius:50%}.uwsK.end{border-radius:3px;cursor:grab}.uwsK.snap{background:#1f8f5a;border-color:#1f8f5a}
 .uwsL.drag .uwsH,.uwsL.drag .uwsK{cursor:grabbing}
@@ -7534,8 +7543,8 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  const el=(t,c)=>{const e=document.createElementNS(NS,t);if(c)e.setAttribute('class',c);svg.appendChild(e);return e};
  function draw(){if(!on)return;const r=frame();if(!r)return;clampSel();const items=L();
   while(hs.length>items.length)hs.pop().remove();while(hs.length<items.length){const h=document.createElement('button');h.type='button';h.className='uwsH';h.addEventListener('pointerdown',e=>down(e,'move'));h.addEventListener('pointerenter',()=>{hovI=+h.dataset.i;draw()});h.addEventListener('pointerleave',()=>{hovI=-1;draw()});h.addEventListener('keydown',key);h.addEventListener('wheel',wheel,{passive:false});lay.appendChild(h);hs.push(h)}
-  svg.innerHTML='';const focus=cfg.iso&&cfg.iso()&&sel.size;
-  items.forEach((it,i)=>{const s=scr(r,it),h=hs[i];h.dataset.i=i;h.style.left=Math.max(r.left+4,Math.min(r.right-4,s.X))+'px';h.style.top=Math.max(r.top+4,Math.min(r.bottom-4,s.Y))+'px';h.textContent=i+1;h.classList.toggle('sel',sel.has(i));h.classList.toggle('prim',i===prim);h.classList.toggle('dim',!!focus&&!sel.has(i));h.setAttribute('aria-label',cfg.name(i,it)+(sel.has(i)?', selected':'')+'. Drag to move; arrow keys nudge.');
+  svg.innerHTML='';const focus=cfg.iso&&cfg.iso()&&sel.size,only=!!(cfg.onlySel&&cfg.onlySel()&&sel.size);
+  items.forEach((it,i)=>{const s=scr(r,it),h=hs[i];h.dataset.i=i;h.style.left=Math.max(r.left+4,Math.min(r.right-4,s.X))+'px';h.style.top=Math.max(r.top+4,Math.min(r.bottom-4,s.Y))+'px';h.textContent=i+1;h.classList.toggle('sel',sel.has(i));h.classList.toggle('prim',i===prim);h.classList.toggle('dim',!!focus&&!sel.has(i));h.hidden=only&&!sel.has(i);if(h.hidden){if(hovI===i)hovI=-1;return}h.setAttribute('aria-label',cfg.name(i,it)+(sel.has(i)?', selected':'')+'. Drag to move; arrow keys nudge.');
    if(sel.has(i)||i===hovI){const draws=(k,c)=>{if(s.g.line){const a=s.g.ang*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),hl=s.g.len*s.Mpx/2,nx=-uy*s.R,ny=ux*s.R,p=el('path',c);p.setAttribute('d',`M${s.X-ux*hl+nx},${s.Y-uy*hl+ny} L${s.X+ux*hl+nx},${s.Y+uy*hl+ny} A${s.R},${s.R} 0 0 1 ${s.X+ux*hl-nx},${s.Y+uy*hl-ny} L${s.X-ux*hl-nx},${s.Y-uy*hl-ny} A${s.R},${s.R} 0 0 1 ${s.X-ux*hl+nx},${s.Y-uy*hl+ny}Z`);const ln=el('line',c);ln.setAttribute('x1',s.X-ux*hl);ln.setAttribute('y1',s.Y-uy*hl);ln.setAttribute('x2',s.X+ux*hl);ln.setAttribute('y2',s.Y+uy*hl)}else{const c0=el('circle',c);c0.setAttribute('cx',s.X);c0.setAttribute('cy',s.Y);c0.setAttribute('r',s.R)}};draws(0,'rk');draws(0,'rw'+(i===prim?'':' dsh'))}});
   const p=prim>=0&&items[prim]?scr(r,items[prim]):null,show=p&&!(drag&&drag.mode==='move');
   ks.reach.hidden=!show;ks.end.hidden=!(show&&p.g.line);
@@ -7549,24 +7558,27 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
   const cv=document.getElementById('cv'),W=cv.clientWidth||r.width,H=cv.clientHeight||r.height,k=JSON.stringify([[...sel],L(),W,H]);if(k===isoKey)return;const now=performance.now();if(drag&&now-isoT<120)return;isoKey=k;isoT=now;
   const d=drag?1:Math.min(2,devicePixelRatio||1);iso.width=Math.round(W*d);iso.height=Math.round(H*d);try{cfg.drawIso(iso,W,H,d,[...sel])}catch(e){console.warn('iso',e)}}
  /* snapping: frame centre and thirds, other sources' rows and columns; never restricts (fast moves, Alt, or snapping off skip it) */
- function snapXY(x,y,r,i,touch,fast,alt){const g=[];if(!cfg.snap()||fast||alt)return{x,y,g};const z=8*(touch?1.6:1);let [X,Y]=toS(r,x,y);const cx=[.5,1/3,2/3].map(f=>r.left+f*r.width),cy=[.5,1/3,2/3].map(f=>r.top+f*r.height);L().forEach((it,j)=>{if(j===i||sel.has(j))return;const s=scr(r,it);cx.push(s.X);cy.push(s.Y)});
+ function snapXY(x,y,r,i,touch,fast,alt){const g=[];if(!cfg.snap()||fast||alt)return{x,y,g};const z=8*(touch?1.6:1);let [X,Y]=toS(r,x,y);const cx=[.5,1/3,2/3].map(f=>r.left+f*r.width),cy=[.5,1/3,2/3].map(f=>r.top+f*r.height);const only=!!(cfg.onlySel&&cfg.onlySel()&&sel.size);L().forEach((it,j)=>{if(j===i||sel.has(j)||only)return;const s=scr(r,it);cx.push(s.X);cy.push(s.Y)});
   let bx=null,by=null;for(const c of cx)if(Math.abs(X-c)<z&&(bx==null||Math.abs(X-c)<Math.abs(X-bx)))bx=c;for(const c of cy)if(Math.abs(Y-c)<z&&(by==null||Math.abs(Y-c)<Math.abs(Y-by)))by=c;
   if(bx!=null){X=bx;g.push(['x',bx])}if(by!=null){Y=by;g.push(['y',by])}[x,y]=fromS(r,X,Y);return{x,y,g}}
  function down(e,mode){e.preventDefault();e.stopPropagation();const tgt=e.currentTarget,i=mode==='move'?+tgt.dataset.i:prim;if(i<0)return;const touch=e.pointerType!=='mouse',multi=e.shiftKey||e.metaKey||e.ctrlKey;
-  if(mode==='move'){if(multi){const s=new Set(sel);s.has(i)?s.delete(i):s.add(i);setSel(s,s.has(i)?i:null);return}if(!sel.has(i))setSel([i],i);else{prim=i;draw()}}
-  try{tgt.setPointerCapture(e.pointerId)}catch(_){}const items=L().map(it=>JSON.parse(JSON.stringify(it)));drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,t:performance.now(),lx:e.clientX,ly:e.clientY,items,moved:false,touch,tgt};
+  if(mode==='move'){if(multi){const s=new Set(sel);s.has(i)?s.delete(i):s.add(i);setSel(s,s.has(i)?i:null);return}if(!sel.has(i))setSel([i],i);else{prim=i;draw()}}const solo=mode==='move'&&!multi&&sel.size>1&&sel.has(i);
+  try{tgt.setPointerCapture(e.pointerId)}catch(_){}const items=L().map(it=>JSON.parse(JSON.stringify(it)));drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,t:performance.now(),lx:e.clientX,ly:e.clientY,items,moved:false,touch,tgt,solo};
   if(touch&&mode==='move')lp=setTimeout(()=>{if(drag&&!drag.moved){const s=new Set(sel);if(s.size>1&&s.has(i))s.delete(i);else s.add(i);drag=null;lay.classList.remove('drag');setSel(s,s.has(i)?i:null);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}},450);
   const mv=ev=>move(ev),up=ev=>{tgt.removeEventListener('pointermove',mv);tgt.removeEventListener('pointerup',up);tgt.removeEventListener('pointercancel',up);end(ev)};tgt.addEventListener('pointermove',mv);tgt.addEventListener('pointerup',up);tgt.addEventListener('pointercancel',up)}
  function move(e){if(!drag||e.pointerId!==drag.id)return;const r=frame();if(!r)return;const now=performance.now(),sp=Math.hypot(e.clientX-drag.lx,e.clientY-drag.ly)/Math.max(1,now-drag.t);drag.lx=e.clientX;drag.ly=e.clientY;drag.t=now;const fast=sp>1.2;
   if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<(drag.touch?6:3))return;drag.moved=true;clearTimeout(lp);lay.classList.add('drag');B.classList.add('bu-drag');if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_DRAFT=1}
   const items=drag.items.map(it=>JSON.parse(JSON.stringify(it))),Mpx=Math.sqrt(r.width*r.height);drag.guides=null;drag.snapA=false;
-  if(drag.mode==='move'){const s0=cfg.shape(drag.items[drag.i]);const [sx0,sy0]=toS(r,s0.x,s0.y);let [nx,ny]=fromS(r,sx0+e.clientX-drag.x0,sy0+e.clientY-drag.y0);const sn=snapXY(nx,ny,r,drag.i,drag.touch,fast,e.altKey);nx=sn.x;ny=sn.y;drag.guides=sn.g;const dx=nx-s0.x,dy=ny-s0.y;
+  if(drag.mode==='move'){const s0=cfg.shape(drag.items[drag.i]);const [sx0,sy0]=toS(r,s0.x,s0.y);let [nx,ny]=fromS(r,sx0+e.clientX-drag.x0,sy0+e.clientY-drag.y0);const sn=snapXY(nx,ny,r,drag.i,drag.touch,fast,e.altKey||drag.free>0);nx=sn.x;ny=sn.y;drag.guides=sn.g;const dx=nx-s0.x,dy=ny-s0.y;
    for(const j of (sel.size?sel:[drag.i])){const s=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{x:+Math.max(-1,Math.min(2,s.x+dx)).toFixed(4),y:+Math.max(-1,Math.min(2,s.y+dy)).toFixed(4)})}}
   else{const s=cfg.shape(drag.items[drag.i]),[X,Y]=toS(r,s.x,s.y);
    if(drag.mode==='reach'){const d=s.line?Math.abs(-(e.clientX-X)*Math.sin(s.ang*Math.PI/180)+(e.clientY-Y)*Math.cos(s.ang*Math.PI/180)):Math.hypot(e.clientX-X,e.clientY-Y),rr=+Math.max(.02,Math.min(.6,d/Mpx)).toFixed(4),k=rr/Math.max(.001,s.r);for(const j of (sel.size?sel:[drag.i])){const q=cfg.shape(drag.items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(.02,Math.min(.6,j===drag.i?rr:q.r*k)).toFixed(4)})}}
-   else if(drag.mode==='end'){let a=Math.atan2(e.clientY-Y,e.clientX-X)*180/Math.PI;const n=Math.round(a/15)*15;if(cfg.snap()&&!fast&&!e.altKey&&Math.abs(a-n)<4*(drag.touch?1.6:1)){a=n;drag.snapA=true}const ln=+Math.max(0,Math.min(1.4,2*Math.hypot(e.clientX-X,e.clientY-Y)/Mpx)).toFixed(4);items[drag.i]=cfg.apply(items[drag.i],{ang:Math.round(a*10)/10,len:ln})}}
+   else if(drag.mode==='end'){let a=Math.atan2(e.clientY-Y,e.clientX-X)*180/Math.PI;const n=Math.round(a/15)*15;if(cfg.snap()&&!fast&&!e.altKey&&!(drag.free>0)&&Math.abs(a-n)<4*(drag.touch?1.6:1)){a=n;drag.snapA=true}const ln=+Math.max(0,Math.min(1.4,2*Math.hypot(e.clientX-X,e.clientY-Y)/Mpx)).toFixed(4);items[drag.i]=cfg.apply(items[drag.i],{ang:Math.round(a*10)/10,len:ln})}}
   window.UW_SCRUB=1;cfg.write(items,true);draw()}
- function end(e){clearTimeout(lp);if(!drag)return;const d=drag;drag=null;lay.classList.remove('drag');B.classList.remove('bu-drag');if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_DRAFT=0;window.UW_SCRUB=0;if(d.moved)cfg.write(L(),false);draw()}
+ /* touch snapping override: while one finger drags, resting a second finger anywhere places freely (no snapping) until it lifts; that finger does nothing else (no pinch, no tap) */
+ let fr=new Set(),frT=0;const frDown=e=>{if(!drag||e.pointerId===drag.id||e.pointerType==='mouse')return;e.stopImmediatePropagation();e.preventDefault();fr.add(e.pointerId);drag.free=fr.size;frT=performance.now()},frUp=e=>{if(!fr.has(e.pointerId))return;e.stopImmediatePropagation();fr.delete(e.pointerId);if(drag)drag.free=fr.size;frT=performance.now()},frClick=e=>{if(performance.now()-frT<500){e.stopImmediatePropagation();e.preventDefault()}};
+ addEventListener('pointerdown',frDown,true);addEventListener('pointerup',frUp,true);addEventListener('pointercancel',frUp,true);addEventListener('click',frClick,true);
+ function end(e){clearTimeout(lp);fr.clear();if(!drag)return;const d=drag;drag=null;lay.classList.remove('drag');B.classList.remove('bu-drag');if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_DRAFT=0;window.UW_SCRUB=0;if(d.moved)cfg.write(L(),false);else if(d.solo){setSel([d.i],d.i);return}draw()}/* a tap (no drag) on one of several selected sources selects it alone; a drag moves the group */
  function nudge(dx,dy){const items=L().map(it=>JSON.parse(JSON.stringify(it)));for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{x:+(s.x+dx).toFixed(4),y:+(s.y+dy).toFixed(4)})}cfg.write(items,false);draw()}
  function key(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i))setSel([i],i);const st=e.shiftKey?.02:.005;
   if(e.key==='ArrowLeft'){e.preventDefault();nudge(-st,0)}else if(e.key==='ArrowRight'){e.preventDefault();nudge(st,0)}else if(e.key==='ArrowUp'){e.preventDefault();nudge(0,-st)}else if(e.key==='ArrowDown'){e.preventDefault();nudge(0,st)}
@@ -7592,7 +7604,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  Object.assign(NAMES,{ctSrc:'Sources',ctBase:'Background land',ctRough:'Edge detail',ctSeaH:'Sea height'});setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
  const STRUCT=new Set(['dgLay','dgNodes','dgN','dgDir']),FORM=new Set(['marks','cyProp']);
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
- const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&(k==='marks'||k==='ctLand'||k==='ctSea'||k==='ctRiv'||k==='ctLake'||k==='ctCarve'||k==='ctSrc'||k==='ctBase'||k==='ctRough'||k==='ctSeaH'))S.rver=RVER;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
+ const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&(k==='marks'||k==='ctLand'||k==='ctSea'||k==='ctRiv'||k==='ctLake'||k==='ctCarve'))S.rver=RVER/* sources, Background land, Edge detail and Sea height are not renderer-gated: editing them never restamps an older piece (its terrain stays) */;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  /* control specs: C chips, T ruler, G multi-select (array key), O on/off of one item in an array key */
  const X=(k,l,b,x)=>({t:'x',k,l,b,...(x||{})}),C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
  const ONOFF={on:'On',off:'Off'},num=v=>String(Math.round(v));
@@ -7715,22 +7727,29 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
  /* ---- Contours sources (Rin 12-14 18:00 UTC D1): [type, x, y, reach, strength, direction, length, edge, id] (id keeps each source's own shape when others change); on-art editing through UWCM.sources ---- */
  const SRCT={peak:'Peak',depression:'Depression',crater:'Crater',spine:'Mountain spine',valley:'Valley',island:'Island centre',plateau:'Plateau'},SRCD={peak:[.12,.5,0,0,'smooth'],depression:[.1,.35,0,0,'smooth'],crater:[.06,.5,0,0,'smooth'],spine:[.06,.45,-30,.4,'smooth'],valley:[.05,.3,30,.35,'smooth'],island:[.22,.5,0,0,'dome'],plateau:[.1,.25,0,0,'steep']},EDGE={smooth:'Smooth',cone:'Cone',dome:'Dome',steep:'Steep edge'},SRCMAX=12;
  const srcId=L=>1+L.reduce((m,s)=>Math.max(m,+s[8]||0),0),srcL=()=>Array.isArray(S.ctSrc)?S.ctSrc.filter(v=>Array.isArray(v)&&SRCT[v[0]]):[];const isLine=t=>t==='spine'||t==='valley';
- let SRCED=null,srcIso=false,srcSnap=true;
+ let SRCED=null,srcIso=false,srcOnly=false,srcSnap=true;
  function srcWrite(L,live){S.ctSrc=L.map(v=>v.slice());if(live)commit('ctSrc',700,true);else{window.UW_SCRUB=0;commit('ctSrc',0)}}
  function srcFree(L){const c=document.getElementById('cv'),W=c&&c.clientWidth||390,H=c&&c.clientHeight||648,M=Math.sqrt(W*H);let best=[.5,.5],bd=-1;for(let j=1;j<6;j++)for(let i=1;i<6;i++){const x=.5+(i/6-.5)*W/M,y=.5+(j/6-.5)*H/M;let d=9;for(const s of L)d=Math.min(d,Math.hypot(s[1]-x,s[2]-y));d+=(.5-Math.hypot(x-.5,y-.5))*.25;if(d>bd){bd=d;best=[x,y]}}return best}
  function mkSrc(G,a){const box=mk('div','ctSrcBox');G.insertBefore(box,G.querySelector('.why'));
-  box.innerHTML=`<div class="chips ctSrcList" role="listbox" aria-label="Sources" aria-multiselectable="true"></div><div class="chips ctSrcAdd"></div><div class="chips ctSrcAct"><button type="button" class="chip" data-a="dup"><span>Duplicate</span></button><button type="button" class="chip" data-a="del"><span>Remove</span></button><button type="button" class="chip" data-a="iso" aria-pressed="false"><span>Show only selected</span></button><button type="button" class="chip" data-a="snap" aria-pressed="true"><span>Snapping</span></button></div><div class="ctSrcSel"></div>`;
+  box.innerHTML=`<div class="chips ctSrcList" role="listbox" aria-label="Sources" aria-multiselectable="true"></div><div class="chips ctSrcAdd"></div><div class="chips ctSrcAct"><button type="button" class="chip" data-a="dup"><span>Duplicate</span></button><button type="button" class="chip" data-a="del"><span>Remove</span></button><button type="button" class="chip" data-a="only" aria-pressed="false"><span>Only selected handles</span></button><button type="button" class="chip" data-a="iso" aria-pressed="false"><span>Preview selected alone</span></button><button type="button" class="chip" data-a="snap" aria-pressed="true"><span>Snapping</span></button></div><div class="ctSrcSel"></div>`;
   const list=box.querySelector('.ctSrcList'),add=box.querySelector('.ctSrcAdd'),act=box.querySelector('.ctSrcAct'),ed=box.querySelector('.ctSrcSel');
   for(const t in SRCT){const b=mk('button','chip');b.type='button';b.dataset.t=t;b.innerHTML=`<span>+ ${esc(SRCT[t])}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();if(L.length>=SRCMAX)return;const [x,y]=srcFree(L),d=SRCD[t];L.push([t,+x.toFixed(4),+y.toFixed(4),...d,srcId(L)]);srcWrite(L,false);if(SRCED)SRCED.select([L.length-1],L.length-1);rf()};add.appendChild(b)}
   const selN=()=>SRCED?SRCED.sel:[],prim=()=>SRCED?SRCED.prim:-1;
   act.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const A=b.dataset.a,L=srcL(),sl=selN();
    if(A==='dup'&&sl.length){let nid=srcId(L);const nw=sl.map(i=>{const v=L[i].slice();v[1]=+(v[1]+.04).toFixed(4);v[2]=+(v[2]+.04).toFixed(4);v[8]=nid++;return v}).slice(0,Math.max(0,SRCMAX-L.length));if(!nw.length)return;const n0=L.length;srcWrite(L.concat(nw),false);SRCED.select(nw.map((_,k)=>n0+k))}
    if(A==='del'&&sl.length)srcRemove(sl);
-   if(A==='iso'){srcIso=!srcIso}
+   if(A==='iso'){srcIso=!srcIso}if(A==='only'){srcOnly=!srcOnly}
    if(A==='snap'){srcSnap=!srcSnap}rf()};
   function srcRemove(sl){const L=srcL().filter((_,i)=>!sl.includes(i));srcWrite(L,false);if(SRCED)SRCED.select([],-1);rf()}
-  /* selected source: one set of tuners; with several selected, a change applies to all of them */
-  const tn={},mkT=(id,label,mn,mx,st,fmt,get,put)=>{const g2=mk('div','grp wide svG ctSrcT');ed.appendChild(g2);g2.appendChild(mk('p','why'));tn[id]={g:g2,api:tuner(g2,null,label,mn,mx,st,fmt,()=>{const p=prim(),L=srcL();return p>=0&&L[p]?get(L[p]):mn},v=>{const L=srcL();for(const i of selN())if(L[i])put(L[i],+v);S.ctSrc=L},(ms,soft)=>{if(soft){window.UW_SCRUB=1;commit('ctSrc',ms,true)}else{window.UW_SCRUB=0;commit('ctSrc',0)}})}};
+  /* selected sources (Rin 12-14 18:41 UTC): a tuner only shows when it applies to every selected source. Same values: the tuner sets them (absolute).
+     Different values ("Mixed"): one drag moves each by the same amount (Strength, Direction) or the same proportion (Reach, Length), so their differences stay.
+     A tuner writes only its own property; nothing else on the sources changes. */
+  const tn={},REL={str:'add',ang:'add',rad:'mul',len:'mul'},vals=(get)=>{const L=srcL();return selN().filter(i=>L[i]).map(i=>get(L[i]))},isMixed=get=>{const v=vals(get);return v.length>1&&v.some(a=>Math.abs(a-v[0])>1e-9)};
+  const mkT=(id,label,mn,mx,st,fmt,get,put)=>{const g2=mk('div','grp wide svG ctSrcT');ed.appendChild(g2);const wy=mk('p','why');g2.appendChild(wy);let g0=null;
+   tn[id]={g:g2,get,wy,api:tuner(g2,null,label,mn,mx,st,fmt,()=>{const p=prim(),L=srcL();return p>=0&&L[p]?get(L[p]):mn},v=>{const L=srcL(),sl=selN().filter(i=>L[i]);v=+v;
+     if(!g0){const pv=prim()>=0&&L[prim()]?get(L[prim()]):v;g0={v0:pv,m:isMixed(get),b:new Map(sl.map(i=>[i,get(L[i])]))}}
+     for(const i of sl){let w=v;if(g0.m&&g0.b.has(i)){const b=g0.b.get(i);w=REL[id]==='mul'?(g0.v0>1e-6?b*v/g0.v0:b+(v-g0.v0)):b+(v-g0.v0);w=Math.max(mn,Math.min(mx,w))}put(L[i],w)}S.ctSrc=L},
+    (ms,soft)=>{if(soft){window.UW_SCRUB=1;commit('ctSrc',ms,true)}else{g0=null;window.UW_SCRUB=0;commit('ctSrc',0)}})}};
   mkT('str','Strength',0,1,.01,v=>pct(v),s=>+s[4],(s,v)=>{s[4]=+v.toFixed(3)});
   mkT('rad','Reach',.02,.6,.005,v=>pct(v),s=>+s[3],(s,v)=>{s[3]=+v.toFixed(4)});
   mkT('len','Length',0,1.4,.01,v=>pct(v),s=>+s[6],(s,v)=>{if(isLine(s[0]))s[6]=+v.toFixed(4)});
@@ -7739,7 +7758,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   mkT('y','Down',-.5,1.5,.005,v=>pct(v),s=>+s[2],(s,v)=>{s[2]=+v.toFixed(4)});
   const eg=mk('div','grp wide svG ctSrcT');ed.appendChild(eg);eg.appendChild(mk('div','lbl','Edge'));const ech=mk('div','chips');eg.appendChild(ech);const eb={};for(const k in EDGE){const b=mk('button','chip');b.type='button';b.innerHTML=`<span>${EDGE[k]}</span>`;b.onclick=e=>{e.stopPropagation();const L=srcL();for(const i of selN())if(L[i])L[i][7]=k;srcWrite(L,false);rf()};ech.appendChild(b);eb[k]=b}
   const rowOpen=()=>{const r=box.closest('.crow');return !!(r&&r.classList.contains('open')&&box.offsetParent!==null&&S.kind==='contours')};
-  if(typeof UWCM!=='undefined'&&UWCM.sources&&!SRCED)SRCED=UWCM.sources({id:'ctSrc',anchor:'centre',list:srcL,write:srcWrite,visible:rowOpen,snap:()=>srcSnap,iso:()=>srcIso,
+  if(typeof UWCM!=='undefined'&&UWCM.sources&&!SRCED)SRCED=UWCM.sources({id:'ctSrc',anchor:'centre',list:srcL,write:srcWrite,visible:rowOpen,snap:()=>srcSnap,iso:()=>srcIso,onlySel:()=>srcOnly,
    shape:s=>({x:+s[1],y:+s[2],r:+s[3],line:isLine(s[0]),ang:+s[5]||0,len:+s[6]||0}),
    apply:(s,c)=>{s=s.slice();if(c.x!=null)s[1]=c.x;if(c.y!=null)s[2]=c.y;if(c.r!=null)s[3]=c.r;if(c.ang!=null)s[5]=c.ang;if(c.len!=null)s[6]=c.len;return s},
    name:(i,s)=>(i+1)+' · '+SRCT[s[0]],changed:()=>rf(),remove:sl=>srcRemove(sl),duplicate:sl=>{act.querySelector('[data-a=dup]').click()},
@@ -7747,16 +7766,16 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   function rf(){const L=srcL(),sl=selN(),p=prim();
    list.innerHTML='';L.forEach((s,i)=>{const b=mk('button','chip');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',sl.includes(i));b.setAttribute('aria-pressed',sl.includes(i));b.innerHTML=`<span>${i+1} · ${esc(SRCT[s[0]])}</span>`;b.onclick=e=>{e.stopPropagation();if(!SRCED)return;if(e.shiftKey||e.metaKey||e.ctrlKey){const n=new Set(sl);n.has(i)?n.delete(i):n.add(i);SRCED.select([...n],n.has(i)?i:null)}else SRCED.select(sl.length===1&&sl[0]===i?[]:[i],i)};list.appendChild(b)});
    list.hidden=!L.length;add.querySelectorAll('.chip').forEach(b=>b.hidden=L.length>=SRCMAX);
-   act.hidden=!L.length;act.querySelector('[data-a=dup]').hidden=!sl.length;act.querySelector('[data-a=del]').hidden=!sl.length;const ib=act.querySelector('[data-a=iso]');ib.hidden=!sl.length;ib.setAttribute('aria-pressed',srcIso);act.querySelector('[data-a=snap]').setAttribute('aria-pressed',srcSnap);
-   const ps=p>=0?L[p]:null;ed.hidden=!ps;if(ps){const ln=sl.some(i=>L[i]&&isLine(L[i][0]));const lbl=ed.querySelector('.ctSrcHd')||ed.insertBefore(mk('div','lbl ctSrcHd'),ed.firstChild);lbl.textContent=sl.length>1?sl.length+' sources selected':((p+1)+' · '+SRCT[ps[0]]);
-    for(const id in tn){const h=(id==='len'||id==='ang')&&!ln||(id==='x'||id==='y')&&sl.length>1;tn[id].g.hidden=h;tn[id].g.style.display=h?'none':'';if(!h)tn[id].api.refresh()}for(const k in eb)eb[k].setAttribute('aria-pressed',(ps[7]||'smooth')===k)}
+   act.hidden=!L.length;act.querySelector('[data-a=dup]').hidden=!sl.length;act.querySelector('[data-a=del]').hidden=!sl.length;const ib=act.querySelector('[data-a=iso]');ib.hidden=!sl.length;ib.setAttribute('aria-pressed',srcIso);const ob=act.querySelector('[data-a=only]');ob.hidden=!sl.length;ob.setAttribute('aria-pressed',srcOnly);act.querySelector('[data-a=snap]').setAttribute('aria-pressed',srcSnap);
+   const ps=p>=0?L[p]:null;ed.hidden=!ps;if(ps){const ln=sl.length>0&&sl.every(i=>L[i]&&isLine(L[i][0]));const lbl=ed.querySelector('.ctSrcHd')||ed.insertBefore(mk('div','lbl ctSrcHd'),ed.firstChild);lbl.textContent=sl.length>1?sl.length+' sources selected':((p+1)+' · '+SRCT[ps[0]]);
+    for(const id in tn){const h=(id==='len'||id==='ang')&&!ln||(id==='x'||id==='y')&&sl.length>1;tn[id].g.hidden=h;tn[id].g.style.display=h?'none':'';if(!h){tn[id].api.refresh();const mx=sl.length>1&&isMixed(tn[id].get);tn[id].g.classList.toggle('mixed',mx);tn[id].wy.textContent=mx?(REL[id]==='mul'?'Mixed: shown for '+(p+1)+'. A drag changes each in proportion.':'Mixed: shown for '+(p+1)+'. A drag changes each by the same amount.'):''}}const em=isMixed(s2=>['smooth','cone','dome','steep'].indexOf(s2[7]||'smooth'));for(const k in eb)eb[k].setAttribute('aria-pressed',!em&&(ps[7]||'smooth')===k);eg.querySelector('.lbl').textContent=em?'Edge (mixed)':'Edge'}
    if(SRCED){if(rowOpen()&&L.length)SRCED.show();else SRCED.hide()}}
   return{box,refresh:rf}}
  LAYOUT.contours=[
   {id:'ctLand',n:'Landform',q:'What kind of land is it?',ctl:[C('ctLand',null,{rolling:'Rolling hills',ridges:'Ridges',range:'Mountain range',canyon:'Canyons',mesa:'Mesas',dunes:'Dunes',island:'Island',archipelago:'Archipelago',crater:'Craters'},{get:()=>UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling'})]},
   {id:'ctTer',n:'Terrain',q:'What does the land look like?',ctl:[T('scale','Terrain scale',.6,8,.1,v=>v.toFixed(1)),T('warp','Ruggedness',0,2,.02,v=>Math.round(v*50)+'%')]},
   {id:'ctSrcR',n:'Sources',q:'Where are the peaks, valleys and islands?',ctl:[X('ctSrc',null,(G,a)=>mkSrc(G,a),{tag:()=>{const n=srcL().length;return n?n+(n===1?' source':' sources'):'None'}}),T('ctRough','Edge detail',0,1,.01,v=>v>0?pct(v):'Smooth',{hide:()=>!srcL().length}),T('ctBase','Background land',0,1,.01,v=>pct(v),{hide:()=>!srcL().length})],why:()=>srcL().length?'Drag a source on the art to move it; drag its ring to change its reach. Background land is how much of the landform stays around your sources.':'Add a source, then shape it on the art.'},
-  {id:'ctSea',n:'Sea height',q:'How high does the water reach?',ctl:[T('ctSeaH','Sea height',0,1,.005,v=>v>0?pct(v):'No sea',{auto:1,get:()=>S.ctSeaH!=null&&S.ctSeaH!==''?+S.ctSeaH:Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0)),set:v=>{S.ctSeaH=+(+v).toFixed(3)}})],why:()=>'The water\'s own height on the same scale as the land, so it stays put when you shape the land.'},
+  {id:'ctSea',n:'Sea height',q:'How high does the water reach?',ctl:[T('ctSeaH','Sea height',0,1,.005,v=>v>0?pct(v):'No sea',{auto:1,get:()=>S.ctSeaH!=null&&S.ctSeaH!==''?+S.ctSeaH:Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0)),set:v=>{/* an older piece keeps its saved water until the height really moves: a touch never converts it */if(S.ctSeaH==null||S.ctSeaH===''){const h=Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0));if(Math.abs(+v-h)<.004)return}S.ctSeaH=+(+v).toFixed(4)}})],why:()=>'The water\'s own height on the same scale as the land, so it stays put when you shape the land.'},
   {id:'ctWat',n:'Rivers and lakes',q:'Where does the water run?',ctl:[T('ctRiv','Rivers',0,1,.01,v=>v>0?pct(v):'None'),T('ctLake','Lakes',0,1,.01,v=>v>0?pct(v):'None'),T('ctCarve','River valleys',0,1,.01,v=>v>0?pct(v):'None')]},
   {id:'ctLv',n:'Contour interval',q:'How many lines across the rise?',ctl:[T('ctLv','Contour lines',2,30,1,num,{auto:1,get:lvNow})]}];
  MARKS.contours=[

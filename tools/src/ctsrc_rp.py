@@ -14,7 +14,7 @@ def TS(a,b,cnt=1):
 TS("CCV>0?UWGEO.get(","CCV>0||CTGX?UWGEO.get(")
 TS("riv:CRV,lake:CLK,carve:CCV})","riv:CRV,lake:CLK,carve:CCV,src:CTSRC,base:S.ctBase,rough:S.ctRough,seaH:S.ctSeaH})")
 TS("const CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',",
-   "const CTSRC=Array.isArray(S.ctSrc)&&S.ctSrc.length?S.ctSrc:null,CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1||S.ctSeaH!=null&&S.ctSeaH!=='',CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',")
+   "const CTSRC=Array.isArray(S.ctSrc)&&S.ctSrc.length?S.ctSrc:null,CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1||+S.ctSeaH>0,CLD=UWGEO.LANDS.includes(S.ctLand)?S.ctLand:'rolling',")
 # the Sea height row reads the height the renderer used for this piece (keyed by the piece's geography settings, so previews of other pieces never leak in)
 TS("f=GEO?GEO.h:f0,HS=GEO?GEO.hs:-1;","f=GEO?GEO.h:f0,HS=GEO?GEO.hs:-1;try{UWGEO.HS.set(UWGEO.sig(S),HS)}catch(_){}")
 src=src[:_i]+_b+src[_j:]

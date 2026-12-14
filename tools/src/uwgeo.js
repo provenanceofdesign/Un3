@@ -8,7 +8,7 @@ const UWGEO=(()=>{
  const SEA_AUTO={island:.45,archipelago:.55};
  const cl=v=>v<0?0:v>1?1:v,sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)};
  const LO=.2,HI=.84;            /* other landforms are scaled into the range the rolling terrain uses, so Contour lines mean the same */
- let FC=null,SC=null,HC=null,XC=null;           /* field cache (geography), sea cache (sorted heights) */
+ let FC=null,SC=null,HC=null,XC=null,HL=null;           /* field cache (geography), sea cache (sorted heights) */
  const stats={field:0,sea:0,hydro:0,src:0,ms:0},LAST={hs:-1,top:1},HSM=new Map();
  function landFn(land,W,H,p){
   const {n,sid,sc,wp,ph}=p,M=Math.sqrt(W*H),R=q=>hr(sid,911,q),n2=vnz(rng(sid^0x51ed27)),n3=vnz(rng(sid^0x2c1b3c6d));
@@ -90,7 +90,7 @@ const UWGEO=(()=>{
   const t0=performance.now(),land=LANDS.includes(p.land)?p.land:'rolling';p.land=land;
   const fk=[p.W,p.H,land,p.sc,p.wp,p.ph,p.sid].join('|');
   if(!FC||FC.k!==fk){FC={k:fk,F:field(p)};SC=null;HC=null;stats.field++}
-  const F=FC.F,{gx,gy,st}=F;let A=F.A;
+  const F=FC.F,{gx,gy,st}=F,GX=gx,GY=gy,ST=st;let A=F.A;
   let hs=-1;const sea=cl(+p.sea||0);
   /* Sea height (12-14 18:00): a number = the water's own height on the same scale as the land (0 = no sea), whatever else is on the map.
      Without it (pieces made before) the older share-of-the-landform Sea level applies, unchanged. */
@@ -100,15 +100,24 @@ const UWGEO=(()=>{
   const BR=p.base==null||p.base===''||!isFinite(+p.base)?1:cl(+p.base),SRC=Array.isArray(p.src)&&p.src.length?p.src:null,RGH=SRC?cl(+p.rough||0):0,sk=(SRC?JSON.stringify(SRC):'')+(BR<1?'|b'+BR:'')+(RGH?'|r'+RGH:'');
   if(SRC||BR<1){const xk=fk+'|'+hs+sk;if(!XC||XC.k!==xk){let A1=A;if(BR<1){const ref=hs>=0?hs:.5;A1=new Float32Array(A.length);for(let q=0;q<A.length;q++)A1[q]=ref+(A[q]-ref)*BR-(1-BR)*.06}XC={k:xk,A:SRC?applySrc(A1,gx,gy,st,p.W,p.H,SRC,p.sid,RGH):A1};stats.src++}A=XC.A}
   const carve=cl(+p.carve||0),riv=cl(+p.riv||0),lak=cl(+p.lake||0),hyd=carve>0||riv>0||lak>0;let W2=null;
-  if(hyd){const k0=fk+'|'+hs+'|'+sk;if(!HC||HC.k0!==k0){HC={k0,F0:flow(A,gx,gy,st,hs,p.sid),lk:-1,ck:-1,rk:''};stats.hydro++}
+  /* while a control or source is being dragged (UW_SCRUB), rivers, lakes and valleys are worked out on a grid half as fine (about 4x less work);
+     letting go renders them again at full quality. Land, sea and contour lines stay full detail throughout. */
+  let LG=null;const LO=hyd&&typeof window!=='undefined'&&window.UW_SCRUB&&gx>40&&gy>40;
+  if(LO){const k1=fk+'|'+hs+'|'+sk+'|'+lak+'|'+carve+'|'+riv;if(!HL||HL.k!==k1){const g2=(gx+1)>>1,h2=(gy+1)>>1,s2=st*2,A2=new Float32Array(g2*h2);
+    for(let j=0;j<h2;j++)for(let i=0;i<g2;i++){let t=0,c=0;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const x0=2*i+a,y0=2*j+b;if(x0<gx&&y0<gy){t+=A[y0*gx+x0];c++}}A2[j*g2+i]=t/c}
+    const F0=flow(A2,g2,h2,s2,hs,p.sid),Lk=lakes(A2,F0,g2,h2,hs,lak);let B2=A2,F1=F0;if(carve>0){B2=carveA(A2,g2,h2,s2,hs,carve,{acc:F0.acc,lake:Lk.lake});F1=flow(B2,g2,h2,s2,hs,p.sid)}
+    let Bf=A;if(carve>0){Bf=new Float32Array(A.length);for(let j=0;j<gy;j++){const v=Math.min(h2-1.001,j/2),jj=v|0,b=v-jj;for(let i=0;i<gx;i++){const u=Math.min(g2-1.001,i/2),ii=u|0,a=u-ii,q=jj*g2+ii,d=((B2[q]-A2[q])*(1-a)+(B2[q+1]-A2[q+1])*a)*(1-b)+((B2[q+g2]-A2[q+g2])*(1-a)+(B2[q+g2+1]-A2[q+g2+1])*a)*b;Bf[j*gx+i]=A[j*gx+i]+d}}}
+    HL={k:k1,B:Bf,lake:Lk.lake,nL:Lk.nLakes,R:rivers(B2,F1,Lk.lake,g2,h2,s2,hs,riv),g2,h2,s2};stats.hydroLo=(stats.hydroLo||0)+1}
+   A=HL.B;W2={lake:HL.lake,nLakes:HL.nL,rivers:HL.R};LG=HL}
+  else if(hyd){const k0=fk+'|'+hs+'|'+sk;if(!HC||HC.k0!==k0){HC={k0,F0:flow(A,gx,gy,st,hs,p.sid),lk:-1,ck:-1,rk:''};stats.hydro++}
    if(HC.lk!==lak){HC.lk=lak;HC.L=lakes(A,HC.F0,gx,gy,hs,lak);HC.ck=-1;HC.rk=''}
    if(HC.ck!==carve){HC.ck=carve;if(carve>0){HC.B=carveA(A,gx,gy,st,hs,carve,{acc:HC.F0.acc,lake:HC.L.lake});HC.F1=flow(HC.B,gx,gy,st,hs,p.sid);stats.hydro++}else{HC.B=A;HC.F1=HC.F0}HC.rk=''}
    if(HC.rk!==String(riv)){HC.rk=String(riv);HC.R=rivers(HC.B,HC.F1,HC.L.lake,gx,gy,st,hs,riv)}
    A=HC.B;W2={lake:HC.L.lake,nLakes:HC.L.nLakes,rivers:HC.R}}
-  const bil=G=>(px,py)=>{let u=px/st,v=py/st;u=u<0?0:u>gx-1.001?gx-1.001:u;v=v<0?0:v>gy-1.001?gy-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*gx+i;return(G[q]*(1-a)+G[q+1]*a)*(1-b)+(G[q+gx]*(1-a)+G[q+gx+1]*a)*b};
+  const bil=(G,gx=GX,gy=GY,st=ST)=>(px,py)=>{let u=px/st,v=py/st;u=u<0?0:u>gx-1.001?gx-1.001:u;v=v<0?0:v>gy-1.001?gy-1.001:v;const i=u|0,j=v|0,a=u-i,b=v-j,q=j*gx+i;return(G[q]*(1-a)+G[q+1]*a)*(1-b)+(G[q+gx]*(1-a)+G[q+gx+1]*a)*b};
   const h=F.exact&&carve<=0&&!SRC&&BR>=1?F.exact:bil(A);
   let top=0;for(let q=0;q<A.length;q++)if(A[q]>top)top=A[q];
   stats.ms=performance.now()-t0;LAST.hs=hs;LAST.top=top;
-  return {h,hs,top,A,gx,gy,st,land,lakeAt:W2&&W2.nLakes?bil(W2.lake):null,rivers:W2?W2.rivers:[]}}
+  return {h,hs,top,A,gx,gy,st,land,lakeAt:W2&&W2.nLakes?(LG?bil(W2.lake,LG.g2,LG.h2,LG.s2):bil(W2.lake)):null,rivers:W2?W2.rivers:[]}}
  const sig=s=>[s.seed,s.ctLand,s.ctSea,s.scale,s.warp].join('|');HSM.set=(k,v)=>{if(HSM.size>64)HSM.clear();return Map.prototype.set.call(HSM,k,v)};
  return {get,LANDS,SEA_AUTO,stats,LAST,HS:HSM,sig,TYPES:FALLT,seaOf:(land,v)=>v==null||v===''||!isFinite(+v)?(SEA_AUTO[land]||0):Math.max(0,Math.min(.85,+v))}})();
