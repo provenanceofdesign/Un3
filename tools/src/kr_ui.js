@@ -67,17 +67,17 @@
  MARKS.city=[
   {id:'cyForm',n:'Building form',q:'What kind of buildings?',ctl:[C('marks',null,{blocks:'Blocks',towers:'Towers',slabs:'Slabs'},{get:()=>['towers','slabs'].includes(S.marks)?S.marks:'blocks'})]},
   {id:'cyProp',n:'Proportions',q:'Slender or broad?',hide:()=>!town(),ctl:[T('cyProp','Proportions',-1,1,.05,v=>Math.abs(v)<.03?'As built':v<0?'Slender '+pct(-v):'Broad '+pct(v))]},
-  {id:'cyWin',n:'Windows',q:'Do buildings have windows?',ctl:[O('cyDet','windows','Windows',{nokey:1,tag:()=>has('windows')?'On':'Off'})]},
-  {id:'cyRoof',n:'Rooftops',q:'Is there anything on the roofs?',ctl:[O('cyDet','roofs','Rooftops',{nokey:1,tag:()=>has('roofs')?'On':'Off'})]},
+  {id:'cyWin',n:'Windows',q:'Do buildings have windows?',hide:()=>!town(),ctl:[O('cyDet','windows','Windows',{nokey:1,tag:()=>has('windows')?'On':'Off'})]},
+  {id:'cyRoof',n:'Rooftops',q:'Is there anything on the roofs?',hide:()=>!town(),ctl:[O('cyDet','roofs','Rooftops',{nokey:1,tag:()=>has('roofs')?'On':'Off'})]},
   {id:'cyRep',n:'Representation',q:'How are buildings drawn?',hide:()=>!town(),ctl:[G('cyRep',null,{solid:'Solid',outline:'Outlined',wire:'Wireframe'},{min1:1})],why:()=>'Pick one or more; buildings are shared out among them.'},
   {id:'cyTone',n:'Tone',q:'How are buildings coloured?',hide:()=>!town(),ctl:[C('cyTone',null,{per:'Per building',one:'One material'})]}];
  const has=q=>(Array.isArray(S.cyDet)?S.cyDet:DV.cyDet).includes(q);
  LAYOUT.city=[
   {id:'cyArr',n:'Arrangement',q:'How does the city sit in the frame?',hide:()=>!town(),ctl:[C('cyArr',null,{field:'Field',cluster:'Cluster',island:'Island',scattered:'Scattered'}),T('cyNeg','Negative space',0,.95,.01,pct,{hide:()=>(S.cyArr||'field')==='field'})]},
   {id:'cyProg',n:'Height progression',q:'How do heights change across the city?',hide:()=>!town(),ctl:[C('cyProg',null,{noise:'Noise',centre:'Toward a centre',side:'Rising to one side',landmark:'Flat with one landmark'})]},
-  {id:'cySky',n:'Height distribution',q:'Where do buildings rise?',ctl:[C('cySky',null,()=>CYSKY)]},
-  {id:'cyDen',n:'Density',q:'How built-up is it?',ctl:[T('sparsity','Density',0,.8,.01,v=>pct(1-v)+' built',{get:()=>+S.sparsity,set:v=>{S.sparsity=v}})]},
-  {id:'cyLay',n:'Street layout',q:'How are the streets arranged?',ctl:[C('cyLay',null,{grid:'Grid',irregular:'Offset',river:'River',island:'Island',abstract:'Abstract field'}),T('scale','Height noise',.6,8,.1,v=>v.toFixed(1),{hide:town}),T('warp','Distortion',0,2,.02,v=>Math.round(v*50)+'%',{hide:town}),T('scale','Building detail',.6,8,.1,v=>v.toFixed(1),{hide:()=>!town()}),T('warp','Height ripple',0,2,.02,v=>v?Math.round(v*50)+'%':'None',{hide:()=>!town()})]},
+  {id:'cySky',n:'Height distribution',q:'Where do buildings rise?',hide:()=>!town(),ctl:[C('cySky',null,()=>CYSKY)]},
+  {id:'cyDen',n:'Density',q:'How built-up is it?',ctl:[T('sparsity','Density',0,.73,.01,v=>v<.01?'Sparsest':v>.72?'Densest':pct(v/.73),{get:()=>Math.max(0,Math.min(.73,.8-(+S.sparsity))),set:v=>{S.sparsity=+(.8-v).toFixed(2)},inv:.8})]},
+  {id:'cyLay',n:'Street layout',q:'How are the streets arranged?',ctl:[C('cyLay',null,{grid:'Grid',irregular:'Offset',river:'River',island:'Island',abstract:'Abstract field'}),T('scale','Height noise',.6,8,.1,v=>v.toFixed(1),{hide:town}),T('warp','Distortion',0,2,.02,v=>Math.round(v*50)+'%',{hide:town}),T('scale','Building detail',.6,8,.1,v=>v.toFixed(1),{hide:()=>!town()}),T('warp','Height ripple',0,1.84,.02,v=>v?Math.round(Math.min(1,v/1.84)*100)+'%':'None',{hide:()=>!town(),get:()=>Math.min(1.84,+S.warp||0)}),T('cell','Scale',5,64,1,v=>Math.round(v)+'px',{hide:town})]},
   {id:'cyBlock',n:'Block size',q:'How big is each block?',hide:()=>!town(),ctl:[T('cyBlock','Block size',1,14,1,num),T('cell','Scale',5,64,1,v=>Math.round(v)+'px')]},
   {id:'cyLife',n:'Street life',q:'What fills the streets?',hide:()=>!town(),ctl:[G('cyDet',null,{trees:'Trees',cars:'Cars',lines:'Road lines'},{fm:1}),T('cyGreen','Greenery',0,1,.01,pct)]}];
  /* ---- Aurora: the light (Marks) vs the sky (Composition) ---- */
@@ -110,7 +110,7 @@
  /* ---- build rows ---- */
   function build(row){return b=>{const ctrls=[];let G0=null;for(const c of row.ctl){const Gx=c.l||!G0?grp(b,c.t==='t'?null:c.l):G0;G0=Gx;let api;
    if(c.t==='c'){const o=opts(c);api=chipset(Gx,c.k,o,{get:()=>String(getv(c)),set:k=>setv(c,k),commit:()=>commit(c.k,0),off:k=>c.off?c.off(k):false});if(c.fm){delete api.box.dataset.key;api.box.dataset.fmkey=c.k;const r0=api.refresh;api.refresh=()=>{r0();api.box.dataset.val=String(getv(c))}}else api.box.dataset.key=c.k;if(c.k.length>2&&!document.getElementById(c.k)&&!['marks','scale','warp','cell','sparsity'].includes(c.k))api.box.id='kr_'+c.k}
-   else if(c.t==='t'){api=tuner(Gx,c.k,c.l,c.mn,c.mx,c.st,c.f,()=>+getv(c),v=>setv(c,v),(ms,soft)=>commit(c.k,ms,soft))}
+   else if(c.t==='t'){api=tuner(Gx,c.k,c.l,c.mn,c.mx,c.st,c.f,()=>+getv(c),v=>setv(c,v),(ms,soft)=>commit(c.k,ms,soft));if(c.inv!=null&&api&&api.inp)api.inp.dataset.inv=c.inv}
    else if(c.t==='g'||c.t==='o'){const o=c.t==='o'?{off:'Off',on:'On'}:opts(c),box=mk('div','chips');if(c.fm){box.dataset.fmkey=c.k}else if(!c.nokey){box.dataset.key=c.k;if(c.t==='g'){box.id='kr_'+c.k+'_'+row.id;try{MULTI.add(box.id)}catch(_){}}}Gx.insertBefore(box,Gx.querySelector('.why'));const btn={};
     for(const k in o){const bt=mk('button','chip');bt.type='button';bt.dataset.k=k;bt.innerHTML=`<span>${esc(o[k])}</span>`;bt.onclick=e=>{e.stopPropagation();const L=(Array.isArray(val(c.k))?val(c.k):[]).slice();const item=c.t==='o'?c.item:k,i=L.indexOf(item);
       if(c.t==='o'){if(k==='on'&&i<0)L.push(item);if(k==='off'&&i>=0)L.splice(i,1)}else{if(i>=0){if(c.min1&&L.length<2)return;L.splice(i,1)}else L.push(item)}S[c.k]=L;commit(c.k,0)};box.appendChild(bt);btn[k]=bt}
