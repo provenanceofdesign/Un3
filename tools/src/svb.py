@@ -170,6 +170,11 @@ if os.path.exists(MD+'desk.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'desk.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'shell.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read()+'\n</script>\n'+out[i:]
+# 12-14 motion system (Rin approved 12-14, thread [Foundation] Make interactions feel smooth): CSS after desk.css, JS last
+if os.path.exists(MD+'motion.css'):
+    i=out.rfind('</style>');out=out[:i]+'\n/* motion system */\n'+open(MD+'motion.css').read()+'\n'+out[i:]
+if os.path.exists(MD+'motion.js'):
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'motion.js').read()+'\n</script>\n'+out[i:]
 # v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
 _i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('/mnt/project-files/glyph-loom/vocab/lex_vocab.js').read()+'\n'+out[_k:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
