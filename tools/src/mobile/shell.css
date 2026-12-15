@@ -151,3 +151,8 @@ body.dfUI .dfMed{padding:0!important;margin:0 0 4px}
 body.dfUI .dfMenu{margin:0!important}
 body.dfUI .bench .stabs{padding-left:0!important;padding-right:0!important}
 body.dfUI .splash{background:var(--df-bg)!important;z-index:200!important;color:var(--df-pri)}body.dfUI .sp-name{color:var(--df-pri)}
+/* MVP audit BD5 (12-15): 44pt touch targets. Hit areas grow, the drawn controls keep their size. */
+.dfMode{position:relative}
+.dfMode::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.vedit{position:relative}
+.vedit::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}

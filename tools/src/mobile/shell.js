@@ -36,7 +36,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const nt=mk('div','dfNote');nt.setAttribute('role','status');B.appendChild(nt);let nT=0;
  const note=(m,u)=>{clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(u){const b=btn('dfNoteU','Undo');b.onclick=()=>{u();nt.classList.remove('on')};nt.append(b)}nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),u?3200:1800)};
  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}const before=(($('#albumBadge')||{}).textContent||'').trim();clickEl('#saveFav');setTimeout(()=>{const after=(($('#albumBadge')||{}).textContent||'').trim();note(after!==before?'Added to Collection':'In Collection')},120)};
- const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='unwritten-'+Date.now()+'.png';const f=new File([blob],name,{type:'image/png'});
+ const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
  sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
@@ -69,8 +69,8 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');shf.onclick=()=>clickEl('.shDice');dn.onclick=()=>{if(B.classList.contains('mvOpen')&&window.UWMV){UWMV.close();return}clickEl('.shDone')};
  let pick0=null,pickN=0;pApply.onclick=()=>{pick0=null;clickEl('.shDone')};pBack.onclick=()=>{if(pick0!=null&&SH()){SH().undoAt(pick0);SH().trunc&&SH().trunc(pickN)}pick0=null;clickEl('.shDone')};
  /* ---------- Studio (top) drawer ---------- */
- const top=mk('div','dfTop');top.setAttribute('role','dialog');top.setAttribute('aria-label','Studio');top.hidden=true;
- top.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfTopX" aria-label="Close">${I.x}</button><b>Studio</b><button type="button" class="dfBtn dfTopSet" aria-label="Settings">${I.gear}</button></div>
+ const top=mk('div','dfTop');top.setAttribute('role','dialog');top.setAttribute('aria-label','Menu');top.hidden=true;
+ top.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfTopX" aria-label="Close">${I.x}</button><b>Menu</b><button type="button" class="dfBtn dfTopSet" aria-label="Settings">${I.gear}</button></div>
   <button type="button" class="dfCard dfColl"><span class="dfCardT">${I.coll}<b>Collection</b><em class="dfCount"></em>${I.chev}</span><span class="dfThumbs"></span></button>
   <div class="dfList"><button type="button" class="dfRow dfHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfView">${I.eye}<span>View art</span>${I.chev}</button></div>`;
  const scrim=mk('div','dfScrim');scrim.hidden=true;B.append(scrim,top);let suspended=null;
@@ -78,9 +78,9 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const openTop=on=>{if(on){suspended=B.classList.contains('shOpen')?((curTabBtn()||{}).textContent||'').trim():null;if(suspended)clickEl('.shDone');fillTop()}
   top.hidden=!on;scrim.hidden=!on;B.classList.toggle('dfTopOpen',on);
   if(!on&&suspended){const t=[...(stabs?stabs.querySelectorAll('button'):[])].find(b=>b.textContent.trim()===suspended);suspended=null;if(t)setTimeout(()=>t.click(),60)}};
- const fillTop=()=>{const fv=[...D.querySelectorAll('#favs .fav, #favs > *')].filter(e=>e.querySelector('canvas,img'));const n=fv.length;top.querySelector('.dfCount').textContent=n?String(n):'';const th=top.querySelector('.dfThumbs');th.innerHTML='';
+ const fillTop=()=>{const cards=[...D.querySelectorAll('#favs .fav')],n=cards.length,fv=cards.map(e=>{const t=e.querySelector('.th'),m=t&&(t.style.backgroundImage||'').match(/url\(["']?(data:image\/jpeg;base64,[A-Za-z0-9+/=]+)["']?\)/);return m?m[1]:''}).filter(Boolean);top.querySelector('.dfCount').textContent=n?String(n):'';const th=top.querySelector('.dfThumbs');th.innerHTML='';
   if(!n){th.append(mk('span','dfEmpty','Nothing collected yet. Tap Collect to keep an artwork here.'));return}
-  fv.slice(0,4).forEach(f=>{const s=f.querySelector('canvas,img');const c=mk('canvas','dfT');c.width=120;c.height=150;try{const x=c.getContext('2d'),w=s.width||s.naturalWidth,h=s.height||s.naturalHeight,k=Math.max(120/w,150/h);x.drawImage(s,(120-w*k)/2,(150-h*k)/2,w*k,h*k)}catch(_){}th.append(c)})};
+  fv.slice(0,4).forEach(f=>{const c=mk('canvas','dfT');c.width=120;c.height=150;const s=new Image();s.onload=()=>{try{const x=c.getContext('2d'),w=s.naturalWidth,h=s.naturalHeight,k=Math.max(120/w,150/h);x.drawImage(s,(120-w*k)/2,(150-h*k)/2,w*k,h*k)}catch(_){}};s.src=f;th.append(c)})};
  mb.onclick=()=>openTop(top.hidden);top.querySelector('.dfTopX').onclick=()=>openTop(false);scrim.onclick=()=>openTop(false);
  top.querySelector('.dfTopSet').onclick=()=>{openTop(false);suspended=null;clickEl('.phSet')};
  top.querySelector('.dfColl').onclick=()=>{openTop(false);suspended=null;SH()&&SH().album(true)};
