@@ -1,0 +1,42 @@
+# Optional gated deploy. Not active until Pages is switched from "Deploy from a branch" to "GitHub Actions"
+# in the repository settings. It publishes dist/ only: the app, its manifest, service worker, icons and licences.
+# tools/, tests/, lab/ and native/ are then no longer served on the public site.
+name: pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin e198b47404cb3d723ed24ecc6bf0c23f3ced4243 || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r tools/requirements.txt
+      - run: npm ci
+      - run: python3 tools/make.py --check
+      - run: python3 tools/check_fonts.py index.html
+      - run: node tools/check_presets.mjs index.html
+      - run: npm test
+      - run: python3 tools/make.py --dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

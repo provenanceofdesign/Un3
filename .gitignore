@@ -1,6 +1,7 @@
 native/build/
 native/Unwritten.xcodeproj/
 build/
+dist/
 node_modules/
 __pycache__/
 test-results/

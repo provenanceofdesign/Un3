@@ -154,7 +154,10 @@ import json as _j
 ST_SRC=open('st_studio.js').read().replace('__ST_DIALS__',open('st_dials.json').read())
 _g='studio_gate.js'  # copy of pricing_sync.py output (project folder glyph-loom/pricing/out/); refresh it there, then copy here
 ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) else "const STUDIO_PRICE_USD=null,STUDIO_TRIAL_PIECES=0,STUDIO_GATE={};")
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+# on-device lab pages (#rtest renderer check, #ltest live-drag timing): development tools, inert unless the address ends in their hash.
+# UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
+LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
@@ -190,6 +193,11 @@ _i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);ou
 # stabilization 12-16: storage layer first in <head> (the app's startup reads through it); every small-settings write and read
 # goes through UWStore so a failure is reported and a damaged value cannot stop startup; the storage UI loads last
 UW_BUILD=open('VERSION').read().strip()
+# web app shell: the page must link its manifest and start its service worker, or "Add to Home Screen" gets no icon and nothing works offline
+# (this used to be added by tools/build.py to a copy that was never the deployed file). In the native app the page is a file: URL and both are ignored.
+_h='<link rel="artifact-thumbnail" href="thumb.jpg">';assert out.count(_h)==1
+out=out.replace(_h,'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">')
+i=out.rindex('</body>');out=out[:i]+'<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>\n'+out[i:]
 _n=out.count('localStorage.setItem(');out=out.replace('localStorage.setItem(','UWStore.lsSet(').replace('localStorage.getItem(','UWStore.lsGet(')
 assert _n>=20 and 'localStorage.setItem(' not in out
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n'+out[i:]

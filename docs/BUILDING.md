@@ -1,0 +1,61 @@
+# Building and checking Un³
+
+Everything the build reads is in this repository. A clean checkout builds the app with one command.
+
+## What you need
+
+| For | Needs |
+| --- | --- |
+| Building | Python 3.9 or newer. Nothing else. |
+| Font check | `pip install -r tools/requirements.txt` |
+| Starting-point check and tests | Node 20 or newer, `npm ci`, and Google Chrome or Chromium |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `python3 tools/make.py` | Builds `index.html`, copies it to `native/web/index.html`, and writes `build/test.html` (the same app with a test hook). |
+| `python3 tools/make.py --check` | Builds into `build/` only and fails if the committed `index.html` is not what the sources build. |
+| `python3 tools/make.py --dist` | Also writes `dist/`: only the files a release serves. |
+| `python3 tools/check_fonts.py index.html` | Fails if a bundled font is missing a character the app draws. |
+| `node tools/check_presets.mjs index.html` | Fails if a starting point cannot be rebuilt from its visible controls. |
+| `npm test` | Regression tests (see below). Run `python3 tools/make.py` first. |
+| `npm run test:golden` | Rewrites the render references. Only on purpose, and say why in the commit. |
+
+A release is: edit sources in `tools/src`, bump `tools/src/VERSION` and the cache name in `sw.js`, run `python3 tools/make.py`, run the checks, commit sources and built files together.
+
+## How the app is put together
+
+`tools/src/svb.py` is the build. It starts from a frozen base page (`tools/src/base/index.v91-pre-scorev2.html`), applies the `*_rp.py` patch files in a fixed order, then appends the JavaScript and CSS modules. Each patch is an exact find-and-replace that must match exactly once, so a patch that no longer fits stops the build instead of landing silently.
+
+This is fragile by design history, not by choice: every new patch depends on the exact text left by earlier ones. New work should go into modules (`*.js`) and touch the base through as few patches as possible. Do not edit `index.html` by hand; it is an output.
+
+`tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
+
+## Tests
+
+| File | What it proves |
+| --- | --- |
+| `tests/boot.test.mjs` | The app starts with no errors at iPhone, iPad and Mac sizes. |
+| `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
+| `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore. |
+| `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
+| `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
+
+The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.
+
+The storage-full test mounts a 48 MB temporary disk and needs root or passwordless `sudo`. Without it the test is skipped and says so.
+
+## Lab tools
+
+`#rtest` and `#ltest` are on-device check pages built into the app. They do nothing unless the address ends in their hash. `UW_LAB=0 python3 tools/make.py` builds without them. The `lab/` folder holds two older A/B pages and is not part of a release (`dist/` leaves it out).
+
+## Deploying
+
+Today GitHub Pages serves the `main` branch as it is, so a push to `main` is live at once and the whole repository is public on the site, including `tools/`, `tests/` and `lab/`. `.github/workflows/check.yml` runs the checks on every push but cannot stop a deploy.
+
+To make the checks a gate and serve only release files: in the repository on github.com open Settings, then Pages, and under "Build and deployment" set Source to "GitHub Actions". After that, run the "pages" workflow from the Actions tab to deploy. It builds, runs every check, and publishes `dist/`.
+
+## Native apps
+
+`native/` is a SwiftUI shell around a web view that loads `native/web/index.html`. `python3 tools/make.py` keeps that copy identical to `index.html`. See `native/README.md` for the Xcode steps.

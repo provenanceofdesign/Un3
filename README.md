@@ -1,5 +1,12 @@
-# Unwritten.
+# Un³ (Unwritten.)
 
-& undefined. Generative glyph art, as a home-screen web app.
+& undefined. Generative art, as a web app and as native apps for iPhone, iPad and Mac.
 
-Open https://uhhthanks.github.io/unwritten/ and add it to your Home Screen (iPhone/iPad) or Dock (Mac Safari).
+Web version: https://uhhthanks.github.io/unwritten/
+
+- Build, checks and tests: [docs/BUILDING.md](docs/BUILDING.md)
+- Where work is stored, schema versions, backup and recovery: [docs/DATA.md](docs/DATA.md)
+- Fonts and other third-party assets: [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md)
+- Native apps: [native/README.md](native/README.md)
+
+`index.html` is a build output. Edit the sources in `tools/src` and run `python3 tools/make.py`.

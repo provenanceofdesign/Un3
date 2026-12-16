@@ -1,0 +1,81 @@
+# Where Un³ keeps a person's work
+
+Schema 1, introduced in v118 (16 Dec 2026). The code is `tools/src/store.js` (the store), `tools/src/store_rp.py` (how the app uses it) and `tools/src/store_ui.js` (what the person sees).
+
+## What is stored where
+
+| Data | Home | Key or record | Notes |
+| --- | --- | --- | --- |
+| Collection pieces | IndexedDB `un3`, store `pieces` | one record per piece, key `id` | `id, name, created, thumb, settings, palData?` plus `_v, _sum, _t` |
+| Custom palettes | IndexedDB `un3`, store `palettes` | one record per palette, key `id` | A small copy also stays in localStorage `glyphloom-pals`, because the first render needs palettes before IndexedDB can answer. |
+| Colourways | IndexedDB `un3`, store `colourways` | one record, key `id` | |
+| Undo history | IndexedDB `un3`, store `history` | one record per step, key `q` (a number that only grows) | `q, s (settings), t, pq (parent step), pr?, sur?, star?, th?` Capped at 300 steps. |
+| Store facts | IndexedDB `un3`, store `meta` | `migration`, `tombstones`, `histHi`, `lastBackup`, `lastRestore` | |
+| Unreadable records | IndexedDB `un3`, store `quarantine` | auto key | Kept exactly as found. Never shown as art, never deleted by the app. |
+| Current settings | localStorage `glyphloom` | JSON object | Read at startup. Includes `rver`, the renderer version the piece was made with. |
+| Per-medium working state | localStorage `glyphloom-typemem` | JSON object | |
+| Open rows, tab, mode, preferences | localStorage `glyphloom-*`, `uwAppear`, `uwHand`, `uwMv*` | small strings | |
+| Studio items | IndexedDB `uwStudio`, store `items` | unchanged by this work | Not migrated, not in backups. |
+| Damaged small settings | localStorage `un3-broken-<key>` | the raw value | Moved aside at startup so one bad value cannot stop the app. |
+
+Record fields that start with `_` belong to the store: `_v` is the schema the record was written with, `_sum` is a checksum of the content, `_t` is when it was written.
+
+## Rules the store keeps
+
+1. A save is reported as successful only after its transaction completed and the record was read back equal. Otherwise the caller gets an error with a code: `quota`, `newer`, `blocked`, `unavailable` or `failed`.
+2. Nothing is deleted to make room except undo history, oldest steps first, and the person is told.
+3. If IndexedDB cannot be used, the same code runs on the pre-schema localStorage keys (mode `ls`). If nothing can be stored, mode is `none`.
+4. A database written by a newer schema is opened by nobody: mode is `newer`, nothing is written, and the person is told to update.
+5. A record with the wrong shape goes to `quarantine`. A record whose checksum does not match is still shown and is listed in `UWStore.health.issues`.
+
+## Schema versions
+
+| Schema | App | Change |
+| --- | --- | --- |
+| 0 | up to v117 | Everything in localStorage: `glyphloom-favs`, `glyphloom-pals`, `uwColourways`, `glyphloom-hist`, `glyphloom-histmeta`, each one JSON array or object. |
+| 1 | v118 | IndexedDB `un3` version 1 with the stores above. |
+
+To change the schema: raise `SCHEMA` in `store.js`, add an `if (from < N)` step in `onupgradeneeded` that only adds, and write the data step next to `migrate()`. Never drop or rewrite a store in place. Add a test in `tests/storage.test.mjs` that starts from the previous schema.
+
+## Migration from schema 0
+
+Runs at startup whenever a legacy copy exists, as a union by `id`:
+
+1. Parse each legacy key. A value that cannot be parsed is copied to `quarantine` as found, and its key is left in place.
+2. Write every piece, palette and Colourway that the database does not have and that the person has not deleted since (`tombstones`).
+3. Read each one back and compare content. Any mismatch stops the migration; the app then runs on the legacy keys for this session and tries again next time.
+4. Copy undo history once, check the count, then remove `glyphloom-hist` and `glyphloom-histmeta`. These two are the bulk of localStorage use.
+5. Leave `glyphloom-favs`, `glyphloom-pals` and `uwColourways` untouched. They are retired only when `RETIRE_LEGACY_COLLECTION` in `store.js` is switched on, which should wait until migration has been checked on real devices.
+
+Because step 5 keeps the old keys, pieces saved by an older build after a rollback are picked up by the union the next time a schema 1 build runs.
+
+## Backup file
+
+`un3-backup-YYYY-MM-DD.json`:
+
+```
+{ "format": "un3-backup", "schema": 1, "app": "v118", "exportedAt": "...",
+  "counts": { "pieces": 0, "palettes": 0, "colourways": 0 },
+  "data": { "pieces": [...], "palettes": [...], "colourways": [...] },
+  "local": { "glyphloom": "...", "glyphloom-typemem": "..." },
+  "sum": "checksum of data" }
+```
+
+Restore is a merge. It adds what is missing. A record that exists here with different content is added as a copy with a new id and "(restored)" on its name. It never deletes or replaces, and it does not change the artwork on screen. `local` is carried for hand recovery and is not applied by Restore. A backup from a newer schema is refused.
+
+## Recovery
+
+| Situation | What to do |
+| --- | --- |
+| A save failed | The banner says why. The artwork is still on screen. Free space, then collect again, or export the image. |
+| Collection looks empty after an update | Settings, Your work shows the storage in use. The pre-schema copy is still in localStorage; reopening the app runs the union again. `UWStore.legacyCopy()` in the console returns it in backup form. |
+| "items could not be read" | Settings, Your work, Export unreadable items. The file holds them exactly as found. |
+| Moving to another device or browser | Back up on the old one, Restore on the new one. |
+| The browser cleared the site's data | Only a backup file brings it back. Web storage can be cleared by the browser; a Home Screen web app and the native app are treated better, but a backup is the safe copy. |
+
+## Rolling back to v117
+
+1. Before rolling back, make a backup (Settings, Your work, Back up).
+2. Deploy the v117 `index.html` (commit `e198b47`).
+3. v117 reads only localStorage. It shows the Collection as it was at the moment of migration, with custom palettes and Colourways. Pieces collected in v118 are not visible in v117 but remain in IndexedDB, untouched. Undo history starts empty.
+4. Rolling forward again brings everything back and also picks up anything collected while on v117.

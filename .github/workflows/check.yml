@@ -1,0 +1,33 @@
+# Runs on every push and pull request: the committed app must be what the sources build, and every check must pass.
+# Note: while GitHub Pages serves the main branch directly, a push to main goes live whether or not this passes.
+# To make these checks a gate, switch Pages to "GitHub Actions" and use pages.yml (see docs/BUILDING.md).
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch v117 for the upgrade test
+        run: git fetch --depth=1 origin e198b47404cb3d723ed24ecc6bf0c23f3ced4243 || echo "v117 not fetched; the upgrade test will be skipped"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r tools/requirements.txt
+      - run: npm ci
+      - name: Build and compare with the committed app
+        run: python3 tools/make.py --check
+      - name: Bundled fonts cover every character the app draws
+        run: python3 tools/check_fonts.py index.html
+      - name: Every starting point rebuilds from its visible controls
+        run: node tools/check_presets.mjs index.html
+      - name: Regression tests
+        run: npm test
