@@ -1,0 +1,55 @@
+// Shared test plumbing: a tiny static server over build/ and a headless Chrome.
+// Run `python3 tools/make.py` (or --check) first so build/index.html and build/test.html exist.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import url from 'node:url';
+import { chromium } from 'playwright-core';
+
+export const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
+export const BUILD = path.join(ROOT, 'build');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+
+export function needBuild() {
+  for (const f of ['index.html', 'test.html']) {
+    if (!fs.existsSync(path.join(BUILD, f))) throw new Error(`build/${f} is missing. Run: python3 tools/make.py --check`);
+  }
+}
+
+/** Serve build/ first, then the repo root (icons, manifest, sw.js). */
+export async function serve() {
+  const srv = http.createServer((req, res) => {
+    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+    for (const base of [BUILD, ROOT]) {
+      const f = path.join(base, p);
+      if (f.startsWith(base) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+        res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
+        fs.createReadStream(f).pipe(res);
+        return;
+      }
+    }
+    res.writeHead(404); res.end('not found');
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  return { origin: `http://127.0.0.1:${srv.address().port}`, close: () => new Promise(r => srv.close(r)) };
+}
+
+export async function launch() {
+  const exe = process.env.UW_CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
+  return chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : { channel: 'chrome' });
+}
+
+/** Open a page of the app and wait until it has booted. Collects page errors in page.errors. */
+export async function open(ctx, origin, file = 'test.html', { query = '', viewport } = {}) {
+  const page = await ctx.newPage();
+  if (viewport) await page.setViewportSize(viewport);
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(String(e && e.message || e)));
+  // The UI font is still fetched from Google Fonts; tests must not depend on the network.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.goto(`${origin}/${file}${query}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.readyState === 'complete' && !!document.getElementById('cv') && document.getElementById('cv').width > 0, null, { timeout: 60000 });
+  if (file === 'test.html') await page.waitForFunction(() => !!window.__T, null, { timeout: 60000 });
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}

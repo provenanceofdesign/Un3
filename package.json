@@ -1,0 +1,16 @@
+{
+  "name": "un3",
+  "private": true,
+  "description": "Un3 build checks and regression tests. The app itself has no runtime dependencies.",
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/make.py",
+    "check": "python3 tools/make.py --check",
+    "test": "node --test --test-concurrency=1 tests/",
+    "test:golden": "UW_GOLDEN=write node --test tests/render.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  },
+  "engines": { "node": ">=20" }
+}
