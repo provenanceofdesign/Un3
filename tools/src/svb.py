@@ -146,6 +146,7 @@ exec(open('dgfirst_rp.py').read())  # Diagram first open uses Switchboard's arra
 exec(open('lanes2_rp.py').read())  # Diagram R6 rebuilt Lanes, renderer 2026-12-14.lanes2 (newest RVER)
 exec(open('uxfix_rp.py').read())  # MVP audit BD2/BD3: approved renames, readable History labels
 exec(open('store_rp.py').read())  # stabilization 12-16: UWStore (IndexedDB schema 1), honest saves, backup and restore
+exec(open('boot_rp.py').read())  # stabilization 12-16 phase 3: measured startup and memory fixes
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()

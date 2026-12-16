@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>Un3 worker rendering probe</title>
+<body><pre id="o">running…</pre>
+<script>
+// Feasibility probe, not app code: can this engine draw Un3-style content in a Worker on an OffscreenCanvas,
+// and does it produce the same pixels as the main thread? Result lands in window.__probe.
+const W = 1206, H = 1608;
+const scene = `(x, W, H, fam) => {
+  x.fillStyle = '#14110f'; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#e7b07a'); g.addColorStop(1, '#3b6ea5');
+  x.lineWidth = 2.5; x.strokeStyle = g; x.globalAlpha = .6;
+  for (let k = 0; k < 400; k++) { x.beginPath(); for (let i = 0; i <= 200; i++) { const t = i / 200 * 6.283 * 3, r = 80 + k * 1.2 + 40 * Math.sin(t * 5 + k * .1); const px = W / 2 + r * Math.cos(t), py = H / 2 + r * Math.sin(t); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'screen'; x.fillStyle = '#c2412d'; x.beginPath(); x.ellipse(W * .3, H * .3, 220, 160, .4, 0, 6.283); x.fill(); x.globalCompositeOperation = 'source-over';
+  x.fillStyle = '#f5f3ee'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  for (let r = 0; r < 24; r++) { x.font = (18 + r * 2) + 'px ' + fam; x.fillText('Un³ ∑ ♪ glyph Äß ' + r, W / 2, 60 + r * 62); }
+  return x.measureText('Un³ ∑ ♪ glyph').width;
+}`;
+const workerSrc = `
+const scene = ${scene};
+onmessage = async e => {
+  const { font, W, H } = e.data, f = { worker: true }, t0 = performance.now();
+  try {
+    f.OffscreenCanvas = typeof OffscreenCanvas === 'function'; if (!f.OffscreenCanvas) throw 'no OffscreenCanvas in worker';
+    const c = new OffscreenCanvas(W, H), x = c.getContext('2d'); f.ctx2d = !!x; if (!x) throw 'no 2d context on OffscreenCanvas';
+    f.ctxFilter = 'filter' in x; f.FontFace = typeof FontFace === 'function'; f.workerFonts = !!(self.fonts && self.fonts.add);
+    let fam = 'sans-serif';
+    if (font && f.FontFace && f.workerFonts) { const ff = new FontFace('ProbeFont', font); await ff.load(); self.fonts.add(ff); fam = 'ProbeFont'; f.fontLoaded = true; } else f.fontLoaded = false;
+    const t1 = performance.now(); f.textWidth = scene(x, W, H, fam); const d = x.getImageData(0, 0, W, H); f.drawMs = performance.now() - t1;
+    f.transferToImageBitmap = typeof c.transferToImageBitmap === 'function'; f.convertToBlob = typeof c.convertToBlob === 'function';
+    let bmp = null; if (f.transferToImageBitmap) { const c2 = new OffscreenCanvas(W, H); c2.getContext('2d').putImageData(d, 0, 0); bmp = c2.transferToImageBitmap(); }
+    f.totalMs = performance.now() - t0; postMessage({ f, px: d.data.buffer, bmp, sent: performance.now() + performance.timeOrigin }, bmp ? [d.data.buffer, bmp] : [d.data.buffer]);
+  } catch (err) { f.error = String(err && err.message || err); postMessage({ f }); }
+};`;
+(async () => {
+  const out = { ua: navigator.userAgent, main: {}, worker: {} };
+  try {
+    out.main.Worker = typeof Worker === 'function'; out.main.OffscreenCanvas = typeof OffscreenCanvas === 'function';
+    out.main.transferControlToOffscreen = !!HTMLCanvasElement.prototype.transferControlToOffscreen; out.main.createImageBitmap = typeof createImageBitmap === 'function';
+    // a real bundled artwork font, taken from the built page
+    let font = null; try { const s = await (await fetch(new URLSearchParams(location.search).get('app') || '/index.html')).text(); const m = s.match(/url\(data:(?:font|application)\/[^;]+;base64,([A-Za-z0-9+/=]+)\)/); if (m) { const b = atob(m[1]); font = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) font[i] = b.charCodeAt(i); } } catch (e) {}
+    out.fontBytes = font ? font.length : 0;
+    let fam = 'sans-serif'; if (font) { const ff = new FontFace('ProbeFont', font.buffer.slice(0)); await ff.load(); document.fonts.add(ff); fam = 'ProbeFont'; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); out.main.ctxFilter = 'filter' in x;
+    const fn = eval(scene); let t = performance.now(); out.main.textWidth = fn(x, W, H, fam); const a = x.getImageData(0, 0, W, H).data; out.main.drawMs = performance.now() - t;
+    const w = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
+    const r = await new Promise((res, rej) => { w.onmessage = e => res({ ...e.data, got: performance.now() + performance.timeOrigin }); w.onerror = e => rej(new Error('worker error: ' + e.message)); setTimeout(() => rej(new Error('worker timeout')), 60000); w.postMessage({ font: font ? font.buffer : null, W, H }, font ? [font.buffer] : []); });
+    out.worker = r.f; if (r.px) { out.worker.handoverMs = r.got - r.sent; const b = new Uint8ClampedArray(r.px); let diff = 0, max = 0; for (let i = 0; i < a.length; i++) { const e = Math.abs(a[i] - b[i]); if (e) { diff++; if (e > max) max = e; } } out.compare = { channelsDifferent: diff, sharePct: +(diff / a.length * 100).toFixed(4), maxDiff: max, sameTextWidth: out.main.textWidth === r.f.textWidth }; }
+    if (r.bmp) { const c3 = document.createElement('canvas'); c3.width = W; c3.height = H; t = performance.now(); c3.getContext('2d').drawImage(r.bmp, 0, 0); c3.getContext('2d').getImageData(0, 0, 1, 1); out.worker.bitmapToCanvasMs = performance.now() - t; }
+  } catch (e) { out.error = String(e && e.message || e); }
+  window.__probe = out; document.getElementById('o').textContent = JSON.stringify(out, null, 1);
+})();
+</script>

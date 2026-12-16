@@ -403,7 +403,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">
 <meta name="claude:search" content="Unwritten. is a generative text-art tool that weaves letters and symbols from many writing systems (Latin, Greek, Cyrillic, CJK, kana, Hangul, Arabic, Hebrew, Devanagari, runes, braille, box drawing, math) into seeded compositions. You pick scripts, a field such as flow, ridges, rings or cells, a mask, contour lines and a palette, then copy the text or export a PNG. It looks like a dark minimal creative-coding tool, similar to an ASCII art generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: a quiet gallery opening; the work hangs, the tool is the room.
    IDEA: an art studio: board-formed concrete wall, track light, framed print, museum label, a workbench of controls.
@@ -4222,7 +4222,7 @@ function concreteTex(){try{const W=1400,H=1000,c=document.createElement('canvas'
  for(let k=0;k<4200;k++){const px=R()*W,py=R()*H,cl=fb(px/90+11,py/90+5,2);if(R()>cl*1.3)continue;const rr=.3+Math.pow(R(),5)*1.3,a=.12+R()*.35;x.fillStyle=`rgba(70,68,64,${a})`;x.beginPath();x.ellipse(px,py,rr*(.7+R()*.8),rr,R()*3,0,6.283185);x.fill();}
  for(let k=0;k<18;k++){const px=R()*W,py=R()*H,w=80+R()*260;const g=x.createRadialGradient(px,py,0,px,py,w);g.addColorStop(0,'rgba(90,88,82,.07)');g.addColorStop(1,'rgba(90,88,82,0)');x.fillStyle=g;x.fillRect(px-w,py-w,w*2,w*2)}
  c.toBlob(b=>{if(b)document.documentElement.style.setProperty('--conc',`url(${URL.createObjectURL(b)})`)},'image/jpeg',.9)}catch(e){}}
-setTimeout(concreteTex,30);
+/* concreteTex() is no longer run at launch: nothing shows it (boot_rp.py) */
 function vnz(r){const P=new Float32Array(1024);for(let i=0;i<1024;i++)P[i]=r();const h=(x,y)=>P[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)&1023];const sm=t=>t*t*(3-2*t);
  return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi);const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}}
 const fbm2=(n,x,y)=>{let v=0,a=.5,f=1;for(let i=0;i<4;i++){v+=a*n(x*f,y*f);f*=2;a*=.5}return v/.9375};

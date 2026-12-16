@@ -9,7 +9,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:exact": "UW_EXACT=1 node --test tests/render.test.mjs",
     "test:webkit": "node tests/webkit/smoke.mjs",
-    "test:golden": "UW_GOLDEN=write node --test tests/render.test.mjs"
+    "test:golden": "UW_GOLDEN=write node --test tests/render.test.mjs",
+    "perf": "node tests/perf/audit.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.63.0"
