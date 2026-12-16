@@ -226,3 +226,17 @@ test('Settings shows Your work, and Back up produces a readable file', { timeout
   assert.match(dl.suggestedFilename(), /^un3-backup-\d{4}-\d\d-\d\d\.json$/); assert.equal(body.data.pieces.length, 5);
   await page.waitForFunction(() => /Last backup/.test(document.querySelector('#moreSheet .uwWork').textContent)); await ctx.close();
 });
+
+test('wide layout: Collect goes through the naming step and is still confirmed', { timeout: 120000 }, async () => {
+  const ctx = await br.newContext({ viewport: { width: 1470, height: 900 }, deviceScaleFactor: 2 }); let page = await app(ctx);
+  const r = await page.evaluate(() => new Promise(res => {
+    __T.S.seed = 'ad0001'; __T.sync(); __T.req(); const t = setTimeout(() => res({ timeout: true }), 8000);
+    addEventListener('uw:collect', e => { clearTimeout(t); res(e.detail); }, { once: true });
+    setTimeout(() => { document.querySelector('.dfCollect') ? document.querySelector('.dfCollect').click() : document.getElementById('saveFav').click(); setTimeout(() => { const t = document.getElementById('pTitle'); if (t) { t.value = 'Named on the Mac'; t.dispatchEvent(new Event('input', { bubbles: true })); } const go = document.querySelector('.uwSaveGo'); if (go) go.click(); }, 500); }, 150);
+  }));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  await page.waitForFunction(() => /Added to Collection/.test((document.querySelector('.dfNote.on') || {}).textContent || ''), null, { timeout: 4000 });
+  await settle(page); await page.close(); page = await app(ctx);
+  const rows = await idbAll(page, 'pieces'); assert.equal(rows.length, 1); assert.equal(rows[0].settings.seed, 'ad0001'); assert.deepEqual(page.errors, []);
+  await ctx.close();
+});

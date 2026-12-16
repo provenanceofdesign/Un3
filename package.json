@@ -7,6 +7,8 @@
     "build": "python3 tools/make.py",
     "check": "python3 tools/make.py --check",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:exact": "UW_EXACT=1 node --test tests/render.test.mjs",
+    "test:webkit": "node tests/webkit/smoke.mjs",
     "test:golden": "UW_GOLDEN=write node --test tests/render.test.mjs"
   },
   "devDependencies": {

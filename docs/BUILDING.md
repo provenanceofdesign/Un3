@@ -20,6 +20,8 @@ Everything the build reads is in this repository. A clean checkout builds the ap
 | `python3 tools/check_fonts.py index.html` | Fails if a bundled font is missing a character the app draws. |
 | `node tools/check_presets.mjs index.html` | Fails if a starting point cannot be rebuilt from its visible controls. |
 | `npm test` | Regression tests (see below). Run `python3 tools/make.py` first. |
+| `npm run test:exact` | Pixel-exact render comparison with the references. Only meaningful on the machine that wrote them; use it before and after a change. |
+| `npm run test:webkit` | Storage and render smoke test in a WebKit engine (WebKitGTK). Needs `apt install webkit2gtk-driver xvfb`. Not a device test. |
 | `npm run test:golden` | Rewrites the render references. Only on purpose, and say why in the commit. |
 
 A release is: edit sources in `tools/src`, bump `tools/src/VERSION` and the cache name in `sw.js`, run `python3 tools/make.py`, run the checks, commit sources and built files together.

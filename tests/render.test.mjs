@@ -1,6 +1,6 @@
 // Every starting point renders, renders the same twice (seed determinism), and still looks like its stored reference.
-// Exact pixel hashes are compared when this machine's Chrome matches the one that wrote the golden file;
-// otherwise the 16x12 fingerprint must stay within TOL, because text rasterisation differs between Chrome versions.
+// The 16x12 fingerprint must stay within TOL of its reference on any machine. Exact pixel hashes are compared only with
+// UW_EXACT=1, on the machine that wrote the references, because text rasterisation differs between machines.
 // Refresh the references on purpose with: npm run test:golden   (and say why in the commit).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,13 +40,15 @@ test('starting points render deterministically and match their references', asyn
   const missing = Object.keys(gold.renders).filter(k => !out[k]), added = ks.filter(k => !gold.renders[k]);
   assert.deepEqual(missing, [], 'no starting point disappeared (remove it from the golden file on purpose if it was retired)');
   assert.deepEqual(added, [], 'new starting points need a reference: npm run test:golden');
-  const exact = gold.chrome === chrome, changed = [], drift = [];
+  /* Pixel-exact comparison only means something on the machine that wrote the references (same Chrome, same fonts,
+     same CPU paths): set UW_EXACT=1 for a before/after check of a change. Elsewhere the fingerprint tolerance decides. */
+  const exact = process.env.UW_EXACT === '1', changed = [], drift = [];
   for (const k of ks) {
     const d = smallDiff(out[k].small, gold.renders[k].small);
     if (d > TOL) drift.push(`${k} ${d.toFixed(2)}`);
     if (out[k].hash !== gold.renders[k].hash) changed.push(k);
   }
   assert.deepEqual(drift, [], `renders moved more than ${TOL}/255 from their reference`);
-  if (exact) assert.deepEqual(changed, [], 'pixel-exact match with the references (same Chrome build)');
-  else t.diagnostic(`Chrome ${chrome} differs from the golden Chrome ${gold.chrome}: ${changed.length} of ${ks.length} hashes differ, all within tolerance`);
+  if (exact) assert.deepEqual(changed, [], 'pixel-exact match with the references');
+  else t.diagnostic(`${changed.length} of ${ks.length} exact hashes differ from the references (written on Chrome ${gold.chrome}, this is ${chrome}); all within tolerance`);
 });
