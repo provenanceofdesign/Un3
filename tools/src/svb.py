@@ -1,5 +1,5 @@
 import sys,os
-src=open('/mnt/project-files/glyph-loom/index.v91-pre-scorev2.html').read()
+src=open('base/index.v91-pre-scorev2.html').read()  # frozen base (v91); every later change is a module or *_rp.py patch below
 def RP(a,b):
     global src
     assert src.count(a)==1,a
@@ -151,14 +151,14 @@ eng=open('sv2_engine.js').read()
 # Un3 Studio (send-to-studio.md): dial map + pricing gate injected at build time
 import json as _j
 ST_SRC=open('st_studio.js').read().replace('__ST_DIALS__',open('st_dials.json').read())
-_g='/mnt/project-files/glyph-loom/pricing/out/studio_gate.js'
+_g='studio_gate.js'  # copy of pricing_sync.py output (project folder glyph-loom/pricing/out/); refresh it there, then copy here
 ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) else "const STUDIO_PRICE_USD=null,STUDIO_TRIAL_PIECES=0,STUDIO_GATE={};")
 ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
 import os
-MD='/mnt/project-files/glyph-loom/mobile/'
+MD='mobile/'
 if os.path.exists(MD+'mobile.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* mobile pass (other thread) */\n'+open(MD+'mobile.css').read()+'\n'+out[i:]
 if os.path.exists(MD+'viewport.css'):
@@ -185,9 +185,9 @@ if os.path.exists(MD+'motion.css'):
 if os.path.exists(MD+'motion.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'motion.js').read()+'\n</script>\n'+out[i:]
 # v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
-_i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('/mnt/project-files/glyph-loom/vocab/lex_vocab.js').read()+'\n'+out[_k:]
+_i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('lex_vocab.js').read()+'\n'+out[_k:]
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}));sessionStorage.setItem("uw-splash","1");</script>',1)
 i=s.rindex('}\n</script>')
 s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
-open('sv_test.html','w').write(s)
+open(os.environ.get('UW_TEST_OUT','sv_test.html'),'w').write(s)
