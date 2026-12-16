@@ -31,7 +31,7 @@
   /* header */
   const hd=mk('div','dfwHead');const mb=btn('dfBtn dfwMenu',I.menu,'Menu');const g=mk('div','dfGrp');const cb=btn('dfSeg dfCollect dfwCollect',I.star+'<span>Collect</span>','Collect'),sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');g.append(cb,sb);hd.append(mb,mk('span','dfSp'),g);top.appendChild(hd);
   el.nt=mk('div','dfNote dfwNote');el.nt.setAttribute('role','status');B.appendChild(el.nt);
-  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}const n0=SH()?SH().hist().n:0,before=(($('#albumBadge')||{}).textContent||'').trim();clickEl('#saveFav');setTimeout(()=>{const after=(($('#albumBadge')||{}).textContent||'').trim();note(after!==before?'Added to Collection':'In Collection')},150)};
+  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
   const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};

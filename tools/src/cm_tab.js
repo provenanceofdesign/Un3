@@ -81,7 +81,8 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(q=>q.isIntersecting))up()}).observe(box);
   return{up}}
  /* ---------- Colourways: saved palette + colour-by + edges + background, with a real thumbnail ---------- */
- const WK='uwColourways',ways=()=>{try{return JSON.parse(localStorage.getItem(WK)||'[]')}catch(_){return[]}},putWays=a=>{try{localStorage.setItem(WK,JSON.stringify(a));return true}catch(_){return false}};/* no silent cap; a failed write is reported by the caller (spec palette-colourway-fixes 4) */
+ /* Colourways are stored records (UWStore, schema 1). putWays resolves true only after every change was written and read back; the caller reports a failure (spec palette-colourway-fixes 4) */
+ const ways=()=>UWStore.state.colourways.slice(),putWays=a=>uwSync('colourways',a,true);
  const PALK=['palette','pwBase','pwVar','pwHue','pwWarm','pwViv','pwCon','mpal','palMeth','pEd','mono','palCur','palMine'],EDGE=['cOpa','cBg','cBgI'];
  const MAPKEYS=()=>{const M=window.__MAPK||{};return Object.values(M).map(m=>m.key)},MAPS=MAPKEYS;/* every medium's Colour by key (today Formula, Score, Burst have one) */
  const pick=ks=>Object.fromEntries(ks.filter(k=>S[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(S[k]))]));
@@ -94,7 +95,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   const nm=mk('input','ctNameIn');nm.type='text';nm.maxLength=28;nm.setAttribute('aria-label','Colourway name (optional)');b.appendChild(nm);
   const sv=mk('button','ctSave','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Collect current as a Colourway</span>');sv.type='button';b.appendChild(sv);
   const auto=()=>(cur().n||'Colourway').slice(0,28);
-  sv.onclick=e=>{e.stopPropagation();cancel();const a=ways(),w={id:Date.now().toString(36),n:(nm.value.trim()||auto()).slice(0,28),by:mapName()||'',kind:S.kind,pal:pick(PALK),map:pick(MAPS()),edge:pick(EDGE),img:thumb(),t:Date.now()};a.unshift(w);if(!putWays(a)){note('Not collected · storage is full');return}nm.value='';sel=w.id;note('Collected');up()};
+  sv.onclick=async e=>{e.stopPropagation();cancel();const a=ways(),w={id:Date.now().toString(36),n:(nm.value.trim()||auto()).slice(0,28),by:mapName()||'',kind:S.kind,pal:pick(PALK),map:pick(MAPS()),edge:pick(EDGE),img:thumb(),t:Date.now()};a.unshift(w);if(!await putWays(a)){note('Not collected · couldn’t save it');return}nm.value='';sel=w.id;note('Collected');up()};
   const keysOf=(w,what)=>{const mk2=(MAPK=>MAPK&&MAPK[S.kind]?MAPK[S.kind].key:null)(window.__MAPK);const mp=w.kind===S.kind&&mk2&&w.map&&w.map[mk2]!==undefined?{[mk2]:w.map[mk2]}:{};return what==='pal'?{...w.pal}:what==='map'?mp:{...w.pal,...mp,...w.edge}};
   const put=o=>{for(const k in o)S[k]=JSON.parse(JSON.stringify(o[k]));if(S.palette==='__e')buildE();if(S.palette==='__w')try{pwBuild()}catch(_){}S.preset='';window.__noRec=1;try{sync()}catch(_){}window.__noRec=0;try{req()}catch(_){}};
   /* temporary live preview: Back restores, Apply keeps (one undo) */
@@ -107,7 +108,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
    use.innerHTML='';const w=a.find(q=>q.id===sel);use.hidden=!w;if(!w)return;use.appendChild(mk('div','lbl','Use from '+esc(w.n)));const ch=mk('div','chips ctUseC');use.appendChild(ch);
    const M=(window.__MAPK||{})[S.kind],same=w.kind===S.kind&&!!M,other=w.kind&&w.kind!==S.kind;
    [['pal','Its colours'],['map','Its colour-by'],['all','Everything']].forEach(([k,t])=>{if(k==='map'&&!same)return;const bt=mk('button','chip');bt.type='button';bt.innerHTML=`<span>${t}</span>`;bt.setAttribute('aria-pressed',!!(pv&&pv.w.id===w.id&&pv.what===k));bt.onclick=e=>{e.stopPropagation();if(pv&&pv.w.id===w.id&&pv.what===k){cancel();return}preview(w,k)};ch.appendChild(bt)});
-   const rm=mk('button','chip ctRm');rm.type='button';rm.innerHTML='<span>Remove</span>';rm.onclick=e=>{e.stopPropagation();if(pv)restore();const L=ways(),ix=L.findIndex(q=>q.id===w.id);if(ix<0)return;const gone=L[ix];L.splice(ix,1);if(!putWays(L)){note('Not removed · storage error');return}sel=null;up();note('Removed',()=>{const L2=ways();L2.splice(Math.min(ix,L2.length),0,gone);if(putWays(L2)){sel=gone.id;up()}else note('Couldn’t restore · storage is full')})};ch.appendChild(rm);
+   const rm=mk('button','chip ctRm');rm.type='button';rm.innerHTML='<span>Remove</span>';rm.onclick=async e=>{e.stopPropagation();if(pv)restore();const L=ways(),ix=L.findIndex(q=>q.id===w.id);if(ix<0)return;const gone=L[ix];L.splice(ix,1);if(!await putWays(L)){note('Not removed · storage error');return}sel=null;up();note('Removed',async()=>{const L2=ways();L2.splice(Math.min(ix,L2.length),0,gone);if(await putWays(L2)){sel=gone.id;up()}else note('Couldn’t restore · couldn’t save it')})};ch.appendChild(rm);
    if(other&&w.map&&Object.keys(w.map).length)use.appendChild(mk('p','ctX','Made in '+(KN[w.kind]||w.kind)+'. Colour by stays as it is here.'));
    if(pv&&pv.w.id===w.id){const bar=mk('div','ctPv');const bk=mk('button','pill','Back'),ap=mk('button','pill ctAp','Apply');bk.type=ap.type='button';bk.onclick=e=>{e.stopPropagation();cancel()};ap.onclick=e=>{e.stopPropagation();applyNow()};bar.append(bk,ap);use.appendChild(bar)}}
   return{up,count:()=>ways().length,thumbs:()=>ways().slice(0,4).map(w=>w.img)}}

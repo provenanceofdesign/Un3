@@ -1,0 +1,112 @@
+/* ===== Un3 storage: what the person sees (stabilization, 2026-12-16) =====
+   1. A banner when something was NOT saved. A failed save is never silent.
+   2. "Your work" in Settings: what is stored here, Back up, Restore, and anything that could not be read.
+   No new creative controls. Uses the shell's existing tokens and sheet. */
+(() => {
+  'use strict';
+  if (!window.UWStore) return;
+  const D = document, U = window.UWStore;
+  const mk = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const css = D.createElement('style');
+  css.textContent = `
+#uwAlert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:100000;width:min(520px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 16px;border-radius:14px;background:#1c1b19;color:#fff;font:500 14px/1.4 var(--df-font,system-ui,-apple-system,sans-serif);box-shadow:0 12px 32px -8px rgba(0,0,0,.45);transition:transform .22s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#uwAlert.on{transform:translate(-50%,0);pointer-events:auto}
+#uwAlert b{display:block;font-weight:600;margin-bottom:2px}
+#uwAlert .uwAx{flex:none;min-width:44px;height:44px;margin:-8px -8px -8px 0;border:0;border-radius:10px;background:none;color:#fff;font:600 14px/1 inherit;text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#uwAlert{transition:none}}
+.uwWork{display:flex;flex-direction:column;gap:10px;margin:6px 0 18px}
+.uwWork p{margin:0;font-size:13px;line-height:1.45;color:var(--df-sec,#6b6b6b)}
+.uwWork .uwRow{display:flex;gap:8px;flex-wrap:wrap}
+.uwWork .uwBtn{flex:1 1 140px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--df-line,rgba(0,0,0,.16));background:var(--df-bg,#fff);color:var(--df-pri,#111);font:600 14px/1 var(--df-font,inherit);cursor:pointer}
+.uwWork .uwBtn.pri{background:var(--df-pri,#111);color:var(--df-bg,#fff);border-color:transparent}
+.uwWork .uwBtn[disabled]{opacity:.5;cursor:default}
+.uwWork .uwBox{padding:12px;border-radius:12px;background:var(--df-surf,#f5f5f5);display:flex;flex-direction:column;gap:10px}
+.uwWork .uwBox p{color:var(--df-pri,#111)}
+
+.uwWork .uwVer{font-size:12px;opacity:.7}
+.uwWork .uwWarn{color:var(--df-pri,#111);font-weight:500}
+`;
+  D.head.appendChild(css);
+
+  /* ---------- 1. the banner ---------- */
+  let al = null, alT = 0;
+  const alert_ = (title, body, ms) => {
+    if (!al) { al = mk('div'); al.id = 'uwAlert'; al.setAttribute('role', 'alert'); al.append(mk('div', 'uwAm'), mk('button', 'uwAx', 'OK')); al.lastChild.type = 'button'; al.lastChild.onclick = () => al.classList.remove('on'); D.body.appendChild(al); }
+    const m = al.firstChild; m.textContent = ''; m.append(mk('b', '', title), D.createTextNode(body));
+    requestAnimationFrame(() => al.classList.add('on')); clearTimeout(alT); if (ms) alT = setTimeout(() => al.classList.remove('on'), ms);
+  };
+  const WHY = { quota: 'Storage on this device is full.', newer: 'It was saved by a newer version of Un³. Update the app first.', unavailable: 'This browser is not letting Un³ store anything right now.', blocked: 'Another Un³ window is in the way. Close it and try again.', failed: 'Storage did not accept it. Try again.' };
+  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colourway not saved', ''], remove: ['Not removed', ' It is still there.'] };
+  addEventListener('uw:savefail', e => { const d = e.detail || {}, w = WHAT[d.what] || ['Not saved', '']; alert_(w[0] + '.', (WHY[d.code] || WHY.failed) + w[1]); });
+  U.on('problem', p => {
+    if (!p.first) return;
+    if (p.kind === 'settings') alert_('Your changes are not being saved.', (p.code === 'quota' ? 'Storage on this device is full.' : 'Storage on this device is blocked.') + ' What you make now may be gone after you close Un³. Open Settings and back up your work.');
+    else if (p.kind === 'history') alert_('Undo history is not being saved.', ' Undo still works until you close Un³. Your Collection is not affected.', 9000);
+    else if (p.kind === 'store' && p.code === 'newer') alert_('This Collection needs a newer Un³.', ' It was saved by a newer version of the app. Nothing has been changed. Update Un³ to add to it.');
+    else if (p.kind === 'store' && p.code !== 'fallback') alert_('Storage stopped responding.', ' Close and reopen Un³ before you keep working.');
+  });
+  U.on('history-shed', () => alert_('Older undo steps were cleared to make room.', ' Your Collection is not affected.', 7000));
+
+  /* ---------- 2. Settings > Your work ---------- */
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const day = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
+  const sendFile = async (text, name) => {
+    const blob = new Blob([text], { type: 'application/json' });
+    try { const f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [f] }); return 'shared'; } }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+    const a = mk('a'); a.href = URL.createObjectURL(blob); a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'downloaded';
+  };
+  let sec = null, stat = null, sub = null, box = null, dmg = null;
+  async function paint() {
+    if (!sec) return;
+    const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length };
+    const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'Colourway']].filter(x => x[0]).map(x => plural(x[0], x[1]));
+    stat.textContent = list.length ? list.join(', ') + ' saved on this device.' : 'Nothing collected yet.';
+    const last = await U.metaGet('lastBackup'), parts = [];
+    parts.push(last && last.at ? 'Last backup: ' + day(last.at) + '.' : (c.p ? 'Never backed up.' : ''));
+    if (st.mode === 'ls') parts.push('Using this device’s basic storage (about 5 MB).');
+    if (st.mode === 'none') parts.push('This browser is not letting Un³ store anything.');
+    if (U.health.persisted === false && location.protocol !== 'file:') parts.push('A browser can clear a website’s saved work if it is not opened for a while. A backup file is the safe copy.');
+    sub.textContent = parts.filter(Boolean).join(' ');
+    const bad = await U.damaged(), n = bad.quarantine.length + Object.keys(bad.legacy).length;
+    dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); }; dmg.append(b); }
+  }
+  function build() {
+    const ms = D.getElementById('moreSheet'); if (!ms || ms.querySelector('.uwWork')) return;
+    sec = mk('section', 'uwWork'); sec.append(mk('div', 'lbl', 'Your work'));
+    stat = mk('p'); sub = mk('p'); sec.append(stat, sub);
+    const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); sec.append(row);
+    box = mk('div', 'uwBox'); box.hidden = true; sec.append(box); dmg = mk('div', 'uwBox'); dmg.hidden = true; sec.append(dmg);
+    const inp = mk('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; sec.append(inp);
+    const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
+    bk.onclick = async () => {
+      bk.disabled = true;
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.'); }
+      catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
+      finally { bk.disabled = false; paint(); }
+    };
+    rs.onclick = () => { inp.value = ''; inp.click(); };
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      let text, plan; try { text = await f.text(); plan = U.inspectBackup(text); } catch (e) { say((e && e.message) || 'This file could not be read.'); return; }
+      const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
+      if (!plan.fresh && !plan.conflict) { say(lines + ' There is nothing to add.'); return; }
+      const r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Restore'), no = mk('button', 'uwBtn', 'Cancel'); go.type = no.type = 'button'; r2.append(go, no); say(lines, r2);
+      no.onclick = () => { box.hidden = true; };
+      go.onclick = async () => {
+        go.disabled = no.disabled = true;
+        try { const r = await U.importData(text); try { window.__uwData && window.__uwData.refresh(); } catch (_) {} say((r.added + r.copied) ? 'Restored ' + plural(r.added + r.copied, 'item') + '.' + (r.failed ? ' ' + plural(r.failed, 'item') + ' could not be saved' + (r.errors.includes('quota') ? ' because storage is full.' : '.') : '') : 'Nothing could be restored' + (r.errors.includes('quota') ? ' because storage is full.' : '.')); }
+        catch (e) { say('The restore did not finish. ' + ((e && e.message) || '') + ' Nothing here was deleted.'); }
+        paint();
+      };
+    };
+    sec.append(mk('p', 'uwVer', 'Un³ ' + (window.UW_BUILD || '')));
+    const after = ms.querySelector('.dfSetA'); if (after && after.parentNode === ms) ms.insertBefore(sec, after.nextSibling); else ms.appendChild(sec);
+    paint();
+  }
+  const tryBuild = () => { try { build(); } catch (e) { console.error('uwWork', e); } };
+  U.ready.then(() => { tryBuild(); setTimeout(tryBuild, 1500); });
+  U.on('changed', () => paint()); addEventListener('uw:data', () => paint());
+  D.addEventListener('click', e => { if (e.target.closest && e.target.closest('#moreBtn,.dfwGear,.dfGear,[data-sheet=more]')) setTimeout(() => { tryBuild(); paint(); }, 60); }, true);
+  window.__uwStoreUI = { alert: alert_, paint, build: tryBuild };
+})();

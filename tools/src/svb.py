@@ -145,6 +145,7 @@ exec(open('flowfix_rp.py').read())  # Flow audit F1 thumbnails keep Highlights, 
 exec(open('dgfirst_rp.py').read())  # Diagram first open uses Switchboard's arrangement (originality policy)
 exec(open('lanes2_rp.py').read())  # Diagram R6 rebuilt Lanes, renderer 2026-12-14.lanes2 (newest RVER)
 exec(open('uxfix_rp.py').read())  # MVP audit BD2/BD3: approved renames, readable History labels
+exec(open('store_rp.py').read())  # stabilization 12-16: UWStore (IndexedDB schema 1), honest saves, backup and restore
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
@@ -186,6 +187,14 @@ if os.path.exists(MD+'motion.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'motion.js').read()+'\n</script>\n'+out[i:]
 # v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
 _i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('lex_vocab.js').read()+'\n'+out[_k:]
+# stabilization 12-16: storage layer first in <head> (the app's startup reads through it); every small-settings write and read
+# goes through UWStore so a failure is reported and a damaged value cannot stop startup; the storage UI loads last
+UW_BUILD=open('VERSION').read().strip()
+_n=out.count('localStorage.setItem(');out=out.replace('localStorage.setItem(','UWStore.lsSet(').replace('localStorage.getItem(','UWStore.lsGet(')
+assert _n>=20 and 'localStorage.setItem(' not in out
+i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n'+out[i:]
+assert out.count('<head>')==1
+out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n</script>',1)
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");</script>',1)
 i=s.rindex('}\n</script>')

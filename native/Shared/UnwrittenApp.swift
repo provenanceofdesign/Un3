@@ -62,6 +62,18 @@ final class ArtCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDown
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
 
+    #if os(macOS)
+    // File pickers in the page (Restore from backup, Open an image): on the Mac a web view shows no picker unless the app does.
+    // NOT YET VERIFIED ON A MAC: added 2026-12-16 with the storage work, to be checked at the next native build.
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.begin { response in completionHandler(response == .OK ? panel.urls : nil) }
+    }
+    #endif
+
     // "Save PNG" and other exports: write to a temp file, then hand it to the share sheet / Downloads.
     private var pending: [ObjectIdentifier: URL] = [:]
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {

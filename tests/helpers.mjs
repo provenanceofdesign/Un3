@@ -34,10 +34,11 @@ export async function serve() {
   return { origin: `http://127.0.0.1:${srv.address().port}`, close: () => new Promise(r => srv.close(r)) };
 }
 
-export async function launch() {
+export function launchOpts() {
   const exe = process.env.UW_CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
-  return chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : { channel: 'chrome' });
+  return exe ? { executablePath: exe, args: ['--no-sandbox'] } : { channel: 'chrome' };
 }
+export const launch = () => chromium.launch(launchOpts());
 
 /** Open a page of the app and wait until it has booted. Collects page errors in page.errors. */
 export async function open(ctx, origin, file = 'test.html', { query = '', viewport } = {}) {

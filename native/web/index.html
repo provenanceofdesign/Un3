@@ -1,6 +1,402 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.UW_BUILD='v118';
+/* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
+   Where a person's work lives and how the app knows a save really happened.
+
+   WHAT IS STORED WHERE
+     IndexedDB database "un3", version 1 (the durable home):
+       pieces      one record per Collection piece      key: id
+       palettes    one record per custom palette        key: id
+       colourways  one record per Colourway             key: id
+       history     one record per undo step             key: q (a number that only grows)
+       meta        small facts about the store          key: k   (schema, migration, tombstones, history pointer)
+       quarantine  records that could not be read, kept as found, never shown as art
+     localStorage (small, read at startup before anything can be asked of IndexedDB):
+       current settings, per-medium working state, open rows, preferences.
+       The pre-schema Collection keys (glyphloom-favs, glyphloom-pals, uwColourways) stay here untouched
+       as a frozen copy until RETIRE_LEGACY_COLLECTION is switched on in a later release.
+
+   RULES
+     1. A write resolves only after the transaction completed AND the record was read back equal.
+        Anything else rejects with a StoreError whose .code says why (quota, blocked, newer, unavailable, failed).
+     2. Nothing is deleted to make room except undo history, and only history's oldest steps.
+     3. If IndexedDB cannot be used, the same API runs on the old localStorage keys (mode "ls"), so the app
+        behaves as before but reports failures. If nothing can be written at all, mode is "none".
+     4. Migration copies, reads back, compares, and only then retires legacy history. It runs again on every
+        start while a legacy copy exists, as a union: nothing in the durable store is ever overwritten by it.
+   ================================================================================================= */
+(() => {
+  'use strict';
+  const SCHEMA = 1, DBN = 'un3', OPEN_TIMEOUT = 4000, HIST_MAX = 300, THUMBS_KEPT = 80;
+  const RETIRE_LEGACY_COLLECTION = false; // switch on only after migration is verified on real devices
+  const LEG = { pieces: 'glyphloom-favs', palettes: 'glyphloom-pals', colourways: 'uwColourways', hist: 'glyphloom-hist', histmeta: 'glyphloom-histmeta' };
+  const COLL = ['pieces', 'palettes', 'colourways'];
+  const STORES = ['pieces', 'palettes', 'colourways', 'history', 'meta', 'quarantine'];
+
+  class StoreError extends Error { constructor(code, msg, cause) { super(msg || code); this.name = 'StoreError'; this.code = code; this.cause = cause; } }
+  const codeOf = e => { const n = (e && e.name) || ''; if (e instanceof StoreError) return e.code; if (/Quota/i.test(n) || (e && e.code === 22) || (e && e.code === 1014)) return 'quota'; return 'failed'; };
+  const wrap = e => e instanceof StoreError ? e : new StoreError(codeOf(e), (e && e.message) || String(e), e);
+
+  /* ---- small helpers ---- */
+  const stable = v => { if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v); if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']'; return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'; };
+  const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+  const sumOf = rec => { const o = {}; for (const k in rec) if (k[0] !== '_') o[k] = rec[k]; return fnv(stable(o)); };
+  const bare = rec => { const o = {}; for (const k in rec) if (k[0] !== '_') o[k] = rec[k]; return o; };
+  const clone = v => JSON.parse(JSON.stringify(v));
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const VALID = {
+    pieces: r => isObj(r) && typeof r.id === 'string' && r.id && isObj(r.settings),
+    palettes: r => isObj(r) && typeof r.id === 'string' && r.id && isObj(r.pal),
+    colourways: r => isObj(r) && typeof r.id === 'string' && r.id,
+  };
+  const ORDER = { pieces: (a, b) => (b.created || 0) - (a.created || 0), palettes: (a, b) => (b.created || 0) - (a.created || 0), colourways: (a, b) => (b.t || 0) - (a.t || 0) };
+
+  /* ---- localStorage, guarded (it can throw on access in private modes and inside some web views) ---- */
+  const LS = {
+    /* readable at all? (a full store must still count as usable: its contents are the person's work) */
+    ok: (() => { try { localStorage.getItem('glyphloom'); return typeof localStorage.length === 'number'; } catch (_) { return false; } })(),
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    /** Returns true only if the value is readable back afterwards. */
+    set(k, v) { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { LS.lastError = e; return false; } },
+    del(k) { try { localStorage.removeItem(k); return true; } catch (_) { return false; } },
+    size() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } } catch (_) {} return n * 2; },
+  };
+
+  /* A damaged small setting must not stop the app from starting: anything that should be JSON and is not
+     is moved aside under "un3-broken-<key>" (kept, not deleted) before the app reads it. */
+  const LIST_KEYS = /^glyphloom-(rows|svrows|fmrows|burows|krrows|fxrows|cmrows|pals|favs)$|^uwColourways$/;
+  const sanitizeLocal = () => {
+    const moved = [];
+    try {
+      const keys = []; for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      for (const k of keys) {
+        if (!/^(glyphloom|uw[A-Z])/.test(k)) continue;
+        const v = localStorage.getItem(k); if (v == null || v === '') continue;
+        const looksJson = /^[\[{"]/.test(v) || LIST_KEYS.test(k) || /^glyphloom(-typemem|-hist|-histmeta|-dex|-try)?$/.test(k);
+        if (!looksJson) continue;
+        let ok = true; try { const p = JSON.parse(v); if (LIST_KEYS.test(k) && !Array.isArray(p)) ok = false; if (/^glyphloom(-typemem)?$/.test(k) && !isObj(p)) ok = false; } catch (_) { ok = false; }
+        if (!ok) { try { localStorage.setItem('un3-broken-' + k, v); } catch (_) {} if (LEG.pieces !== k && LEG.palettes !== k && LEG.colourways !== k && LEG.hist !== k && LEG.histmeta !== k) { try { localStorage.removeItem(k); } catch (_) {} } moved.push(k); }
+      }
+    } catch (_) {}
+    return moved;
+  };
+  const brokenLocal = sanitizeLocal();
+
+  /* ---- events and health ---- */
+  const listeners = {};
+  const past = []; /* problems raised before anyone was listening (the storage UI loads last) are replayed to it */
+  const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); if (ev === 'problem') for (const p of past) { try { fn(p); } catch (_) {} } };
+  const emit = (ev, d) => { for (const fn of listeners[ev] || []) { try { fn(d); } catch (e) { console.error('UWStore listener', ev, e); } } };
+  const health = { mode: 'starting', settings: true, history: true, issues: brokenLocal.map(k => ({ store: 'local', id: k, why: 'unparseable' })), persisted: null, lastError: null };
+  /** Tell the person, once per kind per session, that something is not being saved. */
+  const warned = new Set();
+  const problem = (kind, code, detail) => { health.lastError = { kind, code, detail: String(detail || ''), t: Date.now() }; if (kind === 'settings') health.settings = false; if (kind === 'history') health.history = false; console.warn('UWStore problem', kind, code, detail || ''); const first = !warned.has(kind); warned.add(kind); const p = { kind, code, first }; past.push(p); emit('problem', p); };
+
+  /* ---- IndexedDB plumbing ---- */
+  let db = null;
+  const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  /** Run fn(tx) in one transaction. Resolves with fn's value only after the transaction has completed. */
+  const tx = (names, mode, fn) => new Promise((res, rej) => {
+    if (!db) return rej(new StoreError('unavailable', 'no database'));
+    let t, out;
+    try { try { t = db.transaction(names, mode, { durability: mode === 'readwrite' ? 'strict' : 'default' }); } catch (_) { t = db.transaction(names, mode); } }
+    catch (e) { return rej(wrap(e)); }
+    t.oncomplete = () => res(out);
+    t.onabort = () => rej(wrap(t.error || new StoreError('failed', 'transaction aborted')));
+    t.onerror = e => { /* onabort follows */ };
+    try { out = fn(t); } catch (e) { try { t.abort(); } catch (_) {} rej(wrap(e)); }
+  });
+  const openDb = () => new Promise((res, rej) => {
+    let done = false; const fin = (f, v) => { if (!done) { done = true; clearTimeout(timer); f(v); } };
+    const timer = setTimeout(() => fin(rej, new StoreError('unavailable', 'IndexedDB did not answer in ' + OPEN_TIMEOUT + ' ms')), OPEN_TIMEOUT);
+    let r;
+    try { if (typeof indexedDB === 'undefined' || !indexedDB) throw new StoreError('unavailable', 'no IndexedDB'); r = indexedDB.open(DBN, SCHEMA); }
+    catch (e) { return fin(rej, wrap(e)); }
+    r.onupgradeneeded = ev => {
+      const d = r.result, from = ev.oldVersion;
+      /* schema 0 -> 1: create every store. Later schemas add their own `if (from < N)` step here and never drop a store. */
+      if (from < 1) {
+        d.createObjectStore('pieces', { keyPath: 'id' }); d.createObjectStore('palettes', { keyPath: 'id' }); d.createObjectStore('colourways', { keyPath: 'id' });
+        d.createObjectStore('history', { keyPath: 'q' }); d.createObjectStore('meta', { keyPath: 'k' }); d.createObjectStore('quarantine', { keyPath: 'n', autoIncrement: true });
+      }
+    };
+    r.onblocked = () => fin(rej, new StoreError('blocked', 'another tab holds an older version open'));
+    r.onerror = () => fin(rej, r.error && r.error.name === 'VersionError' ? new StoreError('newer', 'saved by a newer version of the app') : wrap(r.error));
+    r.onsuccess = () => {
+      const d = r.result;
+      if (done) { try { d.close(); } catch (_) {} return; }
+      d.onversionchange = () => { try { d.close(); } catch (_) {} db = null; health.mode = S.mode = 'closed'; problem('store', 'blocked', 'a newer version of the app opened in another tab'); };
+      d.onclose = () => { if (db === d) { db = null; health.mode = S.mode = 'closed'; problem('store', 'unavailable', 'the database connection closed'); } };
+      fin(res, d);
+    };
+  });
+
+  /* ---- reading a whole store, sorting out what cannot be used ---- */
+  const readColl = async (name) => {
+    const rows = await tx([name], 'readonly', t => { const o = []; t.objectStore(name).getAll().onsuccess = e => { o.push(...e.target.result); }; return o; });
+    const good = [], bad = [];
+    for (const r of rows) {
+      if (!VALID[name](r)) { bad.push(r); continue; }
+      if (r._sum && r._sum !== sumOf(r)) health.issues.push({ store: name, id: r.id, why: 'checksum' }); /* still usable: shown, and flagged */
+      good.push(bare(r));
+    }
+    if (bad.length) { /* unusable shape: move aside, never delete */
+      try { await tx([name, 'quarantine'], 'readwrite', t => { for (const r of bad) { t.objectStore('quarantine').add({ from: name, raw: r, why: 'shape', t: Date.now() }); try { if (r && r.id != null) t.objectStore(name).delete(r.id); } catch (_) {} } }); } catch (_) {}
+      for (const r of bad) health.issues.push({ store: name, id: r && r.id, why: 'shape' });
+    }
+    return good.sort(ORDER[name]);
+  };
+  const metaGet = async k => { const r = await tx(['meta'], 'readonly', t => { const o = {}; t.objectStore('meta').get(k).onsuccess = e => { o.v = e.target.result; }; return o; }); return r.v ? r.v.v : undefined; };
+  const metaSet = (k, v) => tx(['meta'], 'readwrite', t => { t.objectStore('meta').put({ k, v }); });
+
+  /* ---- the state the app reads after `ready` ---- */
+  const S = { schema: SCHEMA, mode: 'starting', pieces: [], palettes: [], colourways: [], history: { entries: [], hiQ: -1 }, tombstones: {}, migration: null };
+
+  /* ================= migration: localStorage (schema 0) -> IndexedDB (schema 1) ================= */
+  const legacyParse = key => { const raw = LS.get(key); if (raw == null) return { raw: null, val: null }; try { return { raw, val: JSON.parse(raw) }; } catch (e) { return { raw, val: null, broken: true }; } };
+  const sig = raw => raw == null ? '' : raw.length + ':' + fnv(raw);
+
+  async function migrate() {
+    const prev = (await metaGet('migration')) || { v: SCHEMA, runs: 0, sigs: {}, counts: {}, history: null };
+    const tomb = (await metaGet('tombstones')) || {};
+    S.tombstones = tomb;
+    const report = { ran: false, added: {}, broken: [], history: prev.history };
+    /* --- Collection, palettes, colourways: union by id, never overwrite, respect deletions made since --- */
+    for (const name of COLL) {
+      const { raw, val, broken } = legacyParse(LEG[name]);
+      if (raw == null) continue;
+      if (prev.sigs[name] === sig(raw)) continue; /* this exact legacy copy was already merged and verified */
+      report.ran = true;
+      if (broken || !Array.isArray(val)) { /* unreadable legacy value: keep it as found, in two places */
+        await tx(['quarantine'], 'readwrite', t => { t.objectStore('quarantine').add({ from: 'legacy:' + LEG[name], raw, why: 'unparseable', t: Date.now() }); });
+        report.broken.push(LEG[name]); health.issues.push({ store: name, why: 'legacy-unparseable' });
+        prev.sigs[name] = sig(raw); continue;
+      }
+      const have = new Set(await tx([name], 'readonly', t => { const o = []; t.objectStore(name).getAllKeys().onsuccess = e => o.push(...e.target.result); return o; }));
+      const todo = [], odd = [];
+      val.forEach((r, i) => { if (!VALID[name](r)) { odd.push(r); return; } if (have.has(r.id) || (tomb[name] || {})[r.id]) return; const rec = clone(r); if (name === 'pieces' && !rec.created) rec.created = Date.now() - i; todo.push(rec); });
+      if (todo.length || odd.length) {
+        await tx([name, 'quarantine'], 'readwrite', t => { for (const r of todo) t.objectStore(name).put({ ...r, _v: SCHEMA, _sum: sumOf(r), _t: Date.now(), _from: 'ls' }); for (const r of odd) t.objectStore('quarantine').add({ from: 'legacy:' + LEG[name], raw: r, why: 'shape', t: Date.now() }); });
+        /* verify: read each one back and compare content */
+        const back = await tx([name], 'readonly', t => { const o = {}; for (const r of todo) t.objectStore(name).get(r.id).onsuccess = e => { o[r.id] = e.target.result; }; return o; });
+        for (const r of todo) { const b = back[r.id]; if (!b || sumOf(b) !== sumOf(r)) throw new StoreError('failed', 'migration verify failed for ' + name + ' ' + r.id); }
+        if (odd.length) health.issues.push({ store: name, why: 'legacy-shape', n: odd.length });
+      }
+      report.added[name] = todo.length; prev.counts[name] = (prev.counts[name] || 0) + todo.length; prev.sigs[name] = sig(raw);
+    }
+    /* --- undo history: copy once, verify, then free the legacy keys (they are the bulk of localStorage) --- */
+    if (!prev.history) {
+      const H = legacyParse(LEG.hist), M = legacyParse(LEG.histmeta);
+      if (H.raw != null) {
+        report.ran = true;
+        const hs = H.val && Array.isArray(H.val.hist) ? H.val.hist : null;
+        if (!hs) { await tx(['quarantine'], 'readwrite', t => { t.objectStore('quarantine').add({ from: 'legacy:' + LEG.hist, raw: H.raw, why: 'unparseable', t: Date.now() }); }); prev.history = { n: 0, broken: true }; }
+        else {
+          const hm = Array.isArray(M.val) && M.val.length === hs.length ? M.val : hs.map((_, i) => ({ t: 0, p: i - 1 }));
+          const existing = await tx(['history'], 'readonly', t => { const o = { n: 0 }; t.objectStore('history').count().onsuccess = e => { o.n = e.target.result; }; return o; });
+          const base = 1000; /* legacy steps get the lowest keys so steps made after them sort later */
+          const ents = []; hs.forEach((s, i) => { if (!s || !s.seed) return; const m = hm[i] || {}; const e = { q: base + i, s, t: m.t || 0, pq: typeof m.p === 'number' && m.p >= 0 ? base + m.p : -1 }; if (m.pr) e.pr = m.pr; if (m.sur) e.sur = 1; if (m.star) e.star = true; if (m.th) e.th = m.th; ents.push(e); });
+          if (!existing.n && ents.length) {
+            await tx(['history', 'meta'], 'readwrite', t => { for (const e of ents) t.objectStore('history').put(e); const hi = Math.min(hs.length - 1, Math.max(-1, H.val.hi | 0)); t.objectStore('meta').put({ k: 'histHi', v: hi >= 0 ? base + hi : -1 }); });
+            const n = await tx(['history'], 'readonly', t => { const o = { n: 0 }; t.objectStore('history').count().onsuccess = e => { o.n = e.target.result; }; return o; });
+            if (n.n < ents.length) throw new StoreError('failed', 'migration verify failed for history');
+          }
+          prev.history = { n: ents.length, at: Date.now() };
+        }
+      } else prev.history = { n: 0, at: Date.now() };
+      report.history = prev.history;
+    }
+    if (report.ran) { prev.runs = (prev.runs || 0) + 1; prev.at = Date.now(); prev.v = SCHEMA; }
+    await metaSet('migration', prev);
+    /* retire only what has just been verified in the durable store */
+    if (prev.history && !prev.history.broken) { LS.del(LEG.hist); LS.del(LEG.histmeta); }
+    if (RETIRE_LEGACY_COLLECTION) for (const name of COLL) if (prev.sigs[name] && prev.sigs[name] === sig(LS.get(LEG[name]))) LS.del(LEG[name]);
+    S.migration = { ...prev, last: report };
+    return report;
+  }
+
+  /* ================= backends ================= */
+  /* each backend: load(), put(store, rec), del(store, id), and history ops */
+  const IDB = {
+    async load() {
+      await migrate();
+      for (const name of COLL) S[name] = await readColl(name);
+      const rows = await tx(['history'], 'readonly', t => { const o = []; t.objectStore('history').getAll().onsuccess = e => o.push(...e.target.result); return o; });
+      S.history.entries = rows.filter(e => e && typeof e.q === 'number' && isObj(e.s) && e.s.seed).sort((a, b) => a.q - b.q);
+      S.history.hiQ = (await metaGet('histHi')); if (typeof S.history.hiQ !== 'number') S.history.hiQ = -1;
+    },
+    async put(name, rec) {
+      const row = { ...clone(rec), _v: SCHEMA, _t: Date.now() }; row._sum = sumOf(row);
+      await tx([name], 'readwrite', t => { t.objectStore(name).put(row); });
+      const back = await tx([name], 'readonly', t => { const o = {}; t.objectStore(name).get(row.id).onsuccess = e => { o.v = e.target.result; }; return o; });
+      if (!back.v || back.v._sum !== row._sum || sumOf(back.v) !== row._sum) throw new StoreError('failed', 'read-back did not match for ' + name + ' ' + row.id);
+    },
+    async del(name, id) {
+      const tomb = S.tombstones; (tomb[name] = tomb[name] || {})[id] = Date.now();
+      await tx([name, 'meta'], 'readwrite', t => { t.objectStore(name).delete(id); t.objectStore('meta').put({ k: 'tombstones', v: tomb }); });
+    },
+    async undel(name, id) { const tomb = S.tombstones; if (tomb[name]) delete tomb[name][id]; await metaSet('tombstones', tomb); },
+    histPut: (ents, hiQ) => tx(['history', 'meta'], 'readwrite', t => { for (const e of ents) t.objectStore('history').put(e); if (hiQ !== undefined) t.objectStore('meta').put({ k: 'histHi', v: hiQ }); }),
+    histTrim: (below, from) => tx(['history'], 'readwrite', t => { const s = t.objectStore('history'); if (below != null) s.delete(IDBKeyRange.upperBound(below, true)); if (from != null) s.delete(IDBKeyRange.lowerBound(from)); }),
+    histHi: hiQ => metaSet('histHi', hiQ),
+    async quarantine() { return tx(['quarantine'], 'readonly', t => { const o = []; t.objectStore('quarantine').getAll().onsuccess = e => o.push(...e.target.result); return o; }); },
+  };
+
+  /* localStorage fallback: the pre-schema keys and formats, with honest results */
+  const LSB = {
+    async load() {
+      for (const name of COLL) { const { val, broken, raw } = legacyParse(LEG[name]); if (broken) { health.issues.push({ store: name, why: 'legacy-unparseable' }); LS.set('un3-broken-' + LEG[name], raw); } S[name] = Array.isArray(val) ? val.filter(VALID[name]) : []; }
+      const H = legacyParse(LEG.hist), M = legacyParse(LEG.histmeta);
+      const hs = H.val && Array.isArray(H.val.hist) ? H.val.hist.filter(x => x && x.seed) : [];
+      const hm = Array.isArray(M.val) && M.val.length === hs.length ? M.val : hs.map((_, i) => ({ t: 0, p: i - 1 }));
+      S.history.entries = hs.map((s, i) => ({ q: 1000 + i, s, t: hm[i].t || 0, pq: hm[i].p >= 0 ? 1000 + hm[i].p : -1, pr: hm[i].pr, sur: hm[i].sur, star: hm[i].star, th: hm[i].th }));
+      const hi = H.val ? Math.min(hs.length - 1, Math.max(-1, H.val.hi | 0)) : -1; S.history.hiQ = hi >= 0 ? 1000 + hi : -1;
+    },
+    writeColl(name) { if (!LS.set(LEG[name], JSON.stringify(S[name]))) throw wrap(LS.lastError || new StoreError('failed')); },
+    async put(name, rec) { const a = S[name], i = a.findIndex(r => r.id === rec.id), keep = a.slice(); if (i >= 0) a[i] = clone(rec); else a.unshift(clone(rec)); try { LSB.writeColl(name); } catch (e) { S[name] = keep; throw e; } },
+    async del(name, id) { const keep = S[name].slice(); S[name] = S[name].filter(r => r.id !== id); try { LSB.writeColl(name); } catch (e) { S[name] = keep; throw e; } },
+    async undel() {},
+    _h: [], _hi: -1,
+    histWrite() {
+      const E = LSB._h, idx = new Map(E.map((e, i) => [e.q, i]));
+      const hist = E.map(e => e.s), meta = E.map(e => { const m = { t: e.t || 0, p: idx.has(e.pq) ? idx.get(e.pq) : -1 }; if (e.pr) m.pr = e.pr; if (e.sur) m.sur = 1; if (e.star) m.star = true; if (e.th) m.th = e.th; return m; });
+      const hi = idx.has(LSB._hi) ? idx.get(LSB._hi) : hist.length - 1;
+      if (!LS.set(LEG.hist, JSON.stringify({ hist, hi }))) throw wrap(LS.lastError || new StoreError('failed'));
+      if (!LS.set(LEG.histmeta, JSON.stringify(meta))) { /* thumbnails are the first thing to give up */ if (!LS.set(LEG.histmeta, JSON.stringify(meta.map(m => { const c = { ...m }; delete c.th; return c; })))) throw wrap(LS.lastError || new StoreError('failed')); }
+    },
+    async histPut(ents, hiQ) { for (const e of ents) { const i = LSB._h.findIndex(x => x.q === e.q); if (i >= 0) LSB._h[i] = e; else LSB._h.push(e); } if (hiQ !== undefined) LSB._hi = hiQ; LSB.histWrite(); },
+    async histTrim(below, from) { LSB._h = LSB._h.filter(e => (below == null || e.q >= below) && (from == null || e.q < from)); LSB.histWrite(); },
+    async histHi(hiQ) { LSB._hi = hiQ; LSB.histWrite(); },
+    async quarantine() { return []; },
+  };
+  const NONE = { async load() {}, async put() { throw new StoreError('unavailable', 'this browser is not letting Un3 store anything'); }, async del() { throw new StoreError('unavailable'); }, async undel() {}, async histPut() { throw new StoreError('unavailable'); }, async histTrim() {}, async histHi() {}, async quarantine() { return []; } };
+  let B = NONE;
+
+  /* ================= start ================= */
+  const ready = (async () => {
+    try { db = await openDb(); B = IDB; S.mode = 'idb'; await B.load(); }
+    catch (e) {
+      const err = wrap(e); health.openError = { code: err.code, message: err.message };
+      if (db) { try { db.close(); } catch (_) {} db = null; }
+      if (err.code === 'newer') { S.mode = 'newer'; B = NONE; problem('store', 'newer', err.message); }
+      else if (LS.ok) { S.mode = 'ls'; B = LSB; S.pieces = []; S.palettes = []; S.colourways = []; await B.load(); LSB._h = S.history.entries.slice(); LSB._hi = S.history.hiQ; problem('store', 'fallback', err.message); }
+      else { S.mode = 'none'; B = NONE; problem('store', 'unavailable', err.message); }
+    }
+    health.mode = S.mode;
+    try { if (navigator.storage && navigator.storage.persisted) health.persisted = await navigator.storage.persisted(); } catch (_) {}
+    emit('ready', S);
+    return S;
+  })();
+
+  /* ---- one queue so writes land in the order they were asked for ---- */
+  let chain = ready.then(() => {}, () => {});
+  const queued = fn => { const p = chain.then(fn); chain = p.then(() => {}, () => {}); return p; };
+  const guard = () => { if (S.mode === 'newer') throw new StoreError('newer', 'saved by a newer version of the app'); if (S.mode === 'closed') throw new StoreError('unavailable', 'storage connection closed; reopen the app'); };
+
+  /* ================= public: collections ================= */
+  const put = (name, rec) => queued(async () => {
+    guard(); if (!VALID[name] || !VALID[name](rec)) throw new StoreError('failed', 'not a valid ' + name + ' record');
+    try { await B.put(name, rec); } catch (e) { throw wrap(e); }
+    if (B === IDB) { const a = S[name], i = a.findIndex(r => r.id === rec.id); if (i >= 0) a[i] = clone(rec); else { a.push(clone(rec)); a.sort(ORDER[name]); } await B.undel(name, rec.id).catch(() => {}); }
+    emit('changed', { store: name });
+    return true;
+  });
+  const del = (name, id) => queued(async () => {
+    guard(); try { await B.del(name, id); } catch (e) { throw wrap(e); }
+    if (B === IDB) S[name] = S[name].filter(r => r.id !== id);
+    emit('changed', { store: name });
+    return true;
+  });
+
+  /* ================= public: undo history =================
+     The app keeps its own arrays; it tells the store about each step. History is the one thing the store may
+     shed on its own when space runs out: the oldest half goes, the write is retried once, and the app is told. */
+  let lastQ = 0; const nextQ = () => { const n = Date.now() * 1000; lastQ = n > lastQ ? n : lastQ + 1; return lastQ; };
+  const histFail = e => { const err = wrap(e); problem('history', err.code, err.message); };
+  const hist = {
+    nextQ,
+    /** Save or update steps (and optionally the pointer). */
+    put: (ents, hiQ) => queued(async () => {
+      if (S.mode === 'newer' || S.mode === 'closed' || S.mode === 'none') return false;
+      const E = ents.map(e => clone(e));
+      try { await B.histPut(E, hiQ); return true; }
+      catch (e) {
+        if (codeOf(e) !== 'quota') { histFail(e); return false; }
+        try { emit('history-shed', {}); await hist._shed(); await B.histPut(E, hiQ); health.history = true; return true; } catch (e2) { histFail(e2); return false; }
+      }
+    }),
+    _shed: async () => { /* drop the oldest half that is stored */
+      if (B === IDB) { const keys = await tx(['history'], 'readonly', t => { const o = []; t.objectStore('history').getAllKeys().onsuccess = e => o.push(...e.target.result); return o; }); if (keys.length > 2) await IDB.histTrim(keys[Math.floor(keys.length / 2)], null); }
+      else if (B === LSB) { LSB._h = LSB._h.slice(Math.floor(LSB._h.length / 2)).map(e => { const c = { ...e }; delete c.th; return c; }); }
+    },
+    /** Forget steps with a key below `below` and/or at or above `from`. */
+    trim: (below, from) => queued(async () => { try { await B.histTrim(below, from); return true; } catch (e) { histFail(e); return false; } }),
+    hi: hiQ => queued(async () => { try { await B.histHi(hiQ); return true; } catch (e) { histFail(e); return false; } }),
+    MAX: HIST_MAX, THUMBS: THUMBS_KEPT,
+  };
+
+  /* ================= public: small settings in localStorage ================= */
+  /** Drop-in for localStorage.setItem that never throws, verifies the write and reports failure. */
+  const lsSet = (k, v) => { const ok = LS.set(k, String(v)); if (!ok) problem('settings', codeOf(LS.lastError), k); else if (!health.settings && k === 'glyphloom') { health.settings = true; emit('recovered', { kind: 'settings' }); } return ok; };
+
+  /* ================= public: backup, restore, recovery ================= */
+  const BACKUP_FORMAT = 'un3-backup';
+  const PREF_KEYS = ['glyphloom', 'glyphloom-typemem', 'uwStudioKit', 'uwAppear', 'uwHand'];
+  async function exportData(opts) {
+    await ready; await chain;
+    const data = { pieces: clone(S.pieces), palettes: clone(S.palettes), colourways: clone(S.colourways) };
+    if (opts && opts.history) data.history = clone(S.history);
+    const local = {}; for (const k of PREF_KEYS) { const v = LS.get(k); if (v != null) local[k] = v; }
+    const body = { format: BACKUP_FORMAT, schema: SCHEMA, app: (window.UW_BUILD || ''), exportedAt: new Date().toISOString(), counts: { pieces: data.pieces.length, palettes: data.palettes.length, colourways: data.colourways.length }, data, local };
+    body.sum = fnv(stable(body.data));
+    return body;
+  }
+  /** Check a backup without changing anything. Returns what importing it would do. */
+  function inspectBackup(text) {
+    let b; try { b = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { throw new StoreError('failed', 'This file is not a Un3 backup (it could not be read).'); }
+    if (!isObj(b) || b.format !== BACKUP_FORMAT || !isObj(b.data)) throw new StoreError('failed', 'This file is not a Un3 backup.');
+    if (typeof b.schema !== 'number' || b.schema > SCHEMA) throw new StoreError('newer', 'This backup was made by a newer version of Un3. Update the app, then restore it.');
+    const damaged = b.sum && b.sum !== fnv(stable(b.data));
+    const plan = { damaged: !!damaged, exportedAt: b.exportedAt || '', stores: {}, total: 0, fresh: 0, same: 0, conflict: 0, invalid: 0 };
+    for (const name of COLL) {
+      const rows = Array.isArray(b.data[name]) ? b.data[name] : [], have = new Map(S[name].map(r => [r.id, r]));
+      const p = { fresh: [], same: 0, conflict: [], invalid: 0 };
+      for (const r of rows) { if (!VALID[name](r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) p.fresh.push(r); else if (sumOf(h) === sumOf(r)) p.same++; else p.conflict.push(r); }
+      plan.stores[name] = p; plan.total += rows.length; plan.fresh += p.fresh.length; plan.same += p.same; plan.conflict += p.conflict.length; plan.invalid += p.invalid;
+    }
+    return plan;
+  }
+  /** Merge a backup in. Adds what is missing; a piece that exists here with different content is added as a copy. Never deletes or overwrites. */
+  async function importData(text) {
+    await ready; const plan = inspectBackup(text);
+    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid, failed: 0, errors: [] };
+    for (const name of COLL) {
+      const p = plan.stores[name];
+      for (const r of p.fresh) { try { await put(name, r); res.added++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') return res; } }
+      for (const r of p.conflict) { const c = clone(r); c.id = r.id + '-r' + Date.now().toString(36); if (name === 'pieces' && c.name) c.name = String(c.name).slice(0, 31) + ' (restored)'; try { await put(name, c); res.copied++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') return res; } }
+    }
+    await metaSetSafe('lastRestore', { at: Date.now(), ...res, errors: undefined });
+    return res;
+  }
+  const metaSetSafe = async (k, v) => { if (B === IDB) { try { await metaSet(k, v); } catch (_) {} } else LS.set('un3-meta-' + k, JSON.stringify(v)); };
+  const metaGetSafe = async k => { if (B === IDB) { try { return await metaGet(k); } catch (_) { return undefined; } } try { return JSON.parse(LS.get('un3-meta-' + k) || 'null') || undefined; } catch (_) { return undefined; } };
+  /** Ask the browser not to clear this site's data on its own. Safe to call often; browsers decide. */
+  async function persist() { try { if (navigator.storage && navigator.storage.persist) { health.persisted = await navigator.storage.persist(); return health.persisted; } } catch (_) {} return null; }
+  async function estimate() { const o = { mode: S.mode, persisted: health.persisted, local: LS.size() }; try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); o.usage = e.usage; o.quota = e.quota; } } catch (_) {} return o; }
+  /** Everything that was set aside as unreadable, for the person to export. */
+  async function damaged() { await ready; const q = B === IDB ? await IDB.quarantine().catch(() => []) : []; const legacy = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('un3-broken-') === 0) legacy[k.slice(11)] = localStorage.getItem(k); } } catch (_) {} return { quarantine: q, legacy, issues: health.issues.slice() }; }
+  /** The frozen pre-schema copy still in localStorage, as a backup-shaped object. A second way out if the durable store is lost. */
+  function legacyCopy() { const data = {}; let n = 0; for (const name of COLL) { const { val } = legacyParse(LEG[name]); data[name] = Array.isArray(val) ? val.filter(VALID[name]) : []; n += data[name].length; } return n ? { format: BACKUP_FORMAT, schema: SCHEMA, exportedAt: '', data } : null; }
+
+  /** Drop-in for localStorage.getItem that never throws. */
+  const lsGet = k => LS.get(k);
+
+  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, exportData, inspectBackup, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
+})();
+
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Unwritten.</title>
@@ -3612,14 +4008,14 @@ for(const k in PRESETS)if(!('scComp' in PRESETS[k]))PRESETS[k].scComp=false;for(
 for(const k in PRESETS)if(!PRESETS[k].kind){PRESETS[k].kind='glyphs';PRESETS[k].marks=''}
 let S={kind:'glyphs',marks:'',font:'clean',seed:'',scripts:[],mix:'zones',field:'flow',scale:2.4,warp:0.9,contrast:1.4,sparsity:0.22,mask:'none',contours:0,cell:14,palette:'ember',mono:false,bloom:true,sparks:true,drift:false,speed:1,skin:'concrete',preset:'babel'};
 Object.assign(S,PRESETS.babel);
-try{const sv=JSON.parse(localStorage.getItem('glyphloom')||'null');if(sv&&typeof sv==='object')Object.assign(S,sv)}catch(e){}
+try{const sv=JSON.parse(UWStore.lsGet('glyphloom')||'null');if(sv&&typeof sv==='object')Object.assign(S,sv)}catch(e){}
 S.drift=false;S.scripts=(S.scripts||[]).filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
 const PLS='glyphloom-pals';let pals=[];
 const hexOk=v=>/^#[0-9a-f]{6}$/i.test(v||'');
 function palOk(q){return q&&hexOk(q.bg)&&Array.isArray(q.s)&&q.s.length===5&&q.s.every(hexOk)&&hexOk(q.a)}
 function regPal(d){if(!d||!d.id||!palOk(d.pal))return;PAL['c_'+d.id]={n:String(d.name||'My palette').slice(0,30),bg:d.pal.bg,s:d.pal.s.slice(),a:d.pal.a,custom:true,mcfg:d.pal.mcfg||undefined}}
-try{pals=JSON.parse(localStorage.getItem(PLS)||'[]').filter(d=>d&&d.id&&palOk(d.pal));pals.forEach(regPal)}catch(e){pals=[]}
-try{const t=JSON.parse(localStorage.getItem('glyphloom-try')||'null');if(t&&palOk(t))PAL.__try={n:String(t.n||'Unsaved').slice(0,30),bg:t.bg,s:t.s.slice(),a:t.a,custom:true,temp:true}}catch(e){}
+try{pals=JSON.parse(UWStore.lsGet(PLS)||'[]').filter(d=>d&&d.id&&palOk(d.pal));pals.forEach(regPal)}catch(e){pals=[]}
+try{const t=JSON.parse(UWStore.lsGet('glyphloom-try')||'null');if(t&&palOk(t))PAL.__try={n:String(t.n||'Unsaved').slice(0,30),bg:t.bg,s:t.s.slice(),a:t.a,custom:true,temp:true}}catch(e){}
 /* ===== Colour by mood (Rin approved 12-11, spec specs/colour-vibe.md): 18 moods, light variations, Tune, working palette ===== */
 const MOODS=[['dark','neon'],['dark','ember_2'],['dark','tide_3'],['dark','aurora'],['col','velvet'],['col','klein'],['col','jungle'],['col','tomato'],['mid','fog'],['mid','terra'],['mid','field'],['mid','dusk'],['light','news_4'],['light','bauhaus'],['light','paper'],['light','pastel'],['light','spectrum_2'],['light','bleach']];
 Object.assign(PAL,{velvet:{n:'Velvet',bg:'#3a0d1e',s:['#5e1830','#93264a','#d9577a','#f2a7a0','#fde8d6'],a:'#e8b04a',f:'velvet'},klein:{n:'Klein',bg:'#1b2fd1',s:['#2a3fe0','#5b74ff','#ff8a3d','#ffd0a6','#ffffff'],a:'#ff5a1f',f:'klein'},jungle:{n:'Jungle',bg:'#0f3d2e',s:['#14513c','#2f8a5c','#e8c547','#f39b6d','#f6efe0'],a:'#ff5d8f',f:'jungle'},tomato:{n:'Tomato',bg:'#d8432c',s:['#b8321f','#f07a4f','#ffd2a6','#fff4e6','#2b1a14'],a:'#1f3fb8',f:'tomato'},fog:{n:'Fog',bg:'#8e959b',s:['#7b8288','#a3aab0','#c3c8cc','#dde0e2','#f2f3f4'],a:'#2f3a44',f:'fog'},terra:{n:'Terracotta',bg:'#b85c3c',s:['#8f3f26','#d7835f','#f0c3a1','#f7e6d0','#2a6f6a'],a:'#1f4d4a',f:'terra'},dusk:{n:'Dusk',bg:'#6b5a86',s:['#54466e','#8d77b0','#e7a0b6','#ffd2a8','#fff3e6'],a:'#ffcf4a',f:'dusk'},process:{n:'Process',bg:'#f4efe3',s:['#ebe4d3','#f6d77a','#f2c230','#00a3c4','#e8307a'],a:'#e8307a',light:1},bleach:{n:'Bleach',bg:'#efe3cf',s:['#e8c9a8','#d9a08a','#a9b9a8','#7f9aa6','#56667a'],a:'#d4552f',f:'bleach',light:1}});
@@ -3648,10 +4044,10 @@ function pwReset(keepVar){S.pwHue=0;S.pwWarm=0;S.pwViv=0;S.pwCon=0;if(!keepVar)S
 /* keep the working palette consistent with S.palette; call before every render */
 function pwSync(){if(S.palette==="__edit")return;if(S.pwBase==null)S.pwBase=S.palette==='__w'?'ember':S.palette;if(S.palette!=='__w'){if(S.pwBase!==S.palette){S.pwBase=S.palette;pwReset()}if(pwEd())S.palette='__w'}if(S.palette==='__w'){if(!pwEd()){S.palette=PAL[S.pwBase]?S.pwBase:'ember';delete PAL.__w;return}pwBuild()}}
 ['pwHue','pwWarm','pwViv','pwCon'].forEach(k=>{if(typeof S[k]!=='number')S[k]=0});if(!PWV[S.pwVar])S.pwVar='base';if(S.palette==='__w'&&!PAL[S.pwBase])S.pwBase='ember';if(S.palette==='__w'){try{pwBuild()}catch(e){console.error('pwBuild at start',e)}}
-if(!['glyphs','score','burst','contours','city','flow','aurora','chart','diagram','formula'].includes(S.kind))S.kind='glyphs';if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if((S.palette==='__e'||S.pwBase==='__e')&&S.pEd&&S.pEd.s){PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1}}if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';if(!FIELDS[S.field])S.field='flow';if(!MASKS[S.mask])S.mask='none';if(!MIX[S.mix])S.mix='zones';
+if(!['glyphs','score','burst','contours','city','flow','aurora','chart','diagram','formula'].includes(S.kind))S.kind='glyphs';if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if((S.palette==='__e'||S.pwBase==='__e')&&S.pEd&&S.pEd.s){PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1}}if(!PAL[S.palette]&&S.palette!=='__w'){if(/^c_/.test(S.palette||''))window.__uwWantPal=S.palette;S.palette='ember'}if(!FIELDS[S.field])S.field='flow';if(!MASKS[S.mask])S.mask='none';if(!MIX[S.mix])S.mix='zones';
 const randSeed=()=>Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
 if(!S.seed)S.seed=randSeed();
-const save=()=>{try{localStorage.setItem('glyphloom',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{UWStore.lsSet('glyphloom',JSON.stringify(S))}catch(e){}};
 
 /* ---------- randomness & noise ---------- */
 function hash(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -4743,8 +5139,8 @@ function motionSync(){playerSync();const b=$('mPlay');if(!b)return;$('mPlayIc').
 function setArtMode(m,quiet){if(m==='motion')m='still';document.body.dataset.mode=m;document.querySelectorAll('.modeSw button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));
  const mp=document.querySelector('.panel[data-panel=motion]');
  if(m==='motion'){document.querySelectorAll('.bench .panel').forEach(p=>p.hidden=p!==mp);if(document.body.classList.contains('sheet-ctrl')||window.innerWidth<=820)setStrip('motion')}
- else{let t='kind';try{t=localStorage.getItem('glyphloom-tab')||'kind'}catch(e){}const tb=document.querySelector(`.tab[data-tab="${t}"]`)||document.querySelector('.tab');document.querySelectorAll('.bench .panel').forEach(p=>p.hidden=p.dataset.panel!==tb.dataset.tab);if(typeof stCur!=='undefined')setStrip(stCur)}
- if(!quiet)try{localStorage.setItem('glyphloom-mode',m)}catch(e){};previewsSoon()}
+ else{let t='kind';try{t=UWStore.lsGet('glyphloom-tab')||'kind'}catch(e){}const tb=document.querySelector(`.tab[data-tab="${t}"]`)||document.querySelector('.tab');document.querySelectorAll('.bench .panel').forEach(p=>p.hidden=p.dataset.panel!==tb.dataset.tab);if(typeof stCur!=='undefined')setStrip(stCur)}
+ if(!quiet)try{UWStore.lsSet('glyphloom-mode',m)}catch(e){};previewsSoon()}
 let recBusy=false;
 async function recordClip(){if(recBusy)return;if(!dl){toast('Saving is unavailable here');return}if(!cv.captureStream||!window.MediaRecorder){toast('This browser cannot record video');return}
  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
@@ -5006,8 +5402,8 @@ const LOOKK=['palette','pwBase','pwVar','pwHue','pwWarm','pwViv','pwCon','mono',
 const L2SKIP=new Set(['kind','seed','skin','drift','speed','typeMem','preset',...LOOKK]);
 const lookGet=()=>Object.fromEntries(LOOKK.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
 const lookSet=L=>{for(const k in L)if(L[k]!==undefined)S[k]=L[k];if(S.palette==='__w')pwBuild()};
-let TMEM={};try{TMEM=JSON.parse(localStorage.getItem('glyphloom-typemem')||'{}')||{}}catch(e){}
-function tmSave(){const o={};for(const k of Object.keys(DV))if(!L2SKIP.has(k)&&!PRESET_SKIP.has(k))o[k]=Array.isArray(S[k])?S[k].slice():S[k];['marks','preset','scripts','mix','field','scale','warp','sparsity','mask','cell','font','panX','panY'].forEach(k=>{if(S[k]!==undefined)o[k]=Array.isArray(S[k])?S[k].slice():S[k]});try{o.__look=lookGet()}catch(_){}o.__seed=S.seed;if(S.kind==='burst'&&!o.bxPat)o.bxPat='rays';TMEM[S.kind]=o;try{localStorage.setItem('glyphloom-typemem',JSON.stringify(TMEM))}catch(e){}}
+let TMEM={};try{TMEM=JSON.parse(UWStore.lsGet('glyphloom-typemem')||'{}')||{}}catch(e){}
+function tmSave(){const o={};for(const k of Object.keys(DV))if(!L2SKIP.has(k)&&!PRESET_SKIP.has(k))o[k]=Array.isArray(S[k])?S[k].slice():S[k];['marks','preset','scripts','mix','field','scale','warp','sparsity','mask','cell','font','panX','panY'].forEach(k=>{if(S[k]!==undefined)o[k]=Array.isArray(S[k])?S[k].slice():S[k]});try{o.__look=lookGet()}catch(_){}o.__seed=S.seed;if(S.kind==='burst'&&!o.bxPat)o.bxPat='rays';TMEM[S.kind]=o;try{UWStore.lsSet('glyphloom-typemem',JSON.stringify(TMEM))}catch(e){}}
 function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;for(const q in o){if(q.startsWith('__'))continue;S[q]=Array.isArray(o[q])?o[q].slice():o[q]}if(o.__look)try{lookSet(o.__look)}catch(_){}if(o.__seed!=null)S.seed=o.__seed;return true}
 function surpriseAll(){window.__sur=1;const R=a=>a[Math.floor(Math.random()*a.length)],ks=Object.keys(PRESETS).filter(p=>(PRESETS[p].kind||'glyphs')!==S.kind);tmSave();presetApply(R(ks));S.seed=randSeed();T=0;
  try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}sync();req();try{record()}catch(_){}if(document.body.classList.contains('ph2'))try{shSet('')}catch(_){}toast('New type, look and arrangement. Undo goes back')}
@@ -5052,7 +5448,7 @@ const lbl=k=>(SKL[S.skin]||{})[k]||{p:'New arrangement',s:'Randomize all',v:'Sav
 const RAR={common:{n:'Common',st:'★',c:'#cbb9ec'},rare:{n:'Rare',st:'★★',c:'#6fd3ff'},epic:{n:'Epic',st:'★★★',c:'#ff7ad9'},legendary:{n:'Legendary',st:'★★★★',c:'#ffd23f'}};
 const rarity=seed=>{const v=hash(seed+'✦')%1000;return v<25?'legendary':v<130?'epic':v<400?'rare':'common'};
 let dex={pulls:0,c:{common:0,rare:0,epic:0,legendary:0}};
-try{const d=JSON.parse(localStorage.getItem('glyphloom-dex')||'null');if(d&&d.c)dex=d}catch(e){}
+try{const d=JSON.parse(UWStore.lsGet('glyphloom-dex')||'null');if(d&&d.c)dex=d}catch(e){}
 const gacha=()=>S.skin==='gacha';
 function applySkin(){if(!SKINS[S.skin])S.skin='concrete';document.documentElement.dataset.skin=S.skin;if(window.layoutInsp)layoutInsp();$('skinName').textContent=SKINS[S.skin];
  document.querySelectorAll('#skins,.skinsSel').forEach(el=>el.innerHTML=Object.keys(SKINS).map(k=>`<button data-k="${k}" aria-pressed="${S.skin===k}"><i class="tsw sw-${k}"></i>${{concrete:'Concrete',cube:'White',radio:'Radio',gacha:'Gacha',play:'Playroom',lcd:'LCD'}[k]}</button>`).join(''));
@@ -5255,8 +5651,8 @@ $('sReveal').onclick=()=>openSecret(true,'reveal');
  bar.querySelector('.pkDots').onclick=e=>{const ds=[...bar.querySelectorAll('.pkDots i')],j=ds.indexOf(e.target);if(j>=0){pk[curTab()]=j;peekSync()}};
  document.addEventListener('click',e=>{const b=e.target.closest('.stabs button[data-st]');if(!b||!B.classList.contains('ph2'))return;e.stopPropagation();e.preventDefault();if(B.classList.contains('shOpen')&&curTab()===b.dataset.st){shSet('');return}setStrip(b.dataset.st);shSet(B.dataset.sh||'half')},true);
  /* immersive: tap the art */
- const st=$('stage');let hintShown=false;try{hintShown=!!localStorage.getItem('glyphloom-immhint')}catch(e){}
- st.addEventListener('click',e=>{if(!B.classList.contains('ph2')||e.target.closest('.slotChip'))return;if(B.classList.contains('shOpen')){shSet('');return}const on=!B.classList.contains('imm');B.classList.toggle('imm',on);if(on&&!hintShown){hintShown=true;try{localStorage.setItem('glyphloom-immhint','1')}catch(e){}const p=document.createElement('div');p.className='immHint';p.textContent='Tap to show controls';B.appendChild(p);setTimeout(()=>p.classList.add('go'),1800);setTimeout(()=>p.remove(),2400)}});
+ const st=$('stage');let hintShown=false;try{hintShown=!!UWStore.lsGet('glyphloom-immhint')}catch(e){}
+ st.addEventListener('click',e=>{if(!B.classList.contains('ph2')||e.target.closest('.slotChip'))return;if(B.classList.contains('shOpen')){shSet('');return}const on=!B.classList.contains('imm');B.classList.toggle('imm',on);if(on&&!hintShown){hintShown=true;try{UWStore.lsSet('glyphloom-immhint','1')}catch(e){}const p=document.createElement('div');p.className='immHint';p.textContent='Tap to show controls';B.appendChild(p);setTimeout(()=>p.classList.add('go'),1800);setTimeout(()=>p.remove(),2400)}});
  /* phone toast with Undo */
  const tb=document.createElement('div');tb.className='phToast';tb.setAttribute('role','status');tb.innerHTML='<span class="ptI"></span><span class="ptM"></span><button type="button" class="ptU">Undo</button>';B.appendChild(tb);let ptT=0,undoFn=null;
  tb.querySelector('.ptU').onclick=()=>{const f=undoFn;tb.classList.remove('on');if(f)f()};
@@ -5345,7 +5741,7 @@ function pull(){
  if(r==='legendary')Object.assign(S,{mask:'glyph',palette:'gilt',bloom:true,sparks:true,sparsity:Math.min(S.sparsity,0.25)});
  else if(r==='epic')Object.assign(S,{contours:Math.max(S.contours,5),bloom:true,palette:['ultra','sakura','tide'][hash(S.seed)%3]});
  else if(r==='rare')S.bloom=.6;
- dex.pulls++;dex.c[r]++;try{localStorage.setItem('glyphloom-dex',JSON.stringify(dex))}catch(e){}
+ dex.pulls++;dex.c[r]++;try{UWStore.lsSet('glyphloom-dex',JSON.stringify(dex))}catch(e){}
  sync();req();sheet();if(matchMedia('(max-width:820px)').matches)window.scrollTo({top:0,behavior:'smooth'});
  const rv=$('reveal'),R=RAR[r];rv.style.setProperty('--rg',R.c);$('revealTxt').innerHTML=`${R.st}<span>${R.n.toUpperCase()}</span>`;
  rv.classList.remove('go');void rv.offsetWidth;rv.classList.add('go');
@@ -5419,25 +5815,32 @@ KEEP.push('pwBase','pwVar','pwHue','pwWarm','pwViv','pwCon','panX','panY');Objec
 let favs=[],favCol=null,favLocal=true;
 /* ---------- history ---------- */
 let hist=[],hi=-1,restoring=false,recT=0;const HK='glyphloom-hist';
-try{const h=JSON.parse(localStorage.getItem(HK)||'null');if(h&&Array.isArray(h.hist)){hist=h.hist.filter(x=>x&&x.seed);hi=Math.min(hist.length-1,Math.max(-1,h.hi|0))}}catch(e){}
+let HQ=[],hReady=false;/* HQ[i] = storage key of step i. History arrives from UWStore after startup (uwHydrate) */
 const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
-const HMK='glyphloom-histmeta';let HM=[];try{HM=JSON.parse(localStorage.getItem(HMK)||'[]')}catch(e){HM=[]}
+let HM=[];
 if(!Array.isArray(HM)||HM.length!==hist.length)HM=hist.map((_,i)=>({t:0,p:i-1}));
-const hmSave=()=>{try{localStorage.setItem(HMK,JSON.stringify(HM))}catch(e){for(let i=0;i<HM.length-30;i++)delete HM[i].th;try{localStorage.setItem(HMK,JSON.stringify(HM))}catch(_){}}};
+const hEnt=i=>{const m=HM[i]||{},e={q:HQ[i],s:hist[i],t:m.t||0,pq:m.p>=0&&HQ[m.p]!==undefined?HQ[m.p]:-1};if(m.pr)e.pr=m.pr;if(m.sur)e.sur=1;if(m.star)e.star=true;if(m.th)e.th=m.th;return e};
+const hmSave=(...ix)=>{if(!hReady)return;const E=ix.filter(i=>i>=0&&i<hist.length&&HQ[i]!==undefined).map(hEnt);if(E.length)UWStore.hist.put(E)};
+const hHi=()=>{if(hReady)UWStore.hist.hi(hi>=0&&HQ[hi]!==undefined?HQ[hi]:-1)};
 const hPar=i=>i>=0&&HM[i]&&typeof HM[i].p==='number'?HM[i].p:i-1;
 const hKid=i=>{for(let j=hist.length-1;j>i;j--)if(hPar(j)===i)return j;return -1};
 function histUI(){dockSync();$('back').disabled=hPar(hi)<0;$('fwd').disabled=hKid(hi)<0;try{window.__hpRender&&window.__hpRender()}catch(_){}}
-function record(){if(window.__noRec)return;save();const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});window.__sur=0;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}))}hi=hist.length-1;
- {const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);for(let i=0;i<HM.length-80;i++)delete HM[i].th;hmSave();window.__hpRender&&window.__hpRender()}catch(_){}},700)}hmSave();
- try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
+function record(){if(window.__noRec)return;save();const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});HQ.push(UWStore.hist.nextQ());window.__sur=0;let cut=false;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HQ=HQ.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));cut=true}hi=hist.length-1;if(hReady){UWStore.hist.put([hEnt(hi)],HQ[hi]);if(cut)UWStore.hist.trim(HQ[0],null)}
+ {const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);{const lost=[];for(let i=0;i<HM.length-80;i++)if(HM[i].th){delete HM[i].th;lost.push(i)}hmSave(idx,...lost)}window.__hpRender&&window.__hpRender()}catch(_){}},700)}histUI()}
 function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB){recT=0;window.uwRecPend=1;return}window.uwRecPend=0;if(ms)recT=setTimeout(record,ms);else record()}
-function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();
- try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
+function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();hHi();histUI()}
 $('back').onclick=()=>histGo(-1);$('fwd').onclick=()=>histGo(1);
-function histJump(i){clearTimeout(recT);if(recT)record();recT=0;if(i<0||i>=hist.length||i===hi)return;hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();try{localStorage.setItem(HK,JSON.stringify({hist,hi}))}catch(e){}histUI()}
+function histJump(i){clearTimeout(recT);if(recT)record();recT=0;if(i<0||i>=hist.length||i===hi)return;hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();hHi();histUI()}
 const LS='glyphloom-favs';
-function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify(favs))}catch(e){}}
+/* what to say when a save did not happen (shown by store_ui.js; never silent) */
+function uwSaveFail(what,e){const c=(e&&e.code)||'failed';try{window.dispatchEvent(new CustomEvent('uw:savefail',{detail:{what,code:c}}))}catch(_){}}
+async function delFav(f){try{await UWStore.del('pieces',f.id);return true}catch(e){if(!favs.includes(f)){favs.push(f);favs.sort((a,b)=>(b.created||0)-(a.created||0));renderFavs()}uwSaveFail('remove',e);return false}}
+/* keep a stored collection equal to the app's list: add or update what changed, remove what is gone */
+async function uwSync(name,arr,quiet,keepMissing){if(!uwReady)return false;const fail=(w,e)=>{if(!quiet)uwSaveFail(w,e)};const st=UWStore.state[name],have=new Map(st.map(r=>[r.id,r])),ids=new Set(arr.map(r=>r.id));let ok=true;
+ for(const r of arr){const h=have.get(r.id);if(!h||UWStore._sumOf(h)!==UWStore._sumOf(r)){try{await UWStore.put(name,r)}catch(e){ok=false;fail(name==='palettes'?'palette':'colourway',e)}}}
+ if(!keepMissing)for(const r of st.slice())if(!ids.has(r.id)){try{await UWStore.del(name,r.id)}catch(e){ok=false;fail('remove',e)}}
+ return ok}
+let uwReady=false;
 function same(f){return KEEP.every(k=>JSON.stringify(f.settings[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
 function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.min(320/sw,200/sh);try{x.fillStyle=PALE().bg||'#000'}catch(_){x.fillStyle='#000'}x.fillRect(0,0,320,200);x.drawImage(cv,(320-sw*r)/2,(200-sh*r)/2,sw*r,sh*r);return c.toDataURL('image/jpeg',0.82)}
 function renderFavs(){
@@ -5447,40 +5850,40 @@ function renderFavs(){
 }
 function applyFav(f){const st=f.settings||{};if(st.palette&&!PAL[st.palette]&&f.palData&&palOk(f.palData))PAL[st.palette]={...f.palData,s:f.palData.s.slice(),custom:true};KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k];else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)S.rver='legacy';S.scripts=S.scripts.filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
  if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';if(!TYPES[S.font])S.font='clean';S.preset='';T=0;sync();req();setTimeout(renderFavs,0)}
-async function writeFav(f){if(favLocal){lsSave();return true}try{await favCol.doc(f.id).set(f);return true}catch(e){toast(e&&e.code==='quota_exceeded'?'Favourites are full, delete a few':'Could not save to your account');return false}}
+async function writeFav(f){if(favLocal){try{await UWStore.put('pieces',f);return true}catch(e){uwSaveFail('piece',e);return false}}try{await favCol.doc(f.id).set(f);return true}catch(e){toast(e&&e.code==='quota_exceeded'?'Favourites are full, delete a few':'Could not save to your account');return false}}
 $('saveFav').onclick=async()=>{
  if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),settings:Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]))};
  if(PALE()&&PALE().custom){const q=PALE();f.palData={n:q.n,bg:q.bg,s:q.s.slice(),a:q.a}}
- favs.unshift(f);renderFavs();window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(e){}};if(await writeFav(f)){toast('Added to Collection');try{uwIconPush()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}};
+ favs.unshift(f);renderFavs();window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();await delFav(f)};const ok=await writeFav(f);if(ok){toast('Added to Collection');try{uwIconPush()}catch(e){}try{UWStore.persist()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}try{window.dispatchEvent(new CustomEvent('uw:collect',{detail:{ok,id:f.id}}))}catch(_){}};
 $('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav');if(!card)return;const f=favs[+card.dataset.i];if(!f)return;
  const xb=e.target.closest('.x');if(xb&&!xb.dataset.armed){xb.dataset.armed='1';xb.textContent='Delete?';xb.classList.add('armed');setTimeout(()=>{if(xb.isConnected){delete xb.dataset.armed;xb.textContent='×';xb.classList.remove('armed')}},3000);return}
- if(xb){favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(err){toast('Could not delete')}return}
+ if(xb){favs=favs.filter(x=>x!==f);renderFavs();await delFav(f);return}
  if(e.target.closest('.th')){applyFav(f);openAlbum(false)}});
 $('favs').addEventListener('change',e=>{const card=e.target.closest('.fav');if(!card||e.target.tagName!=='INPUT')return;const f=favs[+card.dataset.i];if(!f)return;f.name=e.target.value.trim().slice(0,40)||f.settings.seed;writeFav(f)});
 $('favs').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key==='Enter')e.target.blur()});
-favs=lsLoad();renderFavs();$('favState').textContent='Saved on this device';
-(async()=>{try{
- if(!(window.claude&&claude.use))return;
- const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
- const uid=await user.id();if(!uid)return;
- favCol=db.collection('data/users/'+uid);
- let first=true;const timer=setTimeout(()=>{if(first)$('favState').textContent='offline, using this browser'},10000);
- favCol.onSnapshot(snap=>{
-  if(snap.metadata.fromCache&&first&&snap.empty)return;
-  const all=snap.docs.map(d=>d.data()).filter(d=>d&&d.id).map(d=>JSON.parse(JSON.stringify(d)));
-  const rp=all.filter(d=>d.type==='palette'&&palOk(d.pal));const remote=all.filter(d=>d.settings).sort((a,b)=>b.created-a.created);
-  if(first&&!snap.metadata.fromCache){first=false;clearTimeout(timer);favLocal=false;$('favState').textContent='saved to your account';
-   const local=lsLoad().filter(l=>!remote.some(r=>r.id===l.id));
-   (async()=>{for(const l of local){try{await favCol.doc(l.id).set(l)}catch(e){}}try{localStorage.removeItem(LS)}catch(e){}})();
-   const lp=pals.filter(l=>!rp.some(r=>r.id===l.id));(async()=>{for(const l of lp){try{await favCol.doc(l.id).set(l)}catch(e){}}})();
-   pals=[...lp,...rp].sort((a,b)=>b.created-a.created);palsChanged();
-   favs=[...local,...remote].sort((a,b)=>b.created-a.created);renderFavs();return}
-  if(!favLocal){favs=remote;pals=rp.sort((a,b)=>b.created-a.created);palsChanged();renderFavs()}
- },()=>{clearTimeout(timer);$('favState').textContent='Saved on this device'});
-}catch(e){}})();
+favs=[];renderFavs();$('favState').textContent='Saved on this device';
+/* ---------- storage arrives (UWStore.ready): Collection, palettes and history fill in ---------- */
+function uwHydrate(st){
+ {const pre=favs;favs=st.pieces.slice();for(const f of pre)if(!favs.some(x=>x.id===f.id))favs.unshift(f);renderFavs()}
+ {const ids=new Set(st.palettes.map(d=>d.id)),extra=pals.filter(d=>!ids.has(d.id)&&!((st.tombstones.palettes||{})[d.id]));was=pals.map(d=>d.id).join();pals=[...extra,...st.palettes.filter(d=>d&&d.id&&palOk(d.pal))].sort((a,b)=>(b.created||0)-(a.created||0));uwReady=true;
+  /* no sync() here unless a palette really came back: startup must not write settings or add an undo step on its own */
+  try{pals.forEach(regPal);if(pals.map(d=>d.id).join()!==was){UWStore.lsSet(PLS,JSON.stringify(pals));try{renderPals()}catch(_){}}if(extra.length)uwSync('palettes',pals,false,true);
+   if(window.__uwWantPal&&PAL[window.__uwWantPal]&&S.palette==='ember'&&hist.length<2){S.palette=window.__uwWantPal;sync();req()}}catch(e){console.error(e)}}
+ {const L=st.history.entries,qi=new Map(L.map((e,i)=>[e.q,i])),n0=L.length,lhi=qi.has(st.history.hiQ)?qi.get(st.history.hiQ):n0-1;
+  const sh=hist,sm=HM,shi=hi;let nh=L.map(e=>e.s),nm=L.map(e=>{const m={t:e.t||0,p:qi.has(e.pq)?qi.get(e.pq):-1};if(e.pr)m.pr=e.pr;if(e.sur)m.sur=1;if(e.star)m.star=true;if(e.th)m.th=e.th;return m}),nq=L.map(e=>e.q),nhi=lhi;const fresh=[];
+  /* steps made in the moment before storage answered: keep them, after the stored ones (a repeat of the stored current step is dropped) */
+  let skip=0;if(sh.length&&lhi>=0&&JSON.stringify(sh[0])===JSON.stringify(nh[lhi]))skip=1;
+  for(let j=skip;j<sh.length;j++){const p=sm[j]?sm[j].p:-1,i=nh.length;nh.push(sh[j]);nm.push({...(sm[j]||{t:Date.now()}),p:p>=skip?n0+p-skip:(p>=0||j===skip)?lhi:-1});nq.push(UWStore.hist.nextQ());fresh.push(i)}
+  if(sh.length)nhi=shi>=skip?n0+shi-skip:lhi;
+  if(nh.length>300){const k=nh.length-300;nh=nh.slice(k);nq=nq.slice(k);nm=nm.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));nhi=Math.max(0,nhi-k);for(let i=0;i<fresh.length;i++)fresh[i]-=k}
+  hist=nh;HM=nm;HQ=nq;hi=nhi;hReady=true;const F=fresh.filter(i=>i>=0);if(F.length)UWStore.hist.put(F.map(hEnt),HQ[hi]);if(HQ.length&&L.length&&HQ[0]>L[0].q)UWStore.hist.trim(HQ[0],null);histUI()}
+ try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}
+UWStore.ready.then(uwHydrate).catch(e=>console.error('uwHydrate',e));
+/* used after a restore: take the store's lists again */
+window.__uwData={refresh(){const st=UWStore.state;favs=st.pieces.slice();renderFavs();pals=st.palettes.filter(d=>d&&d.id&&palOk(d.pal)).slice();try{pals.forEach(regPal);renderPals()}catch(_){}UWStore.lsSet(PLS,JSON.stringify(pals));try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}},counts:()=>({pieces:favs.length,palettes:pals.length,colourways:UWStore.state.colourways.length})};
 document.body.classList.remove('simple');
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab);previewsSoon();try{localStorage.setItem('glyphloom-tab',t.dataset.tab)}catch(e){}});
-try{const tb=localStorage.getItem('glyphloom-tab');const el=tb&&document.querySelector(`.tab[data-tab="${tb}"]`);if(el)el.click()}catch(e){}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab);previewsSoon();try{UWStore.lsSet('glyphloom-tab',t.dataset.tab)}catch(e){}});
+try{const tb=UWStore.lsGet('glyphloom-tab');const el=tb&&document.querySelector(`.tab[data-tab="${tb}"]`);if(el)el.click()}catch(e){}
 let dl=null;
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');if(dl){$('saveRow').hidden=false;document.querySelectorAll('.dlOnly').forEach(b=>b.hidden=false)}}}catch(e){}})();
 async function saveFile(name,data){try{await dl.save({filename:name,data});toast('Saved')}catch(e){toast(e&&e.code==='declined'?'Save cancelled':'Saving is unavailable here')}}
@@ -5490,14 +5893,14 @@ $('saveTxt').onclick=()=>saveFile(fname('txt'),exportText());
 $('exploreClose').onclick=()=>openExplore(false);$('exploreMore').onclick=shuffleExplore;
 $('exploreModal').addEventListener('click',e=>{if(e.target.id==='exploreModal')openExplore(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('exploreModal').hidden)openExplore(false)});
-const freshOn=()=>{try{return localStorage.getItem('glyphloom-fresh')==='1'}catch(e){return false}};
+const freshOn=()=>{try{return UWStore.lsGet('glyphloom-fresh')==='1'}catch(e){return false}};
 const freshUI=()=>document.querySelectorAll('.freshTog').forEach(t=>t.checked=freshOn());
-document.querySelectorAll('.freshTog').forEach(t=>t.addEventListener('change',()=>{try{localStorage.setItem('glyphloom-fresh',t.checked?'1':'')}catch(e){}freshUI();toast(t.checked?'Every visit will open on a new surprise':'Unwritten. will reopen where you left off')}));
+document.querySelectorAll('.freshTog').forEach(t=>t.addEventListener('change',()=>{try{UWStore.lsSet('glyphloom-fresh',t.checked?'1':'')}catch(e){}freshUI();toast(t.checked?'Every visit will open on a new surprise':'Unwritten. will reopen where you left off')}));
 freshUI();
 if(freshOn()&&location.hash!=='#masterpieces'){Object.assign(S,randomAny(),{secret:''});T=0}
 
 /* ---------- custom palettes ---------- */
-function palsChanged(){try{localStorage.setItem(PLS,JSON.stringify(pals))}catch(e){}for(const k in PAL)if(PAL[k].custom&&k!=='__try'&&!pals.some(d=>'c_'+d.id===k)&&k!==S.palette)delete PAL[k];pals.forEach(regPal);sync();renderPals()}
+function palsChanged(){UWStore.lsSet(PLS,JSON.stringify(pals));uwSync('palettes',pals,false,true)/* adds and updates only: a stored palette this build cannot read is never removed by a sync */;for(const k in PAL)if(PAL[k].custom&&k!=='__try'&&!pals.some(d=>'c_'+d.id===k)&&k!==S.palette)delete PAL[k];pals.forEach(regPal);sync();renderPals()}
 async function writePal(d){if(favLocal||!favCol)return true;try{await favCol.doc(d.id).set(d);return true}catch(e){toast('Could not save to your account');return false}}
 const hsl=(h,s2,l)=>{h=((h%360)+360)%360;const a=s2*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
 let PE=null;
@@ -5529,12 +5932,12 @@ $('peHex').addEventListener('input',e=>{let v=e.target.value.trim();if(v[0]!=='#
  sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e);sv.onpointermove=mv});sv.addEventListener('pointerup',()=>{sv.onpointermove=null});}
 $('peShuffle').onclick=peShuffle;$('peClose').onclick=()=>openPal(false);
 $('palModal').addEventListener('click',e=>{if(e.target.id==='palModal')openPal(false)});
-$('peTry').onclick=()=>{const t={n:($('peName').value.trim()||'Unsaved').slice(0,30),bg:PE.bg,s:PE.s.slice(),a:PE.a};PAL.__try={...t,custom:true,temp:true};try{localStorage.setItem('glyphloom-try',JSON.stringify(t))}catch(e){}delete PAL.__edit;S.palette='__try';$('palModal').hidden=true;sync();req();toast('Using it now. Save it any time from the palette maker')};
+$('peTry').onclick=()=>{const t={n:($('peName').value.trim()||'Unsaved').slice(0,30),bg:PE.bg,s:PE.s.slice(),a:PE.a};PAL.__try={...t,custom:true,temp:true};try{UWStore.lsSet('glyphloom-try',JSON.stringify(t))}catch(e){}delete PAL.__edit;S.palette='__try';$('palModal').hidden=true;sync();req();toast('Using it now. Save it any time from the palette maker')};
 $('peUse').onclick=()=>{const d={id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),type:'palette',name:($('peName').value.trim()||'My palette').slice(0,30),created:Date.now(),pal:{bg:PE.bg,s:PE.s.slice(),a:PE.a}};
  pals.unshift(d);regPal(d);delete PAL.__edit;S.palette='c_'+d.id;$('palModal').hidden=true;palsChanged();req();writePal(d).then(ok=>toast(ok?'Palette saved to Masterpieces':'Saved on this device'))};
 $('palsList').addEventListener('click',async e=>{const c=e.target.closest('.palCard');if(!c)return;const d=pals[+c.dataset.i];if(!d)return;const xb=e.target.closest('.x');
  if(xb&&!xb.dataset.armed){xb.dataset.armed='1';xb.textContent='Delete?';xb.classList.add('armed');setTimeout(()=>{if(xb.isConnected){delete xb.dataset.armed;xb.textContent='×';xb.classList.remove('armed')}},3000);return}
- if(xb){pals=pals.filter(x=>x!==d);if(S.palette==='c_'+d.id){}palsChanged();if(!favLocal&&favCol)try{await favCol.doc(d.id).delete()}catch(err){}return}
+ if(xb){pals=pals.filter(x=>x!==d);if(S.palette==='c_'+d.id){}palsChanged();if(uwReady)UWStore.del('palettes',d.id).catch(e=>uwSaveFail('remove',e));if(!favLocal&&favCol)try{await favCol.doc(d.id).delete()}catch(err){}return}
  S.palette='c_'+d.id;sync();req();openAlbum(false);toast('Using '+d.name)});
 renderPals();
 
@@ -5575,7 +5978,7 @@ $('pRec').onclick=()=>{recordClip();const P=$('player');P.classList.add('rec');s
 $('newWords').onclick=()=>{S.wseed=((S.wseed||0)+1)%9999;save();req();record()};
 $('mPlay').onclick=()=>setDrift(!S.drift);$('mSpeed').onclick=e=>{const b=e.target.closest('.chip');if(b)setSpeed(+b.dataset.v)};$('mRec').onclick=recordClip;
 applySkin();restoring=true;try{sync()}finally{restoring=false}setTimeout(()=>{try{record()}catch(_){}},0);size();setDrift(false);if(!SPEEDS.includes(S.speed))S.speed=1;setSpeed(S.speed);
-try{setArtMode(localStorage.getItem('glyphloom-mode')==='motion'?'motion':'still',true)}catch(e){setArtMode('still',true)}
+try{setArtMode(UWStore.lsGet('glyphloom-mode')==='motion'?'motion':'still',true)}catch(e){setArtMode('still',true)}
 ensureFont();
 
 
@@ -5730,7 +6133,7 @@ ensureFont();
   const list=hp.querySelector('.hpList');let h='';for(let i=L;i>=0;i--){const m=HM[i]||{};if(filt==='star'&&!m.star)continue;const [t,sub]=lab(i);
    h+=`<div class="hpRow${i===hi?' cur':''}" data-i="${i}" role="button" tabindex="0">${m.th?`<img src="${m.th}" alt="">`:`<span class="hpTh" style="background:${((PAL[(hist[i]||{}).palette]||{}).bg)||''}"></span>`}<div class="hpTx"><b>${t.replace(/</g,'&lt;')}${i===L?'<em>Latest</em>':i===hi?'<em>Viewing</em>':''}</b><span>${sub.replace(/</g,'&lt;')}</span></div><time>${tm(m.t)}</time><button type="button" class="hpStar${m.star?' on':''}" aria-label="Star" aria-pressed="${!!m.star}">${I.star}</button></div>`}
   list.innerHTML=h||'<p class="hpEmpty">Star a version to keep it easy to find.</p>';
-  list.querySelectorAll('.hpRow').forEach(r=>{const i=+r.dataset.i;r.onclick=e=>{if(e.target.closest('.hpStar')){HM[i].star=!HM[i].star;hmSave();render();return}histJump(i)};r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
+  list.querySelectorAll('.hpRow').forEach(r=>{const i=+r.dataset.i;r.onclick=e=>{if(e.target.closest('.hpStar')){HM[i].star=!HM[i].star;hmSave(i);render();return}histJump(i)};r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
  window.__hpRender=render;
 })();
 
@@ -5751,7 +6154,7 @@ ensureFont();
    {id:'arr',n:'Arrangement',q:'What pattern fills that shape?',gs:['field'],tags:()=>[FIELDS[S.field]],pv:()=>'field:'+S.field},
    {h:'Distribution'},
    {id:'dist',n:'Distribution',q:'How is it spread across the canvas?',gs:['sparsity','xyPad'],tags:()=>[Math.round(S.sparsity*100)+'% empty',lvl(+S.scale,1.6,3)+' detail',lvl(+S.warp,.6,1.4)+' warp'],pv:()=>'sparsity:'+(+S.sparsity).toFixed(2)}]};
- const open=new Set(JSON.parse(localStorage.getItem('glyphloom-rows')||'["ws"]'));const saveOpen=()=>{try{localStorage.setItem('glyphloom-rows',JSON.stringify([...open]))}catch(_){}};
+ const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-rows')||'["ws"]'));const saveOpen=()=>{try{UWStore.lsSet('glyphloom-rows',JSON.stringify([...open]))}catch(_){}};
  let built=null;const homes=new Map();
  function symProxy(body){const box=document.createElement('div');box.className='chips symChips';body.appendChild(box);return box}
  function fillSym(box){const src=$('scripts');if(!src)return;box.innerHTML='';SYMK().forEach(k=>{const o=src.querySelector(`[data-k="${k}"]`);if(!o)return;const b=o.cloneNode(true);b.onclick=e=>{e.stopPropagation();o.click();setTimeout(rsync,30)};box.appendChild(b)})}
@@ -6259,7 +6662,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
     const G3=grp(b,'Phrasing');R.phr=chipset(G3,'svPhr',V.PHR,{pv:k=>eng({svPhr:k,svArr:'rows',svScf:'none',svForm:'none',svNot:[],svAbs:['circles'],svApCfg:'independent',svApA:'flat',svSzA:.12,svVar:'even',svDen:.95,svEmpty:0}),get:()=>g().svPhr,set:k=>{S.svPhr=k}});R.phrG=G3},
    up(v){R.emp.refresh();R.den.refresh();R.phr.refresh();R.phrG.querySelector('.why').textContent={even:'Marks land on every beat.',phrased:'Groups of marks with rests between them.',clustered:'Tight clumps with open space around them.',accel:'Marks get closer together as the line goes on.',decel:'Marks spread further apart as the line goes on.',offbeat:'Every mark lands between the beats, on the “and”. Alternate marks are accented.'}[v.svPhr]}}]};
  /* ---------- mount ---------- */
- const open=new Set(JSON.parse(matchMedia('(max-width:820px)').matches?'[]':(localStorage.getItem('glyphloom-svrows')||'["sys","arr"]')))/* iPhone: rows start collapsed each launch (audit D11) */;const saveOpen=()=>{try{localStorage.setItem('glyphloom-svrows',JSON.stringify([...open]))}catch(_){}};
+ const open=new Set(JSON.parse(matchMedia('(max-width:820px)').matches?'[]':(UWStore.lsGet('glyphloom-svrows')||'["sys","arr"]')))/* iPhone: rows start collapsed each launch (audit D11) */;const saveOpen=()=>{try{UWStore.lsSet('glyphloom-svrows',JSON.stringify([...open]))}catch(_){}};
  const rows=[];
  for(const tab in ROWS){const panel=document.querySelector(`.panel[data-panel="${tab}"]`);if(!panel)continue;const wrap=mk('div','crows svWrap');panel.insertBefore(wrap,panel.firstChild);
   for(const r of ROWS[tab]){if(r.h){wrap.appendChild(mk('div','crH',esc(r.h)));continue}r.tab=tab;const el=mk('div','crow svRow');el.dataset.row='sv'+r.id;el.innerHTML=`<button type="button" class="crHead" aria-expanded="false"><canvas class="crPv" width="152" height="96"></canvas><span class="crTx"><b>${esc(r.n)}</b><span class="crQ">${esc(r.q)}</span><span class="crTags"></span></span><svg class="crChev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="crBody"></div>`;wrap.appendChild(el);
@@ -6810,7 +7213,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    up(v){const m=FM.mk(v,'curve'),w=vd(m,'w'),o=vd(m,'o'),N=v.fmCopies|0;[R.wd,R.wlo,R.whi,R.od,R.olo,R.ohi].forEach(t=>t.refresh());[R.wlo,R.whi].forEach(t=>{t.L.hidden=t.inp.hidden=w==='none'});[R.olo,R.ohi].forEach(t=>{t.L.hidden=t.inp.hidden=o==='none'});R.wd.btn.layer.classList.toggle('svOff',N<2);R.od.btn.layer.classList.toggle('svOff',N<2);
     const DX={none:'',along:'from the start of the line to its end',curv:'by how tightly the curve bends',speed:'by how fast the curve moves (spacing of t)',dir:'by the direction of travel, like a broad nib held at 45°',layer:'from the first layer to the last',random:'by smooth seeded noise'},nm=m.rep==='ribbon'?'Ribbon width':m.rep==='dotted'||m.rep==='particles'?'Dot size':'Line width';
     R.wW.textContent=w==='none'?nm+' is the same everywhere.':`${nm} runs from low to high ${DX[w]}.`+(w==='layer'&&N<2?' Add layers to use this.':'');R.oW.textContent=o==='none'?'Every mark is fully opaque.':`Opacity runs from low to high ${DX[o]}.`+(o==='layer'&&N<2?' Add layers to use this.':'');if(!FM.NA(v)&&(w!=='none'||o!=='none'))R.wW.textContent+=' This piece was made before driven variation: your next change in this row updates it.'}}];
- const open=new Set(JSON.parse(localStorage.getItem('glyphloom-fmrows')||(matchMedia('(max-width:820px)').matches?'[]':'["eq","mrep"]')));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-fmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
+ const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-fmrows')||(matchMedia('(max-width:820px)').matches?'[]':'["eq","mrep"]')));const ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-fmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const pL=document.querySelector('.panel[data-panel="layout"]'),pM=document.querySelector('.panel[data-panel="marks"]');const BL={normal:'Normal',multiply:'Multiply',screen:'Screen',add:'Add'};
  const fxr=[{id:'fbl',n:'Blending',q:'How do overlapping marks combine?',hide:v=>FM.state(v).D.geo!=='curve',tags:v=>[BL[v.fmBlend]||'Normal'],pv:v=>(x,W,H,C)=>{const b={multiply:'multiply',screen:'screen',add:'lighter'}[v.fmBlend]||'source-over';x.globalCompositeOperation=b;const P=palCols((typeof PALE==='function'?PALE():PAL[S.palette]));[[.38,.5],[.62,.5],[.5,.3]].forEach((q,i)=>{x.fillStyle=P[i%P.length]||C.ink;x.globalAlpha=.85;x.beginPath();x.arc(W*q[0],H*q[1]+H*.1,H*.26,0,TAU);x.fill()});x.globalAlpha=1;x.globalCompositeOperation='source-over'},
    build(b){const G=grp(b,null);R.bl=chipset(G,'fmBlend',BL,{get:()=>BL[g().fmBlend]?g().fmBlend:'normal',set:q=>{S.fmBlend=q;S.rver=RVER},commit});R.blW=G.querySelector('.why');R.blA=mk('div','fmAdapt');R.blA.innerHTML='<span></span><button type="button" class="pill"></button>';G.appendChild(R.blA);R.blA.querySelector('button').onclick=e=>{e.stopPropagation();S.fmBlend=R.blA.dataset.to;S.rver=RVER;commit()}},
@@ -7199,7 +7602,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
     for(let i=0;i<n;i++){const row=mk('div','cmAsgR'),t=mk('span','cmAsgN');t.textContent='Plate '+(i+1);row.appendChild(t);const box=mk('div','chips'),set=val=>{const cm=S.cmBurst||{},as={...(cm.assign||{})},a=(as.plate||[]).slice();a[i]=val;as.plate=a;S.cmBurst={...cm,assign:as};commit(0)};
      const au=mk('button','chip');au.type='button';au.innerHTML='<span>Auto</span>';au.setAttribute('aria-pressed',PA[i]==null);au.onclick=e=>{e.stopPropagation();set(null)};box.appendChild(au);
      L.forEach((c,j)=>{const bt=mk('button','chip cmSwB');bt.type='button';bt.innerHTML=`<i style="background:${c}"></i>`;bt.setAttribute('aria-label','Plate '+(i+1)+': palette colour '+(j+1));bt.setAttribute('aria-pressed',PA[i]!=null&&(+PA[i]%L.length)===j);if(PA[i]==null&&auto[i]&&auto[i].col===c)bt.classList.add('cmAuto');bt.onclick=e=>{e.stopPropagation();set(j)};box.appendChild(bt)});row.appendChild(box);R.plL.appendChild(row)}}}];
- const open=new Set(JSON.parse(matchMedia('(max-width:820px)').matches?'[]':(localStorage.getItem('glyphloom-burows')||'["bpat"]')))/* iPhone: rows start collapsed each launch (audit D11) */;const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-burows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
+ const open=new Set(JSON.parse(matchMedia('(max-width:820px)').matches?'[]':(UWStore.lsGet('glyphloom-burows')||'["bpat"]')))/* iPhone: rows start collapsed each launch (audit D11) */;const ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-burows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const pL=document.querySelector('.panel[data-panel="layout"]'),pM=document.querySelector('.panel[data-panel="marks"]'),pE=document.querySelector('.panel[data-panel="effects"]');
  const mL=mount(pL,'buWrap',layout,ctx),mM=mount(pM,'buWrap',marks,ctx),mE=pE?mount(pE,'buWrap buFx',fx,ctx):{rows:[]};/* Plates deferred (Rin 12-12): row hidden, engine kept */
  const note=mk('p','buLegacyNote');note.textContent='This piece was made with the earlier Burst, so it keeps its original look and controls. Pick a starting point to use the new Burst.';pM.insertBefore(note,pM.firstChild);
@@ -7845,7 +8248,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
    ctrls.push([c,api,Gx])}row._c=ctrls;if(row.words){row._wb=b}}}
  function up(row){return()=>{for(const [c,api,Gx] of row._c){const hid=!!(c.hide&&c.hide());if(c.t==='t'){api.L.hidden=hid;api.inp.hidden=hid;const tn=api.inp.nextElementSibling;if(tn&&tn.classList.contains('tuner'))tn.style.display=hid?'none':'';if(c.auto){if(S[c.k]==null)delete api.inp.dataset.key;else api.inp.dataset.key=c.k}if(!hid)api.refresh()}else{if(api.box){api.box.hidden=hid;api.box.style.display=hid?'none':'';const lb=api.box.previousElementSibling;if(lb&&lb.classList.contains('lbl')&&lb.tagName==='DIV')lb.style.display=hid?'none':''}if(!hid)api.refresh()}const w=Gx.querySelector('.why');if(w)w.textContent=row.why?row.why():''}
   if(row.words&&row._wb){for(const id of row.words){const e=document.getElementById(id),g=e&&e.closest('.grp');if(g&&g.parentNode!==row._wb)row._wb.appendChild(g)}}}}
- const open=new Set(JSON.parse(localStorage.getItem('glyphloom-krrows')||'[]')),ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-krrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
+ const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-krrows')||'[]')),ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-krrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const pL=document.querySelector('.panel[data-panel="layout"]'),pM=document.querySelector('.panel[data-panel="marks"]'),MT={};
  const rowify=list=>list.map(r=>({id:'kr_'+r.id,n:r.n,q:r.q,hide:r.hide?(()=>r.hide()):null,tags:()=>r.words?['Word pack and your own words']:[...r.ctl.filter(c=>!(c.hide&&c.hide())).map(tagOf).filter(t=>t!==''),...(r.tagx?r.tagx():[])],build:null,up:null,_r:r})).map(o=>{o.build=build(o._r);o.up=up(o._r);return o});
  for(const k of K6){MT[k]={L:mount(pL,'krWrap kr-'+k,rowify(LAYOUT[k]),ctx),M:mount(pM,'krWrap kr-'+k,rowify(MARKS[k]),ctx)}}
@@ -7900,7 +8303,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
    build(b){const G=grp(b,null);R.gr=tuner(G,'fxGrain','Grain',0,1,.01,q=>q?pct(q):'Off',()=>+S.fxGrain||0,q=>{S.fxGrain=q;S.preset='';req()},surfCommit)},up(){R.gr.refresh()}}];
  /* Sparkles and Map lines now live in Glyphs Marks as Decoration (Flair build list, step 0); same inputs, same values */
  const decoRows=rows.filter(r=>r.id==='fspark'||r.id==='fmap');
- const open=new Set(JSON.parse(localStorage.getItem('glyphloom-fxrows')||'[]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-fxrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
+ const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-fxrows')||'[]'));const ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-fxrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const m=mount(pE,'fxWrap',rows.filter(r=>!decoRows.includes(r)),ctx);const pMk=document.querySelector('.panel[data-panel="marks"]'),md=pMk?mount(pMk,'fxWrap fxDeco',[{h:'Decoration'},...decoRows],ctx):null;{const dw=pMk&&pMk.querySelector('.fxDeco');if(dw)pMk.appendChild(dw)}const bw=pE.querySelector('.buWrap');if(bw)pE.insertBefore(bw,m.rows[0].el.parentNode);
  const cfg=(deco)=>({kind:S.kind,deco:!!deco,bloom:val('bloom'),sparks:val('sparks'),contours:val('contours'),soft:+S.svSoft||0,paper:+S.fxPaper||0,grain:+S.fxGrain||0});
  function refresh(){const sp=md&&md.rows.find(r=>r.id==='fspark');if(sp&&sp.el){const n=sparkName();const t=sp.el.querySelector('.crTx b');if(t)t.textContent=n}refreshRows(m.rows,cfg(),open);if(md)refreshRows(md.rows,cfg(1),open)}
@@ -7931,7 +8334,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
  const ms=document.getElementById('moreSheet');if(ms&&!ms.querySelector('.uwGes')){const sec=document.createElement('section');sec.className='keys uwGes';sec.innerHTML='<div class="lbl">Gestures on the art</div><dl class="klist"><dt>Pinch</dt><dd>Mark size (Letter size in Glyphs)</dd><dt>Two-finger drag</dt><dd>Move the art (Glyphs)</dd><dt>Drag a ring</dt><dd>Move a Burst source while Sources is open</dd><dt>Tap the art</dt><dd>Leave Preview</dd></dl>';const k=ms.querySelector('.keys');ms.insertBefore(sec,k||ms.querySelector('.credits'))}
 })();
 /* Default UI shell bridge (12-12 7:30 PM): the shell layer (mobile/shell.js) runs outside the main script */
-window.__uwShell={S:()=>S,hist:()=>({n:hist.length,hi}),go:d=>histGo(d),album:on=>openAlbum(on),drift:on=>{if(on===undefined)return !!S.drift;setDrift(on)},PALE:()=>PALE(),KD:()=>KD,cv:()=>document.getElementById('cv'),undoAt:h0=>{let n=0;while(hi!==h0&&n++<80){const b=hi;histGo(-1);if(hi===b)break}},inColl:()=>{try{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));return favs.some(f=>JSON.stringify(f.settings)===st0)}catch(_){return false}},trunc:n0=>{if(n0>0&&hist.length>n0&&hi<n0){hist.length=n0;try{histUI&&histUI()}catch(_){}}}};
+window.__uwShell={S:()=>S,hist:()=>({n:hist.length,hi}),go:d=>histGo(d),album:on=>openAlbum(on),drift:on=>{if(on===undefined)return !!S.drift;setDrift(on)},PALE:()=>PALE(),KD:()=>KD,cv:()=>document.getElementById('cv'),undoAt:h0=>{let n=0;while(hi!==h0&&n++<80){const b=hi;histGo(-1);if(hi===b)break}},inColl:()=>{try{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));return favs.some(f=>JSON.stringify(f.settings)===st0)}catch(_){return false}},trunc:n0=>{if(n0>0&&hist.length>n0&&hi<n0){hist.length=n0;HM.length=Math.min(HM.length,n0);{const q=HQ[n0];HQ.length=Math.min(HQ.length,n0);if(q!==undefined&&hReady)UWStore.hist.trim(null,q)}try{histUI&&histUI()}catch(_){}}}};
 
 /* ===== Colour tab redesign (board ColourTab.dc.html, Rin 12-13 "update colour in the code"):
    Palette edits through the Hue Orbit, touch-to-show on canvas, Colourways. Plain words (Rin 12-12 9:52 PM). ===== */
@@ -8016,7 +8419,8 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(q=>q.isIntersecting))up()}).observe(box);
   return{up}}
  /* ---------- Colourways: saved palette + colour-by + edges + background, with a real thumbnail ---------- */
- const WK='uwColourways',ways=()=>{try{return JSON.parse(localStorage.getItem(WK)||'[]')}catch(_){return[]}},putWays=a=>{try{localStorage.setItem(WK,JSON.stringify(a));return true}catch(_){return false}};/* no silent cap; a failed write is reported by the caller (spec palette-colourway-fixes 4) */
+ /* Colourways are stored records (UWStore, schema 1). putWays resolves true only after every change was written and read back; the caller reports a failure (spec palette-colourway-fixes 4) */
+ const ways=()=>UWStore.state.colourways.slice(),putWays=a=>uwSync('colourways',a,true);
  const PALK=['palette','pwBase','pwVar','pwHue','pwWarm','pwViv','pwCon','mpal','palMeth','pEd','mono','palCur','palMine'],EDGE=['cOpa','cBg','cBgI'];
  const MAPKEYS=()=>{const M=window.__MAPK||{};return Object.values(M).map(m=>m.key)},MAPS=MAPKEYS;/* every medium's Colour by key (today Formula, Score, Burst have one) */
  const pick=ks=>Object.fromEntries(ks.filter(k=>S[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(S[k]))]));
@@ -8029,7 +8433,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   const nm=mk('input','ctNameIn');nm.type='text';nm.maxLength=28;nm.setAttribute('aria-label','Colourway name (optional)');b.appendChild(nm);
   const sv=mk('button','ctSave','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Collect current as a Colourway</span>');sv.type='button';b.appendChild(sv);
   const auto=()=>(cur().n||'Colourway').slice(0,28);
-  sv.onclick=e=>{e.stopPropagation();cancel();const a=ways(),w={id:Date.now().toString(36),n:(nm.value.trim()||auto()).slice(0,28),by:mapName()||'',kind:S.kind,pal:pick(PALK),map:pick(MAPS()),edge:pick(EDGE),img:thumb(),t:Date.now()};a.unshift(w);if(!putWays(a)){note('Not collected · storage is full');return}nm.value='';sel=w.id;note('Collected');up()};
+  sv.onclick=async e=>{e.stopPropagation();cancel();const a=ways(),w={id:Date.now().toString(36),n:(nm.value.trim()||auto()).slice(0,28),by:mapName()||'',kind:S.kind,pal:pick(PALK),map:pick(MAPS()),edge:pick(EDGE),img:thumb(),t:Date.now()};a.unshift(w);if(!await putWays(a)){note('Not collected · couldn’t save it');return}nm.value='';sel=w.id;note('Collected');up()};
   const keysOf=(w,what)=>{const mk2=(MAPK=>MAPK&&MAPK[S.kind]?MAPK[S.kind].key:null)(window.__MAPK);const mp=w.kind===S.kind&&mk2&&w.map&&w.map[mk2]!==undefined?{[mk2]:w.map[mk2]}:{};return what==='pal'?{...w.pal}:what==='map'?mp:{...w.pal,...mp,...w.edge}};
   const put=o=>{for(const k in o)S[k]=JSON.parse(JSON.stringify(o[k]));if(S.palette==='__e')buildE();if(S.palette==='__w')try{pwBuild()}catch(_){}S.preset='';window.__noRec=1;try{sync()}catch(_){}window.__noRec=0;try{req()}catch(_){}};
   /* temporary live preview: Back restores, Apply keeps (one undo) */
@@ -8042,7 +8446,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
    use.innerHTML='';const w=a.find(q=>q.id===sel);use.hidden=!w;if(!w)return;use.appendChild(mk('div','lbl','Use from '+esc(w.n)));const ch=mk('div','chips ctUseC');use.appendChild(ch);
    const M=(window.__MAPK||{})[S.kind],same=w.kind===S.kind&&!!M,other=w.kind&&w.kind!==S.kind;
    [['pal','Its colours'],['map','Its colour-by'],['all','Everything']].forEach(([k,t])=>{if(k==='map'&&!same)return;const bt=mk('button','chip');bt.type='button';bt.innerHTML=`<span>${t}</span>`;bt.setAttribute('aria-pressed',!!(pv&&pv.w.id===w.id&&pv.what===k));bt.onclick=e=>{e.stopPropagation();if(pv&&pv.w.id===w.id&&pv.what===k){cancel();return}preview(w,k)};ch.appendChild(bt)});
-   const rm=mk('button','chip ctRm');rm.type='button';rm.innerHTML='<span>Remove</span>';rm.onclick=e=>{e.stopPropagation();if(pv)restore();const L=ways(),ix=L.findIndex(q=>q.id===w.id);if(ix<0)return;const gone=L[ix];L.splice(ix,1);if(!putWays(L)){note('Not removed · storage error');return}sel=null;up();note('Removed',()=>{const L2=ways();L2.splice(Math.min(ix,L2.length),0,gone);if(putWays(L2)){sel=gone.id;up()}else note('Couldn’t restore · storage is full')})};ch.appendChild(rm);
+   const rm=mk('button','chip ctRm');rm.type='button';rm.innerHTML='<span>Remove</span>';rm.onclick=async e=>{e.stopPropagation();if(pv)restore();const L=ways(),ix=L.findIndex(q=>q.id===w.id);if(ix<0)return;const gone=L[ix];L.splice(ix,1);if(!await putWays(L)){note('Not removed · storage error');return}sel=null;up();note('Removed',async()=>{const L2=ways();L2.splice(Math.min(ix,L2.length),0,gone);if(await putWays(L2)){sel=gone.id;up()}else note('Couldn’t restore · couldn’t save it')})};ch.appendChild(rm);
    if(other&&w.map&&Object.keys(w.map).length)use.appendChild(mk('p','ctX','Made in '+(KN[w.kind]||w.kind)+'. Colour by stays as it is here.'));
    if(pv&&pv.w.id===w.id){const bar=mk('div','ctPv');const bk=mk('button','pill','Back'),ap=mk('button','pill ctAp','Apply');bk.type=ap.type='button';bk.onclick=e=>{e.stopPropagation();cancel()};ap.onclick=e=>{e.stopPropagation();applyNow()};bar.append(bk,ap);use.appendChild(bar)}}
   return{up,count:()=>ways().length,thumbs:()=>ways().slice(0,4).map(w=>w.img)}}
@@ -8175,7 +8579,7 @@ CT.init();
   burst:{key:'cmBurst',monoDef:'light',hidden:()=>BU.legacy(),opts:()=>BU.MAPS,avail:()=>{const v=BU.cfg();return Object.keys(BU.MAPS).filter(k=>k!=='source'||BU.usesSrc(v)||!BU.v4(v))},eff:()=>BU.mapEff(BU.cfg()),pref:()=>(S.cmBurst||{}).by,fins:()=>({i:'Intensity',x:'Horizontal position',y:'Vertical position',r:'Distance from centre',a:'Angle around centre'}),ordered:by=>!!(BU.MAPS[by]&&BU.MAPS[by].ord),set:o=>{S.cmBurst={...(S.cmBurst||{}),...o}},
    pv:(x,W,H,C)=>BU.draw(x,W,H,C,{sid:7,still:1},null,{still:1})}};
  window.__MAPK=MAPK;
- const open=new Set(JSON.parse(localStorage.getItem('glyphloom-cmrows')||(matchMedia('(max-width:820px)').matches?'[]':'["pal"]')));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-cmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
+ const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-cmrows')||(matchMedia('(max-width:820px)').matches?'[]':'["pal"]')));const ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-cmrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const M=mount(panel,'cmWrap',rows,ctx);
  function refresh(){if(panel.hidden&&!panel.offsetParent){}const v={k:S.kind,p:S.palette,m:S.mono,o:S.cOpa,b:S.cBg,bi:S.cBgI,mf:S.cmFormula,ms:S.cmScore,mbu:S.cmBurst,mp:S.mpal,pw:[S.pwHue,S.pwWarm,S.pwViv,S.pwCon],f:S.kind==='formula'?FM.cfg():S.kind==='score'?SV.cfg():S.kind==='burst'?BU.cfg():null};refreshRows(M.rows,v,open);B.dataset.cbg=S.cBg||'solid'}
  window.__cmRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
@@ -8266,7 +8670,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
  const active=k=>{const m=S.mvs&&S.mvs[k||S.kind];return !!(m&&m.L&&m.L.some(x=>x.on!==false))&&supports(k)};
  function put(m,soft){const o={...(S.mvs||{})};o[S.kind]=JSON.parse(JSON.stringify(m));S.mvs=o;if(soft){window.UW_SCRUB=1;return}window.UW_SCRUB=0;try{save();record()}catch(_){}chk.dirty=1;schedChk()}
  /* ---------- evaluation ---------- */
- const P={q:localStorage.getItem('uwMvQ')||'smooth',slow:false,ms:0,playing:false,t:0,held:false,speed:+(localStorage.getItem('uwMvSpeed')||1)||1,last:0,raf:0,force:null};
+ const P={q:UWStore.lsGet('uwMvQ')||'smooth',slow:false,ms:0,playing:false,t:0,held:false,speed:+(UWStore.lsGet('uwMvSpeed')||1)||1,last:0,raf:0,force:null};
  function uuAt(t,m){const u=t/Math.max(.5,m.len);switch(m.type){case'pingpong':{const q=fr(u/2)*2;return q<=1?q:2-q}case'once':return clamp(u,0,1);case'endless':return u;default:return fr(u)}}
  function valOf(mv,t,uu){const g=SH[mv.sh]||SH.sine,p=uu*(+mv.r||1)+(+mv.o||0),y=g.g(p,hsh(S.seed+'|'+mv.id));
   if(mv.md==='between'){const lo=+mv.lo,hi=+mv.hi;return g.cyc?lo+(hi-lo)*fr(p):lo+(hi-lo)*(clamp(y,-1,1)+1)/2}
@@ -8389,7 +8793,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
    g1.append(mk('div','mvGrpH','Loop type'));g1.append(seg([['loop','Loop'],['pingpong','Ping-pong'],['once','Once'],['endless','Endless']],m.type,v=>{m.type=v;set();draw_()}));el.append(g1);
    const g2=mk('div','mvGrp');g2.append(slider('Cover moment',0,1,.01,+m.cover||0,v=>fmtT(v*m.len)+' of '+fmtT(m.len),v=>{m.cover=v;P.t=v*m.len;P.held=true;set(true)},v=>{m.cover=v;set(false)}));
    g2.append(mk('p','mvHint','The still image of this artwork, used for saving and the Collection.'));el.append(g2);
-   const g3=mk('div','mvGrp');g3.append(mk('div','mvGrpH','Preview speed'));g3.append(seg([[.5,'½×'],[1,'1×'],[2,'2×']],P.speed,v=>{P.speed=v;localStorage.setItem('uwMvSpeed',v);draw_()}));g3.append(mk('p','mvHint','Only for watching here. Saved videos play at real time.'));if(S.kind==='formula'){g3.append(mk('div','mvGrpH','Preview quality'));g3.append(seg([['smooth','Smooth'],['full','Full detail']],P.q,v=>{P.q=v;localStorage.setItem('uwMvQ',v);draw_()}));g3.append(mk('p','mvHint','Smooth uses lighter detail while playing when full detail is too slow. Paused and saved images are always full detail.'))}el.append(g3);
+   const g3=mk('div','mvGrp');g3.append(mk('div','mvGrpH','Preview speed'));g3.append(seg([[.5,'½×'],[1,'1×'],[2,'2×']],P.speed,v=>{P.speed=v;UWStore.lsSet('uwMvSpeed',v);draw_()}));g3.append(mk('p','mvHint','Only for watching here. Saved videos play at real time.'));if(S.kind==='formula'){g3.append(mk('div','mvGrpH','Preview quality'));g3.append(seg([['smooth','Smooth'],['full','Full detail']],P.q,v=>{P.q=v;UWStore.lsSet('uwMvQ',v);draw_()}));g3.append(mk('p','mvHint','Smooth uses lighter detail while playing when full detail is too slow. Paused and saved images are always full detail.'))}el.append(g3);
    const vb=mk('button','mvAdd',I.video+'<span>'+(recBusy2?'Recording one loop…':'Save video of one loop')+'</span>');vb.type='button';vb.disabled=recBusy2||!active();vb.onclick=video;el.append(vb);return el}
   function draw_(){if(!host)return;const y=host.scrollTop;host.innerHTML='';host.append(view==='timing'?timing():view==='add'?addV():view==='edit'?editV():list());host.scrollTop=y;tabs.sync()}
   return{mount(el,w){host=el;wide=!!w;el.classList.add('mvHost');if(chk.dirty)schedChk();draw_()},unmount(){host=null},show(v){view=v==='timing'?'timing':(view==='timing'?'list':view);draw_()},view:()=>view,
@@ -8519,7 +8923,7 @@ const STUDIO_GATE = {
 
  /* No store product exists yet (StoreKit comes later): paid items stay usable and only carry a lock mark, so the boundary can be reviewed in place. */
  const STUDIO_STORE=false;
- const unlocked=()=>localStorage.getItem('uwStudioUnlock')==='1';
+ const unlocked=()=>UWStore.lsGet('uwStudioUnlock')==='1';
  const ALIAS={pasteCode:'paste',dials:'remix'};
  const paidK=k=>{const p=(ALIAS[k]||k).split('.');let v=STUDIO_GATE;for(const q of p)v=v&&v[q];return v==='paid'};
  const trial=it=>{if(!it)return false;const L=ITEMS.slice().sort((a,b)=>a.sentAt-b.sentAt).slice(0,STUDIO_TRIAL_PIECES||0);return L.some(x=>x.id===it.id)};
@@ -8672,10 +9076,10 @@ const STUDIO_GATE = {
   const g=mk('div','stGrid');SF.items.forEach(it=>{const t=bt('stTile'+(it.pending?' wait':''),'','Open');t.dataset.g=it.id;const im=mk('img');im.alt='';im.src=it.preview;t.append(im);t.append(mk('span','stTileN',it.lab||'New seed'));t.onclick=()=>openViewer(SF.items,it.id,{keep:1});g.append(t)});
   const more=bt('stBtn','More like this');more.onclick=()=>grow(SF.base);w.append(g,more);return w}
  /* ---------- post kit ---------- */
- const KK='uwStudioKit';const kits=()=>{try{return JSON.parse(localStorage.getItem(KK)||'{}')}catch(_){return{}}};
+ const KK='uwStudioKit';const kits=()=>{try{return JSON.parse(UWStore.lsGet(KK)||'{}')}catch(_){return{}}};
  function kitOf(it){const k=kits()[it.id]||{};return{n:k.n||0,cn:k.cn||0,title:k.title??mkTitle(it,k.n||0),cap:k.cap??mkCap(it,k.cn||0),tags:k.tags??tagsOf(it)}}
  function openKit(it,src){const p=panel('stKit');const K=kitOf(it);p.append(head('Post kit',()=>p.remove()));const hd=mk('div','stKitH');const im=mk('img');im.src=src||it.preview;im.alt='';hd.append(im,mk('p','stSub','Un³ · '+MN(it.m)+' · seed '+it.s.seed));p.append(hd);
-  const save=()=>{const a=kits();a[it.id]={n:K.n,cn:K.cn,title:ti.value,cap:ca.value,tags:tg.value};try{localStorage.setItem(KK,JSON.stringify(a))}catch(_){}};
+  const save=()=>{const a=kits();a[it.id]={n:K.n,cn:K.cn,title:ti.value,cap:ca.value,tags:tg.value};try{UWStore.lsSet(KK,JSON.stringify(a))}catch(_){}};
   const fld=(l,el,btn)=>{const f=mk('div','stFld');const lb=mk('label','',l);if(btn)lb.append(btn);f.append(lb,el);p.append(f);el.addEventListener('input',save);return el};
   const nt1=bt('stLink','New title'),nc=bt('stLink','New caption');const ti=fld('Title',mk('input'),nt1),ca=fld('Caption',mk('textarea'),nc),tg=fld('Hashtags',mk('textarea'));ti.maxLength=80;ca.rows=3;tg.rows=2;ti.value=K.title;ca.value=K.cap;tg.value=K.tags;
   nt1.onclick=()=>{K.n++;ti.value=mkTitle(it,K.n);save()};nc.onclick=()=>{K.cn++;ca.value=mkCap(it,K.cn);save()};
@@ -9442,7 +9846,7 @@ html body:is(.dfUI,.dfW) .panel[data-panel=kind] .chips.kinds>.chip{position:rel
  const mk=(t,c,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e},btn=(c,h,l)=>{const b=mk('button',c,h);b.type='button';if(l)b.setAttribute('aria-label',l);return b};
  const clickEl=s=>{const e=typeof s==='string'?$(s):s;if(e)e.click()};
  const AK='uwAppear',HK='uwHand',mqd=matchMedia('(prefers-color-scheme: dark)');
- const appear=()=>{const v=localStorage.getItem(AK)||'system',d=v==='dark'||(v==='system'&&mqd.matches);D.documentElement.dataset.dfMode=d?'dark':'light';return v};
+ const appear=()=>{const v=UWStore.lsGet(AK)||'system',d=v==='dark'||(v==='system'&&mqd.matches);D.documentElement.dataset.dfMode=d?'dark':'light';return v};
  mqd.addEventListener&&mqd.addEventListener('change',appear);appear();
  let built=false,mode='visual',el={};
  const note=(m)=>{const nt=el.nt;clearTimeout(nt._t);nt.innerHTML='';nt.append(mk('span','',m));nt.classList.add('on');nt._t=setTimeout(()=>nt.classList.remove('on'),1800)};
@@ -9450,7 +9854,7 @@ html body:is(.dfUI,.dfW) .panel[data-panel=kind] .chips.kinds>.chip{position:rel
   /* header */
   const hd=mk('div','dfwHead');const mb=btn('dfBtn dfwMenu',I.menu,'Menu');const g=mk('div','dfGrp');const cb=btn('dfSeg dfCollect dfwCollect',I.star+'<span>Collect</span>','Collect'),sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');g.append(cb,sb);hd.append(mb,mk('span','dfSp'),g);top.appendChild(hd);
   el.nt=mk('div','dfNote dfwNote');el.nt.setAttribute('role','status');B.appendChild(el.nt);
-  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}const n0=SH()?SH().hist().n:0,before=(($('#albumBadge')||{}).textContent||'').trim();clickEl('#saveFav');setTimeout(()=>{const after=(($('#albumBadge')||{}).textContent||'').trim();note(after!==before?'Added to Collection':'In Collection')},150)};
+  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
   const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
@@ -9478,7 +9882,7 @@ html body:is(.dfUI,.dfW) .panel[data-panel=kind] .chips.kinds>.chip{position:rel
   dr.querySelector('.dfwHist').onclick=()=>{shut();clickEl('#histBtn')};dr.querySelector('.dfwView').onclick=()=>{shut();clickEl('.acts .pvBtn')};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!dr.hidden)shut()});
   /* Settings: Appearance (independent of Theme) */
-  const ms=$('#moreSheet');if(ms&&!ms.querySelector('.dfSetA')){const w=mk('div','dfSetRow dfSetA');w.append(mk('div','lbl','Appearance'));const sg=mk('div','dfSegc');[['system','System'],['light','Light'],['dark','Dark']].forEach(([v,l])=>{const b=btn('dfSegB',l);b.dataset.v=v;b.onclick=()=>{localStorage.setItem(AK,v);appear();paint()};sg.append(b)});w.append(sg);const paint=()=>sg.querySelectorAll('.dfSegB').forEach(b=>b.classList.toggle('on',b.dataset.v===(localStorage.getItem(AK)||'system')));paint();const h=ms.querySelector('h2,h3,.sheetH,.shH');(h&&h.parentElement===ms?h:ms.firstElementChild).after(w)}
+  const ms=$('#moreSheet');if(ms&&!ms.querySelector('.dfSetA')){const w=mk('div','dfSetRow dfSetA');w.append(mk('div','lbl','Appearance'));const sg=mk('div','dfSegc');[['system','System'],['light','Light'],['dark','Dark']].forEach(([v,l])=>{const b=btn('dfSegB',l);b.dataset.v=v;b.onclick=()=>{UWStore.lsSet(AK,v);appear();paint()};sg.append(b)});w.append(sg);const paint=()=>sg.querySelectorAll('.dfSegB').forEach(b=>b.classList.toggle('on',b.dataset.v===(UWStore.lsGet(AK)||'system')));paint();const h=ms.querySelector('h2,h3,.sheetH,.shH');(h&&h.parentElement===ms?h:ms.firstElementChild).after(w)}
   return true}
  let thK='';
  function sync(){const on=B.classList.contains('deskcap')&&!B.classList.contains('ph2')&&innerWidth>820;B.classList.toggle('dfW',on);if(!on){sync.was=0;B.classList.remove('dfwPick');return}if(!built){built=build();if(!built){B.classList.remove('dfW');return}}
@@ -9525,9 +9929,9 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const clickEl=s=>{const e=typeof s==='string'?$(s):s;if(e)e.click()};
  /* ---------- appearance (System / Light / Dark) and handedness, independent of Theme ---------- */
  const AK='uwAppear',HK='uwHand',mq=matchMedia('(prefers-color-scheme: dark)');
- const appear=()=>{const v=localStorage.getItem(AK)||'system',d=v==='dark'||(v==='system'&&mq.matches);D.documentElement.dataset.dfMode=d?'dark':'light';return v};
+ const appear=()=>{const v=UWStore.lsGet(AK)||'system',d=v==='dark'||(v==='system'&&mq.matches);D.documentElement.dataset.dfMode=d?'dark':'light';return v};
  mq.addEventListener&&mq.addEventListener('change',appear);appear();
- const hand=()=>{const v=localStorage.getItem(HK)||'left';B.classList.toggle('df-right',v==='right');return v};hand();
+ const hand=()=>{const v=UWStore.lsGet(HK)||'left';B.classList.toggle('df-right',v==='right');return v};hand();
  B.classList.add('dfUI');
  /* ---------- header: Menu ... [Collect | Save] ---------- */
  const head=mk('header','dfHead');const mb=btn('dfBtn dfMenu',I.menu,'Menu');const grp=mk('div','dfGrp');
@@ -9535,7 +9939,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  /* ---------- notifications: one region near the header, replace never stack ---------- */
  const nt=mk('div','dfNote');nt.setAttribute('role','status');B.appendChild(nt);let nT=0;
  const note=(m,u)=>{clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(u){const b=btn('dfNoteU','Undo');b.onclick=()=>{u();nt.classList.remove('on')};nt.append(b)}nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),u?3200:1800)};
- cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}const before=(($('#albumBadge')||{}).textContent||'').trim();clickEl('#saveFav');setTimeout(()=>{const after=(($('#albumBadge')||{}).textContent||'').trim();note(after!==before?'Added to Collection':'In Collection')},120)};
+ cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
  const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
    const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
@@ -9589,8 +9993,8 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  /* ---------- Settings: Appearance + Undo side ---------- */
  const ms=$('#moreSheet');if(ms&&!ms.querySelector('.dfSetA')){const sec=mk('section','dfSetA');
   const seg=(k,lab,opts,get,set)=>{const w=mk('div','dfSetRow');w.append(mk('div','lbl',lab));const g=mk('div','dfSegc');for(const [v,l] of opts){const b=btn('dfSegB',l);b.dataset.v=v;b.onclick=()=>{set(v);paint()};g.append(b)}w.append(g);const paint=()=>g.querySelectorAll('.dfSegB').forEach(b=>b.classList.toggle('on',b.dataset.v===get()));paint();return w};
-  sec.append(seg(AK,'Appearance',[['system','System'],['light','Light'],['dark','Dark']],()=>localStorage.getItem(AK)||'system',v=>{localStorage.setItem(AK,v);appear()}),
-   seg(HK,'Undo and Redo',[['left','Left side'],['right','Right side (left-handed)']],()=>localStorage.getItem(HK)||'left',v=>{localStorage.setItem(HK,v);hand();place()}));
+  sec.append(seg(AK,'Appearance',[['system','System'],['light','Light'],['dark','Dark']],()=>UWStore.lsGet(AK)||'system',v=>{UWStore.lsSet(AK,v);appear()}),
+   seg(HK,'Undo and Redo',[['left','Left side'],['right','Right side (left-handed)']],()=>UWStore.lsGet(HK)||'left',v=>{UWStore.lsSet(HK,v);hand();place()}));
   ms.insertBefore(sec,ms.firstElementChild&&ms.firstElementChild.nextSibling)}
  /* ---------- layout: canvas between header and footer; floating row 10 pt above footer or drawer ---------- */
  function heavy(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());if(cb.classList.contains('on')!==on){cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}}catch(_){}}
@@ -9759,8 +10163,125 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
  D.addEventListener('click',e=>{const cb=e.target.closest&&e.target.closest('.dfCollect');if(!cb)return;
   let inC=false;try{inC=!!(SH()&&SH().inColl&&SH().inColl())}catch(_){}
   if(inC){e.stopImmediatePropagation();e.preventDefault();sock(cb,false);note('Already in Collection');return}
-  setTimeout(()=>sock(cb,true),0);setTimeout(()=>note('Added to Collection'),260)/* the shell's 120 ms badge check sometimes said "In Collection" for a fresh add */},true);
+  window.__uwCollectBtn=cb},true);
+ /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
+ window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
  setInterval(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
+})();
+
+</script>
+<script>
+/* ===== Un3 storage: what the person sees (stabilization, 2026-12-16) =====
+   1. A banner when something was NOT saved. A failed save is never silent.
+   2. "Your work" in Settings: what is stored here, Back up, Restore, and anything that could not be read.
+   No new creative controls. Uses the shell's existing tokens and sheet. */
+(() => {
+  'use strict';
+  if (!window.UWStore) return;
+  const D = document, U = window.UWStore;
+  const mk = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const css = D.createElement('style');
+  css.textContent = `
+#uwAlert{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:100000;width:min(520px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 16px;border-radius:14px;background:#1c1b19;color:#fff;font:500 14px/1.4 var(--df-font,system-ui,-apple-system,sans-serif);box-shadow:0 12px 32px -8px rgba(0,0,0,.45);transition:transform .22s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#uwAlert.on{transform:translate(-50%,0);pointer-events:auto}
+#uwAlert b{display:block;font-weight:600;margin-bottom:2px}
+#uwAlert .uwAx{flex:none;min-width:44px;height:44px;margin:-8px -8px -8px 0;border:0;border-radius:10px;background:none;color:#fff;font:600 14px/1 inherit;text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#uwAlert{transition:none}}
+.uwWork{display:flex;flex-direction:column;gap:10px;margin:6px 0 18px}
+.uwWork p{margin:0;font-size:13px;line-height:1.45;color:var(--df-sec,#6b6b6b)}
+.uwWork .uwRow{display:flex;gap:8px;flex-wrap:wrap}
+.uwWork .uwBtn{flex:1 1 140px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--df-line,rgba(0,0,0,.16));background:var(--df-bg,#fff);color:var(--df-pri,#111);font:600 14px/1 var(--df-font,inherit);cursor:pointer}
+.uwWork .uwBtn.pri{background:var(--df-pri,#111);color:var(--df-bg,#fff);border-color:transparent}
+.uwWork .uwBtn[disabled]{opacity:.5;cursor:default}
+.uwWork .uwBox{padding:12px;border-radius:12px;background:var(--df-surf,#f5f5f5);display:flex;flex-direction:column;gap:10px}
+.uwWork .uwBox p{color:var(--df-pri,#111)}
+
+.uwWork .uwVer{font-size:12px;opacity:.7}
+.uwWork .uwWarn{color:var(--df-pri,#111);font-weight:500}
+`;
+  D.head.appendChild(css);
+
+  /* ---------- 1. the banner ---------- */
+  let al = null, alT = 0;
+  const alert_ = (title, body, ms) => {
+    if (!al) { al = mk('div'); al.id = 'uwAlert'; al.setAttribute('role', 'alert'); al.append(mk('div', 'uwAm'), mk('button', 'uwAx', 'OK')); al.lastChild.type = 'button'; al.lastChild.onclick = () => al.classList.remove('on'); D.body.appendChild(al); }
+    const m = al.firstChild; m.textContent = ''; m.append(mk('b', '', title), D.createTextNode(body));
+    requestAnimationFrame(() => al.classList.add('on')); clearTimeout(alT); if (ms) alT = setTimeout(() => al.classList.remove('on'), ms);
+  };
+  const WHY = { quota: 'Storage on this device is full.', newer: 'It was saved by a newer version of Un³. Update the app first.', unavailable: 'This browser is not letting Un³ store anything right now.', blocked: 'Another Un³ window is in the way. Close it and try again.', failed: 'Storage did not accept it. Try again.' };
+  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colourway not saved', ''], remove: ['Not removed', ' It is still there.'] };
+  addEventListener('uw:savefail', e => { const d = e.detail || {}, w = WHAT[d.what] || ['Not saved', '']; alert_(w[0] + '.', (WHY[d.code] || WHY.failed) + w[1]); });
+  U.on('problem', p => {
+    if (!p.first) return;
+    if (p.kind === 'settings') alert_('Your changes are not being saved.', (p.code === 'quota' ? 'Storage on this device is full.' : 'Storage on this device is blocked.') + ' What you make now may be gone after you close Un³. Open Settings and back up your work.');
+    else if (p.kind === 'history') alert_('Undo history is not being saved.', ' Undo still works until you close Un³. Your Collection is not affected.', 9000);
+    else if (p.kind === 'store' && p.code === 'newer') alert_('This Collection needs a newer Un³.', ' It was saved by a newer version of the app. Nothing has been changed. Update Un³ to add to it.');
+    else if (p.kind === 'store' && p.code !== 'fallback') alert_('Storage stopped responding.', ' Close and reopen Un³ before you keep working.');
+  });
+  U.on('history-shed', () => alert_('Older undo steps were cleared to make room.', ' Your Collection is not affected.', 7000));
+
+  /* ---------- 2. Settings > Your work ---------- */
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const day = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
+  const sendFile = async (text, name) => {
+    const blob = new Blob([text], { type: 'application/json' });
+    try { const f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [f] }); return 'shared'; } }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+    const a = mk('a'); a.href = URL.createObjectURL(blob); a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'downloaded';
+  };
+  let sec = null, stat = null, sub = null, box = null, dmg = null;
+  async function paint() {
+    if (!sec) return;
+    const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length };
+    const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'Colourway']].filter(x => x[0]).map(x => plural(x[0], x[1]));
+    stat.textContent = list.length ? list.join(', ') + ' saved on this device.' : 'Nothing collected yet.';
+    const last = await U.metaGet('lastBackup'), parts = [];
+    parts.push(last && last.at ? 'Last backup: ' + day(last.at) + '.' : (c.p ? 'Never backed up.' : ''));
+    if (st.mode === 'ls') parts.push('Using this device’s basic storage (about 5 MB).');
+    if (st.mode === 'none') parts.push('This browser is not letting Un³ store anything.');
+    if (U.health.persisted === false && location.protocol !== 'file:') parts.push('A browser can clear a website’s saved work if it is not opened for a while. A backup file is the safe copy.');
+    sub.textContent = parts.filter(Boolean).join(' ');
+    const bad = await U.damaged(), n = bad.quarantine.length + Object.keys(bad.legacy).length;
+    dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); }; dmg.append(b); }
+  }
+  function build() {
+    const ms = D.getElementById('moreSheet'); if (!ms || ms.querySelector('.uwWork')) return;
+    sec = mk('section', 'uwWork'); sec.append(mk('div', 'lbl', 'Your work'));
+    stat = mk('p'); sub = mk('p'); sec.append(stat, sub);
+    const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); sec.append(row);
+    box = mk('div', 'uwBox'); box.hidden = true; sec.append(box); dmg = mk('div', 'uwBox'); dmg.hidden = true; sec.append(dmg);
+    const inp = mk('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; sec.append(inp);
+    const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
+    bk.onclick = async () => {
+      bk.disabled = true;
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.'); }
+      catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
+      finally { bk.disabled = false; paint(); }
+    };
+    rs.onclick = () => { inp.value = ''; inp.click(); };
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      let text, plan; try { text = await f.text(); plan = U.inspectBackup(text); } catch (e) { say((e && e.message) || 'This file could not be read.'); return; }
+      const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
+      if (!plan.fresh && !plan.conflict) { say(lines + ' There is nothing to add.'); return; }
+      const r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Restore'), no = mk('button', 'uwBtn', 'Cancel'); go.type = no.type = 'button'; r2.append(go, no); say(lines, r2);
+      no.onclick = () => { box.hidden = true; };
+      go.onclick = async () => {
+        go.disabled = no.disabled = true;
+        try { const r = await U.importData(text); try { window.__uwData && window.__uwData.refresh(); } catch (_) {} say((r.added + r.copied) ? 'Restored ' + plural(r.added + r.copied, 'item') + '.' + (r.failed ? ' ' + plural(r.failed, 'item') + ' could not be saved' + (r.errors.includes('quota') ? ' because storage is full.' : '.') : '') : 'Nothing could be restored' + (r.errors.includes('quota') ? ' because storage is full.' : '.')); }
+        catch (e) { say('The restore did not finish. ' + ((e && e.message) || '') + ' Nothing here was deleted.'); }
+        paint();
+      };
+    };
+    sec.append(mk('p', 'uwVer', 'Un³ ' + (window.UW_BUILD || '')));
+    const after = ms.querySelector('.dfSetA'); if (after && after.parentNode === ms) ms.insertBefore(sec, after.nextSibling); else ms.appendChild(sec);
+    paint();
+  }
+  const tryBuild = () => { try { build(); } catch (e) { console.error('uwWork', e); } };
+  U.ready.then(() => { tryBuild(); setTimeout(tryBuild, 1500); });
+  U.on('changed', () => paint()); addEventListener('uw:data', () => paint());
+  D.addEventListener('click', e => { if (e.target.closest && e.target.closest('#moreBtn,.dfwGear,.dfGear,[data-sheet=more]')) setTimeout(() => { tryBuild(); paint(); }, 60); }, true);
+  window.__uwStoreUI = { alert: alert_, paint, build: tryBuild };
 })();
 
 </script>
