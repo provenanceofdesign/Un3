@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v118';
+<script>window.UW_BUILD='v119';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -8359,15 +8359,24 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
  function setCol(i,nw){const e=S.pEd,old=e.cols[i];if(!old||old===nw)return;e.s=e.s.map(c=>c===old?nw:c);if(e.a===old)e.a=nw;e.cols=e.cols.map((c,j)=>j===i?nw:c);buildE()}
  /* ---------- show on canvas: everything that doesn't use the colour dims (real pixels) ---------- */
  let ov=null,cap=null,hideT=0;
- function show(hx,caption,hold){const cv=document.getElementById('cv');if(!cv||!cv.width)return;clearTimeout(hideT);
-  const r=cv.getBoundingClientRect();if(r.width<4)return;const k=Math.max(1,Math.round(cv.width/Math.min(cv.width,700))),w=Math.max(1,Math.round(cv.width/k)),h=Math.max(1,Math.round(cv.height/k));
+ /* 12-17 fix (Rin: "the heck is this?"): the overlay was computed at <=700 px and drawn stretched over the art, and a pixel
+    counted as "this colour" only within a hard distance of the exact swatch. Soft focus, Soft marks, blur and anti-aliasing
+    mix the colour with the background, so only the solid cores matched: the rest of each mark was covered, the cores showed
+    as jagged low-res blobs, and the whole piece looked washed out. Now: up to 1400 px, a pixel matches by how close it lies
+    to the line from the background to the colour (any see-through amount of it counts), and the dimming fades with the match
+    instead of switching on and off. After dragging the wheel or ladder only the caption shows, so the result stays visible. */
+ function show(hx,caption,hold,capOnly){const cv=document.getElementById('cv');if(!cv||!cv.width)return;clearTimeout(hideT);
+  const r=cv.getBoundingClientRect();if(r.width<4)return;const k=cv.width/Math.min(cv.width,1400),w=Math.max(1,Math.round(cv.width/k)),h=Math.max(1,Math.round(cv.height/k));
   if(!ov){ov=mk('canvas','ctOv');ov.setAttribute('aria-hidden','true');(cv.parentNode||document.body).insertBefore(ov,cv.nextSibling);cap=mk('div','ctCap');cap.setAttribute('role','status');document.body.appendChild(cap)}
-  ov.width=w;ov.height=h;const x=ov.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,w,h);const im=x.getImageData(0,0,w,h),d=im.data,t=cmOk(cmRgbOf(hx)),bg=cmRgbOf((PALE()||{bg:'#000'}).bg);
-  const memo=new Map();let hit=0;for(let i=0;i<d.length;i+=4){const key=(d[i]>>2)<<12|(d[i+1]>>2)<<6|(d[i+2]>>2);let m=memo.get(key);if(m===undefined){const o=cmOk([d[i],d[i+1],d[i+2]]);m=Math.hypot(o[0]-t[0],o[1]-t[1],o[2]-t[2]);memo.set(key,m)}
-   if(m<.075){d[i+3]=0;hit++}else{d[i]=bg[0];d[i+1]=bg[1];d[i+2]=bg[2];d[i+3]=Math.round(255*Math.min(.8,.55+(m-.075)*3))}}
+  let hit=0;if(capOnly){if(ov)ov.classList.remove('on')}else{
+  ov.width=w;ov.height=h;const x=ov.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cv,0,0,w,h);const im=x.getImageData(0,0,w,h),d=im.data,t=cmOk(cmRgbOf(hx)),bg=cmRgbOf((PALE()||{bg:'#000'}).bg),b=cmOk(bg),v=[t[0]-b[0],t[1]-b[1],t[2]-b[2]],vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];
+  /* match 0..1: 1 = this colour at any strength over the background (on the bg->colour line, at least a quarter of the way), 0 = something else */
+  const memo=new Map(),cl=q=>q<0?0:q>1?1:q;for(let i=0;i<d.length;i+=4){const key=(d[i]>>2)<<12|(d[i+1]>>2)<<6|(d[i+2]>>2);let m=memo.get(key);if(m===undefined){const o=cmOk([d[i],d[i+1],d[i+2]]),pb=[o[0]-b[0],o[1]-b[1],o[2]-b[2]];let u=vv>1e-6?(pb[0]*v[0]+pb[1]*v[1]+pb[2]*v[2])/vv:1;u=cl(u);const dl=Math.hypot(pb[0]-u*v[0],pb[1]-u*v[1],pb[2]-u*v[2]),dt=Math.hypot(o[0]-t[0],o[1]-t[1],o[2]-t[2]);
+    m=Math.max(cl(1-(dt-.05)/.05),Math.min(cl(1-(dl-.025)/.04),cl((u-.12)/.16)));memo.set(key,m)}
+   if(m>.5)hit++;d[i]=bg[0];d[i+1]=bg[1];d[i+2]=bg[2];d[i+3]=Math.round(255*.72*(1-m))}
   x.putImageData(im,0,0);const pr=ov.offsetParent?ov.offsetParent.getBoundingClientRect():{left:0,top:0},wl=(document.querySelector('.wall')||cv).getBoundingClientRect(),bn=document.querySelector('section.bench'),bt=bn&&bn.offsetParent&&!document.body.classList.contains('dfW')?bn.getBoundingClientRect().top:innerHeight,vt=Math.max(r.top,wl.top,0),vb=Math.min(r.bottom,wl.bottom,bt);
-  Object.assign(ov.style,{left:(r.left-pr.left)+'px',top:(r.top-pr.top)+'px',width:r.width+'px',height:r.height+'px',clipPath:`inset(${Math.max(0,vt-r.top)}px ${Math.max(0,r.right-Math.min(r.right,wl.right))}px ${Math.max(0,r.bottom-vb)}px ${Math.max(0,Math.max(r.left,wl.left)-r.left)}px)`});ov.classList.add('on');
-  const rr=(document.querySelector('.wall')||cv).getBoundingClientRect();cap.textContent=caption+(hit?'':' · not on the canvas right now');cap.style.top=(Math.max(rr.top,0)+12)+'px';cap.style.left=(rr.left+rr.width/2)+'px';cap.classList.add('on');
+  Object.assign(ov.style,{left:(r.left-pr.left)+'px',top:(r.top-pr.top)+'px',width:r.width+'px',height:r.height+'px',clipPath:`inset(${Math.max(0,vt-r.top)}px ${Math.max(0,r.right-Math.min(r.right,wl.right))}px ${Math.max(0,r.bottom-vb)}px ${Math.max(0,Math.max(r.left,wl.left)-r.left)}px)`});ov.classList.add('on')}
+  const rr=(document.querySelector('.wall')||cv).getBoundingClientRect();cap.textContent=caption+(capOnly||hit?'':' · not on the canvas right now');cap.style.top=(Math.max(rr.top,0)+12)+'px';cap.style.left=(rr.left+rr.width/2)+'px';cap.classList.add('on');
   if(!hold)hideT=setTimeout(hide,1400)}
  function hide(){clearTimeout(hideT);if(ov)ov.classList.remove('on');if(cap)cap.classList.remove('on')}
  /* ---------- Palette body: big swatch strip + Hue Orbit + ladder + "move together as" ---------- */
@@ -8412,7 +8421,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
    drag='o';lastH=lchOf(L[act])[2];applyHC(h,C)});
   lc.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lc.setPointerCapture&&lc.setPointerCapture(e.pointerId);drag='l';applyL(e)});
   const mv=e=>{if(drag==='o'){const [h,C]=fromOrb(e);applyHC(h,C)}else if(drag==='l')applyL(e)};oc.addEventListener('pointermove',mv);lc.addEventListener('pointermove',mv);
-  const upd=()=>{if(!drag)return;drag=null;lastH=null;try{window.UW_SCRUB=0}catch(_){}commit(0);setTimeout(()=>show(curCols()[act],name()),260)};['pointerup','pointercancel'].forEach(t=>{oc.addEventListener(t,upd);lc.addEventListener(t,upd)});
+  const upd=()=>{if(!drag)return;drag=null;lastH=null;try{window.UW_SCRUB=0}catch(_){}commit(0);setTimeout(()=>show(curCols()[act],name(),false,true),260)};['pointerup','pointercancel'].forEach(t=>{oc.addEventListener(t,upd);lc.addEventListener(t,upd)});
   oc.addEventListener('keydown',e=>{const L=curCols(),[La,C,h]=lchOf(L[act]);let q=null;if(e.key==='ArrowLeft')q=[h-5,C];if(e.key==='ArrowRight')q=[h+5,C];if(e.key==='ArrowUp')q=[h,C+.01];if(e.key==='ArrowDown')q=[h,Math.max(0,C-.01)];if(!q)return;e.preventDefault();lastH=h;applyHC((q[0]+360)%360,Math.min(CM,q[1]));try{window.UW_SCRUB=0}catch(_){}commit(400)});
   [oc,lc,box].forEach(el=>el.addEventListener('click',e=>e.stopPropagation()));
   function up(){const L=curCols();if(act>=L.length)act=0;drawStrip();nm.innerHTML=`<b>Colour ${act+1}</b> · ${words(L[act]||'#888')}`;const lnk=S.palette==='__e'&&S.pEd?S.pEd.link||'free':'free';lk.querySelectorAll('.chip').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.k===lnk));if(box.offsetParent)requestAnimationFrame(drawOrb)}
