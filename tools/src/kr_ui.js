@@ -21,7 +21,7 @@
  /* ---- Flow: Field = which direction; Seeding = where paths start; Path length = how far; Spacing = how close; Path overlap = may paths merge ---- */
  LAYOUT.flow=[
   {id:'flField',n:'Field',q:'Which direction do the paths follow?',ctl:[C('flField',null,{waves:'Waves',vortex:'Vortex',converge:'Converge',diverge:'Diverge',turb:'Turbulence'}),T('scale','Field scale',.6,8,.1,v=>v.toFixed(1)),T('warp','Turbulence',0,2,.02,v=>Math.round(v*50)+'%')]},
-  {id:'flSeed',n:'Seeding',q:'Where do paths begin?',ctl:[C('flSeed',null,{even:'Even',random:'Random',edge:'From an edge'})]},
+  {id:'flSeed',n:'Seeding',q:'Where do paths begin?',ctl:[C('flSeed',null,{even:'Even',random:'Random',edge:'From an edge',anchored:'Anchored'})],why:()=>(S.flSeed||'even')==='anchored'?'Every path keeps its place when you change density, length or the frame. Where paths crowd they fade instead of stopping. Path overlap sets how much crowding shows.':''},
   {id:'flLen',n:'Path length',q:'How far does each path travel?',ctl:[T('flLen','Path length',.05,1,.01,v=>v>=1?'Full':pct(v),{auto:1,get:()=>S.flLen==null?1:+S.flLen,set:v=>{S.flLen=v>=1?null:v}})]},
   {id:'flSp',n:'Spacing',q:'How closely do paths start and run?',ctl:[T('sparsity','Spacing',0,.8,.01,v=>v<.15?'Tight':v>.6?'Open':pct(v))]},
   {id:'flConv',n:'Path overlap',q:'May paths merge into each other?',ctl:[T('flConv','Path overlap',0,1,.01,v=>v<=0?'Keep apart':v>=1?'Allow merging':pct(v))]}];

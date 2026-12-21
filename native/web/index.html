@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v121';
+<script>window.UW_BUILD='v122';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -5055,7 +5055,24 @@ flow(x,W,H,r,C,o){const AU=S.kind==='aurora',g=Math.max(24,o.cs*4.2),sid=o.sid;l
  const key=(px,py)=>(Math.floor((py+M)/cs2)*GW+Math.floor((px+M)/cs2));
  const near=(px,py,d)=>{const ci=Math.floor((px+M)/cs2),cj=Math.floor((py+M)/cs2);for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const b=occ.get(j*GW+i);if(b)for(let t=0;t<b.length;t+=2){const dx=b[t]-px,dy=b[t+1]-py;if(dx*dx+dy*dy<d*d)return true}}return false};
  x.strokeStyle=C.ink;x.lineCap='round';x.lineJoin='round';const FLN=AU||S.flLen==null?1:Math.max(.02,Math.min(1,+S.flLen)),Lmax=FLN>=1?Math.round((W+H)/st):Math.round((dsep*1.5+FLN*FLN*(W+H)*.5)/st),dtS=AU?dt:dt*(1-.85*Math.max(0,Math.min(1,+S.flConv||0))),FSD=AU?'even':(S.flSeed||'even');
- let k=0;for(let gy=-M/2;gy<H+M/2;gy+=dsep)for(let gx=-M/2;gx<W+M/2;gx+=dsep){k++;const R=q=>hr(sid,k,q);let sx=gx+R(2)*dsep,sy=gy+R(3)*dsep;if(FSD==='random'){sx=-M/2+R(4)*(W+M);sy=-M/2+R(5)*(H+M)}else if(FSD==='edge'&&gx>dsep*.6&&gx<W-dsep*1.6&&gy>dsep*.6&&gy<H-dsep*1.6)continue;if(near(sx,sy,dsep))continue;
+ const ANC=FSD==='anchored'&&!AU?FL_ANCHOR({W,H,M,dsep,st,Lmax,ang,sid,ov:+S.flConv||0}):null;
+ if(ANC){for(const P0 of ANC){const k=P0.k,pts=P0.pts,N=pts.length/2,FA=P0.fa;
+  // sway (Swirl): nudge each point sideways along a slow wave; no re-layout, so nothing pops
+  if(o.sw){const amp=o.sw*dsep*.32;const q2=pts.slice();for(let i=0;i<N;i++){const a=Math.max(0,i-1),b=Math.min(N-1,i+1),dx=q2[2*b]-q2[2*a],dy=q2[2*b+1]-q2[2*a+1],dl=Math.hypot(dx,dy)||1,w=Math.sin(o.ph+i*.06+k*.7)*amp*Math.min(1,Math.min(i,N-1-i)/10);pts[2*i]=q2[2*i]-dy/dl*w;pts[2*i+1]=q2[2*i+1]+dx/dl*w}}
+  if(AU){const a=AX.a,G=AX.glow,my=pts.reduce((s2,v,q)=>q%2?s2+v:s2,0)/N,ci=Math.min(G.length-1,Math.max(0,Math.floor((1-my/H)*G.length*.999))),c0=G[ci],c1=G[(ci+1)%G.length],c2=G[(ci+2)%G.length];
+   const gr=a.createLinearGradient(0,0,0,-1);gr.addColorStop(0,AX.rgba(c0,0));gr.addColorStop(.06,AX.rgba(c0,.85));gr.addColorStop(.25,AX.rgba(c0,.4));gr.addColorStop(.6,AX.rgba(c1,.18));gr.addColorStop(1,AX.rgba(c2,0));
+   const AR=S.auRay==null?1:+S.auRay,AG=S.auGap==null?.5:+S.auGap,AT=S.auStr==null?.5:+S.auStr,rw=Math.max(1,st*.9),hsc=H*(.05+o.sc*.045)*AR,dens=Math.min(1,dsep/(H*.06)),drift=o.live?o.t*.06:0,n2=n;
+   for(let i=0;i<N;i+=1){const px=pts[2*i],py=pts[2*i+1],tt=i/(N-1),e=Math.min(1,Math.min(tt,1-tt)*5),u=px/W;
+    const hh=hsc*(.25+fbm2(n2,u*2.5+k*.37+drift,py/H*2+k)*1.4)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+k):1),stv=Math.pow(fbm2(n2,u*30+k*3.1+drift*2.5,py/H*5+k*.7),.6+AT*3.2)*(1+AT*1.4),zm=sstep(.12+AG*.48,.42+AG*.48,fbm2(n2,u*1.3+7.7,py/H*1.3+3.1+drift*.2))*sstep(0,.25,py/H)*sstep(1,.7,py/H),al=Math.min(1,(.09+stv*.9)*e*dens*zm*((o.hl&&hr(sid,k,57)<.3*o.hk)?1.4:1));
+    if(al<.02)continue;a.globalAlpha=al;a.fillStyle=gr;a.save();a.translate(px,py);a.scale(1,hh);a.fillRect(-rw/2,-1,rw,1.004);a.restore();a.globalAlpha=al*.45;a.fillStyle=AX.rgba((o.hl&&hr(sid,k,57)<.3*o.hk)?(C.acc):c0,.9);a.fillRect(px-rw/2,py-hsc*.06,rw,hsc*.06)}
+   continue}
+  x.strokeStyle=(o.hl&&hr(sid,k,57)<.3*o.hk)?C.acc:C.ink;
+  const TP=S.flTaper||'ends';for(let i=1;i<N;i++){const t=i/(N-1),e=TP==='none'?1:TP==='tip'?Math.min(1,(1-t)*1.5+.03):Math.min(1,Math.min(t,1-t)*6),bw=o.br?1+o.br*.9*Math.sin(o.ph-i*.09+k*.5):1;x.globalAlpha=(.2+.8*e)*FA[i];x.lineWidth=Math.max(.3,lw*(.3+.7*e)*bw);x.beginPath();x.moveTo(pts[2*i-2],pts[2*i-1]);x.lineTo(pts[2*i],pts[2*i+1]);x.stroke()}
+  {const EN=S.flEnds||'none';if(EN!=='none'&&N>6){x.save();x.globalAlpha=1;x.fillStyle=x.strokeStyle;if(EN==='dots'){x.beginPath();x.arc(pts[0],pts[1],Math.max(2,lw*1.5),0,6.283185);x.fill()}else{const i=N-1,j=Math.max(0,N-5),a=Math.atan2(pts[2*i+1]-pts[2*j+1],pts[2*i]-pts[2*j]),s=Math.max(5,lw*3.4),ex=pts[2*i],ey=pts[2*i+1];x.beginPath();x.moveTo(ex+Math.cos(a)*s*.35,ey+Math.sin(a)*s*.35);x.lineTo(ex-Math.cos(a-.45)*s,ey-Math.sin(a-.45)*s);x.lineTo(ex-Math.cos(a+.45)*s,ey-Math.sin(a+.45)*s);x.closePath();x.fill()}x.restore()}}
+  // Drift: a soft comet travels along every line, like a wind map. Highlights colour some comets (or, when still, a few dots on the lines)
+  const hiL=o.hl&&hr(sid,k,57)<.3*o.hk;
+  if(o.live&&N>12){const len=Math.min(14,N/3|0),pos=((o.t*9+hr(sid,k,56)*N)%(N+len))|0;x.save();x.strokeStyle=hiL?C.acc:C.ink;for(let i=Math.max(1,pos-len);i<Math.min(N,pos);i++){const f=(i-(pos-len))/len;x.globalAlpha=f;x.lineWidth=lw*(1+1.6*f);x.beginPath();x.moveTo(pts[2*i-2],pts[2*i-1]);x.lineTo(pts[2*i],pts[2*i+1]);x.stroke()}x.restore()}
+  else if(hiL&&N>12){const i=(N*(.25+.5*hr(sid,k,58)))|0;x.save();x.fillStyle=C.acc;x.beginPath();x.arc(pts[2*i],pts[2*i+1],lw*2.4,0,6.283185);x.fill();x.restore()}}}else{let k=0;for(let gy=-M/2;gy<H+M/2;gy+=dsep)for(let gx=-M/2;gx<W+M/2;gx+=dsep){k++;const R=q=>hr(sid,k,q);let sx=gx+R(2)*dsep,sy=gy+R(3)*dsep;if(FSD==='random'){sx=-M/2+R(4)*(W+M);sy=-M/2+R(5)*(H+M)}else if(FSD==='edge'&&gx>dsep*.6&&gx<W-dsep*1.6&&gy>dsep*.6&&gy<H-dsep*1.6)continue;if(near(sx,sy,dsep))continue;
   const pts=[];for(const dir of [-1,1]){let px=sx,py=sy;const arr=[];for(let i=0;i<Lmax;i++){const a2=ang(px,py);px+=Math.cos(a2)*st*dir;py+=Math.sin(a2)*st*dir;if(px<-M||px>W+M||py<-M||py>H+M||near(px,py,dtS))break;arr.push(px,py)}
    if(dir<0){for(let i=arr.length-2;i>=0;i-=2)pts.push(arr[i],arr[i+1]);pts.push(sx,sy)}else pts.push(...arr)}
   let N=pts.length/2;if(N<6)continue;for(let i=0;i<N;i++){const kk=key(pts[2*i],pts[2*i+1]);let b=occ.get(kk);if(!b)occ.set(kk,b=[]);b.push(pts[2*i],pts[2*i+1])}
@@ -5074,7 +5091,7 @@ flow(x,W,H,r,C,o){const AU=S.kind==='aurora',g=Math.max(24,o.cs*4.2),sid=o.sid;l
   // Drift: a soft comet travels along every line, like a wind map. Highlights colour some comets (or, when still, a few dots on the lines)
   const hiL=o.hl&&hr(sid,k,57)<.3*o.hk;
   if(o.live&&N>12){const len=Math.min(14,N/3|0),pos=((o.t*9+hr(sid,k,56)*N)%(N+len))|0;x.save();x.strokeStyle=hiL?C.acc:C.ink;for(let i=Math.max(1,pos-len);i<Math.min(N,pos);i++){const f=(i-(pos-len))/len;x.globalAlpha=f;x.lineWidth=lw*(1+1.6*f);x.beginPath();x.moveTo(pts[2*i-2],pts[2*i-1]);x.lineTo(pts[2*i],pts[2*i+1]);x.stroke()}x.restore()}
-  else if(hiL&&N>12){const i=(N*(.25+.5*hr(sid,k,58)))|0;x.save();x.fillStyle=C.acc;x.beginPath();x.arc(pts[2*i],pts[2*i+1],lw*2.4,0,6.283185);x.fill();x.restore()}}
+  else if(hiL&&N>12){const i=(N*(.25+.5*hr(sid,k,58)))|0;x.save();x.fillStyle=C.acc;x.beginPath();x.arc(pts[2*i],pts[2*i+1],lw*2.4,0,6.283185);x.fill();x.restore()}}}
  x.globalAlpha=1;
  if(AU){auroraEnd(x,o);return}
  // markers sit on grid intersections, away from the edges, never on top of each other
@@ -8191,7 +8208,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  /* ---- Flow: Field = which direction; Seeding = where paths start; Path length = how far; Spacing = how close; Path overlap = may paths merge ---- */
  LAYOUT.flow=[
   {id:'flField',n:'Field',q:'Which direction do the paths follow?',ctl:[C('flField',null,{waves:'Waves',vortex:'Vortex',converge:'Converge',diverge:'Diverge',turb:'Turbulence'}),T('scale','Field scale',.6,8,.1,v=>v.toFixed(1)),T('warp','Turbulence',0,2,.02,v=>Math.round(v*50)+'%')]},
-  {id:'flSeed',n:'Seeding',q:'Where do paths begin?',ctl:[C('flSeed',null,{even:'Even',random:'Random',edge:'From an edge'})]},
+  {id:'flSeed',n:'Seeding',q:'Where do paths begin?',ctl:[C('flSeed',null,{even:'Even',random:'Random',edge:'From an edge',anchored:'Anchored'})],why:()=>(S.flSeed||'even')==='anchored'?'Every path keeps its place when you change density, length or the frame. Where paths crowd they fade instead of stopping. Path overlap sets how much crowding shows.':''},
   {id:'flLen',n:'Path length',q:'How far does each path travel?',ctl:[T('flLen','Path length',.05,1,.01,v=>v>=1?'Full':pct(v),{auto:1,get:()=>S.flLen==null?1:+S.flLen,set:v=>{S.flLen=v>=1?null:v}})]},
   {id:'flSp',n:'Spacing',q:'How closely do paths start and run?',ctl:[T('sparsity','Spacing',0,.8,.01,v=>v<.15?'Tight':v>.6?'Open':pct(v))]},
   {id:'flConv',n:'Path overlap',q:'May paths merge into each other?',ctl:[T('flConv','Path overlap',0,1,.01,v=>v<=0?'Keep apart':v>=1?'Allow merging':pct(v))]}];
@@ -8473,6 +8490,24 @@ function CY_FORM(f,G,ob){const {box,quad,sh,P,VF,UF,KV,KU,qk}=G,{i,j,u0,v0,u1,v1
   qk(KV,-1,0);quad(p_(u0,vv,zA),p_(u1,vv,zB),p_(u1,vv,0),p_(u0,vv,0),sh(col,KV));qk(KU,1,0);quad(p_(uu,v0,zu),p_(uu,v1,zu),p_(uu,v1,0),p_(uu,v0,0),sh(col,KU));qk(1,-1,1);quad(p_(u0,v0,zA),p_(u1,v0,zB),p_(u1,v1,zB),p_(u0,v1,zA),sh(col,a?1.08:.96));return Math.max(zA,zB)}
  if(f==='spire'){box(i,j,u0,v0,u1,v1,0,h*.55,col);const c=(u0+u1)/2,d=(v0+v1)/2;box(i,j,c-.12,d-.12,c+.12,d+.12,h*.55,h*1.25,col);box(i,j,c-.03,d-.03,c+.03,d+.03,h*1.25,h*1.7,col);return h*1.7}
  box(i,j,u0,v0,u1,v1,0,h,col);return h}
+
+/* ===== Flow anchored paths (Rin 12-17). Each path has a fixed id from its anchor cell, counted from the centre of the
+   artwork in spacing units, so changing density, length or the frame moves paths instead of reshuffling them.
+   Paths are never dropped for crowding: where many run together they fade, counted once per path per cell. ===== */
+function FL_ANCHOR(g){const {W,H,M,dsep,st,Lmax,ang,sid,ov}=g;const out=[];
+ const nI=Math.ceil((W/2+M)/dsep),nJ=Math.ceil((H/2+M)/dsep),cs=dsep*.5,GW=Math.ceil((W+2*M)/cs)+1,cnt=new Map();
+ for(let gj=-nJ;gj<=nJ;gj++)for(let gi=-nI;gi<=nI;gi++){const k=((gi+2048)*4099+(gj+2048))|0,R=q=>hr(sid^0x2f6b,k,q);
+  const sx=W/2+(gi+R(2)-.5)*dsep,sy=H/2+(gj+R(3)-.5)*dsep;if(sx<-M||sx>W+M||sy<-M||sy>H+M)continue;
+  const pts=[];for(const dir of [-1,1]){let px=sx,py=sy;const arr=[];for(let i=0;i<Lmax;i++){const a2=ang(px,py);px+=Math.cos(a2)*st*dir;py+=Math.sin(a2)*st*dir;if(px<-M||px>W+M||py<-M||py>H+M)break;arr.push(px,py)}
+   if(dir<0){for(let i=arr.length-2;i>=0;i-=2)pts.push(arr[i],arr[i+1]);pts.push(sx,sy)}else pts.push(...arr)}
+  const N=pts.length/2;if(N<6)continue;const pr=R(9),cells=new Int32Array(N),seen=new Set();for(let i=0;i<N;i++){const c=Math.floor((pts[2*i+1]+M)/cs)*GW+Math.floor((pts[2*i]+M)/cs);cells[i]=c;if(!seen.has(c)){seen.add(c);let a=cnt.get(c);if(!a)cnt.set(c,a=[]);a.push(pr)}}
+  out.push({k,pts,cells,pr})}
+ /* each cell lets its highest-priority paths show (priority comes from the path id, so the result never depends on drawing order);
+    the rest fade out there and come back where they have room. Path overlap lets more through. */
+ const allow=1+Math.round(3*Math.max(0,Math.min(1,ov)));
+ for(const P of out){const N=P.cells.length,fa=new Float32Array(N);for(let i=0;i<N;i++){const a=cnt.get(P.cells[i]);let rk=0;for(const q of a)if(q>P.pr)rk++;fa[i]=rk<allow?1:0}
+  for(let pass=0;pass<3;pass++)for(let i=1;i<N-1;i++)fa[i]=Math.min(fa[i],(fa[i-1]+fa[i]*2+fa[i+1])/4);P.fa=fa;delete P.cells}
+ return out}
 
 /* ===== Effects as rows in every medium (smoothness pass 12-12). Rows drive the original Glow / Sparkles / Map lines inputs,
    so saving, undo and rendering stay exactly as before; the old faders are hidden. ===== */
