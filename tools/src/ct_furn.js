@@ -29,3 +29,25 @@
   x.restore()};
  const base=KDRAW.contours;KDRAW.contours=function(x,W,H,r,C,o){window.__ctL=null;const out=base.apply(this,arguments);const L=window.__ctL;if(L)try{furn(x,W,H,L)}catch(e){console.warn('map furniture',e)}return out};
 })();
+/* ===== Contours Relief (Rin 12-14 round 2 step 3 + D2 "Marks = Lines/Relief/Water/Symbols/Map furniture"):
+   Surface (ctTint: Elevation bands / Paper stack) and Depiction (ctRelief: Shaded relief / Stipple) are separate,
+   so a tint and a depiction combine, two tints or two depictions don't. Water (ctDepth: Depth bands) darkens with depth.
+   Reads the same height grid the contour lines use, so it never moves terrain, rivers or lakes. Off by default. ===== */
+window.CT_REL=function(x,L){const {V,gx,gy,st,HS,UW,lv,lu,ink,sid,W,H,gI}=L;const TI=S.ctTint||'none',RE=S.ctRelief||'none',DP=S.ctDepth||'flat';
+ const rgb=q=>{q=String(q);if(q[0]==='#'){const h=q.length===4?q.replace(/#(.)(.)(.)/,'#$1$1$2$2$3$3'):q;return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}return q.match(/[\d.]+/g).slice(0,3).map(Number)};
+ const bg=rgb(PALE().bg),ik=rgb(ink),light=(bg[0]*.3+bg[1]*.59+bg[2]*.11)>128;
+ const base=HS>=0?HS:.15,step=.7/lv,band=v=>Math.max(0,Math.floor((v-base)/step)),nb=Math.max(1,Math.ceil((1-base)/step));
+ const k=2,w=Math.ceil(W/k),h=Math.ceil(H/k),c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d'),img=cx.createImageData(w,h),d=img.data;
+ const e=st*1.2,M=Math.sqrt(W*H),z=M*.9;
+ const shadeAt=(px,py)=>{const a=gI(V,px+e,py)-gI(V,px-e,py),b=gI(V,px,py+e)-gI(V,px,py-e),nx=-a/(2*e)*z*.12,ny=-b/(2*e)*z*.12,l=Math.hypot(nx,ny,1);return(nx*-.6+ny*-.6+.55)/l/Math.hypot(.6,.6,.55)};
+ const sx=-st*1.6,sy=-st*1.9;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const px=(i+.5)*k,py=(j+.5)*k,v=gI(V,px,py),q=(j*w+i)*4;let a=0,col=ik;
+  if(UW(px,py)){if(DP==='bands'&&HS>=0&&v<HS){const b=Math.floor((HS-v)/step);a=Math.min(.42,.07*b);}}
+  else{if(TI==='bands'){const b=band(v);a=.05+.32*b/nb;col=light?ik:bg.map((c0,t)=>c0+(255-c0)*.5)}
+   else if(TI==='stack'){const b=band(v),b2=band(gI(V,px+sx,py+sy));a=.04+.22*b/nb;if(b2>b)a+=.16;col=ik}
+   if(RE==='shade'){const s=shadeAt(px,py);if(s<.62){const t=(.62-s)/.62*.5;col=a?col.map((c0,t2)=>c0*(1-t)+ik[t2]*t):ik;a=Math.max(a,0)+t*(1-a)}else if(!a){a=Math.min(.25,(s-.62)*.5);col=light?[255,255,255]:bg.map(c0=>c0+(255-c0)*.4)}}}
+  d[q]=col[0];d[q+1]=col[1];d[q+2]=col[2];d[q+3]=Math.round(Math.min(1,a)*255)}
+ cx.putImageData(img,0,0);x.save();x.imageSmoothingEnabled=true;x.drawImage(c,0,0,W,H);x.restore();
+ if(RE==='stipple'){const cs=Math.max(2.2,M/230),rd=Math.max(.45,M/1100);x.save();x.fillStyle=ink;x.beginPath();
+  for(let py=cs/2;py<H;py+=cs)for(let px=cs/2;px<W;px+=cs){const ii=Math.round(px/cs),jj=Math.round(py/cs),r1=hr(sid,ii*7919+jj,61),r2=hr(sid,ii*7919+jj,62),qx=px+(r1-.5)*cs*.8,qy=py+(r2-.5)*cs*.8;if(UW(qx,qy))continue;
+   const s=shadeAt(qx,qy),dark=.04+Math.max(0,Math.min(1,(.56-s)*3.2))*.9;if(hr(sid,ii*7919+jj,63)>dark)continue;x.moveTo(qx+rd,qy);x.arc(qx,qy,rd,0,6.2832)}x.fill();x.restore()}};
