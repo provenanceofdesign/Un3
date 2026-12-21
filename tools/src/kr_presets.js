@@ -22,7 +22,7 @@
  /* Every Diagram starting point sets its own word topic, so the picker preview always matches the result (lex otherwise carries over from the previous piece). */
  for(const k in PRESETS)if(PRESETS[k].kind==='diagram'&&!PRESETS[k].lex)PRESETS[k].lex='field';
  /* Flow audit F1 (12-14): Flow starting points carry their own Highlights (sparks), the value they were verified with in v60, instead of inheriting the previous piece's. */
- for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
+ for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['score','aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
 })();
 /* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
    window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */

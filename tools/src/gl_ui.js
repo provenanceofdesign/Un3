@@ -33,8 +33,8 @@ function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;c
 function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')return null;
  return c=>{const u=m==='upper'?c.toUpperCase():c.toLowerCase();if(u===c||[...u].length!==1)return c;if(!GL[u])try{ensureGL(u)}catch(_){return c}return u}}
 (()=>{const {mk,grp,chipset,tuner,mount,refreshRows}=UWR,TAU=Math.PI*2;
- const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness'})}catch(_){}},0);
+ const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null,gShare:null,gPut:[],gTrk:null,gLead:null,gBig:0,gBigN:4,gBigAt:'any'};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
+ setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness',gShare:'Empty space',gPut:'Places',gTrk:'Letter spacing',gLead:'Line spacing',gBig:'Large letters',gBigN:'Largest letter',gBigAt:'Where large letters go'})}catch(_){}},0);
  /* Rin 12-11 3:31 PM starting-point captions (the "X-led" labels stay internal) */
  const CAP={babel:'A collision of scripts',scripture:'Rhythms of written text',sigil:'Characters within a character',static:'Fine-grained visual noise',rain:'Falling streams of letters',neon:'Luminous typography'};
  const pM=document.querySelector('.panel[data-panel="marks"]'),pL=document.querySelector('.panel[data-panel="layout"]');if(!pM||!pL)return;
@@ -52,7 +52,10 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  const pvVar=A=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>({s:1-A*.7*((Math.sin(n*78.233)*43758.5453)%1+1)%1}));
  const pvGrid=m=>(x,W,H,C)=>{if(m!=='radial'&&m!=='irregular')return grid(x,W,H,C,(i,j)=>({dx:m==='staggered'&&j?W*.11:0}));x.fillStyle=C.ink;const dot=(a,b)=>{x.beginPath();x.arc(a,b,H*.035,0,TAU);x.fill()};
   if(m==='radial'){dot(W/2,H/2);for(let r=1;r<4;r++)for(let q=0;q<r*6;q++)dot(W/2+Math.cos(q/(r*6)*TAU)*r*H*.13,H/2+Math.sin(q/(r*6)*TAU)*r*H*.13)}else for(let j=0;j<5;j++)for(let i=0;i<8;i++)dot(W*(.12+.108*i)+(glH(i,j,9)-.5)*W*.1,H*(.14+.18*j)+(glH(i,j,77)-.5)*H*.17)};
- const R={};
+ const pvSpc=(a,b)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(H*.2)}px serif`;const L='AaBbCcDdEe';for(let j=-3;j<4;j++)for(let i=-7;i<8;i++)x.fillText(L[(i*3+j*5+70)%10],W/2+i*H*.19*a,H/2+j*H*.22*b)};
+ const pvBig=(b,N)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';const u=H/8,L='AaBbCcDdEe',n=b?Math.max(2,Math.min(6,N)):0;for(let j=0;j<8;j++)for(let i=0;i<Math.floor(W/u);i++){if(n&&i>=2&&i<2+n&&j>=1&&j<1+n)continue;x.font=`${Math.round(u*.8)}px serif`;x.fillText(L[(i*3+j*7)%10],(i+.5)*u,(j+.5)*u)}if(n){x.font=`${Math.round(u*n*.9)}px serif`;x.fillText('A',(2+n/2)*u,(1+n/2)*u)}};
+ const pvPut=()=>(x,W,H,C)=>{const P=GLS.put();x.fillStyle=C.ink;for(let j=0;j<9;j++)for(let i=0;i<16;i++){const X=(i+.5)/16,Y=(j+.5)/9;let s=.5;for(const p of P){const t=Math.max(0,1-Math.hypot((X-p[1])*1.3,(Y-p[2])*.8)/Math.max(.05,p[3]));s+=(p[0]==='clear'?-1:p[0]==='gather'?.8:1.4)*t}if(s<=.1)continue;x.beginPath();x.arc(X*W,Y*H,Math.min(W/16,H/9)*.36*Math.min(1.9,s),0,TAU);x.fill()}};
+ const R={},times=q=>(+q).toFixed(2)+'×';
  const ch=(G,k,opts,pv,sig)=>chipset(G,k,opts,{get:()=>S[k]==null?DV[k]:S[k],set:v=>set(k,v),commit:()=>commit(),pv,sig});
  const marks=[
   {id:'gpick',n:'Character choice',q:'How are characters picked?',hide:()=>!glOn(),tags:()=>[S.gPick==='random'?'Random':'By ink amount'],pv:()=>pvPick(S.gPick||'ink'),
@@ -60,6 +63,12 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
    up(){R.pick.refresh();R.pickW.textContent=(S.gPick||'ink')==='random'?'Any character can land anywhere.':'Heavier characters where the pattern is strong, lighter ones where it fades.'}},
   {id:'gcase',n:'Case',q:'Capitals or small letters?',hide:()=>!glOn()||!hasCase(),tags:()=>[{as:'As drawn',upper:'Capitals',lower:'Small letters'}[S.gCase||'as']],pv:()=>pvCase(S.gCase||'as'),
    build(b){const G=grp(b,null);R.cs=ch(G,'gCase',{as:'As drawn',upper:'Capitals',lower:'Small letters'},k=>pvCase(k));G.querySelector('.why').textContent='Only Latin, Greek and Cyrillic have case. Other scripts stay as they are.'},up(){R.cs.refresh()}},
+  {id:'gspc',n:'Spacing',q:'How much air between letters and lines?',hide:()=>!glOn(),tags:()=>S.gTrk==null&&S.gLead==null?['Normal']:['Letters '+times(GLS.track()),'Lines '+times(GLS.lead())],pv:()=>pvSpc(GLS.track(),GLS.lead()),
+   build(b){R.tk=tuner(grp(b,null),'gTrk','Between letters',.7,3,.05,times,()=>GLS.track(),q=>set('gTrk',q===1?null:q),commit);const G=grp(b,null);R.ld=tuner(G,'gLead','Between lines',.7,3,.05,times,()=>GLS.lead(),q=>set('gLead',q===1?null:q),commit);G.querySelector('.why').textContent='The letters keep their size. Only the space around them changes.'},up(){R.tk.refresh();R.ld.refresh()}},
+  {id:'gbig',n:'Large letters',q:'Do some characters stand out in size?',hide:()=>!glOn(),tags:()=>S.gGrid==='radial'?['Not on a radial grid']:[+S.gBig?pct(+S.gBig):GLS.put().some(p=>p[0]==='large')?'Where you placed them':'None',...(GLS.bigOn()?['Up to '+num('gBigN')+' lines tall']:[])],pv:()=>pvBig(GLS.bigOn(),num('gBigN')),
+   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,12,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},()=>null);R.baG=H},
+   up(){const rd=S.gGrid==='radial';R.bg.L.hidden=rd;const t=R.bg.inp.nextElementSibling;if(t&&t.classList.contains('tuner'))t.style.display=rd?'none':'';R.bnG.hidden=!GLS.bigOn();R.bnG.style.display=GLS.bigOn()?'':'none';const w=!rd&&+S.gBig>0;R.baG.hidden=!w;R.baG.style.display=w?'':'none';if(!rd)R.bg.refresh();R.bn.refresh();R.ba.refresh();
+    R.bgW.querySelector('.why').textContent=rd?'Large letters need a grid with rows. Pick another Grid style and they come back.':'One character takes the space of several, so nothing overlaps. To choose the spot yourself, use Places in Composition.'}},
   {id:'gvar',n:'Size variety',q:'Do the characters vary in size?',hide:()=>!glOn(),tags:()=>[+S.gVar?pct(+S.gVar):'Even'],pv:()=>pvVar(+S.gVar||0),
    build(b){const G=grp(b,null);R.v=tuner(G,'gVar','Size variety',0,1,.01,q=>q?pct(q):'Even',()=>+S.gVar||0,q=>set('gVar',q),commit);G.querySelector('.why').textContent='Some characters shrink inside their cell. Letter size stays the largest.'},up(){R.v.refresh()}},
   {id:'grot',n:'Rotation',q:'Do the characters turn?',hide:()=>!glOn(),tags:()=>{const m=S.gRot||'aligned';return m==='aligned'?['Aligned']:[{tilted:'Tilted',scattered:'Scattered'}[m],pct(num('gRotA'))]},pv:()=>pvRot(S.gRot||'aligned',num('gRotA')),
@@ -78,16 +87,31 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
   {id:'gdir',n:'Direction',q:'Which way do the characters face?',hide:()=>!glOn(),tags:()=>[dirN()[glDir()]],pv:()=>pvDir(glDir()),
    build(b){const G=grp(b,null);R.d=chipset(G,'gDir',{rows:'Rows',circles:'Circles',out:'Outward',field:'Follow field'},{get:()=>glDir(),set:v=>set('gDir',v),commit:()=>commit(),pv:k=>pvDir(k),hide:k=>!GLDIRS[glGridK()].includes(k)});R.dB=G;R.dW=G.querySelector('.why')},
    up(){R.d.refresh();const d=glDir(),cb=R.dB.querySelector('[data-k=circles] span');if(cb)cb.textContent=dirN().circles;R.dW.textContent=glGridK()==='irregular'?'An irregular grid has no rows, so characters follow the pattern. Your choice comes back with the other grids.':d==='out'?'Characters point away from the centre.':d==='field'?'Characters turn along the pattern. Warp bends them too.':d==='circles'?'Characters turn around the centre.':'Characters sit in straight rows.'}}];
+ const c4=(v,a,b)=>+Math.max(a,Math.min(b,+v)).toFixed(4);
+ comp.push({id:'gput',n:'Places',q:'Where do the letters gather, clear or grow?',hide:()=>!glOn(),tags:()=>{const n=GLS.put().length;return[n?n+(n===1?' place':' places'):'None']},pv:pvPut,
+  build(b){const G=grp(b,null);R.pt=UWOBJ.make(G,{},{id:'gPut',kind:'glyphs',row:'gput',label:'Places',max:8,types:GLS.T,items:GLS.put,name:(i,p)=>(i+1)+' · '+GLS.T[p[0]],make:(k,[x,y])=>[k,c4(x,0,1),c4(y,0,1),k==='large'?.35:.3,k==='large'?1:.6],
+    shape:p=>({x:p[1],y:p[2],r:p[3]}),apply:(p,q)=>{p=p.slice();if(q.x!=null)p[1]=c4(q.x,-.2,1.2);if(q.y!=null)p[2]=c4(q.y,-.2,1.2);if(q.r!=null)p[3]=c4(q.r,.04,1);return p},rmin:.04,rmax:1,off:()=>!glOn(),
+    write:(I,live)=>{GLS.pin();S.gPut=I.map(p=>p.slice());S.preset='';if(!live)window.UW_SCRUB=0;req();commit(live?700:0)},hit:(p,x,y,W,H)=>{const d=Math.hypot((x-p[1])*W,(y-p[2])*H);return d<=24?d:null},
+    tuners:[{id:'s',l:'Strength',mn:0,mx:1,st:.01,f:pct,get:p=>p[4],set:(p,v)=>(p[4]=c4(v,0,1),p)},{id:'r',l:'Reach',mn:.04,mx:1,st:.005,f:pct,get:p=>p[3],set:(p,v)=>(p[3]=c4(v,.04,1),p)},{id:'x',l:'Across',mn:-.2,mx:1.2,st:.01,f:pct,get:p=>p[1],set:(p,v)=>(p[1]=c4(v,-.2,1.2),p)},{id:'y',l:'Height',mn:-.2,mx:1.2,st:.01,f:pct,get:p=>1-p[2],set:(p,v)=>(p[2]=c4(1-v,-.2,1.2),p)}]});R.ptW=G.querySelector('.why')},
+  up(){R.pt.refresh();R.ptW.textContent=!GLS.put().length?'Add a place, then drag it on the art.':S.gGrid==='radial'&&GLS.put().some(p=>p[0]==='large')?'Large has no effect on a radial grid. Gather and Clear do.':'Gather and Clear move the empty space around. How much there is stays with Empty space.'}});
+ /* Empty space: the number is the share of the form that is really blank */
+ const spI=document.getElementById('sparsity');
+ if(spI){const G0=spI.closest('.grp');for(const ev of ['pointerdown','keydown'])G0.addEventListener(ev,e=>{if(glOn()&&!e.target.closest('.chips')){GLS.pin();showShare()}},true);spI.addEventListener('input',()=>{if(glOn()&&S.gShare==null)S.gShare='keep';requestAnimationFrame(()=>requestAnimationFrame(showShare))});
+  const w=mk('div','grp wide svG');w.innerHTML='<div class="lbl">When the pattern changes</div><p class="why"></p>';G0.after(w);R.sh=chipset(w,'gShare',{keep:'Keep this amount',follow:'Follow the pattern'},{get:()=>GLS.keep()?'keep':'follow',set:v=>{v==='keep'?GLS.pin(true):GLS.loose();S.preset='';req()},commit:()=>commit(0)});R.sh.box.dataset.key='gShare';R.shW=w}
+ /* Arrangement, Form, Detail, Warp and Contrast shape the pattern. The first time one of them is used, the empty space on screen is kept as a real share, so they no longer change it */
+ for(const id of ['field','mask','xyPad','scale','warp','contrast']){const e=document.getElementById(id);if(e)for(const ev of ['pointerdown','keydown','click','input'])e.addEventListener(ev,()=>{if(glOn())GLS.pin()},true)}
+ const showShare=()=>{if(!spI||!glOn())return;const g0=spI.closest('.grp');if(g0.nextSibling!==R.shW)g0.after(R.shW);const v=GLS.keep()?+S.sparsity:GLS.share(G),l=document.getElementById('v-sparsity');if(Math.abs(+spI.value-S.sparsity)>.004){spI.value=S.sparsity;try{spI._tun&&spI._tun()}catch(_){}}if(l)l.textContent=pct(v);
+  const h=spI.closest('.grp').querySelector('.hint1');if(h)h.textContent=S.mask==='none'||!S.mask?'How much of the canvas stays blank.':'How much of the shape stays blank. The space around the shape is not counted.';R.sh.refresh();R.shW.querySelector('.why').textContent=GLS.keep()?'Arrangement, Detail and Form no longer change how much is blank.':'Arrangement, Detail and Form also change how much is blank.'};
  const open=new Set(JSON.parse(localStorage.getItem('glyphloom-glrows')||'[]'));const ctx={open,saveOpen:()=>{try{localStorage.setItem('glyphloom-glrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const mm=mount(pM,'glRows',marks,ctx),mc=mount(pL,'glRows',comp,ctx);
  /* Edge softness sits right under Form (Rin 3:28 PM: a treatment, not a shape) */
  const place=()=>{const base=p=>[...p.querySelectorAll('.crows')].find(w=>!w.classList.contains('glRows')&&w.querySelector('.crow[data-row="size"],.crow[data-row="dist"]'));
   const bm=base(pM),bl=base(pL);
   if(bm){const after=(id,rows)=>{let at=bm.querySelector(`.crow[data-row="${id}"]`);if(!at)return;for(const r of rows){if(r.el&&at.nextSibling!==r.el)at.after(r.el);at=r.el}};
-   after('mix',marks.filter(r=>r.id==='gpick'||r.id==='gcase'));after('size',marks.filter(r=>r.id==='gvar'||r.id==='grot'))}
-  if(bl){const dist=bl.querySelector('.crow[data-row="dist"]');let h=dist&&dist.previousElementSibling;if(h&&h.classList.contains('crH')){for(const r of comp)if(r!==edgeRow&&r.el&&r.el.parentNode!==bl)bl.insertBefore(r.el,h)}
-   const fo=bl.querySelector('.crow[data-row="out"]');if(fo&&edgeRow.el&&fo.nextSibling!==edgeRow.el)fo.after(edgeRow.el)}};
- function refresh(){place();refreshRows(mm.rows,{},open);refreshRows(mc.rows,{},open);
+   after('mix',marks.filter(r=>r.id==='gpick'||r.id==='gcase'));after('size',marks.filter(r=>['gspc','gbig','gvar','grot'].includes(r.id)))}
+  if(bl){const dist=bl.querySelector('.crow[data-row="dist"]');let h=dist&&dist.previousElementSibling;if(h&&h.classList.contains('crH')){for(const r of comp)if(r!==edgeRow&&r.id!=='gput'&&r.el&&r.el.parentNode!==bl)bl.insertBefore(r.el,h)}
+   const pr=comp.find(r=>r.id==='gput');if(dist&&pr&&pr.el&&dist.nextSibling!==pr.el)dist.after(pr.el);const fo=bl.querySelector('.crow[data-row="out"]');if(fo&&edgeRow.el&&fo.nextSibling!==edgeRow.el)fo.after(edgeRow.el)}};
+ function refresh(){place();showShare();refreshRows(mm.rows,{},open);refreshRows(mc.rows,{},open);
   /* Soft edge is now Edge softness on Full; the old shape stays for pieces that use it */
   const sv=document.querySelector('#mask [data-k="vignette"],[data-k="vignette"].chip');if(sv)sv.hidden=S.mask!=='vignette';
   for(const k in CAP){const b=document.querySelector(`#presets .chip[data-k="${k}"]`);if(b&&b.title!==CAP[k])b.title=CAP[k]}}

@@ -17,6 +17,9 @@ body[data-kind=score] .panel[data-panel=marks]>:not(.svWrap):not(.svKeep),body[d
 .svSPbox>.grp{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;width:100%!important}
 .svSPG>.lbl{margin-bottom:6px}
 body[data-kind=score] .svRow .crBody .grp:not([hidden]){display:block!important}
+body.sheet-ctrl[data-kind=glyphs] .bench .crow .crBody .grp.svG:not([hidden]){display:block!important}
 .svPer{display:flex;flex-direction:column;gap:8px}.svPerRow[hidden]{display:none}.svPerL{font-size:13px;font-weight:600;margin:2px 0 4px}
 /* Rin 12-11 7:42 PM: no temporary pop-ups; Preview button hidden while previewing (tap the art or press Esc to exit) */
 .pvExit{display:none!important}.pvw.hint p,.pvw p{display:none!important}#toast{display:none!important}
+
+.uwObj .chips:not([hidden]){margin-bottom:10px}.uwObj{margin-top:8px}

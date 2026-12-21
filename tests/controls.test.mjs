@@ -113,3 +113,72 @@ test('A one-colour palette draws in every medium', async () => {
     for (const k of Object.keys(__T.PRESETS)) try { const A = __T.presetApply(k, JSON.parse(JSON.stringify(S0))); A.kind = __T.PRESETS[k].kind || 'glyphs'; A.palette = A.pwBase = 'zzone'; __T.S = A; const x = document.createElement('canvas').getContext('2d'); __T.G = __T.compute(200, 150, 0); __T.draw(x, 200, 150, 1); } catch (e) { out.push(k + ': ' + e.message); } finally { __T.S = S0; __T.G = G0; } delete P.zzone; return out; });
   assert.deepEqual(bad, []);
 });
+
+/* v124 (Rin 12-21): a setting only touches what it names. */
+test('Chart: a colour field that is off, or in bands, lends nothing to the markers', async () => {
+  for (const chDot of ['dot', 'tone']) for (const [chField, same] of [['none', true], ['bands', true], ['clouds', false]]) {
+    const a = await shot('chart1', { chField, chDot, sparsity: .8 }), b = await shot('chart1', { chField, chDot, sparsity: .2 });
+    (same ? assert.equal : assert.notEqual)(a, b, `${chField} / ${chDot}: Field amount ${same ? 'must do nothing' : 'must work'}`);
+  }
+  assert.equal(await shot('chart1', { chField: 'none', chRel: 'cycle', chTrend: 'up' }), await shot('chart1', { chField: 'none', chRel: 'cycle', chTrend: 'down' }), 'Trend belongs to a trend');
+});
+
+test('Accents come from the starting point, not from the piece before', async () => {
+  const got = await page.evaluate(() => Object.keys(__T.PRESETS).filter(k => ['score', 'aurora', 'chart', 'city', 'contours', 'diagram', 'flow'].includes(__T.PRESETS[k].kind)).filter(k => { const A = __T.presetApply(k, { ...JSON.parse(JSON.stringify(__T.S)), sparks: 1 }); return A.sparks === 1; }));
+  assert.deepEqual(got, []);
+});
+
+test('Glyphs: Empty space is the share of the form that is blank, whatever the arrangement', async () => {
+  const blank = (k, ch) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: 'glyphs', seed: 'demo', rver: T.RVER, contours: 0 }, ch); T.S = A; const g = T.compute(800, 600, 0); let a = 0, b = 0; g.C.forEach((c, i) => { if (g.MM[i] > .5) { a++; if (!c) b++; } }); return b / a; } finally { T.S = S0; } }, [k, ch]);
+  for (const k of ['babel', 'sigil', 'bloom']) for (const field of ['flow', 'cells', 'rings', 'strata']) for (const sparsity of [.2, .6]) {
+    const v = await blank(k, { field, sparsity, gShare: 'keep' }); assert.ok(Math.abs(v - sparsity) < .02, `${k} ${field}: asked ${sparsity}, got ${v}`);
+  }
+  const v = await blank('babel', { sparsity: .4, gShare: 'keep', gPut: [['gather', .3, .3, .3, .8], ['clear', .7, .7, .3, .8]] }); assert.ok(Math.abs(v - .4) < .02, `places keep the amount, got ${v}`);
+});
+
+test('Glyphs: spacing, large letters and places draw, and their defaults are the old picture', async () => {
+  const base = await shot('babel'), seen = new Set([base]);
+  assert.equal(await shot('babel', { gTrk: null, gLead: null, gBig: 0, gBigN: 9, gBigAt: 'heavy', gPut: [] }), base);
+  for (const ch of [{ gTrk: 1.5 }, { gLead: 1.5 }, { gBig: .4 }, { gBig: .4, gBigN: 8 }, { gPut: [['large', .5, .5, .4, 1]] }, { gPut: [['clear', .5, .5, .4, 1]] }]) { const u = await shot('babel', ch); assert.ok(!seen.has(u), JSON.stringify(ch)); seen.add(u); }
+  assert.equal(await shot('babel', { gGrid: 'radial', gBig: .5 }), await shot('babel', { gGrid: 'radial' }), 'large letters need rows');
+});
+
+/* objects held on the art: [starting point, changes, row, chips to add, id of the handles, key they write] */
+for (const [name, k, ch, row, add, id, key] of [
+  ['Aurora: a curtain', 'aur0', {}, 'kr_auCur', [], 'auCur', 'auCurP'],
+  ['Aurora: a symbol', 'aur0', { auSym: ['planet'], auSymN: 2 }, 'kr_auSym', [], 'auSym', 'auSymP'],
+  ['Flow: a source', 'flow3', {}, 'kr_flSrc', ['Push'], 'flSrc', 'flSrc'],
+  ['Flow: the centre', 'flow3', {}, 'kr_flField', [], 'flCtr', 'flCtr'],
+  ['City: a tower', 'city0', {}, 'kr_cyPut', ['Tower'], 'cyPut', 'cyPut'],
+  ['City: the whole city', 'city0', { cyArr: 'cluster', cyNeg: .4 }, 'kr_cyArr', [], 'cyCtr', 'cyCtr'],
+  ['Glyphs: a place', 'babel', {}, 'gput', ['Large'], 'gPut', 'gPut'],
+]) test(`${name} moves on the art, one step per drag, and undo puts it back`, async () => {
+  await page.evaluate(([k, ch]) => { const A = __T.presetApply(k, JSON.parse(JSON.stringify(__T.S))); Object.assign(A, { kind: __T.PRESETS[k].kind || 'glyphs', seed: 'demo', rver: __T.RVER }, ch); __T.S = A; __T.sync(); __T.req(); __T.record(); }, [k, ch]);
+  await page.waitForTimeout(500); await tab(1);
+  await page.evaluate(row => { document.querySelectorAll('.crow.open .crHead').forEach(h => h.offsetParent && h.click()); document.querySelector(`.crow[data-row="${row}"] .crHead`).click(); }, row); await page.waitForTimeout(500);
+  for (const t of add) { await page.evaluate(([row, t]) => [...document.querySelectorAll(`[data-row="${row}"] .oAdd .chip`)].find(x => x.textContent.includes(t)).click(), [row, t]); await page.waitForTimeout(600); }
+  const h = await page.evaluate(id => { const r = document.querySelector(`[data-cm="${id}"] .uwsH`).getBoundingClientRect(), c = document.getElementById('cv').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, tx: c.left + c.width * .55, ty: c.top + c.height * .6 }; }, id);
+  const before = await page.evaluate(k => [__T.hist.length, JSON.stringify(__T.S[k])], key);
+  await page.mouse.move(h.x, h.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(h.x + (h.tx - h.x) * i / 8, h.y + (h.ty - h.y) * i / 8); await page.waitForTimeout(20); } await page.mouse.up(); await page.waitForTimeout(800);
+  const after = await page.evaluate(k => [__T.hist.length, JSON.stringify(__T.S[k])], key);
+  assert.notEqual(after[1], before[1], 'it moved'); assert.equal(after[0] - before[0], 1, 'one step');
+  await page.keyboard.press('Control+z'); await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(k => JSON.stringify(__T.S[k]), key), before[1], 'undo');
+  assert.deepEqual(page.errors, []);
+});
+
+test('Contours: the hidden land amount does nothing once the last source is gone', async () => {
+  const k = await page.evaluate(() => Object.keys(__T.PRESETS).find(k => __T.PRESETS[k].kind === 'contours'));
+  assert.equal(await shot(k, { ctSrc: [], ctBase: 0 }), await shot(k, { ctSrc: [], ctBase: 1 }));
+});
+
+test('Phone: every row in every medium opens with something in it', async () => {
+  const c = await br.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true }), p = await open(c, srv.origin);
+  const empty = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), out = [], first = {}; for (const [k, v] of Object.entries(__T.PRESETS)) first[v.kind || 'glyphs'] ??= k;
+    for (const kind in first) { __T.presetApply(first[kind]); __T.S.kind = kind; __T.sync(); __T.req(); await wait(500);
+      for (const t of ['marks', 'layout']) { const b = [...document.querySelectorAll(`[data-st="${t}"]`)].find(e => e.offsetWidth); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); await wait(300);
+        for (const r of document.querySelectorAll('.crow')) { if (!r.offsetWidth) continue; const h = r.querySelector('.crHead'); if (!r.classList.contains('open')) h.click(); await wait(60); if (r.querySelector('.crBody').getBoundingClientRect().height < 30) out.push(`${kind}/${t}/${r.dataset.row}`); h.click(); } } }
+    return out; });
+  await c.close(); assert.deepEqual(empty, []);
+});

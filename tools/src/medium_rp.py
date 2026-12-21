@@ -42,3 +42,16 @@ MD_("base:S.ctBase,rough:","base:CTSRC||!rverAtLeast('2026-12-21.sems')?S.ctBase
 MD_("CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1||","CTGX=!!CTSRC||S.ctBase!=null&&+S.ctBase<1&&!rverAtLeast('2026-12-21.sems')||")
 # starting-point previews draw the accents the starting point has, in every medium
 MD_("S.sparks=S.kind==='flow'&&PRESETS[b.dataset.k].sparks!=null?PRESETS[b.dataset.k].sparks:0;","S.sparks=PRESETS[b.dataset.k].sparks!=null?PRESETS[b.dataset.k].sparks:0;")
+# ---- Glyphs: honest Empty space, places, letter and line spacing, large letters (gl_space.js) ----
+MD_("const cw=S.cell,ch=Math.round(S.cell*1.12),cols=","const cw=S.cell*GLS.track(),ch=Math.round(S.cell*1.12*GLS.lead()),cols=")
+MD_("  Z[j*cols+i]=clamp(0.9*nz(fX*0.75+3.1,fY*0.75-7.7,t*0.3)*1.5+0.5);\n }\n","  Z[j*cols+i]=clamp(0.9*nz(fX*0.75+3.1,fY*0.75-7.7,t*0.3)*1.5+0.5);\n }\n const _cut=GLS.field(V,V0,MM,cols,rows,cw,ch,S.sparsity);\n")
+MD_("  if(v<sp)continue;\n  const u=(v-sp)/(1-sp+1e-6);","  if(_cut?_cut.blank(p):v<sp)continue;\n  const u=_cut?_cut.u(p):(v-sp)/(1-sp+1e-6);")
+MD_(" return{cols,rows,cw,ch,C,K,A,Q,V};"," const g={cols,rows,cw,ch,C,K,A,Q,V,MM,sp,cut:_cut,fs:S.cell,fh:Math.round(S.cell*1.12)};g.B=GLS.big(g);return g;")
+MD_("Fz=g.cw*0.92;","Fz=(g.fs||g.cw)*0.92;")
+MD_("fit(m,Fz,g.cw*0.96,g.ch*0.96)*(_gv?","fit(m,Fz,(g.fs||g.cw)*0.96,(g.fh||g.ch)*0.96)*(_gv?")
+_t="else ctx.setTransform(k*f,0,0,k*f,k*(x-m.cx*Fz*f),k*(y-m.cy*Fz*f));ctx.fillText(c,0,0)}\n }\n"
+MD_(_t,_t+""" if(g.B){const bd=glBendFn(W,H);for(const [i,j,n,c,K,A,Q] of g.B){const m=GL[c];if(!m)continue;if(CHSTACK)ctx.font=`${Fz}px ${CHSTACK(c)}`;const bw=n*g.cw,bh=n*g.ch,F=Math.min(bw,bh/1.12)*.92,f=fit(m,F,bw*.96,bh*.96)*F/Fz;let x=ox+i*g.cw+bw/2,y=oy+j*g.ch+bh/2;if(bd)[x,y]=bd(x,y);
+  ctx.fillStyle=Q?p.a:S.mono?mono:lu[Math.round((0.2+0.8*K)*63)];ctx.globalAlpha=Math.max(0.55,S.mono&&!Q?A*0.95:A);const ra=_gr?_gr(i+(n>>1),j+(n>>1),x,y):0,cs=Math.cos(ra)*f,sn=Math.sin(ra)*f,dx=-m.cx*Fz,dy=-m.cy*Fz;ctx.setTransform(k*cs,k*sn,-k*sn,k*cs,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy));ctx.fillText(c,0,0)}}
+""")
+MD_('id="sparsity" min="0" max="0.8"','id="sparsity" min="0" max="0.95"')
+MD_("tags:()=>[Math.round(S.sparsity*100)+'% empty',","tags:()=>[Math.round(((S.kind||'glyphs')==='glyphs'&&!GLS.keep()?GLS.share(G):S.sparsity)*100)+'% empty',")
