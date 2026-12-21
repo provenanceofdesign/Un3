@@ -93,7 +93,10 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     const page = await go(ctx, srv.origin);
     await page.keyboard.press('Escape');
     await stripReady(page);
-    await page.keyboard.type('mountains');
+    const pre = await state(page);
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type('mountains'); // has an S: the editor's Surprise shortcut must not fire underneath
+    assert.deepEqual(await state(page), pre, 'keys stay in the opening');
     const foc = await page.evaluate(() => [...document.querySelectorAll('#eq .eqT.foc')].map(t => t.kind));
     assert.deepEqual(foc, ['contours']);
     await page.keyboard.press('Enter');

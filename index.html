@@ -10409,11 +10409,13 @@ const LAYOUT='b';
 const CFG={lay:LAYOUT,anim:'full',ret:false,live:true};
 let full=CFG.anim==='full', root, svg, raf, timers=[], orbitRaf=0, keyH=null, skipped=false, offs=[];
 const touch=matchMedia('(hover: none)').matches;
+/* while the opening is open, keys stop at the window: the editor's own shortcuts (arrows = Undo/Redo, S, Space, D, P) never reach the piece underneath */
+addEventListener('keydown',e=>{if(root&&root.isConnected&&!root.classList.contains('out'))e.stopPropagation()},true);
 /* ---------------- intro ---------------- */
 let narrow,VW,VH,CX;
 function build(){
  narrow=innerWidth<600;VW=narrow?1000:1600;VH=narrow?560:300;CX=VW/2;
- if(root)root.remove();timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(raf);cancelAnimationFrame(orbitRaf);if(keyH)D.removeEventListener('keydown',keyH);keyH=null;offs.forEach(f=>f());offs=[];skipped=false;full=CFG.anim==='full';
+ if(root)root.remove();timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(raf);cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];skipped=false;full=CFG.anim==='full';
  root=D.createElement('div');root.id='eq';root.setAttribute('role','dialog');root.setAttribute('aria-label','Un³ equals: pick an artwork to begin');
  root.innerHTML=`<svg class="eqS" viewBox="0 0 ${VW} ${VH}" fill="currentColor" aria-hidden="true"></svg><p class="eqId" aria-live="polite"></p><div class="eqSug"></div><div class="eqStrip lay-${CFG.lay}"><div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div></div><p class="eqHint" aria-live="polite"></p><div class="eqStage" hidden></div><div class="eqQ" hidden role="group" aria-label="Where are you starting from?"></div><button class="eqBack" type="button" hidden>Back</button><button class="eqSkip" type="button">Skip</button>`;
  D.body.appendChild(root);svg=root.querySelector('svg');root.classList.toggle('narrow',narrow);
@@ -10475,15 +10477,17 @@ function build(){
  els.filter(e=>e.beh==='build').forEach(e=>{e.node.setAttribute('pathLength','1');e.node.setAttribute('stroke','currentColor');e.node.setAttribute('stroke-width',String(12));e.node.style.strokeDasharray='1 1'});
  const letters='abcdefghijklmnopqrstuvwxyz';
  function at(kf,t){let a=kf[0];if(t<=a[0])return a;for(let i=1;i<kf.length;i++){const b=kf[i];if(t<=b[0]){const e=E[b[5]||'io']((t-a[0])/(b[0]-a[0]||1));return[0,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e]}a=b}return a}
+ const others=els.filter(e=>e.beh==='mat'||e.beh==='build').map(e=>e.beh==='mat'?e.kf[2][0]:.25+e.r*.4+1.3*.82),endO=others.length?Math.max(...others):T.det-.15,mo=els.filter(e=>e.beh==='morph');
+ mo.forEach((e,i)=>e.settle=endO-.45+.45*(i+1)/mo.length); // Rin 12-21: "undefined" ends its sequence when the other two Un's are finished
  function render(t){for(const e of els){let [,cx,y,s,o]=at(e.kf,t);
-   if(e.beh==='morph'){const step=Math.floor(t*14+e.seed*3);const ch=t<T.det-.15?letters[Math.floor(rnd(step+e.seed*31)*26)]:e.fin;if(e.ch!==ch){e.ch=ch;e.node.setAttribute('d',G.g[ch].d)}}
+   if(e.beh==='morph'){const step=Math.floor(t*14+e.seed*3);const ch=t<(e.settle||T.det-.15)?letters[Math.floor(rnd(step+e.seed*31)*26)]:e.fin;if(e.ch!==ch){e.ch=ch;e.node.setAttribute('d',G.g[ch].d)}}
    if(e.beh==='build'){const p=Math.min(.82,Math.max(0,(t-.25-e.r*.4)/1.3));e.node.style.strokeDashoffset=String(1-p);e.node.style.fillOpacity=String(Math.min(.28,p*.35));o=Math.min(o,1)}
    const a=G.g[e.ch].adv;e.node.setAttribute('transform',`translate(${(cx-a*s/2).toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(5)} ${(-s).toFixed(5)})`);e.node.style.opacity=Math.max(0,Math.min(1,o)).toFixed(3)}
   lgAt(t);caret.style.opacity=t>=T.eq1?'':0;}
  const t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const skipB=root.querySelector('.eqSkip'),skip=()=>{skipped=true};skipB.onclick=skip;root.addEventListener('pointerdown',e=>{if(!e.target.closest('.eqStrip,.eqSug'))skip()},{once:true});
- const skK=e=>{if(e.key==='Escape'||e.key===' ')skip()};D.addEventListener('keydown',skK);offs.push(()=>D.removeEventListener('keydown',skK));
- const tick=now=>{const t=reduce||skipped?99:(now-t0)/1000;render(Math.min(t,T.eq1+.01));if(t<T.eq1)raf=requestAnimationFrame(tick);else{caret.classList.add('cur');skipB.remove();D.removeEventListener('keydown',skK);gallery()}};
+ const skK=e=>{if(e.key==='Escape'||e.key===' ')skip()};addEventListener('keydown',skK,true);offs.push(()=>removeEventListener('keydown',skK,true));
+ const tick=now=>{const t=reduce||skipped?99:(now-t0)/1000;render(Math.min(t,T.eq1+.01));if(t<T.eq1)raf=requestAnimationFrame(tick);else{caret.classList.add('cur');skipB.remove();removeEventListener('keydown',skK,true);gallery()}};
  raf=requestAnimationFrame(tick);
  /* -------- completing the equation -------- */
  let typed='',typer=null,sel=null;
@@ -10538,6 +10542,7 @@ function build(){
   const vis=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.intersectionRatio>.55?vis.add(e.target):vis.delete(e.target)),{root:strip,threshold:[0,.55,1]});
   tiles.forEach(t=>io.observe(t));offs.push(()=>io.disconnect());
   const order=()=>[...tiles].sort((a,b)=>(vis.has(b)-vis.has(a)));
+  const paintNow=()=>tiles.forEach(t=>{if(t.sp==='rand'||t.sp==='more')return;const c=t.querySelector('canvas:not(.off)');enq(()=>{if(!t.isConnected)return;if(t.sp==='cont')OB().cur(c);else OB().thumb(t._k,c,t._seed)})});
   const paintAll=()=>order().forEach((t,i)=>{if(t.sp==='rand'||t.sp==='more')return;const c=t.querySelector('canvas.a');enq(()=>{if(!t.isConnected)return;if(t.sp==='cont')OB().cur(c);else OB().thumb(t._k,c,t._seed);t.classList.add('drawn')})});
   tiles.forEach((t,i)=>timers.push(setTimeout(()=>t.classList.add('in'),reduce?0:60*i)));
   requestAnimationFrame(()=>{paintAll();if(RET){strip.scrollLeft=0}else if(lay==='c'){const m=tiles[Math.floor(tiles.length/2)-1];strip.scrollLeft=m.offsetLeft-(strip.clientWidth-tw)/2}else strip.scrollLeft=(strip.scrollWidth-strip.clientWidth)/2});
@@ -10585,8 +10590,8 @@ function build(){
   /* vertical wheel scrolls the strip sideways when it overflows */
   strip.addEventListener('wheel',e=>{if(strip.scrollWidth<=strip.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();strip.scrollLeft+=e.deltaY},{passive:false});
   function centreOn(i){const t=tiles[i];const left=t.offsetLeft-(strip.clientWidth-tw)/2;strip.scrollTo({left,behavior:reduce?'auto':'smooth'})}
-  function reveal(i){const t=tiles[i],l=t.offsetLeft,r=l+tw;if(lay==='c')return centreOn(i);if(l<strip.scrollLeft+16)strip.scrollTo({left:l-24,behavior:reduce?'auto':'smooth'});else if(r>strip.scrollLeft+strip.clientWidth-16)strip.scrollTo({left:r-strip.clientWidth+24,behavior:reduce?'auto':'smooth'})}
-  let kbd=false;const kd=e=>{if(/^(Tab|Arrow)/.test(e.key))kbd=true},pd=()=>{kbd=false};D.addEventListener('keydown',kd,true);D.addEventListener('pointerdown',pd,true);offs.push(()=>{D.removeEventListener('keydown',kd,true);D.removeEventListener('pointerdown',pd,true)});
+  function reveal(i){if(!tiles[i])return;const t=tiles[i],l=t.offsetLeft,r=l+tw;if(lay==='c')return centreOn(i);if(l<strip.scrollLeft+16)strip.scrollTo({left:l-24,behavior:reduce?'auto':'smooth'});else if(r>strip.scrollLeft+strip.clientWidth-16)strip.scrollTo({left:r-strip.clientWidth+24,behavior:reduce?'auto':'smooth'})}
+  let kbd=false;const kd=e=>{if(/^(Tab|Arrow)/.test(e.key))kbd=true},pd=()=>{kbd=false};addEventListener('keydown',kd,true);D.addEventListener('pointerdown',pd,true);offs.push(()=>{removeEventListener('keydown',kd,true);D.removeEventListener('pointerdown',pd,true)});
   tiles.forEach((t,i)=>t.addEventListener('focus',()=>{if(!kbd)return;if(focus!==i)setFocus(i,'key');reveal(i)}));
   /* --- living previews: one visible, unfocused tile at a time; nothing turns over while you are interacting --- */
   if(CFG.live&&!reduce&&mode==='open')timers.push(setTimeout(()=>{timers.push(setInterval(()=>{if(busyNow()||Q.length)return;
@@ -10630,10 +10635,10 @@ function build(){
    if(mode==='open'&&!t.sp&&want){toStrip(want==='vague'?'var':'starts',{kind:t.kind});return}
    pick(t)}
   if(mode!=='open'){setRHS(OB().KD[K].n,mode==='var'?'Variations. Pick one, or ask for more like this.':'Pick a starting point. Every part of it can be changed.');hint.textContent=''}
-  keyH=key;D.addEventListener('keydown',keyH);
-  inp.addEventListener('input',()=>{typed=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);inp.value=typed;renderTyped()});
+  keyH=key;addEventListener('keydown',keyH,true);
+  inp.addEventListener('input',()=>{if(mode!=='open'){const v=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);if(v)toStrip('open',{typed0:v});return}typed=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);inp.value=typed;renderTyped()});
   svg.addEventListener('click',()=>inp.focus({preventScroll:true}));
-  const rz=()=>{size();target()};addEventListener('resize',rz);offs.push(()=>removeEventListener('resize',rz));
+  const rz=()=>{size();paintNow();target()};addEventListener('resize',rz);offs.push(()=>removeEventListener('resize',rz));
   if(!touch)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},50);
   if(opt.typed0){typed=opt.typed0;inp.value=typed;renderTyped()}
   intents(mode);
@@ -10649,7 +10654,7 @@ function build(){
   q.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;if(w==='none'){noIdea();return}
    want=want===w?null:w;q.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===want));
    const h=root.querySelector('.eqHint');h.textContent=want==='vague'?'Pick a medium to see variations of it':want==='exact'?'Pick a medium to see its starting points':''}}
- function resetStrip(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(orbitRaf);if(keyH)D.removeEventListener('keydown',keyH);keyH=null;offs.forEach(f=>f());offs=[];
+ function resetStrip(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];
   const old=root.querySelector('.eqStrip'),nu=D.createElement('div');nu.className=old.className.replace(/\s*typing/,'');nu.innerHTML='<div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div>';old.replaceWith(nu);
   const inp=root.querySelector('.eqIn');if(inp)inp.remove();root.querySelector('.eqSug').innerHTML='';root.querySelector('.eqHint').textContent='';clearRHS();
   const sg=root.querySelector('.eqStage');sg.hidden=true;sg.innerHTML='';root.classList.remove('st')}
@@ -10662,13 +10667,13 @@ function build(){
    setRHS(OB().KD[kind].n,pName(k));box.classList.remove('drawn');setTimeout(()=>{if(!c.isConnected)return;OB().thumb(k,c,seed);box.classList.add('drawn')},20)};
   requestAnimationFrame(()=>{const r=box.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);roll()});
   sg.querySelector('[data-a=again]').onclick=roll;sg.querySelector('[data-a=keep]').onclick=()=>go(k,seed,c,box,false);
-  keyH=e=>{if(e.key==='Escape'){e.preventDefault();back()}};D.addEventListener('keydown',keyH);
+  keyH=e=>{if(e.key==='Escape'){e.preventDefault();back()}};addEventListener('keydown',keyH,true);
   if(!touch)sg.querySelector('[data-a=again]').focus({preventScroll:true})}
  /* ================= into the editor: the chosen artwork grows into the real canvas; nothing else flashes ================= */
  function pick(t){if(!t)return;let k=t._k,seed=t._seed;
   if(t.sp==='rand'){const ks=Object.keys(OB().PRESETS);k=ks[Math.floor(Math.random()*ks.length)];seed=OB().randSeed()}
   go(k,seed,t.querySelector('canvas:not(.off)'),t.firstChild,t.sp==='cont')}
- function go(k,seed,c,box,cont){if(!root||root.classList.contains('out'))return;timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];if(keyH)D.removeEventListener('keydown',keyH);keyH=null;
+ function go(k,seed,c,box,cont){if(!root||root.classList.contains('out'))return;timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];if(keyH)removeEventListener('keydown',keyH,true);keyH=null;
   const h0=OB().histLen(),art=$('#cv')||$('.studio'),st=art.getBoundingClientRect();
   if(!cont)OB().startFrom(k,seed);
   window.__uwOpened={k:cont?'':k,seed:cont?'':seed,steps:OB().histLen()-h0};
