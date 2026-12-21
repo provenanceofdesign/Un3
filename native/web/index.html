@@ -4225,6 +4225,7 @@ function compute0(W,H,t){
   m.translate(cols*cw/2-g.cx*Fz*f,rows*ch/2-g.cy*Fz*f);m.scale(f,f);m.fillText(gch,0,0);
   const d=(uwDif()?UWB.blur(mc,.8).getContext('2d'):m).getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;
  }
+ const _ge=S.gEdge==null||(S.kind&&S.kind!=='glyphs')?null:+S.gEdge,_gc=typeof glCaseFn==='function'?glCaseFn():null;
  const V=new Float32Array(cols*rows),V0=new Float32Array(cols*rows),MM=new Float32Array(cols*rows),Z=new Float32Array(cols*rows);
  const k=S.scripts.length;
  const oi=Math.round((S.panX||0)*cols/asp),oj=Math.round((S.panY||0)*rows),pxo=oi*asp/cols,pyo=oj/rows;
@@ -4232,11 +4233,12 @@ function compute0(W,H,t){
   const X=((i+0.5)/cols-0.5)*asp,Y=(j+0.5)/rows-0.5,fX=X+pxo,fY=Y+pyo;
   const f0=field(fX,fY);V0[j*cols+i]=f0;let v=clamp((f0-0.5)*S.contrast+0.5);
   let m=1;const R=Math.hypot(X-orb[0],Y-orb[1]);
-  if(S.mask==='orb')m=1-sstep(orb[2]*0.75,orb[2]*1.15,R);
+  if(S.mask==='orb')m=_ge==null?1-sstep(orb[2]*0.75,orb[2]*1.15,R):1-sstep(orb[2]*(0.97-0.5*_ge),orb[2]*(1.0+0.3*_ge),R);
+  else if(S.mask==='none'&&_ge>0)m=1-sstep(0.78-0.55*_ge,0.8,Math.hypot(X/asp*1.2,Y));
   else if(S.mask==='vignette')m=1-sstep(0.25,0.75,Math.hypot(X/asp*1.2,Y));
   else if(S.mask==='horizon'){const hy=0.1+0.05*nz(X*2,0,t);m=Math.max(sstep(hy-0.02,hy+0.32,Y),1-sstep(0.1,0.13,Math.hypot(X-orb[0],Y-hy+0.17)))}
   else if(S.mask==='glyph')m=gm[j*cols+i];
-  if(S.mask!=='none')v=S.mask==='glyph'?v*(0.06+0.94*m)+0.22*m:v*(0.05+0.95*clamp(m));
+  if(S.mask!=='none'||_ge>0)v=S.mask==='glyph'?v*(0.06+0.94*m)+0.22*m:v*(0.05+0.95*clamp(m));
   V[j*cols+i]=clamp(v);MM[j*cols+i]=clamp(m);
   Z[j*cols+i]=clamp(0.9*nz(fX*0.75+3.1,fY*0.75-7.7,t*0.3)*1.5+0.5);
  }
@@ -4261,8 +4263,8 @@ function compute0(W,H,t){
   if(S.mix==='zones')ramp=SETS[order[Math.min(k-1,Math.floor(clamp(z+(jit-0.5)*0.06)*k))]].ramp;
   else if(S.mix==='layers')ramp=SETS[order[Math.min(k-1,Math.floor(clamp(u+(jit-0.5)*0.08)*k))]].ramp;
   else ramp=merged;
-  const idx=Math.max(0,Math.min(ramp.length-1,Math.round(u*(ramp.length-1)+(jit-0.5)*ramp.length*0.12)));
-  C[p]=ramp[idx];
+  const idx=S.gPick==='random'&&(!S.kind||S.kind==='glyphs')?Math.min(ramp.length-1,Math.floor(cellR(i+oi+7,j+oj+3)*ramp.length)):Math.max(0,Math.min(ramp.length-1,Math.round(u*(ramp.length-1)+(jit-0.5)*ramp.length*0.12)));
+  C[p]=ramp[idx];if(_gc)C[p]=_gc(C[p]);
   K[p]=S.mix==='zones'?clamp(u*0.72+z*0.28):clamp(u*0.85+z*0.15);
   A[p]=0.42+0.58*Math.pow(u,0.7);
   if(SPK()&&u>0.55&&jit>1-0.016*SPK()){C[p]='✦✧✶✷✸⁂※'[Math.floor(jr()*7)];Q[p]=1;A[p]=1}
@@ -5162,13 +5164,13 @@ function draw(ctx,W,H,k){
  if(!g)return;
  const ox=(W-g.cols*g.cw)/2,oy=(H-g.rows*g.ch)/2,Fz=g.cw*0.92;
  ctx.font=`${Fz}px ${STACK}`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
- const mono=p.s[p.s.length-1];const _gr=typeof glRotFn==='function'?glRotFn():null;
+ const mono=p.s[p.s.length-1];const _gr=typeof glRotFn==='function'?glRotFn(g,W,H):null,_gv=typeof glVarFn==='function'?glVarFn():null,_gs=S.gGrid==='staggered'&&(!S.kind||S.kind==='glyphs');
  for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){
   const q=j*g.cols+i,c=g.C[q];if(!c)continue;const m=GL[c];if(!m)continue;
-  const f=fit(m,Fz,g.cw*0.96,g.ch*0.96),x=ox+(i+0.5)*g.cw,y=oy+(j+0.5)*g.ch;
+  const f=fit(m,Fz,g.cw*0.96,g.ch*0.96)*(_gv?_gv(i,j):1),x=ox+(i+0.5+(_gs&&(j&1)?.5:0))*g.cw-(_gs?g.cw*.25:0),y=oy+(j+0.5)*g.ch;
   ctx.fillStyle=g.Q[q]===3?p.a:g.Q[q]?p.a:S.mono?mono:lu[Math.round((0.2+0.8*g.K[q])*63)];
   ctx.globalAlpha=Math.max(0.55,S.mono&&!g.Q[q]?g.A[q]*0.95:g.A[q]);
-  {const ra=_gr?_gr(i,j):0;if(ra){const cs=Math.cos(ra),sn=Math.sin(ra),dx=-m.cx*Fz*f,dy=-m.cy*Fz*f;ctx.setTransform(k*f*cs,k*f*sn,-k*f*sn,k*f*cs,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy))}else ctx.setTransform(k*f,0,0,k*f,k*(x-m.cx*Fz*f),k*(y-m.cy*Fz*f));ctx.fillText(c,0,0)}
+  {const ra=_gr?_gr(i,j,x,y):0;if(ra){const cs=Math.cos(ra),sn=Math.sin(ra),dx=-m.cx*Fz*f,dy=-m.cy*Fz*f;ctx.setTransform(k*f*cs,k*f*sn,-k*f*sn,k*f*cs,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy))}else ctx.setTransform(k*f,0,0,k*f,k*(x-m.cx*Fz*f),k*(y-m.cy*Fz*f));ctx.fillText(c,0,0)}
  }
  }
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
@@ -8433,34 +8435,82 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
  const gs=['cyLay','cyBlock'].map(id=>{const e=document.getElementById(id);return e&&e.closest('.grp')}).filter(g=>g&&pM.contains(g));
  let at=[...pL.children].find(e=>!e.classList.contains('crows'));const stg=(pL.querySelector('.grp[data-stg]')||{dataset:{}}).dataset.stg;gs.forEach(g=>{pL.insertBefore(g,at||null);if(stg)g.dataset.stg=stg})})();
 
-/* ===== Glyphs Rotation (Rin 12-11 Glyphs spec: "Rotation Aligned / Tilted / Scattered"). New keys default to Aligned,
-   so every saved piece and starting point draws exactly as before. Tilted = every character leans the same way;
-   Scattered = each character turns on its own (stable per cell). Amount sets how far. ===== */
-function glRotFn(){if(S.kind&&S.kind!=='glyphs')return null;const m=S.gRot||'aligned';if(m==='aligned')return null;
- const A=S.gRotA==null?.5:+S.gRotA;if(!A)return null;const h=hash(S.seed+'|rot');
- if(m==='tilted'){const a=(h&1?1:-1)*A*Math.PI/6;return()=>a}
- return(i,j)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^h)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;v=(v^v>>>16)>>>0;return(v/4294967296*2-1)*A*Math.PI}}
-(()=>{const {mk,grp,chipset,tuner,mount,refreshRows}=UWR;
- const NEW={gRot:'aligned',gRotA:.5};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount'})}catch(_){}},0);
- const pM=document.querySelector('.panel[data-panel="marks"]');if(!pM)return;
- const NAMES={aligned:'Aligned',tilted:'Tilted',scattered:'Scattered'};
+/* ===== Glyphs, Rin's 12-11 spec (glyph-loom/specs/type-glyphs.md), the parts the app was still missing:
+   Marks: Character choice (Random / By ink amount), Case, Size variety, Rotation (Aligned / Tilted / Scattered).
+   Composition: Edge softness (inside Form), Spatial organization = Grid style (Regular / Staggered) + Direction (Rows / Follow field / Circles).
+   Rin: "Rotation is measured from Direction and adds to it, never overrides it." Warp and Follow field share one field.
+   Every new key defaults to today's drawing, so saved pieces and starting points look exactly as before. ===== */
+const glOn=()=>!S.kind||S.kind==='glyphs';
+const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^salt)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;return((v^v>>>16)>>>0)/4294967296};
+function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=S.gDir||'rows';const A=S.gRotA==null?.5:+S.gRotA;
+ const h=hash(S.seed+'|rot');let off=null;
+ if(m==='tilted'&&A){const a=(h&1?1:-1)*A*Math.PI/6;off=()=>a}
+ else if(m==='scattered'&&A)off=(i,j)=>(glH(i,j,h)*2-1)*A*Math.PI;
+ let base=null;
+ if(d==='field'&&g&&g.V){const V=g.V,c=g.cols,r=g.rows;base=(i,j)=>{const i0=Math.max(0,i-1),i1=Math.min(c-1,i+1),j0=Math.max(0,j-1),j1=Math.min(r-1,j+1);
+   const gx=(V[j*c+i1]-V[j*c+i0])/g.cw,gy=(V[j1*c+i]-V[j0*c+i])/g.ch;if(!gx&&!gy)return 0;let a=Math.atan2(gy,gx)+Math.PI/2;while(a>Math.PI/2)a-=Math.PI;while(a<=-Math.PI/2)a+=Math.PI;return a}}
+ else if(d==='circles')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2)+Math.PI/2;
+ if(!off&&!base)return null;return(i,j,x,y)=>(base?base(i,j,x,y):0)+(off?off(i,j):0)}
+function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;const h=hash(S.seed+'|size');return(i,j)=>1-A*.7*glH(i,j,h)}
+function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')return null;
+ return c=>{const u=m==='upper'?c.toUpperCase():c.toLowerCase();if(u===c||[...u].length!==1)return c;if(!GL[u])try{ensureGL(u)}catch(_){return c}return u}}
+(()=>{const {mk,grp,chipset,tuner,mount,refreshRows}=UWR,TAU=Math.PI*2;
+ const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gEdge:null};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
+ setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gEdge:'Edge softness'})}catch(_){}},0);
+ /* Rin 12-11 3:31 PM starting-point captions (the "X-led" labels stay internal) */
+ const CAP={babel:'A collision of scripts',scripture:'Rhythms of written text',sigil:'Characters within a character',static:'Fine-grained visual noise',rain:'Falling streams of letters',neon:'Luminous typography'};
+ const pM=document.querySelector('.panel[data-panel="marks"]'),pL=document.querySelector('.panel[data-panel="layout"]');if(!pM||!pL)return;
  const commit=ms=>{try{save()}catch(_){}try{recordSoon(ms==null?400:ms)}catch(_){}soon()};
  const set=(k,v)=>{S[k]=v;S.preset='';req()};
- const pvRot=(m,A)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(H*.26)}px serif`;const L='AaBbCc';let n=0;
-  for(let j=0;j<2;j++)for(let i=0;i<3;i++){const cx=W*(.22+.28*i),cy=H*(.3+.4*j);let a=0;if(m==='tilted')a=A*Math.PI/6;else if(m==='scattered')a=Math.sin(n*12.9898+4.1)*A*Math.PI;x.save();x.translate(cx,cy);x.rotate(a);x.fillText(L[n++],0,0);x.restore()}};
+ const num=k=>S[k]==null?DV[k]:+S[k],pct=q=>Math.round(q*100)+'%';
+ const CASED=['latin','greek','cyrillic'],hasCase=()=>(S.scripts||[]).some(s=>CASED.includes(s));
+ /* previews: each draws only its own property */
+ const grid=(x,W,H,C,fn)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';const L='AaBbCcDdEe';let n=0;
+  for(let j=0;j<2;j++)for(let i=0;i<4;i++){const cx=W*(.17+.22*i),cy=H*(.3+.4*j),o=fn(i,j,n,cx,cy)||{};x.save();x.translate(cx+(o.dx||0),cy);x.rotate(o.a||0);x.font=`${Math.round(H*.24*(o.s||1))}px serif`;x.fillText(o.c||L[n],0,0);x.restore();n++}};
+ const pvRot=(m,A)=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>({a:m==='tilted'?A*Math.PI/6:m==='scattered'?Math.sin(n*12.9898+4.1)*A*Math.PI:0}));
+ const pvDir=d=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n,cx,cy)=>({a:d==='field'?Math.sin(cx/W*5+cy/H*2)*.9:d==='circles'?Math.atan2(cy-H/2,cx-W/2)+Math.PI/2:0}));
+ const pvPick=m=>(x,W,H,C)=>{const R='.:-=+*#%@';grid(x,W,H,C,(i,j,n)=>({c:m==='random'?R[(n*5+3)%9]:R[Math.min(8,Math.round((i/3)*8))]}))};
+ const pvCase=m=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>{const c='AaBbCcDdEe'[n];return{c:m==='upper'?c.toUpperCase():m==='lower'?c.toLowerCase():c}});
+ const pvVar=A=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>({s:1-A*.7*((Math.sin(n*78.233)*43758.5453)%1+1)%1}));
+ const pvGrid=m=>(x,W,H,C)=>grid(x,W,H,C,(i,j)=>({dx:m==='staggered'&&j?W*.11:0}));
  const R={};
- const rows=[{id:'grot',n:'Rotation',q:'Do the characters turn?',hide:()=>!!(S.kind&&S.kind!=='glyphs'),tags:()=>{const m=S.gRot||'aligned';return m==='aligned'?[NAMES[m]]:[NAMES[m],Math.round((S.gRotA==null?.5:+S.gRotA)*100)+'%']},pv:()=>pvRot(S.gRot||'aligned',S.gRotA==null?.5:+S.gRotA),
-  build(b){const G=grp(b,null);R.c=chipset(G,'gRot',NAMES,{get:()=>S.gRot||'aligned',set:k=>set('gRot',k),commit:()=>commit(),pv:k=>pvRot(k,S.gRotA==null?.5:+S.gRotA),sig:k=>k+(S.gRotA==null?.5:S.gRotA)});
-   R.t=tuner(G,'gRotA','Amount',0,1,.01,q=>Math.round(q*100)+'%',()=>S.gRotA==null?.5:+S.gRotA,q=>set('gRotA',q),commit);
-   R.w=G.querySelector('.why')},
-  up(){R.c.refresh();R.t.refresh();const m=S.gRot||'aligned';R.t.L.hidden=R.t.inp.hidden=m==='aligned';const tw=R.t.inp.nextElementSibling;if(tw&&tw.classList.contains('tuner'))tw.hidden=m==='aligned';
-   R.w.textContent=m==='tilted'?'Every character leans the same way.':m==='scattered'?'Each character turns on its own.':'Characters stand upright.'}}];
+ const ch=(G,k,opts,pv,sig)=>chipset(G,k,opts,{get:()=>S[k]==null?DV[k]:S[k],set:v=>set(k,v),commit:()=>commit(),pv,sig});
+ const marks=[
+  {id:'gpick',n:'Character choice',q:'How are characters picked?',hide:()=>!glOn(),tags:()=>[S.gPick==='random'?'Random':'By ink amount'],pv:()=>pvPick(S.gPick||'ink'),
+   build(b){const G=grp(b,null);R.pick=ch(G,'gPick',{ink:'By ink amount',random:'Random'},k=>pvPick(k));R.pickW=G.querySelector('.why')},
+   up(){R.pick.refresh();R.pickW.textContent=(S.gPick||'ink')==='random'?'Any character can land anywhere.':'Heavier characters where the pattern is strong, lighter ones where it fades.'}},
+  {id:'gcase',n:'Case',q:'Capitals or small letters?',hide:()=>!glOn()||!hasCase(),tags:()=>[{as:'As drawn',upper:'Capitals',lower:'Small letters'}[S.gCase||'as']],pv:()=>pvCase(S.gCase||'as'),
+   build(b){const G=grp(b,null);R.cs=ch(G,'gCase',{as:'As drawn',upper:'Capitals',lower:'Small letters'},k=>pvCase(k));G.querySelector('.why').textContent='Only Latin, Greek and Cyrillic have case. Other scripts stay as they are.'},up(){R.cs.refresh()}},
+  {id:'gvar',n:'Size variety',q:'Do the characters vary in size?',hide:()=>!glOn(),tags:()=>[+S.gVar?pct(+S.gVar):'Even'],pv:()=>pvVar(+S.gVar||0),
+   build(b){const G=grp(b,null);R.v=tuner(G,'gVar','Size variety',0,1,.01,q=>q?pct(q):'Even',()=>+S.gVar||0,q=>set('gVar',q),commit);G.querySelector('.why').textContent='Some characters shrink inside their cell. Letter size stays the largest.'},up(){R.v.refresh()}},
+  {id:'grot',n:'Rotation',q:'Do the characters turn?',hide:()=>!glOn(),tags:()=>{const m=S.gRot||'aligned';return m==='aligned'?['Aligned']:[{tilted:'Tilted',scattered:'Scattered'}[m],pct(num('gRotA'))]},pv:()=>pvRot(S.gRot||'aligned',num('gRotA')),
+   build(b){const G=grp(b,null);R.r=ch(G,'gRot',{aligned:'Aligned',tilted:'Tilted',scattered:'Scattered'},k=>pvRot(k,num('gRotA')),k=>k+num('gRotA'));
+    R.rt=tuner(G,'gRotA','Amount',0,1,.01,pct,()=>num('gRotA'),q=>set('gRotA',q),commit);R.rW=G.querySelector('.why')},
+   up(){R.r.refresh();R.rt.refresh();const m=S.gRot||'aligned',tw=R.rt.inp.nextElementSibling;if(tw&&tw.classList.contains('tuner'))tw.hidden=m==='aligned';R.rt.L.hidden=m==='aligned';
+    R.rW.textContent=(m==='tilted'?'Every character leans the same way.':m==='scattered'?'Each character turns on its own.':'Characters stand upright.')+((S.gDir||'rows')!=='rows'?' Measured from Direction.':'')}}];
+ const edgeGet=()=>S.gEdge!=null?+S.gEdge:S.mask==='orb'?.5:0;
+ const pvEdge=e=>(x,W,H,C)=>{const g=x.createRadialGradient(W/2,H/2,H*.38*(1-.8*e),W/2,H/2,H*.4+1);g.addColorStop(0,C.ink);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
+ const edgeRow={id:'gedge',n:'Edge softness',q:'How gently does the shape fade out?',hide:()=>!glOn()||!(S.mask==='orb'||S.mask==='none'||!S.mask),tags:()=>[edgeGet()?pct(edgeGet()):'Hard'],pv:()=>pvEdge(edgeGet()),
+   build(b){const G=grp(b,null);R.e=tuner(G,'gEdge','Edge softness',0,1,.01,q=>q?pct(q):'Hard',edgeGet,q=>set('gEdge',q),commit);G.querySelector('.why').textContent='A treatment, not a shape: on Full it softens the frame, on Circle it blurs the rim.'},up(){R.e.refresh()}};
+ const comp=[edgeRow,{h:'Spatial organization'},
+  {id:'ggrid',n:'Grid style',q:'How are the cells laid out?',hide:()=>!glOn(),tags:()=>[S.gGrid==='staggered'?'Staggered':'Regular'],pv:()=>pvGrid(S.gGrid||'regular'),
+   build(b){const G=grp(b,null);R.gg=ch(G,'gGrid',{regular:'Regular',staggered:'Staggered'},k=>pvGrid(k));G.querySelector('.why').textContent='Staggered shifts every other row by half a cell, like brickwork.'},up(){R.gg.refresh()}},
+  {id:'gdir',n:'Direction',q:'Which way do the characters face?',hide:()=>!glOn(),tags:()=>[{rows:'Rows',field:'Follow field',circles:'Circles'}[S.gDir||'rows']],pv:()=>pvDir(S.gDir||'rows'),
+   build(b){const G=grp(b,null);R.d=ch(G,'gDir',{rows:'Rows',field:'Follow field',circles:'Circles'},k=>pvDir(k));R.dW=G.querySelector('.why')},
+   up(){R.d.refresh();const d=S.gDir||'rows';R.dW.textContent=d==='field'?'Characters turn along the pattern. Warp bends them too.':d==='circles'?'Characters turn around the centre.':'Characters sit in straight rows.'}}];
  const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-glrows')||'[]'));const ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-glrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
- const m=mount(pM,'glRot',rows,ctx);
- /* sit right after the Glyphs rows (Letter size) */
- const place=()=>{const base=[...pM.querySelectorAll(':scope > .crows')].find(w=>w!==m.wrap&&w.querySelector('[data-row="size"]'));if(base&&base.nextSibling!==m.wrap)base.after(m.wrap)};
- function refresh(){place();refreshRows(m.rows,{},open)}
+ const mm=mount(pM,'glRows',marks,ctx),mc=mount(pL,'glRows',comp,ctx);
+ /* Edge softness sits right under Form (Rin 3:28 PM: a treatment, not a shape) */
+ const place=()=>{const base=p=>[...p.querySelectorAll('.crows')].find(w=>!w.classList.contains('glRows')&&w.querySelector('.crow[data-row="size"],.crow[data-row="dist"]'));
+  const bm=base(pM),bl=base(pL);
+  if(bm){const after=(id,rows)=>{let at=bm.querySelector(`.crow[data-row="${id}"]`);if(!at)return;for(const r of rows){if(r.el&&at.nextSibling!==r.el)at.after(r.el);at=r.el}};
+   after('mix',marks.filter(r=>r.id==='gpick'||r.id==='gcase'));after('size',marks.filter(r=>r.id==='gvar'||r.id==='grot'))}
+  if(bl){const dist=bl.querySelector('.crow[data-row="dist"]');let h=dist&&dist.previousElementSibling;if(h&&h.classList.contains('crH')){for(const r of comp)if(r!==edgeRow&&r.el&&r.el.parentNode!==bl)bl.insertBefore(r.el,h)}
+   const fo=bl.querySelector('.crow[data-row="out"]');if(fo&&edgeRow.el&&fo.nextSibling!==edgeRow.el)fo.after(edgeRow.el)}};
+ function refresh(){place();refreshRows(mm.rows,{},open);refreshRows(mc.rows,{},open);
+  /* Soft edge is now Edge softness on Full; the old shape stays for pieces that use it */
+  const sv=document.querySelector('#mask [data-k="vignette"],[data-k="vignette"].chip');if(sv)sv.hidden=S.mask!=='vignette';
+  for(const k in CAP){const b=document.querySelector(`#presets .chip[data-k="${k}"]`);if(b&&b.title!==CAP[k])b.title=CAP[k]}}
  const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60)};
  document.addEventListener('click',soon);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
