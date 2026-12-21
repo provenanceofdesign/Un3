@@ -16,6 +16,7 @@ Schema 1, introduced in v118 (16 Dec 2026). The code is `tools/src/store.js` (th
 | Per-medium working state | localStorage `glyphloom-typemem` | JSON object | |
 | Open rows, tab, mode, preferences | localStorage `glyphloom-*`, `uwAppear`, `uwHand`, `uwMv*` | small strings | |
 | Studio items | IndexedDB `uwStudio`, store `items` | unchanged by this work | Not migrated, not in backups. |
+| Opening | localStorage `un3-opening` (through UWStore), sessionStorage `uw-opening`, `un3-opening-seeds` | `{n, t}` launch count and last time | First launch plays the full sequence, later launches the short one. Session keys stop it repeating on reload. Nothing about artwork is stored here. |
 | Damaged small settings | localStorage `un3-broken-<key>` | the raw value | Moved aside at startup so one bad value cannot stop the app. |
 
 Record fields that start with `_` belong to the store: `_v` is the schema the record was written with, `_sum` is a checksum of the content, `_t` is when it was written.

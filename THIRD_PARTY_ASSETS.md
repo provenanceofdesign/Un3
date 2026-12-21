@@ -15,6 +15,14 @@ Rin's rule (2026-12-12): every font, glyph library, icon library and other third
 | STIX Two Text | Typeset equations in the Formula, Mathematical palette and By function editors (interface text, not artwork) | https://fonts.google.com/specimen/STIX+Two+Text (upstream https://github.com/stipub/stixfonts) | Google Fonts v18, 2026-12-12 | SIL OFL 1.1, (c) The STIX Fonts Project Authors | "TM Math" only (STIX Two Text is not reserved) | woff2 subset of the characters the editor uses (regular, italic), base64 in index.html. Subsetting is allowed because the reserved name is not used | licenses/stixtwo-OFL.txt |
 | Noto Serif TC (subset "UW Jeong") | Jeongganbo pitch names (the twelve yul, higher-octave forms, △) in Score | https://github.com/notofonts/noto-cjk (Serif/SubsetOTF/TC/NotoSerifTC-Regular.otf) | Version 2.003, downloaded 2026-12-12 | SIL OFL 1.1, © 2017-2024 Adobe | None | woff2 subset of 21 characters, base64 in index.html. Subsetting allowed (no reserved name) | licenses/noto-serif-tc-OFL.txt |
 
+## Opening (Un³ = ▏, added v120)
+| Asset | Used for | Source | Version | Licence | RFN | Form bundled | Licence file |
+|---|---|---|---|---|---|---|---|
+| flubber | Morphing the typed Un³ into Rin's logo in the opening animation (interface code, never in artwork) | https://github.com/veltman/flubber | 0.4.2, unmodified flubber.min.js | MIT, (c) 2017 Noah Veltman | n/a | Minified script inlined in index.html (tools/src/opening/flubber.min.js) | licenses/flubber-MIT.txt |
+| DM Sans letter outlines | The words Unwritten, Undefined, Unfinished, ×, ³, = drawn as SVG paths in the opening (interface, not artwork) | DM Sans, already registered below | as bundled | SIL OFL 1.1 | No | Path data for the letters the opening uses (tools/src/opening/glyphs.json) | licenses/dmsans-ofl.txt |
+
+Rin's Un³ logo paths (tools/src/opening/logo.json) are Rin's own artwork, not third-party.
+
 ## Music notation
 | Asset | Used for | Source | Version | Licence | RFN | Form bundled | Licence file |
 |---|---|---|---|---|---|---|---|

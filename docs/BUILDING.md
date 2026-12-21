@@ -32,6 +32,8 @@ A release is: edit sources in `tools/src`, bump `tools/src/VERSION` and the cach
 
 This is fragile by design history, not by choice: every new patch depends on the exact text left by earlier ones. New work should go into modules (`*.js`) and touch the base through as few patches as possible. Do not edit `index.html` by hand; it is an output.
 
+The opening (Un³ = ▏, v120) lives in `tools/src/opening/`: `opening.js` and `opening.css` (the sequence, the artwork strip, the three intentions), `bridge.js` (inserted into the app's main script as `window.__UNO`, so the opening reads the real medium registry, starting points and renderer instead of keeping its own copies), `glyphs.json` (DM Sans letter outlines), `logo.json` (Rin's Un³ mark) and `flubber.min.js`. svb.py inlines them and retires the old "& undefined" splash. `?nosplash` skips the opening; the test page skips it unless the URL has `?opening`. The design prototype it came from is in the project files (`glyph-loom/brand/opening/equation/strip/`).
+
 `tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
 
 ## Tests
