@@ -2,9 +2,9 @@
 (()=>{SIX=RVER;
  delete PRESETS.flow2;delete PRESETS.dia2;
  Object.assign(PRESETS,{
-  flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,cell:12},
-  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,cell:12},
-  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2,cell:12},
+  flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,flW:1.1},
+  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,flW:1.1},
+  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2},
   dia3:{n:'Orbit',kind:'diagram',rver:SIX,dgLay:'radial',dgNodes:11,dgN:16,dgDir:'cycles',dgNode:'dots',dgArr:'curve',dgHead:'filled',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'drafting',scale:2,warp:.3,cell:13},
   dia4:{n:'Lineage',kind:'diagram',rver:SIX,dgLay:'tree',dgNodes:10,dgDir:'up',dgNode:'boxes',dgArr:'elbow',dgHead:'open',dgHatch:'slant',dgGuide:0,dgDim:'total',palette:'paper',scale:2.4,warp:.3,cell:12},
   dia7:{n:'Constellation',kind:'diagram',rver:RVER,dgLay:'network',dgNodes:14,dgN:16,dgDir:'mixed',dgNode:'dots',dgArr:'straight',dgHead:'none',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'klein',scale:2,warp:.3,cell:10,chType:'hand',chWt:'light',chCase:'as',lex:'space'},

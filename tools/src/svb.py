@@ -152,6 +152,7 @@ exec(open('lanes2_rp.py').read())  # Diagram R6 rebuilt Lanes, renderer 2026-12-
 exec(open('uxfix_rp.py').read())  # MVP audit BD2/BD3: approved renames, readable History labels
 exec(open('store_rp.py').read())  # stabilization 12-16: UWStore (IndexedDB schema 1), honest saves, backup and restore
 exec(open('boot_rp.py').read())  # stabilization 12-16 phase 3: measured startup and memory fixes
+exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize wording and scope
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
@@ -163,7 +164,7 @@ ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) el
 # on-device lab pages (#rtest renderer check, #ltest live-drag timing): development tools, inert unless the address ends in their hash.
 # UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
 LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 out=DGSIZE(out)

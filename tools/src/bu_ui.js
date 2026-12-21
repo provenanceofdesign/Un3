@@ -164,31 +164,34 @@
     const G3=grp(b,'Response curve');R.rc=respEditor(G3)},up(){R.emp.refresh();R.bal.refresh();if(R.rc)R.rc.refresh()}}];
  function respEditor(G){const PRE={even:{n:'Even',p:null},soft:{n:'Soft start',p:[.55,0,1,.6]},hard:{n:'Soft end',p:[0,.45,.4,1]},s:{n:'S-curve',p:[.7,0,.3,1]},steps:{n:'Steps',p:[.33,.33,.67,.67],st:4}};
   const cur=()=>S.bxResp&&Array.isArray(S.bxResp.p)?S.bxResp:null,P=()=>cur()?cur().p.slice():[.33,.33,.67,.67];
-  const box=document.createElement('div');box.className='chips seg';G.insertBefore(box,G.querySelector('.why'));const btn={};
+  const box=document.createElement('div');box.className='chips';G.insertBefore(box,G.querySelector('.why'));const btn={};
   const same=(a,b)=>a&&b&&a.every((v,i)=>Math.abs(v-b[i])<.005);
   const which=()=>{const c=cur();if(!c)return'even';for(const k in PRE){const q=PRE[k];if(q.p&&same(c.p,q.p)&&(Math.round(+c.n||0)===(q.st||0)))return k}return''};
   for(const k in PRE){const b2=document.createElement('button');b2.type='button';b2.className='chip';b2.innerHTML='<span>'+PRE[k].n+'</span>';b2.onclick=e=>{e.stopPropagation();const q=PRE[k];S.bxResp=q.p?{p:q.p.slice(),n:q.st||0}:null;req();commit()};box.appendChild(b2);btn[k]=b2}
-  const cv=document.createElement('canvas');cv.className='bxRespCv';cv.style.cssText='display:block;width:100%;max-width:280px;aspect-ratio:7/5;margin:8px 0;touch-action:none;cursor:grab;border-radius:8px';G.insertBefore(cv,G.querySelector('.why'));
-  const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';G.insertBefore(row,G.querySelector('.why'));
-  const nin=[];['Handle 1 in','Handle 1 out','Handle 2 in','Handle 2 out'].forEach((lab,i)=>{const n=document.createElement('input');n.type='number';n.min=0;n.max=1;n.step=.05;n.setAttribute('aria-label',lab);n.style.cssText='width:52px';n.onchange=()=>{const p=P();p[i]=Math.max(0,Math.min(1,+n.value||0));S.bxResp={p,n:cur()?+cur().n||0:0};req();commit()};row.appendChild(n);nin.push(n)});
-  const st=document.createElement('input');st.type='number';st.min=0;st.max=12;st.step=1;st.setAttribute('aria-label','Steps (0 = smooth)');st.title='Steps (0 = smooth)';st.style.cssText='width:44px';st.onchange=()=>{S.bxResp={p:P(),n:Math.max(0,Math.min(12,Math.round(+st.value||0)))};req();commit()};const sl=document.createElement('span');sl.textContent='Steps';sl.style.cssText='font-size:12px;opacity:.7;margin-left:4px';row.appendChild(sl);row.appendChild(st);
-  const pad=14;let drag=-1;
-  const toXY=(u,v,W,H)=>[pad+u*(W-2*pad),H-pad-v*(H-2*pad)];
+  /* v123: the drag follows the pointer from where you took hold (no jump), eases near the quarter lines instead of catching on them, previews live,
+     and Escape puts it back. The handles are real buttons, so arrow keys work too. One drag = one history step. */
+  const wrap=mk('div','bxResp'),cv=mk('canvas','bxRespCv');wrap.appendChild(cv);const HN=['First handle','Second handle'],hs=HN.map((n,i)=>{const h=mk('button','bxRespH');h.type='button';h.dataset.i=i;wrap.appendChild(h);return h});wrap.insertAdjacentHTML('beforeend','<span class="bxRespX" aria-hidden="true">Intensity</span><span class="bxRespY" aria-hidden="true">Response</span>');G.insertBefore(wrap,G.querySelector('.why'));
+  const flds=mk('div','bxRespF');G.insertBefore(flds,G.querySelector('.why'));const nin=[];
+  const fld=(host,lab,aria,o,on)=>{const l=mk('label');l.innerHTML='<span>'+lab+'</span>';const n=mk('input');n.type='number';Object.assign(n,o);n.setAttribute('aria-label',aria);n.onchange=()=>on(n);l.appendChild(n);host.appendChild(l);return n};
+  HN.forEach((nm,h)=>{const r=mk('div','bxRespR');r.innerHTML='<b>'+nm+'</b>';flds.appendChild(r);['In','Out'].forEach((lab,q)=>{const i=h*2+q;nin.push(fld(r,lab,nm+' '+lab.toLowerCase(),{min:0,max:1,step:.05},n=>{const p=P();p[i]=c1(+n.value||0);put(p);commit()}))})});
+  const rs=mk('div','bxRespR');rs.innerHTML='<b>Steps</b>';flds.appendChild(rs);const st=fld(rs,'0 is smooth','Steps, 0 is smooth',{min:0,max:12,step:1},n=>{S.bxResp={p:P(),n:Math.max(0,Math.min(12,Math.round(+n.value||0)))};req();commit()});
+  const c1=v=>Math.max(0,Math.min(1,v)),put=p=>{S.bxResp={p:p.map(v=>+v.toFixed(3)),n:cur()?+cur().n||0:0};req()};
+  /* a soft pull: inside .05 of a quarter line the handle slows towards it and never lets go with a jump */
+  const pull=v=>{const q=Math.round(v*4)/4,d=v-q,r=.05;return Math.abs(d)<r?q+d*Math.abs(d)/r:v};
+  const PADF=.1;let dr=null;const fx=u=>PADF+u*(1-2*PADF);
   function paint(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(3,window.devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-   const x=cv.getContext('2d'),cs=getComputedStyle(G),ink=cs.color||'#222';x.clearRect(0,0,W,H);x.fillStyle='rgba(127,127,127,.12)';x.fillRect(0,0,W,H);x.save();x.scale(1,1);
-   x.strokeStyle=ink;x.globalAlpha=.18;x.lineWidth=d;for(let q=0;q<=4;q++){const [a]=toXY(q/4,0,W,H),[,b]=toXY(0,q/4,W,H);x.beginPath();x.moveTo(a,pad);x.lineTo(a,H-pad);x.moveTo(pad,b);x.lineTo(W-pad,b);x.stroke()}
-   x.globalAlpha=1;const f=BU.respFn(cur())||(u=>u),p=P();x.lineWidth=2*d;x.beginPath();for(let k=0;k<=120;k++){const u=k/120,[a,b]=toXY(u,f(u),W,H);k?x.lineTo(a,b):x.moveTo(a,b)}x.stroke();
-   if(cur()){x.globalAlpha=.4;x.lineWidth=d;x.beginPath();x.moveTo(...toXY(0,0,W,H));x.lineTo(...toXY(p[0],p[1],W,H));x.moveTo(...toXY(1,1,W,H));x.lineTo(...toXY(p[2],p[3],W,H));x.stroke();x.globalAlpha=1}
-   for(let h=0;h<2;h++){const [a,b]=toXY(p[h*2],p[h*2+1],W,H);x.beginPath();x.arc(a,b,6*d,0,Math.PI*2);x.fillStyle=drag===h?ink:cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:'#fff';x.fill();x.lineWidth=2*d;x.stroke()}
-   x.font=`${11*d}px Inter, sans-serif`;x.fillStyle=ink;x.globalAlpha=.6;x.fillText('intensity →',pad+2*d,H-3*d);x.save();x.translate(10*d,H-pad);x.rotate(-Math.PI/2);x.fillText('response →',0,0);x.restore();x.restore()}
-  const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left-pad/ (cv.width/r.width||1))/(r.width-2*pad/(cv.width/r.width||1)))),Math.max(0,Math.min(1,1-(e.clientY-r.top-pad/(cv.width/r.width||1))/(r.height-2*pad/(cv.width/r.width||1))))]};
-  const snap=v=>{const q=Math.round(v*4)/4;return Math.abs(v-q)<.03?q:Math.round(v*100)/100};
-  cv.addEventListener('pointerdown',e=>{e.stopPropagation();const [u,v]=at(e),p=P();const d0=Math.hypot(u-p[0],v-p[1]),d1=Math.hypot(u-p[2],v-p[3]);drag=d0<=d1?0:1;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';move(e)});
-  const move=e=>{if(drag<0)return;const [u,v]=at(e),p=P();p[drag*2]=e.shiftKey?u:snap(u);p[drag*2+1]=e.shiftKey?v:snap(v);S.bxResp={p,n:cur()?+cur().n||0:0};req();paint();sync2()};
-  cv.addEventListener('pointermove',move);
-  const up=e=>{if(drag<0)return;drag=-1;cv.style.cursor='grab';commit()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+   const x=cv.getContext('2d'),ink=getComputedStyle(cv).color||'#222',XY=(u,v)=>[fx(u)*W,(1-fx(v))*H];x.clearRect(0,0,W,H);x.strokeStyle=ink;x.globalAlpha=.16;x.lineWidth=d;x.beginPath();for(let q=0;q<=4;q++){x.moveTo(...XY(q/4,0));x.lineTo(...XY(q/4,1));x.moveTo(...XY(0,q/4));x.lineTo(...XY(1,q/4))}x.stroke();
+   const f=BU.respFn(cur())||(u=>u),p=P();if(cur()){x.globalAlpha=.45;x.beginPath();x.moveTo(...XY(0,0));x.lineTo(...XY(p[0],p[1]));x.moveTo(...XY(1,1));x.lineTo(...XY(p[2],p[3]));x.stroke()}
+   x.globalAlpha=1;x.lineWidth=2.4*d;x.lineJoin='round';x.beginPath();for(let k=0;k<=160;k++){const u=k/160,q=XY(u,f(u));k?x.lineTo(...q):x.moveTo(...q)}x.stroke();
+   hs.forEach((h,i)=>{h.style.left=fx(p[i*2])*100+'%';h.style.top=(1-fx(p[i*2+1]))*100+'%';h.setAttribute('aria-label',HN[i]+': in '+Math.round(p[i*2]*100)+'%, out '+Math.round(p[i*2+1]*100)+'%. Arrow keys move it.')})}
+  const at=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)/r.width-PADF)/(1-2*PADF),(1-(e.clientY-r.top)/r.height-PADF)/(1-2*PADF)]};
+  wrap.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();const [u,v]=at(e),p=P(),i=e.target.dataset&&e.target.dataset.i!=null?+e.target.dataset.i:Math.hypot(u-p[0],v-p[1])<=Math.hypot(u-p[2],v-p[3])?0:1;dr={i,du:p[i*2]-u,dv:p[i*2+1]-v,was:S.bxResp?JSON.parse(JSON.stringify(S.bxResp)):null,m:0,x:e.clientX,y:e.clientY};try{wrap.setPointerCapture(e.pointerId)}catch(_){}hs[i].focus({preventScroll:true});hs[i].classList.add('dn')});
+  wrap.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.m&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<2)return;dr.m=1;window.UW_SCRUB=1;window.UW_DRAFT=1;const [u,v]=at(e),p=P(),a=c1(u+dr.du),b=c1(v+dr.dv);p[dr.i*2]=e.shiftKey?a:pull(a);p[dr.i*2+1]=e.shiftKey?b:pull(b);put(p);paint();sync2()});
+  const end=back=>{if(!dr)return;const d=dr;dr=null;hs[d.i].classList.remove('dn');window.UW_SCRUB=0;window.UW_DRAFT=0;if(back){S.bxResp=d.was;req();paint();sync2()}else if(d.m){commit(0);req()}};
+  wrap.addEventListener('pointerup',()=>end(0));wrap.addEventListener('pointercancel',()=>end(0));
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&dr){e.preventDefault();e.stopPropagation();end(1);return}const i=e.target.dataset?+e.target.dataset.i:NaN,k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k||!(i>=0))return;e.preventDefault();e.stopPropagation();const p=P(),q=e.shiftKey?.1:.01;p[i*2]=c1(p[i*2]+k[0]*q);p[i*2+1]=c1(p[i*2+1]+k[1]*q);put(p);paint();sync2();commit(500,true)});
   const sync2=()=>{const p=P();nin.forEach((n,i)=>{if(document.activeElement!==n)n.value=(+p[i]).toFixed(2)});if(document.activeElement!==st)st.value=cur()?Math.round(+cur().n||0):0;const w=which();for(const k in btn)btn[k].setAttribute('aria-pressed',w===k)};
-  G.querySelector('.why').textContent='How intensity turns into the modulated property, after the cutoff and midtones. Drag a handle, pick a shape or type the numbers; hold Shift to drag without snapping.';
+  G.querySelector('.why').textContent='How intensity becomes size, opacity, weight or density, after the cutoff and midtones.';
   if(window.ResizeObserver)new ResizeObserver(()=>paint()).observe(cv);
   return{refresh(){sync2();paint()}}}
  /* Combine explainer: two soft overlapping sources, never the current art (Rin 12-12) */

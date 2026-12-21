@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v122';
+<script>window.UW_BUILD='v123';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -2342,6 +2342,24 @@ body.ph2 .buHandles{z-index:40}
 #dSave[data-saved],#saveFav[data-saved]{position:relative}
 #dSave[data-saved]::after,#saveFav[data-saved]::after{content:'';position:absolute;right:-2px;top:-2px;width:16px;height:16px;border-radius:50%;background:#1f8a4c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 0 2px #fff}
 
+/* Response curve (v123) */
+.bxResp{position:relative;width:100%;max-width:320px;aspect-ratio:7/5;margin:10px 0 12px;border-radius:10px;background:var(--df-ctrl,#e8e8e8);color:var(--df-pri,#171717);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.bxResp:active{cursor:grabbing}.bxRespCv{display:block;width:100%;height:100%;pointer-events:none}
+.bxRespH{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:inherit;touch-action:none}
+.bxRespH::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--df-pri,#171717);box-shadow:0 0 0 3px var(--df-bg,#fff);transition:transform .14s ease-out}
+.bxRespH:hover::after,.bxRespH:focus-visible::after,.bxRespH.dn::after{transform:scale(1.2)}.bxRespH:focus-visible{outline:none}.bxRespH:focus-visible::after{box-shadow:0 0 0 3px var(--df-bg,#fff),0 0 0 5px var(--df-pri,#171717)}
+.bxRespX,.bxRespY{position:absolute;font:400 11px/1 var(--df-font,system-ui);color:var(--df-sec,#606060);pointer-events:none}.bxRespX{right:8px;bottom:5px}.bxRespY{left:8px;top:5px}
+.bxRespF{display:grid;gap:8px;max-width:320px}.bxRespR{display:flex;align-items:center;gap:10px;min-height:44px}.bxRespR>b{flex:1;font:500 14px/1.2 var(--df-font,system-ui);color:var(--df-pri,#171717)}
+.bxRespR label{display:flex;align-items:center;gap:6px;font:400 13px/1 var(--df-font,system-ui);color:var(--df-sec,#606060)}.bxRespR input[type=number]{width:62px!important;height:36px;box-sizing:border-box;text-align:center;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.bxRespH::after{transition:none}}
+.bxRespH:focus,.bxRespH:focus-visible{outline:none!important}.bxRespR input[type=number]{border:1px solid var(--df-bord,#d5d5d5)!important;border-radius:8px;background:var(--df-bg,#fff);color:var(--df-pri,#171717);font:400 15px var(--df-font,system-ui)}
+/* Glyphs: one font per script (v123) */
+.glFSeg{margin-bottom:10px}.glFSeg[hidden],.glFList[hidden],#fontk[hidden]{display:none!important}.glFNote:empty{display:none}
+.glFList{display:grid;gap:4px}.glFRow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;min-height:48px}.glFRow b{font:500 15px/1.2 var(--df-font,system-ui);color:var(--df-pri,#171717)}
+.glFSmp{font-size:20px;line-height:1;color:var(--df-pri,#171717);white-space:nowrap}.glFRow select{height:44px;min-width:132px;padding:0 10px;border:1px solid var(--df-bord,#d5d5d5);border-radius:10px;background:var(--df-bg,#fff);color:var(--df-pri,#171717);font:400 15px var(--df-font,system-ui)}
+/* comfortable touch area for the small info button; its size on screen stays the same */
+@media (pointer:coarse){.panel .info{position:relative}.panel .info::after{content:'';position:absolute;inset:-11px}}
+
 /* six mediums rows */
 .krWrap{display:none}
 body[data-kind=flow] .kr-flow,body[data-kind=diagram] .kr-diagram,body[data-kind=chart] .kr-chart,body[data-kind=city] .kr-city,body[data-kind=aurora] .kr-aurora,body[data-kind=contours] .kr-contours{display:flex}
@@ -3559,7 +3577,7 @@ html body.mvOn .dfCollect.on svg{fill:none}
    </div>
    <div class="acts">
     <div class="udg" role="group" aria-label="History"><button class="udi" id="back" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button><button class="udi" id="fwd" title="Redo (Shift+Ctrl/Cmd+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg></button></div>
-    <button class="pill ico" id="surprise" title="Randomize everything except the medium (S)" aria-label="Randomize all"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span id="surLbl" class="vh">Surprise</span></button>
+    <button class="pill ico" id="surprise" title="Randomize everything, including the medium (S)" aria-label="Randomize all"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span id="surLbl" class="vh">Surprise</span></button>
     <button class="pill ico" id="saveFav" title="Save to Masterpieces" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg><span class="vh">Save</span></button>
    </div>
   </div>
@@ -3705,7 +3723,7 @@ html body.mvOn .dfCollect.on svg{fill:none}
   <button class="round" id="dSave" aria-label="Save to favourites" title="Save"><svg viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg><span class="cap">Save</span></button>
  </div>
  <div class="drow">
-  <button class="round big" id="dSur" aria-label="Randomize all" title="Randomize everything except the medium"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span class="cap">Surprise</span></button>
+  <button class="round big" id="dSur" aria-label="Randomize all" title="Randomize everything, including the medium"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span class="cap">Surprise</span></button>
   <button class="dnew" id="dNew"><svg viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg><span id="dNewLbl">New seed</span></button>
   <button class="round big dplay" id="dPlay" aria-label="Play" title="Play"><span class="cap">Play</span></button>
   <button class="round big" id="dCtrl" aria-label="Controls" title="Controls"><svg viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span class="cap">Controls</span></button>
@@ -3807,7 +3825,7 @@ const TYPES={clean:{n:'Clean',f:[]},book:{n:'Book',f:['Noto Serif','Noto Serif J
 const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','greek','hangul','hebrew','kana','latin','thai'],brush:['arabic','cjk','cyrillic','greek','hangul','kana','latin'],round:['cjk','cyrillic','greek','hebrew','kana','latin'],pixel:['cjk','cyrillic','greek','kana','latin'],typewriter:['latin'],gothic:['latin']},SYMSET=new Set(['runic','braille','box','blocks','math','geo']);
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
-let STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
+let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
 const RVER='2026-12-14.lanes2';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
 const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2'];
@@ -4153,31 +4171,31 @@ const ALLCH=()=>[...new Set(Object.values(SETS).flatMap(s=>Array.from(s.c)))];
 function loadFam(f){if(famP[f])return famP[f];const txt=encodeURIComponent(ALLCH().join(''));
  return famP[f]=Promise.resolve()
   .then(()=>document.fonts.load(`40px "${f}"`,ALLCH().join('')).catch(()=>{}))}
-function ensureFont(){if(fontBusy||S.font===curFont)return;fontBusy=true;const k=S.font;if(curFont)toast(`Setting the type in ${TYPES[k].n}…`);
- prepareGlyphs(k).catch(()=>{curFont=k;ready=true}).then(()=>{fontBusy=false;if(S.font!==curFont)ensureFont();else{size();render();previews();buildCrate()}})}
+function ensureFont(){if(fontBusy||glFK()===curFont)return;fontBusy=true;const k=glFK();
+ prepareGlyphs(k).catch(()=>{curFont=k;ready=true}).then(()=>{fontBusy=false;if(glFK()!==curFont)ensureFont();else{size();render();previews();buildCrate()}})}
 async function prepareGlyphs(fk){
- const all=ALLCH(),fams=[...TYPES[fk].f,...FONTS],STK=stackOf(fk);
+ const all=ALLCH(),fams=[...glFams(fk),...FONTS],CHF=glChFont(fk),STK=CHF?stackOf('clean'):stackOf(fk);
  try{await Promise.race([Promise.all(fams.map(loadFam)),new Promise(r=>setTimeout(r,8000))]);await document.fonts.ready}catch(e){}
  const NG={};
  const R=100,cs=48,per=32,mc=document.createElement('canvas'),mx=mc.getContext('2d',{willReadFrequently:true});
  mx.font=`${R}px ${STK}`;
  const tofu=mx.measureText('￿'),tw=tofu.actualBoundingBoxRight+tofu.actualBoundingBoxLeft;
- const list=all.map(ch=>{const m=mx.measureText(ch);const w=m.actualBoundingBoxRight+m.actualBoundingBoxLeft,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+ const list=all.map(ch=>{if(CHF)mx.font=`${R}px ${CHF(ch)}`;const m=mx.measureText(ch);const w=m.actualBoundingBoxRight+m.actualBoundingBoxLeft,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
   return{ch,w:w/R,h:h/R,cx:(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2/R,cy:(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2/R,adv:m.width/R,tofu:Math.abs(w-tw)<0.5&&ch.codePointAt(0)>0x2000&&tw>1}});
  const rows=Math.ceil(list.length/per);mc.width=per*cs;mc.height=rows*cs;
  const F=36;mx.font=`${F}px ${STK}`;mx.textAlign='center';mx.textBaseline='alphabetic';mx.fillStyle='#fff';
- list.forEach((g,i)=>{const f=fit(g,F,cs*0.92,cs*0.92);const x=(i%per+0.5)*cs,y=(Math.floor(i/per)+0.5)*cs;
+ list.forEach((g,i)=>{if(CHF)mx.font=`${F}px ${CHF(g.ch)}`;const f=fit(g,F,cs*0.92,cs*0.92);const x=(i%per+0.5)*cs,y=(Math.floor(i/per)+0.5)*cs;
   mx.setTransform(f,0,0,f,x-g.cx*F*f,y-g.cy*F*f);mx.fillText(g.ch,0,0)});
  mx.setTransform(1,0,0,1,0,0);
  const d=mx.getImageData(0,0,mc.width,mc.height).data;
  list.forEach((g,i)=>{const ox=(i%per)*cs,oy=Math.floor(i/per)*cs;let s=0;
   for(let y=0;y<cs;y++)for(let x=0;x<cs;x++)s+=d[((oy+y)*mc.width+ox+x)*4+3];g.cov=s/255/(cs*cs);NG[g.ch]=g});
- for(const k in GL)delete GL[k];Object.assign(GL,NG);STACK=STK;curFont=fk;
+ for(const k in GL)delete GL[k];Object.assign(GL,NG);STACK=STK;CHSTACK=CHF;curFont=fk;
  for(const k in SETS){SETS[k].ramp=Array.from(SETS[k].c).filter(ch=>GL[ch]&&!GL[ch].tofu&&GL[ch].cov>0.004).sort((a,b)=>GL[a].cov-GL[b].cov);if(SETS[k].ramp.length<3)SETS[k].ramp=Array.from(SETS[k].c)}
  ready=true;const ld=$('load');if(ld)ld.remove();
  if(!famP.__all){famP.__all=1;setTimeout(()=>Object.values(TYPES).forEach(t=>t.f.forEach(loadFam)),2500)}
 }
-function ensureGL(ch){if(GL[ch])return;const c=ensureGL.c||(ensureGL.c=document.createElement('canvas').getContext('2d'));c.font=`100px ${STACK}`;const m=c.measureText(ch);
+function ensureGL(ch){if(GL[ch])return;const c=ensureGL.c||(ensureGL.c=document.createElement('canvas').getContext('2d'));c.font=`100px ${CHSTACK?CHSTACK(ch):STACK}`;const m=c.measureText(ch);
  GL[ch]={ch,w:(m.actualBoundingBoxRight+m.actualBoundingBoxLeft)/100,h:(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100,cx:(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/200,cy:(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/200,cov:.3}}
 function fit(g,F,mw,mh){return Math.min(1,mw/Math.max(g.w*F,0.01),mh/Math.max(g.h*F,0.01))}
 
@@ -4221,7 +4239,7 @@ function compute0(W,H,t){
   const gch=pool[Math.floor(rng(base^0xabc)()*pool.length)]||'永';
   const mc=document.createElement('canvas');mc.width=cols;mc.height=rows;const m=mc.getContext('2d');
   const g=GL[gch];const Fz=rows*ch*0.82;const f=fit(g,Fz,cols*cw*0.86,rows*ch*0.86);
-  m.scale(1/cw,1/ch);if(!uwDif())m.filter='blur(0.8px)';m.font=`${Fz}px ${STACK}`;m.textAlign='center';m.fillStyle='#fff';
+  m.scale(1/cw,1/ch);if(!uwDif())m.filter='blur(0.8px)';m.font=`${Fz}px ${CHSTACK?CHSTACK(gch):STACK}`;m.textAlign='center';m.fillStyle='#fff';
   m.translate(cols*cw/2-g.cx*Fz*f,rows*ch/2-g.cy*Fz*f);m.scale(f,f);m.fillText(gch,0,0);
   const d=(uwDif()?UWB.blur(mc,.8).getContext('2d'):m).getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;
  }
@@ -5095,10 +5113,10 @@ flow(x,W,H,r,C,o){const AU=S.kind==='aurora',g=Math.max(24,o.cs*4.2),sid=o.sid;l
  x.globalAlpha=1;
  if(AU){auroraEnd(x,o);return}
  // markers sit on grid intersections, away from the edges, never on top of each other
- if(S.flGrid==='off')return;const fs=Math.max(10,o.cs*1.05),num=(S.marks||'numbers')==='numbers',pad=g*.6;x.font=`600 ${fs}px "JetBrains Mono"`;x.textBaseline='bottom';x.textAlign='left';
- let ii=0;for(let y=g;y<H-pad;y+=g)for(let px=g;px<W-pad;px+=g){ii++;const q=hr(sid,ii,91);
-  if(num&&q<.16){x.fillStyle=C.ink;x.fillText(String(10+((hr(sid,ii,92)*89)|0)),px+3,y-3);x.fillStyle=C.ink;x.beginPath();x.arc(px,y,1.6,0,6.283185);x.fill()}
-  else if(q>.965){x.strokeStyle=C.acc;x.lineWidth=1.5;x.beginPath();x.arc(px,y,g*.18,0,6.283185);x.stroke()}
+ const fGO=S.flGrid==='off',fAD=S.flAnnD==null?null:+S.flAnnD;if(fGO&&(fAD==null||S.marks==='plain'))return;const gA=fGO?Math.max(24,W/18):g,fs=fGO?Math.max(10,W/72):Math.max(10,o.cs*1.05),num=(S.marks||'numbers')==='numbers',pad=gA*.6,fQ=fAD==null?.16:Math.min(.9,fAD);x.font=`600 ${fs}px "JetBrains Mono"`;x.textBaseline='bottom';x.textAlign='left';
+ let ii=0;for(let y=gA;y<H-pad;y+=gA)for(let px=gA;px<W-pad;px+=gA){ii++;const q=hr(sid,ii,91);
+  if(num&&q<fQ){x.fillStyle=C.ink;x.fillText(String(10+((hr(sid,ii,92)*89)|0)),px+3,y-3);x.fillStyle=C.ink;x.beginPath();x.arc(px,y,1.6,0,6.283185);x.fill()}
+  else if(fGO)continue;else if(q>.965){x.strokeStyle=C.acc;x.lineWidth=1.5;x.beginPath();x.arc(px,y,g*.18,0,6.283185);x.stroke()}
   else if(q>.94){x.fillStyle=C.cols[2]||C.mid;x.globalAlpha=.85;x.beginPath();x.arc(px,y,g*.2,0,6.283185);x.fill();x.globalAlpha=1}}},
 chart(x,W,H,r,C,o){const p=PALE(),sid=o.sid,P=p.s.slice(),light=C.light,ink=C.ink,ws=S.wseed||0,R=(k,q)=>hr(sid,k*37+11,q),RW=(k,q)=>hr(sid^ws*7919,k*53+3,q);
  const N=Math.round(S.chN==null?14:+S.chN),TR=S.chRel==='scatter'?'scatter':(S.chTrend||'down'),FS=S.chField||'clouds',GR=S.chGrain==null?.35:+S.chGrain,LB=S.chLab||'names';
@@ -5113,7 +5131,7 @@ chart(x,W,H,r,C,o){const p=PALE(),sid=o.sid,P=p.s.slice(),light=C.light,ink=C.in
  const fc=document.createElement('canvas');fc.width=FW;fc.height=FH;const f=fc.getContext('2d');f.scale(sc2,sc2);
  const blobs=[];for(let k=0;k<nb;k++){const ob=o.sw?o.sw*.06:0,t0=TR==='scatter'?R(k,3):Math.min(1,Math.max(0,k/(nb-1)+(R(k,4)-.5)*.12)),dx=o.live?Math.sin(o.t*.12+k*1.7)*.03:0,t=Math.min(1.05,Math.max(-.05,t0+dx)),v=tY(t,k)+(R(k,5)-.5)*(.06+o.w*.2)+(o.live?Math.cos(o.t*.1+k)*.02:0),rad=Math.min(PW,PH)*(.14+.11*o.sc/2.4)*(.6+.8*R(k,6))*(o.br?1+o.br*.25*Math.sin(o.ph*1.2+k):1),col=P[Math.min(P.length-1,Math.floor((TR==='up'?1-t0:t0)*P.length*.999))];{const q=PLR(REM(t,v,k,0));blobs.push([q[0]*PW+Math.cos(o.ph+k*1.3)*ob*PW,q[1]*PH+Math.sin(o.ph+k*1.3)*ob*PH,rad,col,t0])}}
  const rgbA=(h,a)=>{const [q1,q2,q3]=hex(h);return`rgba(${q1},${q2},${q3},${a})`};
- if(FS==='bands'){const _bd=uwDif();if(!_bd)f.filter=`blur(${Math.round(Math.min(PW,PH)*.05)}px)`;for(let b=0;b<3;b++){const gr=f.createLinearGradient(0,0,PW,0);P.forEach((c,i)=>gr.addColorStop(TR==='up'?1-i/(P.length-1):i/(P.length-1),rgbA(c,.85)));f.strokeStyle=gr;f.lineWidth=Math.min(PW,PH)*(.16+.1*o.sc/2.4)*(1-b*.28);f.lineCap='round';f.beginPath();if(REL==='clusters'){for(const c of CL){const rr=Math.min(PW,PH)*(.07+.05*b);f.moveTo(c[0]*PW+rr,c[1]*PH);f.arc(c[0]*PW,c[1]*PH,rr,0,6.283185)}}else for(let i=0;i<=60;i++){const t=i/60;let xx=t*PW,yy=(tY(t,b+20)+(b-1)*.05)*PH;if(REL==='cycle'){const a=t*6.283185;xx=(.5+(.36+(b-1)*.05)*Math.cos(a))*PW;yy=(.5+(.33+(b-1)*.05)*Math.sin(a))*PH}if(POL){const q=PLR([xx/PW,yy/PH]);xx=q[0]*PW;yy=q[1]*PH}i?f.lineTo(xx,yy):f.moveTo(xx,yy)}f.globalAlpha=.75;f.stroke()}f.filter='none';f.globalAlpha=1;if(_bd){const bb=UWB.blur(fc,Math.min(PW,PH)*.05*sc2);f.save();f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,FW,FH);f.drawImage(bb,0,0);f.restore()}}
+ if(FS==='bands'){const _bd=uwDif();if(!_bd)f.filter=`blur(${Math.round(Math.min(PW,PH)*.05)}px)`;for(let b=0;b<3;b++){const gr=f.createLinearGradient(0,0,PW,0);P.forEach((c,i)=>gr.addColorStop(P.length<2?0:TR==='up'?1-i/(P.length-1):i/(P.length-1),rgbA(c,.85)));f.strokeStyle=gr;f.lineWidth=Math.min(PW,PH)*(.16+.1*o.sc/2.4)*(1-b*.28);f.lineCap='round';f.beginPath();if(REL==='clusters'){for(const c of CL){const rr=Math.min(PW,PH)*(.07+.05*b);f.moveTo(c[0]*PW+rr,c[1]*PH);f.arc(c[0]*PW,c[1]*PH,rr,0,6.283185)}}else for(let i=0;i<=60;i++){const t=i/60;let xx=t*PW,yy=(tY(t,b+20)+(b-1)*.05)*PH;if(REL==='cycle'){const a=t*6.283185;xx=(.5+(.36+(b-1)*.05)*Math.cos(a))*PW;yy=(.5+(.33+(b-1)*.05)*Math.sin(a))*PH}if(POL){const q=PLR([xx/PW,yy/PH]);xx=q[0]*PW;yy=q[1]*PH}i?f.lineTo(xx,yy):f.moveTo(xx,yy)}f.globalAlpha=.75;f.stroke()}f.filter='none';f.globalAlpha=1;if(_bd){const bb=UWB.blur(fc,Math.min(PW,PH)*.05*sc2);f.save();f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,FW,FH);f.drawImage(bb,0,0);f.restore()}}
  else if(FS!=='none'){for(const [bx,by,rad,col] of blobs){if(FS==='bubbles'){f.fillStyle=rgbA(col,.42);f.beginPath();f.arc(bx,by,rad*.7,0,6.283185);f.fill()}else{if(!(rad>1))continue;const g=f.createRadialGradient(bx,by,0,bx,by,rad);g.addColorStop(0,rgbA(col,.95));g.addColorStop(.45,rgbA(col,.7));g.addColorStop(1,rgbA(col,0));f.fillStyle=g;f.fillRect(bx-rad,by-rad,rad*2,rad*2)}}
   if(FS==='bubbles'){const t2=document.createElement('canvas');t2.width=FW;t2.height=FH;const t2x=t2.getContext('2d');if(uwDif())t2x.drawImage(UWB.blur(fc,6*sc2*UWB.rel(x.canvas.width/sc2,x.canvas.height/sc2)),0,0);else{t2x.filter=`blur(${Math.round(6*sc2)}px)`;t2x.drawImage(fc,0,0)}f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,FW,FH);f.drawImage(t2,0,0)}}
  if(GR>0){f.setTransform(1,0,0,1,0,0);const id=f.getImageData(0,0,FW,FH),dd=id.data,gr2=rng(sid^0x77);for(let i=3;i<dd.length;i+=4){const a=dd[i];if(!a)continue;const al=a/255,q=gr2();if(q>Math.pow(al,GR*1.2))dd[i]=0;else dd[i]=Math.min(255,255*(al+(1-al)*GR*.55))}f.putImageData(id,0,0)}
@@ -5184,9 +5202,10 @@ function draw(ctx,W,H,k){
  const ox=(W-g.cols*g.cw)/2,oy=(H-g.rows*g.ch)/2,Fz=g.cw*0.92;
  ctx.font=`${Fz}px ${STACK}`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
  const mono=p.s[p.s.length-1];const _gr=typeof glRotFn==='function'?glRotFn(g,W,H):null,_gv=typeof glVarFn==='function'?glVarFn():null,_gs=S.gGrid==='staggered'&&(!S.kind||S.kind==='glyphs');
- for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){
-  const q=j*g.cols+i,c=g.C[q];if(!c)continue;const m=GL[c];if(!m)continue;
-  const f=fit(m,Fz,g.cw*0.96,g.ch*0.96)*(_gv?_gv(i,j):1),x=ox+(i+0.5+(_gs&&(j&1)?.5:0))*g.cw-(_gs?g.cw*.25:0),y=oy+(j+0.5)*g.ch;
+ const _cl=typeof glCells==='function'?glCells(g,W,H):null,_nc=_cl?_cl.length:g.rows*g.cols;let _lf='';
+ for(let _n=0;_n<_nc;_n++){const _c=_cl?_cl[_n]:null,j=_c?_c[1]:(_n/g.cols)|0,i=_c?_c[0]:_n%g.cols;
+  const q=j*g.cols+i,c=g.C[q];if(!c)continue;const m=GL[c];if(!m)continue;if(CHSTACK){const s=CHSTACK(c);if(s!==_lf){_lf=s;ctx.font=`${Fz}px ${s}`}}
+  const f=fit(m,Fz,g.cw*0.96,g.ch*0.96)*(_gv?_gv(i,j):1),x=_c?_c[2]:ox+(i+0.5+(_gs&&(j&1)?.5:0))*g.cw-(_gs?g.cw*.25:0),y=_c?_c[3]:oy+(j+0.5)*g.ch;
   ctx.fillStyle=g.Q[q]===3?p.a:g.Q[q]?p.a:S.mono?mono:lu[Math.round((0.2+0.8*g.K[q])*63)];
   ctx.globalAlpha=Math.max(0.55,S.mono&&!g.Q[q]?g.A[q]*0.95:g.A[q]);
   {const ra=_gr?_gr(i,j,x,y):0;if(ra){const cs=Math.cos(ra),sn=Math.sin(ra),dx=-m.cx*Fz*f,dy=-m.cy*Fz*f;ctx.setTransform(k*f*cs,k*f*sn,-k*f*sn,k*f*cs,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy))}else ctx.setTransform(k*f,0,0,k*f,k*(x-m.cx*Fz*f),k*(y-m.cy*Fz*f));ctx.fillText(c,0,0)}
@@ -5208,7 +5227,7 @@ function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.deviceP
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
-function render(){if(ready&&S.font!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();try{draw(q,W,H,k)}finally{if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now();draw(cx,W,H,dpr);uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
+function render(){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();try{draw(q,W,H,k)}finally{if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now();draw(cx,W,H,dpr);uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
 /* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
    Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
 const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
@@ -5360,8 +5379,8 @@ function sync(){pwSync();setTimeout(()=>{try{gate()}catch(_){}},0);if(typeof chW
  $('seed').value=S.seed;
  crateSync();
  chips('scripts',{_none:{n:'None',g:'∅'},...SETS},k=>k==='_none'?'None':SETS[k].n,k=>k==='_none'?!S.scripts.some(c=>!SYMSET.has(c)):S.scripts.includes(k),k=>{if(k==='_none'){const sy=S.scripts.filter(c=>SYMSET.has(c));S.scripts=sy.length?sy:['geo'];S.preset='';return}const i=S.scripts.indexOf(k);if(i>=0){if(S.scripts.length>1)S.scripts.splice(i,1)}else S.scripts.push(k);S.preset=''},k=>k==='_none'?'∅':SETS[k].g);
- {const lets=S.scripts.filter(c=>!SYMSET.has(c));if(!fontOK(S.font)){const was=TYPES[S.font].n;S.font='clean';try{toast(`${was} can't write those alphabets, so the type is now Clean`)}catch(_){}}
-  const TT={};for(const k in TYPES)if(fontOK(k))TT[k]=TYPES[k];const smp=(lets.length?lets:S.scripts).slice(0,3).map(c=>SETS[c].g).join(' ');
+ {const lets=S.scripts.filter(c=>!SYMSET.has(c));
+  const TT={};for(const k in TYPES)if(fontOK(k)||k===S.font)TT[k]=TYPES[k];const smp=(lets.length?lets:S.scripts).slice(0,3).map(c=>SETS[c].g).join(' ');
   chips('fontk',TT,k=>TYPES[k].n,k=>S.font===k,k=>{S.font=k},()=>smp);document.querySelectorAll('#fontk .chip').forEach(b=>{b.querySelector('.g').style.fontFamily=stackOf(b.dataset.k)});
   if(!window.__famsLoaded&&S.kind==='glyphs'){window.__famsLoaded=1;for(const k in TYPES)TYPES[k].f.forEach(f=>{try{loadFam(f)}catch(_){}})}
   const fh=$('fontk')&&$('fontk').closest('.grp').querySelector('.hint1');if(fh){const hid=Object.keys(TYPES).filter(k=>!TT[k]).map(k=>TYPES[k].n);fh.textContent='Each style is shown writing your alphabets.'+(hid.length?` Hidden because they can't write any of them: ${hid.join(', ')}.`:'')}}
@@ -5483,14 +5502,14 @@ function xyInit(){const pad=document.querySelector('.xyg .xy');if(!pad)return;co
 const DTIP={kind:'Jump to a random starting point of any kind',marks:'Reroll only the Marks settings in this panel',layout:'Reroll only the Layout settings in this panel',colour:'Pick a random mood',effects:'Reroll only the Effects in this panel',secret:'Reroll how the message looks and where it sits. Your words stay'};
 const MULTI=new Set(['scripts','cyDet','ctSh','auSky','buSym','scMarks']),DSKIP=new Set(['pwHue','pwWarm','pwViv','pwCon','move','scNote','scStyle','secretTxt']);
 function diceMod(k,quiet){window.__noRec=(window.__noRec||0)+1;try{return diceMod0.apply(this,arguments)}finally{window.__noRec--;if(!window.__noRec){try{clearTimeout(recT)}catch(_){}try{record()}catch(_){}}}}
-function diceMod0(k,quiet){const pn=document.querySelector(`.panel[data-panel="${k}"]`);if(!pn)return;const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+function diceMod0(k,quiet){if(window.__tabDice&&window.__tabDice(k,quiet))return;const pn=document.querySelector(`.panel[data-panel="${k}"]`);if(!pn)return;const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
  if(k==='kind'){const ks=Object.keys(PRESETS).filter(p=>p!==S.preset);presetApply(pick(ks));S.seed=randSeed();T=0;sync();req();try{record()}catch(_){}if(!quiet)toast('New starting point. Undo goes back');return}
  if(k==='colour'){const ks=MOODK.filter(p=>p!==S.pwBase);S.palette=pick(ks);S.pwBase=S.palette;pwReset();S.preset=''}
- const vis=g=>getComputedStyle(g).display!=='none';const ids=[...pn.querySelectorAll('.grp')].filter(vis).flatMap(g=>[...g.querySelectorAll('.chips[id],.ddwrap[id],input[type=range][id]')].map(e=>e.id)).filter(id=>!DSKIP.has(id));
+ const vis=g=>{if(getComputedStyle(g).display==='none'||g.closest('.crow[hidden]'))return false;const w=g.closest('.crows');return !(w&&getComputedStyle(w).display==='none')};const ids=[...pn.querySelectorAll('.grp')].filter(vis).flatMap(g=>[...g.querySelectorAll('.chips[id],.ddwrap[id],input[type=range][id]')].map(e=>e.id)).filter(id=>!DSKIP.has(id));
  for(const id of ids){const el=$(id);if(!el||!el.offsetParent&&el.type!=='range'&&!el.closest('.fgrp,.xyg,.grp'))continue;
   if(el.type==='range'){if(id==='cell'&&S.kind!=='glyphs')continue;const mn=+el.min,mx=+el.max,st=+el.step||((mx-mn)/100);let v=mn+R()*(mx-mn);v=Math.round((v-mn)/st)*st+mn;el.value=v;S[id]=+el.value;continue}
   if(el.classList.contains('ddwrap')){const os=[...el.querySelectorAll('.ddo')];if(os.length)pick(os).click();continue}
-  const cs=[...el.querySelectorAll('.chip')];if(!cs.length)continue;
+  const cs=[...el.querySelectorAll('.chip')].filter(c=>!c.hidden&&c.style.display!=='none'&&!c.disabled&&c.getAttribute('aria-disabled')!=='true');if(!cs.length)continue;
   if(MULTI.has(id)){const want=new Set(cs.map(c=>c.dataset.k).filter(()=>R()<.4));if(!want.size)want.add(pick(cs).dataset.k);for(const kk of want){const c=$(id).querySelector(`.chip[data-k="${kk}"]`);if(c&&c.getAttribute('aria-pressed')!=='true')c.click()}for(const c0 of [...$(id).querySelectorAll('.chip[aria-pressed=true]')]){const kk=c0.dataset.k;const c=$(id).querySelector(`.chip[data-k="${kk}"]`);if(c&&!want.has(kk))c.click()}continue}
   pick(cs).click()}
  S.preset='';save();sync();req();try{record()}catch(_){}if(!quiet)toast(`Shuffled ${MODN[k]} only. Undo goes back`)}
@@ -5913,6 +5932,7 @@ let favs=[],favCol=null,favLocal=true;
 /* ---------- history ---------- */
 let hist=[],hi=-1,restoring=false,recT=0;const HK='glyphloom-hist';
 let HQ=[],hReady=false;/* HQ[i] = storage key of step i. History arrives from UWStore after startup (uwHydrate) */
+const hSame=(a,b)=>{if(!a||!b)return false;const n=(o,k,p)=>o[k]!==undefined?o[k]:k in DV?DV[k]:p[k]===''||p[k]===false||p[k]===0||p[k]===null?p[k]:undefined;return KEEP.every(k=>a[k]===b[k]||JSON.stringify(n(a,k,b))===JSON.stringify(n(b,k,a)))};
 const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
 let HM=[];
 if(!Array.isArray(HM)||HM.length!==hist.length)HM=hist.map((_,i)=>({t:0,p:i-1}));
@@ -5922,7 +5942,7 @@ const hHi=()=>{if(hReady)UWStore.hist.hi(hi>=0&&HQ[hi]!==undefined?HQ[hi]:-1)};
 const hPar=i=>i>=0&&HM[i]&&typeof HM[i].p==='number'?HM[i].p:i-1;
 const hKid=i=>{for(let j=hist.length-1;j>i;j--)if(hPar(j)===i)return j;return -1};
 function histUI(){dockSync();$('back').disabled=hPar(hi)<0;$('fwd').disabled=hKid(hi)<0;try{window.__hpRender&&window.__hpRender()}catch(_){}}
-function record(){if(window.__noRec)return;save();const cur=snap();if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});HQ.push(UWStore.hist.nextQ());window.__sur=0;let cut=false;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HQ=HQ.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));cut=true}hi=hist.length-1;if(hReady){UWStore.hist.put([hEnt(hi)],HQ[hi]);if(cut)UWStore.hist.trim(HQ[0],null)}
+function record(){if(window.__noRec)return;save();const cur=snap();if(hi>=0&&hSame(hist[hi],cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});HQ.push(UWStore.hist.nextQ());window.__sur=0;let cut=false;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HQ=HQ.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));cut=true}hi=hist.length-1;if(hReady){UWStore.hist.put([hEnt(hi)],HQ[hi]);if(cut)UWStore.hist.trim(HQ[0],null)}
  {const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);{const lost=[];for(let i=0;i<HM.length-80;i++)if(HM[i].th){delete HM[i].th;lost.push(i)}hmSave(idx,...lost)}window.__hpRender&&window.__hpRender()}catch(_){}},700)}histUI()}
 function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB){recT=0;window.uwRecPend=1;return}window.uwRecPend=0;if(ms)recT=setTimeout(record,ms);else record()}
 function histGo(d){clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();hHi();histUI()}
@@ -5969,7 +5989,7 @@ function uwHydrate(st){
  {const L=st.history.entries,qi=new Map(L.map((e,i)=>[e.q,i])),n0=L.length,lhi=qi.has(st.history.hiQ)?qi.get(st.history.hiQ):n0-1;
   const sh=hist,sm=HM,shi=hi;let nh=L.map(e=>e.s),nm=L.map(e=>{const m={t:e.t||0,p:qi.has(e.pq)?qi.get(e.pq):-1};if(e.pr)m.pr=e.pr;if(e.sur)m.sur=1;if(e.star)m.star=true;if(e.th)m.th=e.th;return m}),nq=L.map(e=>e.q),nhi=lhi;const fresh=[];
   /* steps made in the moment before storage answered: keep them, after the stored ones (a repeat of the stored current step is dropped) */
-  let skip=0;if(sh.length&&lhi>=0&&JSON.stringify(sh[0])===JSON.stringify(nh[lhi]))skip=1;
+  let skip=0;if(sh.length&&lhi>=0&&hSame(sh[0],nh[lhi]))skip=1;
   for(let j=skip;j<sh.length;j++){const p=sm[j]?sm[j].p:-1,i=nh.length;nh.push(sh[j]);nm.push({...(sm[j]||{t:Date.now()}),p:p>=skip?n0+p-skip:(p>=0||j===skip)?lhi:-1});nq.push(UWStore.hist.nextQ());fresh.push(i)}
   if(sh.length)nhi=shi>=skip?n0+shi-skip:lhi;
   if(nh.length>300){const k=nh.length-300;nh=nh.slice(k);nq=nq.slice(k);nm=nm.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));nhi=Math.max(0,nhi-k);for(let i=0;i<fresh.length;i++)fresh[i]-=k}
@@ -6191,10 +6211,12 @@ ensureFont();
     fx.setAttribute('aria-label','Show editing controls');fx.setAttribute('aria-pressed','true');fx.onclick=e=>{e.stopPropagation();pvOn(false);try{src.focus({preventScroll:true})}catch(_){}};document.body.appendChild(fx);fx.focus({preventScroll:true})}}}
  pd.onclick=e=>{e.stopPropagation();pvOn(true)};pp.onclick=e=>{e.stopPropagation();pvOn(true)};pv.onclick=e=>{e.stopPropagation();pvOn(false)};
  /* history panel */
- const hp=document.createElement('div');hp.className='hp';hp.hidden=true;hp.innerHTML='<div class="hpHead"><b>History</b><button type="button" class="hpX" aria-label="Close">'+I.x+'</button></div><p class="hpSub">Every version you\'ve made. Nothing here is ever deleted.</p><div class="hpSeg" role="tablist"><button type="button" data-f="all" aria-selected="true"></button><button type="button" data-f="star" aria-selected="false"></button></div><div class="hpView" hidden><p></p><div><button type="button" class="hpSave">Save this version</button><button type="button" class="hpLatest">Back to latest</button></div></div><div class="hpList"></div>';
+ const hp=document.createElement('div');hp.className='hp';hp.hidden=true;hp.innerHTML='<div class="hpHead"><b>History</b><button type="button" class="hpX" aria-label="Close">'+I.x+'</button></div><p class="hpSub">Your last 300 steps. Collect a version to keep it for good.</p><div class="hpSeg" role="tablist"><button type="button" data-f="all" aria-selected="true"></button><button type="button" data-f="star" aria-selected="false"></button></div><div class="hpView" hidden><p></p><div><button type="button" class="hpSave">Save this version</button><button type="button" class="hpLatest">Back to latest</button></div></div><div class="hpList"></div>';
  let filt='all';hp.addEventListener('click',e=>e.stopPropagation());
  const home=()=>B.classList.contains('ph2')?document.body:document.querySelector('.insp')||document.body;
- function hpOpen(on){if(on){const h=home();if(hp.parentNode!==h)h.appendChild(hp);hp.classList.toggle('sheet',h===document.body);hp.hidden=false;hb.setAttribute('aria-pressed','true');render()}else{hp.hidden=true;hb.setAttribute('aria-pressed','false')}B.classList.toggle('histOpen',on)}
+ function hpOpen(on){if(on){const h=home();if(hp.parentNode!==h)h.appendChild(hp);hp.classList.toggle('sheet',h===document.body);const was=hp.hidden;hp.hidden=false;hpFit();hb.setAttribute('aria-pressed','true');render();if(was){hpBack=document.activeElement;try{hp.querySelector('.hpX').focus({preventScroll:true})}catch(_){}}}else{const had=hp.contains(document.activeElement);hp.hidden=true;hb.setAttribute('aria-pressed','false');if(had){const f=hpBack&&hpBack.isConnected&&hpBack.offsetParent?hpBack:null;try{f&&f.focus({preventScroll:true})}catch(_){}}hpBack=null}B.classList.toggle('histOpen',on)}
+ let hpBack=null;function hpFit(){if(hp.hidden)return;const h=hp.parentNode;if(hp.classList.contains('sheet')||!h||h===document.body){hp.style.cssText='';return}const r=h.getBoundingClientRect();hp.style.cssText=`position:fixed;inset:auto;left:${r.left+h.clientLeft}px;top:${r.top}px;width:${h.clientWidth}px;height:${r.height}px;border-radius:0`}
+ addEventListener('resize',hpFit);if(window.ResizeObserver)new ResizeObserver(hpFit).observe(document.querySelector('.insp')||document.body);
  hb.onclick=e=>{e.stopPropagation();try{if(B.classList.contains('shOpen'))shSet('')}catch(_){}hpOpen(hp.hidden)};hp.querySelector('.hpX').onclick=()=>hpOpen(false);
  hp.querySelectorAll('.hpSeg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;render()});
  hp.querySelector('.hpSave').onclick=()=>{const sv=$('saveFav');sv&&sv.click()};hp.querySelector('.hpLatest').onclick=()=>histJump(hist.length-1);
@@ -7672,31 +7694,34 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
     const G3=grp(b,'Response curve');R.rc=respEditor(G3)},up(){R.emp.refresh();R.bal.refresh();if(R.rc)R.rc.refresh()}}];
  function respEditor(G){const PRE={even:{n:'Even',p:null},soft:{n:'Soft start',p:[.55,0,1,.6]},hard:{n:'Soft end',p:[0,.45,.4,1]},s:{n:'S-curve',p:[.7,0,.3,1]},steps:{n:'Steps',p:[.33,.33,.67,.67],st:4}};
   const cur=()=>S.bxResp&&Array.isArray(S.bxResp.p)?S.bxResp:null,P=()=>cur()?cur().p.slice():[.33,.33,.67,.67];
-  const box=document.createElement('div');box.className='chips seg';G.insertBefore(box,G.querySelector('.why'));const btn={};
+  const box=document.createElement('div');box.className='chips';G.insertBefore(box,G.querySelector('.why'));const btn={};
   const same=(a,b)=>a&&b&&a.every((v,i)=>Math.abs(v-b[i])<.005);
   const which=()=>{const c=cur();if(!c)return'even';for(const k in PRE){const q=PRE[k];if(q.p&&same(c.p,q.p)&&(Math.round(+c.n||0)===(q.st||0)))return k}return''};
   for(const k in PRE){const b2=document.createElement('button');b2.type='button';b2.className='chip';b2.innerHTML='<span>'+PRE[k].n+'</span>';b2.onclick=e=>{e.stopPropagation();const q=PRE[k];S.bxResp=q.p?{p:q.p.slice(),n:q.st||0}:null;req();commit()};box.appendChild(b2);btn[k]=b2}
-  const cv=document.createElement('canvas');cv.className='bxRespCv';cv.style.cssText='display:block;width:100%;max-width:280px;aspect-ratio:7/5;margin:8px 0;touch-action:none;cursor:grab;border-radius:8px';G.insertBefore(cv,G.querySelector('.why'));
-  const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';G.insertBefore(row,G.querySelector('.why'));
-  const nin=[];['Handle 1 in','Handle 1 out','Handle 2 in','Handle 2 out'].forEach((lab,i)=>{const n=document.createElement('input');n.type='number';n.min=0;n.max=1;n.step=.05;n.setAttribute('aria-label',lab);n.style.cssText='width:52px';n.onchange=()=>{const p=P();p[i]=Math.max(0,Math.min(1,+n.value||0));S.bxResp={p,n:cur()?+cur().n||0:0};req();commit()};row.appendChild(n);nin.push(n)});
-  const st=document.createElement('input');st.type='number';st.min=0;st.max=12;st.step=1;st.setAttribute('aria-label','Steps (0 = smooth)');st.title='Steps (0 = smooth)';st.style.cssText='width:44px';st.onchange=()=>{S.bxResp={p:P(),n:Math.max(0,Math.min(12,Math.round(+st.value||0)))};req();commit()};const sl=document.createElement('span');sl.textContent='Steps';sl.style.cssText='font-size:12px;opacity:.7;margin-left:4px';row.appendChild(sl);row.appendChild(st);
-  const pad=14;let drag=-1;
-  const toXY=(u,v,W,H)=>[pad+u*(W-2*pad),H-pad-v*(H-2*pad)];
+  /* v123: the drag follows the pointer from where you took hold (no jump), eases near the quarter lines instead of catching on them, previews live,
+     and Escape puts it back. The handles are real buttons, so arrow keys work too. One drag = one history step. */
+  const wrap=mk('div','bxResp'),cv=mk('canvas','bxRespCv');wrap.appendChild(cv);const HN=['First handle','Second handle'],hs=HN.map((n,i)=>{const h=mk('button','bxRespH');h.type='button';h.dataset.i=i;wrap.appendChild(h);return h});wrap.insertAdjacentHTML('beforeend','<span class="bxRespX" aria-hidden="true">Intensity</span><span class="bxRespY" aria-hidden="true">Response</span>');G.insertBefore(wrap,G.querySelector('.why'));
+  const flds=mk('div','bxRespF');G.insertBefore(flds,G.querySelector('.why'));const nin=[];
+  const fld=(host,lab,aria,o,on)=>{const l=mk('label');l.innerHTML='<span>'+lab+'</span>';const n=mk('input');n.type='number';Object.assign(n,o);n.setAttribute('aria-label',aria);n.onchange=()=>on(n);l.appendChild(n);host.appendChild(l);return n};
+  HN.forEach((nm,h)=>{const r=mk('div','bxRespR');r.innerHTML='<b>'+nm+'</b>';flds.appendChild(r);['In','Out'].forEach((lab,q)=>{const i=h*2+q;nin.push(fld(r,lab,nm+' '+lab.toLowerCase(),{min:0,max:1,step:.05},n=>{const p=P();p[i]=c1(+n.value||0);put(p);commit()}))})});
+  const rs=mk('div','bxRespR');rs.innerHTML='<b>Steps</b>';flds.appendChild(rs);const st=fld(rs,'0 is smooth','Steps, 0 is smooth',{min:0,max:12,step:1},n=>{S.bxResp={p:P(),n:Math.max(0,Math.min(12,Math.round(+n.value||0)))};req();commit()});
+  const c1=v=>Math.max(0,Math.min(1,v)),put=p=>{S.bxResp={p:p.map(v=>+v.toFixed(3)),n:cur()?+cur().n||0:0};req()};
+  /* a soft pull: inside .05 of a quarter line the handle slows towards it and never lets go with a jump */
+  const pull=v=>{const q=Math.round(v*4)/4,d=v-q,r=.05;return Math.abs(d)<r?q+d*Math.abs(d)/r:v};
+  const PADF=.1;let dr=null;const fx=u=>PADF+u*(1-2*PADF);
   function paint(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(3,window.devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-   const x=cv.getContext('2d'),cs=getComputedStyle(G),ink=cs.color||'#222';x.clearRect(0,0,W,H);x.fillStyle='rgba(127,127,127,.12)';x.fillRect(0,0,W,H);x.save();x.scale(1,1);
-   x.strokeStyle=ink;x.globalAlpha=.18;x.lineWidth=d;for(let q=0;q<=4;q++){const [a]=toXY(q/4,0,W,H),[,b]=toXY(0,q/4,W,H);x.beginPath();x.moveTo(a,pad);x.lineTo(a,H-pad);x.moveTo(pad,b);x.lineTo(W-pad,b);x.stroke()}
-   x.globalAlpha=1;const f=BU.respFn(cur())||(u=>u),p=P();x.lineWidth=2*d;x.beginPath();for(let k=0;k<=120;k++){const u=k/120,[a,b]=toXY(u,f(u),W,H);k?x.lineTo(a,b):x.moveTo(a,b)}x.stroke();
-   if(cur()){x.globalAlpha=.4;x.lineWidth=d;x.beginPath();x.moveTo(...toXY(0,0,W,H));x.lineTo(...toXY(p[0],p[1],W,H));x.moveTo(...toXY(1,1,W,H));x.lineTo(...toXY(p[2],p[3],W,H));x.stroke();x.globalAlpha=1}
-   for(let h=0;h<2;h++){const [a,b]=toXY(p[h*2],p[h*2+1],W,H);x.beginPath();x.arc(a,b,6*d,0,Math.PI*2);x.fillStyle=drag===h?ink:cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:'#fff';x.fill();x.lineWidth=2*d;x.stroke()}
-   x.font=`${11*d}px Inter, sans-serif`;x.fillStyle=ink;x.globalAlpha=.6;x.fillText('intensity →',pad+2*d,H-3*d);x.save();x.translate(10*d,H-pad);x.rotate(-Math.PI/2);x.fillText('response →',0,0);x.restore();x.restore()}
-  const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left-pad/ (cv.width/r.width||1))/(r.width-2*pad/(cv.width/r.width||1)))),Math.max(0,Math.min(1,1-(e.clientY-r.top-pad/(cv.width/r.width||1))/(r.height-2*pad/(cv.width/r.width||1))))]};
-  const snap=v=>{const q=Math.round(v*4)/4;return Math.abs(v-q)<.03?q:Math.round(v*100)/100};
-  cv.addEventListener('pointerdown',e=>{e.stopPropagation();const [u,v]=at(e),p=P();const d0=Math.hypot(u-p[0],v-p[1]),d1=Math.hypot(u-p[2],v-p[3]);drag=d0<=d1?0:1;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';move(e)});
-  const move=e=>{if(drag<0)return;const [u,v]=at(e),p=P();p[drag*2]=e.shiftKey?u:snap(u);p[drag*2+1]=e.shiftKey?v:snap(v);S.bxResp={p,n:cur()?+cur().n||0:0};req();paint();sync2()};
-  cv.addEventListener('pointermove',move);
-  const up=e=>{if(drag<0)return;drag=-1;cv.style.cursor='grab';commit()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+   const x=cv.getContext('2d'),ink=getComputedStyle(cv).color||'#222',XY=(u,v)=>[fx(u)*W,(1-fx(v))*H];x.clearRect(0,0,W,H);x.strokeStyle=ink;x.globalAlpha=.16;x.lineWidth=d;x.beginPath();for(let q=0;q<=4;q++){x.moveTo(...XY(q/4,0));x.lineTo(...XY(q/4,1));x.moveTo(...XY(0,q/4));x.lineTo(...XY(1,q/4))}x.stroke();
+   const f=BU.respFn(cur())||(u=>u),p=P();if(cur()){x.globalAlpha=.45;x.beginPath();x.moveTo(...XY(0,0));x.lineTo(...XY(p[0],p[1]));x.moveTo(...XY(1,1));x.lineTo(...XY(p[2],p[3]));x.stroke()}
+   x.globalAlpha=1;x.lineWidth=2.4*d;x.lineJoin='round';x.beginPath();for(let k=0;k<=160;k++){const u=k/160,q=XY(u,f(u));k?x.lineTo(...q):x.moveTo(...q)}x.stroke();
+   hs.forEach((h,i)=>{h.style.left=fx(p[i*2])*100+'%';h.style.top=(1-fx(p[i*2+1]))*100+'%';h.setAttribute('aria-label',HN[i]+': in '+Math.round(p[i*2]*100)+'%, out '+Math.round(p[i*2+1]*100)+'%. Arrow keys move it.')})}
+  const at=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)/r.width-PADF)/(1-2*PADF),(1-(e.clientY-r.top)/r.height-PADF)/(1-2*PADF)]};
+  wrap.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();const [u,v]=at(e),p=P(),i=e.target.dataset&&e.target.dataset.i!=null?+e.target.dataset.i:Math.hypot(u-p[0],v-p[1])<=Math.hypot(u-p[2],v-p[3])?0:1;dr={i,du:p[i*2]-u,dv:p[i*2+1]-v,was:S.bxResp?JSON.parse(JSON.stringify(S.bxResp)):null,m:0,x:e.clientX,y:e.clientY};try{wrap.setPointerCapture(e.pointerId)}catch(_){}hs[i].focus({preventScroll:true});hs[i].classList.add('dn')});
+  wrap.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.m&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<2)return;dr.m=1;window.UW_SCRUB=1;window.UW_DRAFT=1;const [u,v]=at(e),p=P(),a=c1(u+dr.du),b=c1(v+dr.dv);p[dr.i*2]=e.shiftKey?a:pull(a);p[dr.i*2+1]=e.shiftKey?b:pull(b);put(p);paint();sync2()});
+  const end=back=>{if(!dr)return;const d=dr;dr=null;hs[d.i].classList.remove('dn');window.UW_SCRUB=0;window.UW_DRAFT=0;if(back){S.bxResp=d.was;req();paint();sync2()}else if(d.m){commit(0);req()}};
+  wrap.addEventListener('pointerup',()=>end(0));wrap.addEventListener('pointercancel',()=>end(0));
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&dr){e.preventDefault();e.stopPropagation();end(1);return}const i=e.target.dataset?+e.target.dataset.i:NaN,k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k||!(i>=0))return;e.preventDefault();e.stopPropagation();const p=P(),q=e.shiftKey?.1:.01;p[i*2]=c1(p[i*2]+k[0]*q);p[i*2+1]=c1(p[i*2+1]+k[1]*q);put(p);paint();sync2();commit(500,true)});
   const sync2=()=>{const p=P();nin.forEach((n,i)=>{if(document.activeElement!==n)n.value=(+p[i]).toFixed(2)});if(document.activeElement!==st)st.value=cur()?Math.round(+cur().n||0):0;const w=which();for(const k in btn)btn[k].setAttribute('aria-pressed',w===k)};
-  G.querySelector('.why').textContent='How intensity turns into the modulated property, after the cutoff and midtones. Drag a handle, pick a shape or type the numbers; hold Shift to drag without snapping.';
+  G.querySelector('.why').textContent='How intensity becomes size, opacity, weight or density, after the cutoff and midtones.';
   if(window.ResizeObserver)new ResizeObserver(()=>paint()).observe(cv);
   return{refresh(){sync2();paint()}}}
  /* Combine explainer: two soft overlapping sources, never the current art (Rin 12-12) */
@@ -8189,13 +8214,13 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
    Same collapsed-row kit as Formula/Burst. Marks = how it is drawn; Composition = how it comes together.
    Every new key defaults to today's look (render changes RVER-gated where a default could differ). ===== */
 (()=>{const B=document.body,{mk,grp,chipset,tuner,mount,refreshRows}=UWR,K6=['flow','diagram','chart','city','aurora','contours'];
- const NEW={flField:'waves',flSeed:'even',flConv:0,flW:null,flLen:null,flTaper:'ends',flEnds:'none',flGrid:'on',
+ const NEW={flField:'waves',flSeed:'even',flConv:0,flW:null,flLen:null,flTaper:'ends',flEnds:'none',flGrid:'on',flAnnD:null,
   dgLay:'lanes',dgLanes:null,dgNodes:9,dgDir:'up',dgNode:'dots',chRel:'',chClu:3,chAxes:'log',chGrid:'on',cyProp:0,auCur:'0',auHz:0,auRef:'off',auW:1,ctLv:null,ctW:null,
   auStShape:['dot'],auSkyT:'night',auStSz:0,auStBr:null,auStDist:'even',auMoon:'off',auMPh:.35,auMSz:.07,auMHalo:.4,auMX:.74,auMY:.2,auCld:'off',auCldAmt:.4,auCldPos:'front',auCldY:.72,auSym:[],auSymN:3,auSymMode:'scatter',auMet:null,auMetDir:'scatter',
   cyArr:'field',cyNeg:0,cyProg:'noise',cyRep:['solid'],cyTone:'per',cyRot:45,cyElev:35.264,cyPlinth:'tiled',cyOrd:null,cyEmph:null,cyHsp:.15,cyHang:45,cyHlw:'pen',cyShd:.5,cySkt:0,cyWorld:'city',ctLand:'rolling',ctSea:null,ctRiv:0,ctLake:0,ctCarve:0,ctSrc:[],ctBase:1,ctRough:0,ctSeaH:null,ctSum:0,ctFurn:[],dgTxt:null,dgLw:null,dgNs:null,dgAh:null,ctTint:'none',ctRelief:'none',ctDepth:'flat',cyForms:[],cyMass:'lots',cyTerr:2,cyMPlinth:'round',cyMLay:'lanes',cyMBr:2,cyMHouse:.8,cyMSpace:.62,cyMRoofs:['gable','hip','pyramid','saltbox','shed'],cyMTow:0,cyMRiver:0,cyMMean:.28,cyMRw:.42,cyMRbr:0,cyMLake:0,cyMCoast:0,cyMHills:1,cyMSnow:0,cyMWoods:.5,cyMTrees:['round','conifer','poplar','bush'],cyMFields:3,cyMDet:['gardens','lamps','cars','sheep'],chSer:1,chDot2:'ring',chDot3:'diamond',chDot4:'cross',chCon:'none',chMSz:'fixed',chBand:'0',chCoord:'cart',chCol:'off'};
  for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- const NAMES={flField:'Field',flSeed:'Seeding',flConv:'Path overlap',flW:'Line weight',flLen:'Path length',flTaper:'Taper',flEnds:'Ends',flGrid:'Chart grid',dgLay:'Arrangement',dgNodes:'Nodes',dgLanes:'Lanes',dgDir:'Direction',dgNode:'Node style',chRel:'Relationship',chClu:'Clusters',chAxes:'Axes',chGrid:'Grid',cyProp:'Proportions',auCur:'Curtains',auHz:'Horizon height',auRef:'Reflection',auW:'Curtain width',ctLv:'Contour interval',ctW:'Line weight',auStShape:'Star shape',auSkyT:'Sky tone',auStSz:'Star size range',auStBr:'Star brightness',auStDist:'Star distribution',auMoon:'Moon',auMPh:'Moon phase',auMSz:'Moon size',auMHalo:'Moon halo',auMX:'Moon position',auMY:'Moon height',auCld:'Clouds',auCldAmt:'Cloud cover',auCldPos:'Cloud layer',auCldY:'Cloud height',auSym:'Symbols',auSymN:'Symbol count',auSymMode:'Symbol placement',auMet:'Meteors',auMetDir:'Meteor direction',cyArr:'Arrangement',cyNeg:'Negative space',cyProg:'Height progression',cyRep:'Representation',cyTone:'Tone',chSer:'Series',chDot2:'Series 2 marker',chDot3:'Series 3 marker',chDot4:'Series 4 marker',chCon:'Connect',chMSz:'Marker size',chBand:'Distribution bands',chCoord:'Coordinates',chCol:'Columns'};
- Object.assign(NAMES,{dgTxt:'Word size',dgLw:'Line weight',dgNs:'Node size',dgAh:'Arrowhead size',ctTint:'Relief surface',ctRelief:'Relief depiction',ctDepth:'Water depth',cyForms:'Forms',cyMass:'Massing',cyTerr:'Terraces',ctSum:'Summits',ctFurn:'Map furniture',ctSrc:'Sources',ctBase:'Background land',ctRough:'Edge detail',ctSeaH:'Sea height'});setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
+ const NAMES={flField:'Field',flSeed:'Seeding',flConv:'Path overlap',flW:'Line weight',flLen:'Path length',flTaper:'Taper',flEnds:'Ends',flGrid:'Chart grid',flAnnD:'Label density',dgLay:'Arrangement',dgNodes:'Node count',dgLanes:'Lanes',dgDir:'Direction',dgNode:'Node style',chRel:'Relationship',chClu:'Clusters',chAxes:'Axes',chGrid:'Grid',cyProp:'Proportions',auCur:'Curtains',auHz:'Horizon height',auRef:'Reflection',auW:'Curtain width',ctLv:'Contour interval',ctW:'Line weight',auStShape:'Star shape',auSkyT:'Sky tone',auStSz:'Star size range',auStBr:'Star brightness',auStDist:'Star distribution',auMoon:'Moon',auMPh:'Moon phase',auMSz:'Moon size',auMHalo:'Moon halo',auMX:'Moon position',auMY:'Moon height',auCld:'Clouds',auCldAmt:'Cloud cover',auCldPos:'Cloud layer',auCldY:'Cloud height',auSym:'Symbols',auSymN:'Symbol count',auSymMode:'Symbol placement',auMet:'Meteors',auMetDir:'Meteor direction',cyArr:'Arrangement',cyNeg:'Negative space',cyProg:'Height progression',cyRep:'Representation',cyTone:'Tone',chSer:'Series',chDot2:'Series 2 marker',chDot3:'Series 3 marker',chDot4:'Series 4 marker',chCon:'Connect',chMSz:'Marker size',chBand:'Distribution bands',chCoord:'Coordinates',chCol:'Columns'};
+ Object.assign(NAMES,{dgTxt:'Word size',dgLw:'Line weight',dgNs:'Node size',dgAh:'Arrowhead size',ctTint:'Relief surface',ctRelief:'Relief depiction',ctDepth:'Water depth',cyForms:'Tower shapes',cyMass:'Massing',cyTerr:'Terraces',ctSum:'Summits',ctFurn:'Map furniture',ctSrc:'Sources',ctBase:'Background land',ctRough:'Edge detail',ctSeaH:'Sea height'});setTimeout(()=>{try{Object.assign(NM,NAMES)}catch(_){}},0);
  const STRUCT=new Set(['dgLay','dgNodes','dgN','dgDir','dgLanes']),FORM=new Set(['marks','cyProp']);
  const val=k=>S[k]==null?(k in DV?DV[k]:undefined):S[k],pct=q=>Math.round(q*100)+'%',on6=()=>K6.includes(S.kind);
  const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&(k==='marks'||k==='ctLand'||k==='ctSea'||k==='ctRiv'||k==='ctLake'||k==='ctCarve'))S.rver=RVER/* sources, Background land, Edge detail and Sea height are not renderer-gated: editing them never restamps an older piece (its terrain stays) */;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
@@ -8212,24 +8237,27 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
   {id:'flLen',n:'Path length',q:'How far does each path travel?',ctl:[T('flLen','Path length',.05,1,.01,v=>v>=1?'Full':pct(v),{auto:1,get:()=>S.flLen==null?1:+S.flLen,set:v=>{S.flLen=v>=1?null:v}})]},
   {id:'flSp',n:'Spacing',q:'How closely do paths start and run?',ctl:[T('sparsity','Spacing',0,.8,.01,v=>v<.15?'Tight':v>.6?'Open':pct(v))]},
   {id:'flConv',n:'Path overlap',q:'May paths merge into each other?',ctl:[T('flConv','Path overlap',0,1,.01,v=>v<=0?'Keep apart':v>=1?'Allow merging':pct(v))]}];
+ const flNum=()=>S.marks==='plain'||(S.flGrid==='off'&&S.flAnnD==null)?'plain':'numbers';
  MARKS.flow=[
   {id:'flW',n:'Line weight',q:'How heavy is each path?',ctl:[T('flW','Line weight',.2,4,.05,v=>v.toFixed(2)+'×',{auto:1,get:()=>S.flW==null?+(.7+(+S.cell||12)/30).toFixed(2):+S.flW})]},
   {id:'flTaper',n:'Taper',q:'How does the width change along a path?',ctl:[C('flTaper',null,{ends:'Both ends',none:'None',tip:'Toward the tip'})]},
   {id:'flEnds',n:'Ends',q:'How do paths begin and end?',ctl:[C('flEnds',null,{none:'None',arrows:'Arrows',dots:'Dots'})]},
-  {id:'flAnn',n:'Annotation',q:'What sits on the grid?',ctl:[C('marks',null,{numbers:'Numbers',plain:'Plain'},{get:()=>S.marks==='plain'?'plain':'numbers'})]},
-  {id:'flGrid',n:'Chart grid',q:'Is there a grid behind the paths?',ctl:[C('flGrid',null,ONOFF),T('cell','Grid size',5,64,1,v=>Math.round(v)+'px',{set:v=>{if(S.flW==null)S.flW=+(.7+(+S.cell||12)/30).toFixed(2);S.cell=v}})]}];
+  {id:'flAcc',n:'Accent paths',q:'How many paths take the accent colour?',ctl:[T('sparks','Accent paths',0,1,.01,v=>v>0?pct(v):'None',{get:()=>S.sparks===true?.5:+S.sparks||0})]},
+  /* v123: labels no longer depend on the grid. flAnnD null = a piece made before this (labels only where the grid is drawn). */
+  {id:'flAnn',n:'Annotation',q:'Are there numbers among the paths?',ctl:[C('marks',null,{numbers:'Numbers',plain:'No numbers'},{get:flNum,set:k=>{S.marks=k;if(k==='numbers'&&S.flAnnD==null&&S.flGrid==='off')S.flAnnD=.16}}),T('flAnnD','Label density',.02,.9,.01,pct,{auto:1,hide:()=>flNum()!=='numbers',get:()=>S.flAnnD==null?.16:+S.flAnnD})]},
+  {id:'flGrid',n:'Chart grid',q:'Is there a grid behind the paths?',ctl:[C('flGrid',null,ONOFF,{set:k=>{if(k==='off'&&flNum()==='numbers'&&S.flAnnD==null)S.flAnnD=.16;S.flGrid=k}}),T('cell','Grid size',5,64,1,v=>Math.round(v)+'px',{hide:()=>S.flGrid==='off',set:v=>{if(S.flW==null)S.flW=+(.7+(+S.cell||12)/30).toFixed(2);S.cell=v}})]}];
  /* ---- Diagram: structure (Arrangement, Nodes, Connections, Direction) never depends on appearance ---- */
  const lanes=()=>(S.dgLay||'lanes')==='lanes';
  LAYOUT.diagram=[
   {id:'dgLay',n:'Arrangement',q:'How are things laid out?',ctl:[C('dgLay',null,{lanes:'Lanes',radial:'Radial',tree:'Tree',network:'Network'})]},
   {id:'dgLanes',n:'Lanes',q:'How many lanes are there?',hide:()=>!lanes(),ctl:[T('dgLanes','Lanes',1,6,1,num,{get:()=>S.dgLanes==null?3:+S.dgLanes})]},
-  {id:'dgNodes',n:'Nodes',q:'How many things are related?',hide:lanes,ctl:[T('dgNodes','Nodes',3,24,1,num)]},
+  {id:'dgNodes',n:'Node count',q:'How many things are related?',hide:lanes,ctl:[T('dgNodes','Nodes',3,24,1,num)]},
   {id:'dgN',n:'Connections',q:'How many connections are there?',hide:()=>S.dgLay==='tree',ctl:[T('dgN','Connections',0,40,1,v=>v?num(v):'None')]},
   {id:'dgDir',n:'Direction',q:'Which way do connections point?',hide:lanes,ctl:[C('dgDir',null,{forward:'Forward',up:'Upward',mixed:'Mixed',cycles:'Cycles'})]},
   {id:'dgBend',n:'Bend',q:'How much do connections curve?',ctl:[T('warp','Bend',0,2,.02,v=>Math.round(v*50)+'%')]}];
  MARKS.diagram=[
   {id:'dgArr',n:'Connection style',q:'How is each connection drawn?',ctl:[C('dgArr',null,()=>DGARR,{get:()=>S.dgArr||(S.marks==='loops'?'loop':'curve')}),C('dgHead','Arrowheads',()=>DGHEAD)]},
-  {id:'dgNode',n:'Nodes',q:'How is each thing shown?',hide:lanes,ctl:[C('dgNode',null,{dots:'Dots',boxes:'Boxes',labels:'Labels only'})]},
+  {id:'dgNode',n:'Node style',q:'How is each thing shown?',hide:lanes,ctl:[C('dgNode',null,{dots:'Dots',boxes:'Boxes',labels:'Labels only'})]},
   {id:'dgHatch',n:'Hatching',q:'How are areas filled?',ctl:[C('dgHatch',null,()=>DGHATCH),T('scale','Hatch spacing',.6,8,.1,v=>v.toFixed(1))],why:()=>lanes()||(S.dgNode||'dots')==='boxes'?'Fills lane boxes and Boxes nodes.':'Only lane boxes and Boxes nodes take hatching, so it shows nothing here.'},
   {id:'dgSz',n:'Sizes',q:'How big is each part?',ctl:[T('dgTxt','Words',.5,2,.05,pct,{get:()=>S.dgTxt!=null?+S.dgTxt:1}),T('dgNs','Nodes',.4,3,.05,pct,{get:()=>S.dgNs!=null?+S.dgNs:1,hide:()=>lanes()||(S.dgNode||'dots')!=='dots'}),T('dgAh','Arrowheads',.4,3,.05,pct,{get:()=>S.dgAh!=null?+S.dgAh:1,hide:()=>S.dgHead==='none'}),T('dgLw','Line weight',.4,3,.05,pct,{get:()=>S.dgLw!=null?+S.dgLw:1})],why:()=>'Each part scales on its own, on top of Size in Annotation.'},
   {id:'dgAnn',n:'Annotation',q:'How do the words and guides look?',ctl:[C('chType','Typeface',()=>Object.fromEntries(Object.entries(CHTYPE).map(([k,v])=>[k,v.n])),{get:()=>S.chType||'grotesk'}),C('chWt','Weight',()=>CHWT),C('chCase','Case',()=>CHCASE),T('dgGuide','Guide lines',0,7,1,v=>v?num(v):'None'),C('dgDim','Measuring lines',()=>DGDIM),T('cell','Size',5,64,1,v=>Math.round(v)+'px')]},
@@ -8246,8 +8274,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
  MARKS.chart=[
   {id:'chDot',n:'Markers',q:'How is each point marked?',ctl:[C('chDot',S.chSer>1?'Series 1':null,()=>({...CHDOT,square:'Square',none:'None'})),...[2,3,4].map(n=>C('chDot'+n,'Series '+n,()=>({...CHDOT,square:'Square'}),{hide:()=>(+S.chSer||1)<n})),C('chMSz','Marker size',{fixed:'Fixed',vary:'Varies'})]},
   {id:'chCon',n:'Connect',q:'Are the points joined?',ctl:[C('chCon',null,{none:'None',line:'Line',smooth:'Smooth',steps:'Steps'}),C('chCol','Columns',{off:'Off',on:'On'})],why:()=>S.chCol==='on'&&S.chCoord==='polar'?'In polar coordinates columns become wedges.':''},
-  {id:'chField',n:'Colour field',q:'What colour sits behind the points?',ctl:[C('chField',null,()=>({...CHFIELD,none:'None'})),T('sparsity','Field amount',0,.8,.01,v=>pct(1-v),{get:()=>+S.sparsity,set:v=>{S.sparsity=v}})]},
-  {id:'chGrain',n:'Grain',q:'How rough is the colour?',ctl:[T('chGrain','Grain',0,1,.01,v=>v?pct(v):'Smooth')]},
+  {id:'chField',n:'Colour field',q:'What colour sits behind the points?',ctl:[C('chField',null,()=>({...CHFIELD,none:'None'})),T('sparsity','Field amount',0,.8,.01,v=>pct(1-v),{get:()=>+S.sparsity,set:v=>{S.sparsity=v}}),T('chGrain','Field texture',0,1,.01,v=>v?pct(v):'Smooth',{hide:()=>S.chField==='none',get:()=>S.chGrain==null?.35:+S.chGrain})]},
   {id:'chLab',n:'Labels',q:'What names the points?',ctl:[C('chLab',null,()=>CHLAB),T('cell','Size',5,64,1,v=>Math.round(v)+'px')]},
   {id:'chType',n:'Typeface',q:'How do the words look?',ctl:[C('chType',null,()=>Object.fromEntries(Object.entries(CHTYPE).map(([k,v])=>[k,v.n])),{get:()=>S.chType||'mono'}),C('chWt','Weight',()=>CHWT),C('chCase','Case',()=>CHCASE)]},
   {id:'chWords',n:'Words',q:'Which words appear?',words:['lex','chNames','chXT','chYT','chXlo','chXhi','chYlo','chYhi'],ctl:[]}];
@@ -8275,8 +8302,8 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
   return{box,refresh(){const v=+val('cyElev');box.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-v)<.01));if(document.activeElement!==inp)inp.value=+v.toFixed(1)}}}
  MARKS.city=[
   {id:'cyForm',n:'Building form',q:'What kind of buildings?',ctl:[C('marks',null,{blocks:'Blocks',towers:'Towers',slabs:'Slabs'},{get:()=>['towers','slabs'].includes(S.marks)?S.marks:'blocks'})]},
-  {id:'cyShape',n:'Forms',q:'What shapes can a tower take?',hide:()=>!town()||MW(),ctl:[G('cyForms',null,{plain:'Plain',zig:'Stepped',portal:'Portal',wedge:'Wedge',spire:'Spire'})],why:()=>(S.cyForms||[]).length?'Each tower takes one of the picked shapes. Plain keeps today\'s towers in the mix.':'None picked: towers keep today\'s shapes.'},
-  {id:'cyProp',n:'Proportions',q:'Slender or broad?',hide:()=>!town(),ctl:[T('cyProp','Proportions',-1,1,.05,v=>Math.abs(v)<.03?'As built':v<0?'Slender '+pct(-v):'Broad '+pct(v))]},
+  {id:'cyShape',n:'Tower shapes',q:'What shapes can a tower take?',hide:()=>!town()||MW(),ctl:[G('cyForms',null,{plain:'Plain',zig:'Stepped',portal:'Portal',wedge:'Wedge',spire:'Spire'})],why:()=>(S.cyForms||[]).length?'Each tower takes one of the picked shapes. Plain keeps today\'s towers in the mix.':'None picked: towers keep today\'s shapes.'},
+  {id:'cyProp',n:'Proportions',q:'Slender or broad?',hide:()=>!town(),ctl:[T('cyProp','Proportions',-1,1,.05,v=>Math.abs(v)<.03?'As built':v<0?'Slender '+pct(-v):'Broad '+pct(v)),T('scale','Building detail',.6,8,.1,v=>v.toFixed(1))]},
   {id:'cyWin',n:'Windows',q:'Do buildings have windows?',hide:()=>!town(),ctl:[O('cyDet','windows','Windows',{nokey:1,tag:()=>has('windows')?'On':'Off'})]},
   {id:'cyRoof',n:'Rooftops',q:'Is there anything on the roofs?',hide:()=>!town(),ctl:[O('cyDet','roofs','Rooftops',{nokey:1,tag:()=>has('roofs')?'On':'Off'})]},
   {id:'cyRep',n:'Representation',q:'How are buildings drawn?',hide:()=>!town(),ctl:[G('cyRep',null,{solid:'Solid',outline:'Outlined',wire:'Wireframe',hatched:'Hatched',silhouette:'Silhouette'},{min1:1})],why:()=>'Pick one or more; buildings are shared out among them.'},
@@ -8287,11 +8314,11 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
  LAYOUT.city=[
   {id:'cyView',n:'View',q:'From which angle do we look?',hide:()=>!town(),ctl:[X('cyRot','Turn',(G,a)=>mkDial(G,'Turn',a,{snap:15,fmt:v=>Math.round(v)+'°',cube:1,ring:'cityTurn'}),{tag:()=>'Turn '+Math.round(+val('cyRot'))+'°'}),T('cyElev','Elevation',0,90,.001,v=>elName(+v),{nodice:1,set:v=>{const m=ELM.find(e=>Math.abs(e[0]-v)<2.2);S.cyElev=m?m[0]:+(+v).toFixed(1)}}),X('cyElevF',null,(G,a)=>mkElev(G),{tag:()=>''})]},
   {id:'cyArr',n:'Arrangement',q:'How does the city sit in the frame?',hide:()=>!town(),ctl:[C('cyArr',null,{field:'Field',cluster:'Cluster',island:'Island',scattered:'Scattered'}),T('cyNeg','Negative space',0,1.08,.01,v=>pct(v/1.08),{hide:()=>(S.cyArr||'field')==='field'}),C('cyPlinth','Plinth',{tiled:'Tiled',round:'Round',none:'None'},{hide:()=>S.cyArr!=='island'})]},
-  {id:'cyProg',n:'Height progression',q:'How do heights change across the city?',hide:()=>!town(),ctl:[C('cyProg',null,{noise:'Noise',random:'Random',centre:'Toward a centre',side:'Rising to one side',ripple:'Ripple',rows:'Rows',ridge:'Ridge',landmark:'Flat with one landmark'},{hidek:k=>RANKON()?(k==='landmark'&&S.cyProg!=='landmark'):['random','ripple','rows','ridge'].includes(k)}),T('cyOrd','Order',0,1,.01,v=>v>.99?'Strict':v<.01?'Scattered':pct(v),{auto:1,hide:()=>!RANKON(),get:()=>S.cyOrd!=null?+S.cyOrd:S.cyProg==='landmark'?1:.8}),T('cyEmph','Emphasis',0,1,.01,v=>v<.01?'None':pct(v),{auto:1,hide:()=>!RANKON(),get:()=>S.cyEmph!=null?+S.cyEmph:S.cyProg==='landmark'?.7:0})],why:()=>RANKON()?'Progression decides where the tallest buildings go; Order keeps that ranking strict or loosens it. Emphasis lifts the top one to three into landmarks.':''},
-  {id:'cySky',n:'Height distribution',q:'Where do buildings rise?',hide:()=>!town(),ctl:[C('cySky',null,()=>Object.assign({},CYSKY,{two:'Two-tier',flat:'Flat'}),{hidek:k=>!RANKON()&&(k==='two'||k==='flat')})]},
+  {id:'cyProg',n:'Height progression',q:'Where do the tallest buildings stand?',hide:()=>!town(),ctl:[C('cyProg',null,{noise:'Noise',random:'Random',centre:'Toward a centre',side:'Rising to one side',ripple:'Ripple',rows:'Rows',ridge:'Ridge',landmark:'Flat with one landmark'},{hidek:k=>RANKON()?(k==='landmark'&&S.cyProg!=='landmark'):['random','ripple','rows','ridge'].includes(k)}),T('cyOrd','Order',0,1,.01,v=>v>.99?'Strict':v<.01?'Scattered':pct(v),{auto:1,hide:()=>!RANKON(),get:()=>S.cyOrd!=null?+S.cyOrd:S.cyProg==='landmark'?1:.8}),T('cyEmph','Emphasis',0,1,.01,v=>v<.01?'None':pct(v),{auto:1,hide:()=>!RANKON(),get:()=>S.cyEmph!=null?+S.cyEmph:S.cyProg==='landmark'?.7:0}),T('warp','Height ripple',0,1.84,.02,v=>v?Math.round(Math.min(1,v/1.84)*100)+'%':'None',{get:()=>Math.min(1.84,+S.warp||0)})],why:()=>RANKON()?'Progression decides where the tallest buildings go; Order keeps that ranking strict or loosens it. Emphasis lifts the top one to three into landmarks.':''},
+  {id:'cySky',n:'Height distribution',q:'How mixed are the heights?',hide:()=>!town(),ctl:[C('cySky',null,()=>Object.assign({},CYSKY,{two:'Two-tier',flat:'Flat'}),{hidek:k=>!RANKON()&&(k==='two'||k==='flat')})]},
   {id:'cyDen',n:'Density',q:'How built-up is it?',ctl:[T('sparsity','Density',0,.93,.01,v=>v<.01?'Sparsest':v>.92?'Densest':pct(v/.93),{get:()=>Math.max(0,Math.min(.93,1-(+S.sparsity))),set:v=>{S.sparsity=+(1-v).toFixed(2)},inv:1})]},
   {id:'cyMass',n:'Massing',q:'One building per lot, or per block?',hide:()=>!town()||MW(),ctl:[C('cyMass',null,{lots:'Per lot',blocks:'Per block'}),T('cyTerr','Terraces',1,4,1,v=>v<2?'None':v+'',{hide:()=>S.cyMass!=='blocks'})],why:()=>S.cyMass==='blocks'?'Each street block becomes one volume. Terraces step it back as it rises.':'Every lot gets its own building.'},
-  {id:'cyLay',n:'Street layout',q:'How are the streets arranged?',ctl:[C('cyLay',null,{grid:'Grid',irregular:'Offset',river:'River',island:'Island',abstract:'Abstract field'}),T('scale','Height noise',.6,8,.1,v=>v.toFixed(1),{hide:town}),T('warp','Distortion',0,2,.02,v=>Math.round(v*50)+'%',{hide:town}),T('scale','Building detail',.6,8,.1,v=>v.toFixed(1),{hide:()=>!town()}),T('warp','Height ripple',0,1.84,.02,v=>v?Math.round(Math.min(1,v/1.84)*100)+'%':'None',{hide:()=>!town(),get:()=>Math.min(1.84,+S.warp||0)}),T('cell','Scale',5,64,1,v=>Math.round(v)+'px',{hide:town})]},
+  {id:'cyLay',n:'Street layout',q:'How are the streets arranged?',ctl:[C('cyLay',null,{grid:'Grid',irregular:'Offset',river:'River',island:'Island',abstract:'Abstract field'}),T('scale','Height noise',.6,8,.1,v=>v.toFixed(1),{hide:town}),T('warp','Distortion',0,2,.02,v=>Math.round(v*50)+'%',{hide:town}),T('cell','Scale',5,64,1,v=>Math.round(v)+'px',{hide:town})]},
   {id:'cyBlock',n:'Block size',q:'How big is each block?',hide:()=>!town(),ctl:[T('cyBlock','Block size',1,14,1,num),T('cell','Scale',5,64,1,v=>Math.round(v/14*100)+'%')]},
   {id:'cyLife',n:'Street life',q:'What fills the streets?',hide:()=>!town(),ctl:[G('cyDet',null,{trees:'Trees',cars:'Cars',lines:'Road lines'},{fm:1}),T('cyGreen','Greenery',0,1,.01,pct)]}];
  /* City World (H3): City | Miniature. Rows that only make sense for the tiled city hide in a miniature; their values are kept */
@@ -8310,7 +8337,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   {id:'auW',n:'Curtain width',q:'How far does each curtain stretch?',ctl:[T('auW','Curtain width',.4,3,.05,v=>v.toFixed(2)+'×')]},
   {id:'auStar',n:'Stars',q:'What do the stars look like?',ctl:[G('auStShape',null,{dot:'Dot',cross:'Cross',diamond:'Diamond',sparkle:'Sparkle',star:'Star'},{min1:1,get:()=>{const v=S.auStShape;return v==='mixed'?['dot','cross','diamond','sparkle','star']:Array.isArray(v)?v:[v||'dot']}}),T('auStSz','Size range',0,1,.01,v=>v<.02?'Even':v>.85?'Wide':pct(v)),T('auStBr','Brightness variation',0,.85,.01,pct,{auto:1,get:()=>S.auStBr==null?.6:+S.auStBr})]},
   {id:'auMoon',n:'Moon',q:'Is there a moon?',ctl:[C('auMoon',null,{off:'Off',on:'On'}),T('auMPh','Phase',-1,1,.01,v=>Math.abs(v)<.03?'New':Math.abs(v)>.97?'Full':(v>0?'Waxing ':'Waning ')+pct(Math.abs(v)),{hide:()=>S.auMoon!=='on'}),T('auMSz','Size',.02,.2,.005,v=>pct(v/.2),{hide:()=>S.auMoon!=='on'}),T('auMHalo','Halo',0,1,.01,v=>v?pct(v):'None',{hide:()=>S.auMoon!=='on'})]},
-  {id:'auCld',n:'Clouds',q:'Any clouds?',ctl:[C('auCld',null,{off:'Off',wispy:'Wispy',layered:'Layered',fluffy:'Fluffy',haze:'Haze'}),T('auCldAmt','Cover',0,1,.01,pct,{hide:()=>(S.auCld||'off')==='off'}),C('auCldPos','Layer',{front:'In front of the light',behind:'Behind the light'},{hide:()=>(S.auCld||'off')==='off'})]},
+  {id:'auCld',n:'Clouds',q:'Any clouds?',ctl:[C('auCld',null,{off:'Off',wispy:'Wispy',layered:'Layered',fluffy:'Fluffy',haze:'Haze'}),T('auCldAmt','Cover',0,1,.01,pct,{hide:()=>(S.auCld||'off')==='off'})]},
   {id:'auSym',n:'Symbols',q:'Anything else up there?',ctl:[G('auSym',null,{planet:'Planets',saucer:'Saucers',comet:'Comets',sparkle:'Sparkles'}),C('auSymMode','Placement',{scatter:'Scattered',hero:'One hero object'},{hide:()=>!(S.auSym||[]).length}),T('auSymN','Count',1,12,1,num,{hide:()=>!(S.auSym||[]).length||S.auSymMode==='hero'})]}];
  LAYOUT.aurora=[
   {id:'auCur',n:'Curtains',q:'How many curtains of light?',ctl:[C('auCur',null,{0:'Auto',1:'1',2:'2',3:'3'},{get:()=>String(+S.auCur||0)}),T('sparsity','Fullness',0,.8,.01,v=>pct(1-v),{get:()=>+S.sparsity,set:v=>{S.sparsity=v}})],tagx:()=>+S.auCur?[]:[(1+Math.round((1-S.sparsity)*4))+' now'],why:()=>'Fullness sets how many curtains Auto draws, and how many stars.'},
@@ -8319,7 +8346,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
   {id:'auHz',n:'Horizon',q:'Where does the sky end?',ctl:[T('auHz','Horizon height',0,.5,.01,v=>v<=0?'None':pct(v)),C('auRef','Reflection',ONOFF,{off:()=>!(+S.auHz>0)})],why:()=>+S.auHz>0?'':'Reflection needs a horizon.'},
   {id:'auSky',n:'Sky',q:'What else is in the night sky?',ctl:[G('auSky',null,()=>AUSKY),C('auSkyT','Sky tone',{night:'Night sky',palette:'Palette background'}),T('auStars','Stars',0,1,.01,v=>v?pct(v):'None'),C('auStDist','Star distribution',{even:'Even',zenith:'Toward zenith',horizon:'Toward horizon',band:'Band'}),T('auMet','Meteors',0,40,1,num,{auto:1,hide:()=>!(S.auSky||[]).includes('shoot'),get:()=>S.auMet==null?1+Math.round((S.auStars==null?.5:+S.auStars)*3):+S.auMet}),C('auMetDir','Meteor direction',{scatter:'Scattered',one:'One direction'},{hide:()=>!(S.auSky||[]).includes('shoot')})]},
   {id:'auMPos',n:'Moon position',q:'Where is the moon?',hide:()=>S.auMoon!=='on',ctl:[T('auMX','Across',.05,.95,.01,pct),T('auMY','Height',.05,.7,.01,v=>pct(1-v))]},
-  {id:'auCldY',n:'Cloud height',q:'Where do the clouds sit?',hide:()=>(S.auCld||'off')==='off',ctl:[T('auCldY','Cloud height',.2,.92,.01,v=>pct(1-v))]}];
+  {id:'auCldY',n:'Cloud position',q:'Where do the clouds sit?',hide:()=>(S.auCld||'off')==='off',ctl:[C('auCldPos','Layer',{front:'In front of the light',behind:'Behind the light'}),T('auCldY','Height',.2,.92,.01,v=>pct(1-v))]}];
  /* ---- Contours: interval, weight and labels redraw the same terrain; only Terrain scale × Ruggedness (or the seed) regenerates it ---- */
  const lvNow=()=>S.ctLv!=null?Math.round(+S.ctLv):4+Math.round((1-S.sparsity)*11);
  /* ---- Contours sources (Rin 12-14 18:00 UTC D1): [type, x, y, reach, strength, direction, length, edge, id] (id keeps each source's own shape when others change); on-art editing through UWCM.sources ---- */
@@ -8407,7 +8434,7 @@ const ELM=[[0,'Elevation'],[15,'Low'],[35.264,'Iso'],[90,'Plan']],elName=v=>{con
  /* Shuffle this tab: randomise this medium's own visible controls (same scope as the rows) */
  try{const _d=diceMod;diceMod=function(k,quiet){if(!on6()||(k!=='marks'&&k!=='layout'))return _d.apply(this,arguments);const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],list=(k==='marks'?MARKS:LAYOUT)[S.kind];
    for(const r of list){if(r.hide&&r.hide())continue;for(const c of r.ctl){if(c.hide&&c.hide())continue;if(c.k==='cell'||c.nodice)continue;
-    if(c.t==='c'){const ks=Object.keys(opts(c)).filter(q=>!(c.off&&c.off(q)));setv(c,pick(ks))}
+    if(c.t==='c'){const ks=Object.keys(opts(c)).filter(q=>!(c.off&&c.off(q))&&!(c.hidek&&c.hidek(q)));if(ks.length)setv(c,pick(ks))}
     else if(c.t==='t'){let v=c.mn+R()*(c.mx-c.mn);v=Math.round((v-c.mn)/c.st)*c.st+c.mn;setv(c,+v.toFixed(4))}
     else if(c.t==='g'){const all=Object.keys(opts(c)),keep=(Array.isArray(val(c.k))?val(c.k):[]).filter(q=>!all.includes(q)),pickd=all.filter(()=>R()<.45);S[c.k]=[...keep,...pickd]}
     else if(c.t==='o'){const L=(Array.isArray(val(c.k))?val(c.k):[]).filter(q=>q!==c.item);if(R()<.6)L.push(c.item);S[c.k]=L}}}
@@ -8565,21 +8592,36 @@ function FL_ANCHOR(g){const {W,H,M,dsep,st,Lmax,ang,sid,ov}=g;const out=[];
    Every new key defaults to today's drawing, so saved pieces and starting points look exactly as before. ===== */
 const glOn=()=>!S.kind||S.kind==='glyphs';
 const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^salt)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;return((v^v>>>16)>>>0)/4294967296};
-function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=S.gDir||'rows';const A=S.gRotA==null?.5:+S.gRotA;
+/* Grid style decides what Direction can mean: Radial has Around, Outward and Follow field; Irregular has no rows, so it follows the field.
+   The choice you made for the other grids is kept and comes back. */
+const glGridK=()=>['staggered','radial','irregular'].includes(S.gGrid)?S.gGrid:'regular';
+const GLDIRS={regular:['rows','field','circles'],staggered:['rows','field','circles'],radial:['circles','out','field'],irregular:['field']};
+const glDir=()=>{const L=GLDIRS[glGridK()],d=S.gDir||'rows';return L.includes(d)?d:L[0]};
+/* Bend the grid: moves the cells themselves along a slow wave (Warp only bends the pattern they show) */
+function glBendFn(W,H){const A=+S.gBend||0;if(!A)return null;const h=hash(S.seed+'|bend'),M=Math.min(W,H),L=M*.42,amp=M*.16*A,s=t=>t*t*(3-2*t);
+ const N=(x,y,q)=>{const i=Math.floor(x),j=Math.floor(y),u=s(x-i),v=s(y-j),g=(a,b)=>glH(a+50,b+50,h^q);return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v-.5};
+ return(x,y)=>[x+amp*2*N(x/L,y/L,7),y+amp*2*N(x/L+3.7,y/L+1.9,91)]}
+/* cells of the Radial and Irregular grids, and of any bent one: [i, j, x, y], where i,j is the pattern cell shown there. null = the plain grid */
+function glCells(g,W,H){if(!glOn())return null;const k=glGridK(),b=glBendFn(W,H);if(!b&&(k==='regular'||k==='staggered'))return null;const ox=(W-g.cols*g.cw)/2,oy=(H-g.rows*g.ch)/2,out=[];
+ if(k==='radial'){const R=Math.hypot(W,H)/2+g.ch;for(let r=0,ri=0;r<R;r+=g.ch,ri++){const n=ri?Math.max(6,Math.round(6.283185*r/g.cw)):1,a0=(ri&1)?Math.PI/n:0;for(let q=0;q<n;q++){const a=a0+q/n*6.283185,x=W/2+r*Math.cos(a),y=H/2+r*Math.sin(a),i=Math.floor((x-ox)/g.cw),j=Math.floor((y-oy)/g.ch);if(i>=0&&j>=0&&i<g.cols&&j<g.rows)out.push([i,j,x,y])}}}
+ else{const h=hash(S.seed+'|irr'),ir=k==='irregular',st=k==='staggered';for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){let x=ox+(i+.5+(st&&(j&1)?.5:0))*g.cw-(st?g.cw*.25:0),y=oy+(j+.5)*g.ch;if(ir){x+=(glH(i,j,h)-.5)*g.cw*.95;y+=(glH(i,j,h^5077)-.5)*g.ch*.95}out.push([i,j,x,y])}}
+ if(b)for(const c of out){const q=b(c[2],c[3]);c[2]=q[0];c[3]=q[1]}return out}
+function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=glDir();const A=S.gRotA==null?.5:+S.gRotA;
  const h=hash(S.seed+'|rot');let off=null;
  if(m==='tilted'&&A){const a=(h&1?1:-1)*A*Math.PI/6;off=()=>a}
  else if(m==='scattered'&&A)off=(i,j)=>(glH(i,j,h)*2-1)*A*Math.PI;
  let base=null;
  if(d==='field'&&g&&g.V){const V=g.V,c=g.cols,r=g.rows;base=(i,j)=>{const i0=Math.max(0,i-1),i1=Math.min(c-1,i+1),j0=Math.max(0,j-1),j1=Math.min(r-1,j+1);
    const gx=(V[j*c+i1]-V[j*c+i0])/g.cw,gy=(V[j1*c+i]-V[j0*c+i])/g.ch;if(!gx&&!gy)return 0;let a=Math.atan2(gy,gx)+Math.PI/2;while(a>Math.PI/2)a-=Math.PI;while(a<=-Math.PI/2)a+=Math.PI;return a}}
+ else if(d==='out')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2);
  else if(d==='circles')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2)+Math.PI/2;
  if(!off&&!base)return null;return(i,j,x,y)=>(base?base(i,j,x,y):0)+(off?off(i,j):0)}
 function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;const h=hash(S.seed+'|size');return(i,j)=>1-A*.7*glH(i,j,h)}
 function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')return null;
  return c=>{const u=m==='upper'?c.toUpperCase():c.toLowerCase();if(u===c||[...u].length!==1)return c;if(!GL[u])try{ensureGL(u)}catch(_){return c}return u}}
 (()=>{const {mk,grp,chipset,tuner,mount,refreshRows}=UWR,TAU=Math.PI*2;
- const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gEdge:null};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gEdge:'Edge softness'})}catch(_){}},0);
+ const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
+ setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness'})}catch(_){}},0);
  /* Rin 12-11 3:31 PM starting-point captions (the "X-led" labels stay internal) */
  const CAP={babel:'A collision of scripts',scripture:'Rhythms of written text',sigil:'Characters within a character',static:'Fine-grained visual noise',rain:'Falling streams of letters',neon:'Luminous typography'};
  const pM=document.querySelector('.panel[data-panel="marks"]'),pL=document.querySelector('.panel[data-panel="layout"]');if(!pM||!pL)return;
@@ -8591,11 +8633,12 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  const grid=(x,W,H,C,fn)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';const L='AaBbCcDdEe';let n=0;
   for(let j=0;j<2;j++)for(let i=0;i<4;i++){const cx=W*(.17+.22*i),cy=H*(.3+.4*j),o=fn(i,j,n,cx,cy)||{};x.save();x.translate(cx+(o.dx||0),cy);x.rotate(o.a||0);x.font=`${Math.round(H*.24*(o.s||1))}px serif`;x.fillText(o.c||L[n],0,0);x.restore();n++}};
  const pvRot=(m,A)=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>({a:m==='tilted'?A*Math.PI/6:m==='scattered'?Math.sin(n*12.9898+4.1)*A*Math.PI:0}));
- const pvDir=d=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n,cx,cy)=>({a:d==='field'?Math.sin(cx/W*5+cy/H*2)*.9:d==='circles'?Math.atan2(cy-H/2,cx-W/2)+Math.PI/2:0}));
+ const pvDir=d=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n,cx,cy)=>({a:d==='field'?Math.sin(cx/W*5+cy/H*2)*.9:d==='circles'?Math.atan2(cy-H/2,cx-W/2)+Math.PI/2:d==='out'?Math.atan2(cy-H/2,cx-W/2):0}));
  const pvPick=m=>(x,W,H,C)=>{const R='.:-=+*#%@';grid(x,W,H,C,(i,j,n)=>({c:m==='random'?R[(n*5+3)%9]:R[Math.min(8,Math.round((i/3)*8))]}))};
  const pvCase=m=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>{const c='AaBbCcDdEe'[n];return{c:m==='upper'?c.toUpperCase():m==='lower'?c.toLowerCase():c}});
  const pvVar=A=>(x,W,H,C)=>grid(x,W,H,C,(i,j,n)=>({s:1-A*.7*((Math.sin(n*78.233)*43758.5453)%1+1)%1}));
- const pvGrid=m=>(x,W,H,C)=>grid(x,W,H,C,(i,j)=>({dx:m==='staggered'&&j?W*.11:0}));
+ const pvGrid=m=>(x,W,H,C)=>{if(m!=='radial'&&m!=='irregular')return grid(x,W,H,C,(i,j)=>({dx:m==='staggered'&&j?W*.11:0}));x.fillStyle=C.ink;const dot=(a,b)=>{x.beginPath();x.arc(a,b,H*.035,0,TAU);x.fill()};
+  if(m==='radial'){dot(W/2,H/2);for(let r=1;r<4;r++)for(let q=0;q<r*6;q++)dot(W/2+Math.cos(q/(r*6)*TAU)*r*H*.13,H/2+Math.sin(q/(r*6)*TAU)*r*H*.13)}else for(let j=0;j<5;j++)for(let i=0;i<8;i++)dot(W*(.12+.108*i)+(glH(i,j,9)-.5)*W*.1,H*(.14+.18*j)+(glH(i,j,77)-.5)*H*.17)};
  const R={};
  const ch=(G,k,opts,pv,sig)=>chipset(G,k,opts,{get:()=>S[k]==null?DV[k]:S[k],set:v=>set(k,v),commit:()=>commit(),pv,sig});
  const marks=[
@@ -8610,17 +8653,18 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
    build(b){const G=grp(b,null);R.r=ch(G,'gRot',{aligned:'Aligned',tilted:'Tilted',scattered:'Scattered'},k=>pvRot(k,num('gRotA')),k=>k+num('gRotA'));
     R.rt=tuner(G,'gRotA','Amount',0,1,.01,pct,()=>num('gRotA'),q=>set('gRotA',q),commit);R.rW=G.querySelector('.why')},
    up(){R.r.refresh();R.rt.refresh();const m=S.gRot||'aligned',tw=R.rt.inp.nextElementSibling;if(tw&&tw.classList.contains('tuner'))tw.hidden=m==='aligned';R.rt.L.hidden=m==='aligned';
-    R.rW.textContent=(m==='tilted'?'Every character leans the same way.':m==='scattered'?'Each character turns on its own.':'Characters stand upright.')+((S.gDir||'rows')!=='rows'?' Measured from Direction.':'')}}];
+    R.rW.textContent=(m==='tilted'?'Every character leans the same way.':m==='scattered'?'Each character turns on its own.':'Characters stand upright.')+(glDir()!=='rows'?' Measured from Direction.':'')}}];
  const edgeGet=()=>S.gEdge!=null?+S.gEdge:S.mask==='orb'?.5:0;
  const pvEdge=e=>(x,W,H,C)=>{const g=x.createRadialGradient(W/2,H/2,H*.38*(1-.8*e),W/2,H/2,H*.4+1);g.addColorStop(0,C.ink);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  const edgeRow={id:'gedge',n:'Edge softness',q:'How gently does the shape fade out?',hide:()=>!glOn()||!(S.mask==='orb'||S.mask==='none'||!S.mask),tags:()=>[edgeGet()?pct(edgeGet()):'Hard'],pv:()=>pvEdge(edgeGet()),
    build(b){const G=grp(b,null);R.e=tuner(G,'gEdge','Edge softness',0,1,.01,q=>q?pct(q):'Hard',edgeGet,q=>set('gEdge',q),commit);G.querySelector('.why').textContent='A treatment, not a shape: on Full it softens the frame, on Circle it blurs the rim.'},up(){R.e.refresh()}};
+ const GN={regular:'Regular',staggered:'Staggered',radial:'Radial',irregular:'Irregular'},dirN=()=>({rows:'Rows',field:'Follow field',out:'Outward',circles:glGridK()==='radial'?'Around':'Circles'});
  const comp=[edgeRow,{h:'Spatial organization'},
-  {id:'ggrid',n:'Grid style',q:'How are the cells laid out?',hide:()=>!glOn(),tags:()=>[S.gGrid==='staggered'?'Staggered':'Regular'],pv:()=>pvGrid(S.gGrid||'regular'),
-   build(b){const G=grp(b,null);R.gg=ch(G,'gGrid',{regular:'Regular',staggered:'Staggered'},k=>pvGrid(k));G.querySelector('.why').textContent='Staggered shifts every other row by half a cell, like brickwork.'},up(){R.gg.refresh()}},
-  {id:'gdir',n:'Direction',q:'Which way do the characters face?',hide:()=>!glOn(),tags:()=>[{rows:'Rows',field:'Follow field',circles:'Circles'}[S.gDir||'rows']],pv:()=>pvDir(S.gDir||'rows'),
-   build(b){const G=grp(b,null);R.d=ch(G,'gDir',{rows:'Rows',field:'Follow field',circles:'Circles'},k=>pvDir(k));R.dW=G.querySelector('.why')},
-   up(){R.d.refresh();const d=S.gDir||'rows';R.dW.textContent=d==='field'?'Characters turn along the pattern. Warp bends them too.':d==='circles'?'Characters turn around the centre.':'Characters sit in straight rows.'}}];
+  {id:'ggrid',n:'Grid style',q:'How are the cells laid out?',hide:()=>!glOn(),tags:()=>[GN[glGridK()],...(+S.gBend?['Bent '+pct(+S.gBend)]:[])],pv:()=>pvGrid(S.gGrid||'regular'),
+   build(b){const G=grp(b,null);R.gg=ch(G,'gGrid',GN,k=>pvGrid(k));R.gb=tuner(grp(b,null),'gBend','Bend the grid',0,1,.01,q=>q?pct(q):'Straight',()=>+S.gBend||0,q=>set('gBend',q),commit)},up(){R.gg.refresh();R.gb.refresh()}},
+  {id:'gdir',n:'Direction',q:'Which way do the characters face?',hide:()=>!glOn(),tags:()=>[dirN()[glDir()]],pv:()=>pvDir(glDir()),
+   build(b){const G=grp(b,null);R.d=chipset(G,'gDir',{rows:'Rows',circles:'Circles',out:'Outward',field:'Follow field'},{get:()=>glDir(),set:v=>set('gDir',v),commit:()=>commit(),pv:k=>pvDir(k),hide:k=>!GLDIRS[glGridK()].includes(k)});R.dB=G;R.dW=G.querySelector('.why')},
+   up(){R.d.refresh();const d=glDir(),cb=R.dB.querySelector('[data-k=circles] span');if(cb)cb.textContent=dirN().circles;R.dW.textContent=glGridK()==='irregular'?'An irregular grid has no rows, so characters follow the pattern. Your choice comes back with the other grids.':d==='out'?'Characters point away from the centre.':d==='field'?'Characters turn along the pattern. Warp bends them too.':d==='circles'?'Characters turn around the centre.':'Characters sit in straight rows.'}}];
  const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-glrows')||'[]'));const ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-glrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const mm=mount(pM,'glRows',marks,ctx),mc=mount(pL,'glRows',comp,ctx);
  /* Edge softness sits right under Form (Rin 3:28 PM: a treatment, not a shape) */
@@ -8638,6 +8682,65 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  document.addEventListener('click',soon);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
  setTimeout(refresh,300);setTimeout(refresh,1500)})();
+
+/* ===== Glyphs: Font for all scripts together, or one per script (Rin 12-11 3:56 PM: "applicability" and "assignment").
+   gFont 'one' is today's behaviour. In 'each', gFonts keeps a font per writing system; a script without its own takes the shared font when that font
+   can write it, else Clean. Assignments of scripts you deselect, and of the other mode, are kept. Symbols always use Clean. ===== */
+function glEach(){return (!S.kind||S.kind==='glyphs')&&S.gFont==='each'}
+function glCan(font,s){return FCOV[font]==='*'||(FCOV[font]||[]).includes(s)}
+function glFontFor(s){const own=(S.gFonts||{})[s];return own&&TYPES[own]&&glCan(own,s)?own:glCan(S.font,s)?S.font:'clean'};
+/* the key the glyph metrics were prepared for: a type name, or every script's own */
+function glFK(){return glEach()?'each|'+Object.keys(SETS).filter(s=>!SYMSET.has(s)).map(s=>s+':'+glFontFor(s)).join(','):S.font}
+function glFKMap(fk){return String(fk).startsWith('each|')?Object.fromEntries(fk.slice(5).split(',').map(q=>q.split(':'))):null}
+function glFams(fk){const m=glFKMap(fk);return m?[...new Set(Object.values(m).flatMap(k=>TYPES[k].f))]:TYPES[fk].f};
+var glSOF;function glScriptOf(c){if(!glSOF){glSOF={};for(const s in SETS)for(const q of Array.from(SETS[s].c))if(!glSOF[q])glSOF[q]=s}return glSOF[c]||glSOF[c.toLowerCase()]||glSOF[c.toUpperCase()]};
+function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(const s in m)st[s]=stackOf(m[s]);const cl=stackOf('clean'),memo={};return c=>memo[c]||(memo[c]=st[glScriptOf(c)]||cl)};
+(()=>{const {mk}=UWR;for(const [k,v] of [['gFont','one'],['gFonts',{}]]){if(!KEEP.includes(k))KEEP.push(k);DV[k]=v}
+ setTimeout(()=>{try{Object.assign(NM,{gFont:'Font for each script',gFonts:'Font for each script'})}catch(_){}},0);
+ const box=document.getElementById('fontk'),grp=box&&box.closest('.grp');if(!grp)return;
+ const seg=mk('div','chips seg glFSeg'),btn={};for(const [k,n] of [['one','Unified'],['each','Individual']]){const b=mk('button','chip');b.type='button';b.innerHTML='<span>'+n+'</span>';b.onclick=e=>{e.stopPropagation();if((S.gFont||'one')===k)return;S.gFont=k;done()};seg.appendChild(b);btn[k]=b}
+ grp.insertBefore(seg,box);const list=mk('div','glFList');box.after(list);const note=mk('p','why glFNote');list.after(note);
+ const done=()=>{S.preset='';save();req();try{recordSoon(0)}catch(_){}refresh()};
+ const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+ function refresh(){if(S.kind&&S.kind!=='glyphs')return;const L=(S.scripts||[]).filter(s=>!SYMSET.has(s)&&SETS[s]),each=S.gFont==='each';for(const k in btn)btn[k].setAttribute('aria-pressed',(S.gFont||'one')===k);
+  seg.hidden=L.length<2&&!each;box.hidden=each;box.style.display=each?'none':'';list.hidden=!each;
+  const yes=L.filter(s=>glCan(S.font,s)).map(s=>SETS[s].n),no=L.filter(s=>!glCan(S.font,s)).map(s=>SETS[s].n);
+  note.textContent=each?(L.length?'':'Pick a writing system first. Symbols always use Clean.'):no.length?(yes.length?TYPES[S.font].n+' changes '+and(yes)+'. ':'')+and(no)+(no.length>1?' keep':' keeps')+' the Clean letters.':'';
+  if(!each)return;const sig=L.join()+JSON.stringify(S.gFonts||{})+S.font;if(list.dataset.sig===sig)return;list.dataset.sig=sig;list.innerHTML='';
+  for(const s of L){const r=mk('label','glFRow'),v=glFontFor(s),sel=mk('select');r.innerHTML='<b></b><span class="glFSmp" aria-hidden="true"></span>';r.querySelector('b').textContent=SETS[s].n;const sm=r.querySelector('.glFSmp');sm.textContent=SETS[s].g;sm.style.fontFamily=stackOf(v);
+   for(const k in TYPES)if(glCan(k,s)){const o=mk('option');o.value=k;o.textContent=TYPES[k].n;sel.appendChild(o)}sel.value=v;sel.dataset.script=s;sel.setAttribute('aria-label',SETS[s].n+' font');sel.onchange=()=>{S.gFonts={...(S.gFonts||{}),[s]:sel.value};done()};r.appendChild(sel);list.appendChild(r)}}
+ window.__glFontRefresh=refresh;window.__glFontRoll=()=>{if(S.gFont!=='each')return;const m={...(S.gFonts||{})};for(const s of (S.scripts||[]).filter(q=>!SYMSET.has(q))){const ks=Object.keys(TYPES).filter(k=>glCan(k,s));m[s]=ks[Math.floor(Math.random()*ks.length)]}S.gFonts=m};
+ const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,40)};document.addEventListener('click',soon);try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}setTimeout(refresh,300)})();
+
+/* ===== Randomize this tab (v123): one scope for every medium =====
+   The button changes only what this tab shows for the current medium, records one step, and never writes another medium's settings.
+   Contours, Aurora, City, Diagram, Chart and Flow already do this in kr_ui.js. Glyphs and Score use the base code, which now skips rows that
+   belong to other mediums (integ_rp.py). Burst and Formula keep their values in structured keys the base code cannot see, and Flair had no
+   working randomizer, so they are handled here. Burst and Formula mix whole parts of their own starting points, because an equation and its
+   frame, or a pattern and its sources, only make sense together. Randomize all keeps calling the base code quietly and is unchanged. */
+(()=>{const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],copy=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v,num=(a,b,s)=>+(Math.round((a+R()*(b-a))/s)*s).toFixed(4);
+ const kindOf=k=>Object.values(PRESETS).filter(p=>(p.kind||'glyphs')===k);
+ const other=(list,same)=>{const l=list.filter(p=>!same(p));return pick(l.length?l:list)};
+ const take=(from,keys,dv)=>{for(const k of keys)S[k]=copy(from[k]===undefined?dv[k]:from[k])};
+ const chips=key=>{const b=document.querySelector('.panel [data-key="'+key+'"]');return b?[...b.querySelectorAll('.chip')].filter(c=>!c.hidden&&c.style.display!=='none'&&!c.disabled&&c.getAttribute('aria-disabled')!=='true').map(c=>c.dataset.k).filter(Boolean):[]};
+ const burst={
+  marks(){const n=R()<.65?1:2,L=new Set();while(L.size<n)L.add(pick(BU.SH));S.bxShape=BU.SH.filter(k=>L.has(k));S.bxOrder=[];S.bxMix=n>1?pick(Object.keys(BU.MIX).filter(k=>k!=='source'||BU.usesSrc(BU.cfg()))):'shuffled';S.bxApp=pick(Object.keys(BU.APP));S.bxAsp=0;S.bxCell=num(.7,1.2,.05);
+   const m=pick(Object.keys(BU.MOD)),d=kindOf('burst').filter(p=>(p.bxMod||'size')===m&&p.bxRng&&p.bxRng[m]);S.bxMod=m;S.bxRng={...(S.bxRng||{}),[m]:d.length?copy(pick(d).bxRng[m]):copy(BU.RDEF[m])}},
+  layout(){const P=kindOf('burst'),same=JSON.stringify([S.bxPat,S.bxP]),a=other(P,p=>JSON.stringify([p.bxPat,p.bxP])===same),b=pick(P);take(a,['bxPat','bxP','bxSrc','bxComb'],BU.DV0);for(const k of ['cloud','grain'])if(S.bxPat===k)S.bxP={...S.bxP,[k]:{...(S.bxP[k]||{}),seed:Math.floor(R()*100)}};
+   take(b,['bxScr','bxAng','bxDen','bxRc','bxSpokes'],BU.DV0);take(pick(P),['bxEmpty','bxBal'],BU.DV0);S.bxResp=null;const f=chips('bxForm');if(f.length)S.bxForm=R()<.7&&f.includes('none')?'none':pick(f);S.bxOri=pick(['upright','upright',...Object.keys(BU.ORI)])}};
+ const FK=['fmSys','fmP','fmD','fmCopies','fmTurn','fmShrink','fmFrame','fmPts','fmL','fmEv','fmDisp'];
+ const fpool=()=>[...kindOf('formula'),...Object.values(window.FM_ALT||{})],geoOf=sys=>FM.SYS[sys].geo;
+ const formula={
+  marks(){const gg=FM.state(FM.cfg()).D.geo,now=JSON.stringify((S.fmM||{})[gg]||{}),L=[...fpool(),...Object.values(window.FM_R1||{})].filter(p=>p.fmM&&p.fmM[gg]);if(!L.length)return;const m=copy(other(L,p=>JSON.stringify(p.fmM[gg])===now).fmM[gg]);if(m.w!=null)m.w=+Math.max(.1,m.w*(.6+R()*1.2)).toFixed(2);S.fmM={...(S.fmM||{}),[gg]:m}},
+  layout(){const d=other(fpool(),p=>p.fmSys===S.fmSys&&JSON.stringify(p.fmP)===JSON.stringify(S.fmP)),gg=geoOf(d.fmSys);
+   /* the parts that belong to one mathematical family are replaced as a set; what you set for the other families stays */
+   for(const k of FK){const v=d[k]===undefined?FM.FMD[k]:d[k];if(['fmP','fmD','fmFrame','fmPts','fmEv'].includes(k)){const o={...(S[k]||{})};delete o[d.fmSys];S[k]={...o,...copy(v)}}else S[k]=copy(v)}
+   if(S.fmCopies>2)S.fmCopies=Math.max(2,Math.min(240,Math.round(S.fmCopies*(.6+R()*.8))));if(S.fmL&&+S.fmL.rot)S.fmL.rot=Math.max(-720,Math.min(720,Math.round(S.fmL.rot*(.5+R())*2)/2));
+   if(!(S.fmM||{})[gg]&&d.fmM&&d.fmM[gg])S.fmM={...(S.fmM||{}),[gg]:copy(d.fmM[gg])}}};
+ function flair(){const some=(p,a,b)=>R()<p?num(a,b,.01):0;S.bloom=some(.55,.1,.8);const b=document.getElementById('bloom');if(b)b.value=S.bloom;S.fxPaper=some(.45,.15,.8);S.fxGrain=some(.45,.1,.6);if(S.kind==='score')S.svSoft=some(.4,.05,.45);
+  if(S.kind==='formula'&&FM.state(FM.cfg()).D.geo==='curve'){let bg=true;try{bg=relL(hex(PALE().bg))>.35}catch(_){}S.fmBlend=pick(bg?['normal','multiply']:['normal','screen','add'])}}
+ window.__tabDice=(tab,quiet)=>{if(quiet)return false;if(tab==='marks'&&S.kind==='glyphs'&&window.__glFontRoll)__glFontRoll();if(tab==='effects'){flair()}else if((tab==='marks'||tab==='layout')&&S.kind==='burst'&&!BU.legacy()){burst[tab]()}else if((tab==='marks'||tab==='layout')&&S.kind==='formula')formula[tab]();else return false;
+  S.rver=RVER;S.preset='';save();sync();req();return true}})();
 
 /* ===== iPhone navigation round 5 (Rin's review 12-12 2:28 AM): medium picker mode, sheet header, toolbar, gesture chip ===== */
 (()=>{const B=document.body,ph=()=>B.classList.contains('ph2');
@@ -9593,9 +9696,9 @@ window.RT_REFL={"babel":"GhITJxwZKiAcJB0cKR0aIhUVGRIUFRASFRASHhYVMywpKB0bJRsZFRA
 (()=>{SIX=RVER;
  delete PRESETS.flow2;delete PRESETS.dia2;
  Object.assign(PRESETS,{
-  flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,cell:12},
-  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,cell:12},
-  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2,cell:12},
+  flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,flW:1.1},
+  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,flW:1.1},
+  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2},
   dia3:{n:'Orbit',kind:'diagram',rver:SIX,dgLay:'radial',dgNodes:11,dgN:16,dgDir:'cycles',dgNode:'dots',dgArr:'curve',dgHead:'filled',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'drafting',scale:2,warp:.3,cell:13},
   dia4:{n:'Lineage',kind:'diagram',rver:SIX,dgLay:'tree',dgNodes:10,dgDir:'up',dgNode:'boxes',dgArr:'elbow',dgHead:'open',dgHatch:'slant',dgGuide:0,dgDim:'total',palette:'paper',scale:2.4,warp:.3,cell:12},
   dia7:{n:'Constellation',kind:'diagram',rver:RVER,dgLay:'network',dgNodes:14,dgN:16,dgDir:'mixed',dgNode:'dots',dgArr:'straight',dgHead:'none',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'klein',scale:2,warp:.3,cell:10,chType:'hand',chWt:'light',chCase:'as',lex:'space'},
@@ -9662,7 +9765,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
   const hid=PN.map(p=>p.hidden);PN.forEach(p=>p.hidden=false);
   const rd={},xy=$('xyPad'),xyOn=xy&&PN.some(p=>p.contains(xy))&&vis(xy,xy.closest('.panel'));
   for(const pn of PN){
-   pn.querySelectorAll('input[type=range]').forEach(i=>{const k=i.dataset.key||i.id;if(!k||SKIP.has(k))return;if(vis(i,pn)||(xyOn&&(k==='scale'||k==='warp')))setP(rd,k,i.dataset.inv!=null?+(+i.dataset.inv-+i.value).toFixed(4):+i.value)/* flipped tracks (City Density) store inv - value */});
+   pn.querySelectorAll('input[type=range]').forEach(i=>{const k=i.dataset.key||i.id;if(!k||SKIP.has(k)||i.hidden)return;/* a hidden slider is not a visible control */if(vis(i,pn)||(xyOn&&(k==='scale'||k==='warp')))setP(rd,k,i.dataset.inv!=null?+(+i.dataset.inv-+i.value).toFixed(4):+i.value)/* flipped tracks (City Density) store inv - value */});
    pn.querySelectorAll('input[type=checkbox][id]').forEach(i=>{if(vis(i,pn)&&!SKIP.has(i.id))rd[i.id]=i.checked});
    pn.querySelectorAll('input[type=text][id],textarea[id]').forEach(i=>{if(vis(i,pn)&&!SKIP.has(i.id))rd[i.id]=i.value});
    pn.querySelectorAll('.ddwrap[id]').forEach(d=>{if(!vis(d,pn)||SKIP.has(d.id))return;const o=d.querySelector('.ddo[aria-selected=true]');if(o)rd[MAPID[d.id]||d.id]=o.dataset.k});

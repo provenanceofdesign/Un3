@@ -70,3 +70,21 @@ body.ph2 .buHandles{z-index:40}
 /* Save state on the button itself (no pop-ups): a check badge for 2 s after saving */
 #dSave[data-saved],#saveFav[data-saved]{position:relative}
 #dSave[data-saved]::after,#saveFav[data-saved]::after{content:'';position:absolute;right:-2px;top:-2px;width:16px;height:16px;border-radius:50%;background:#1f8a4c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 0 2px #fff}
+
+/* Response curve (v123) */
+.bxResp{position:relative;width:100%;max-width:320px;aspect-ratio:7/5;margin:10px 0 12px;border-radius:10px;background:var(--df-ctrl,#e8e8e8);color:var(--df-pri,#171717);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.bxResp:active{cursor:grabbing}.bxRespCv{display:block;width:100%;height:100%;pointer-events:none}
+.bxRespH{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:inherit;touch-action:none}
+.bxRespH::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--df-pri,#171717);box-shadow:0 0 0 3px var(--df-bg,#fff);transition:transform .14s ease-out}
+.bxRespH:hover::after,.bxRespH:focus-visible::after,.bxRespH.dn::after{transform:scale(1.2)}.bxRespH:focus-visible{outline:none}.bxRespH:focus-visible::after{box-shadow:0 0 0 3px var(--df-bg,#fff),0 0 0 5px var(--df-pri,#171717)}
+.bxRespX,.bxRespY{position:absolute;font:400 11px/1 var(--df-font,system-ui);color:var(--df-sec,#606060);pointer-events:none}.bxRespX{right:8px;bottom:5px}.bxRespY{left:8px;top:5px}
+.bxRespF{display:grid;gap:8px;max-width:320px}.bxRespR{display:flex;align-items:center;gap:10px;min-height:44px}.bxRespR>b{flex:1;font:500 14px/1.2 var(--df-font,system-ui);color:var(--df-pri,#171717)}
+.bxRespR label{display:flex;align-items:center;gap:6px;font:400 13px/1 var(--df-font,system-ui);color:var(--df-sec,#606060)}.bxRespR input[type=number]{width:62px!important;height:36px;box-sizing:border-box;text-align:center;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.bxRespH::after{transition:none}}
+.bxRespH:focus,.bxRespH:focus-visible{outline:none!important}.bxRespR input[type=number]{border:1px solid var(--df-bord,#d5d5d5)!important;border-radius:8px;background:var(--df-bg,#fff);color:var(--df-pri,#171717);font:400 15px var(--df-font,system-ui)}
+/* Glyphs: one font per script (v123) */
+.glFSeg{margin-bottom:10px}.glFSeg[hidden],.glFList[hidden],#fontk[hidden]{display:none!important}.glFNote:empty{display:none}
+.glFList{display:grid;gap:4px}.glFRow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;min-height:48px}.glFRow b{font:500 15px/1.2 var(--df-font,system-ui);color:var(--df-pri,#171717)}
+.glFSmp{font-size:20px;line-height:1;color:var(--df-pri,#171717);white-space:nowrap}.glFRow select{height:44px;min-width:132px;padding:0 10px;border:1px solid var(--df-bord,#d5d5d5);border-radius:10px;background:var(--df-bg,#fff);color:var(--df-pri,#171717);font:400 15px var(--df-font,system-ui)}
+/* comfortable touch area for the small info button; its size on screen stays the same */
+@media (pointer:coarse){.panel .info{position:relative}.panel .info::after{content:'';position:absolute;inset:-11px}}

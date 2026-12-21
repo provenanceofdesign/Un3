@@ -1,0 +1,115 @@
+// Controls touch only what they name: tab randomize scope, History panel, undo after reopening, Flow labels, Glyphs fonts and grids, Burst's response curve.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { needBuild, serve, launch, open } from './helpers.mjs';
+
+needBuild();
+let srv, br, ctx, page;
+before(async () => { srv = await serve(); br = await launch(); ctx = await br.newContext({ viewport: { width: 1470, height: 900 } }); page = await open(ctx, srv.origin); });
+after(async () => { await br.close(); await srv.close(); });
+
+const PREFIX = { score: 'sv', burst: 'bx', contours: 'ct', flow: 'fl', diagram: 'dg', aurora: 'au', city: 'cy', chart: 'ch', formula: 'fm' };
+const preset = k => page.evaluate(k => { __T.presetApply(k); __T.sync(); __T.req(); }, k);
+const tab = async i => { await page.evaluate(i => [...document.querySelectorAll('.tabs .tab')].filter(e => e.offsetWidth)[i].click(), i); await page.waitForTimeout(80); };
+/* small render of a starting point with changes, as a data URL (offscreen, no live state touched) */
+const shot = (k, ch = {}) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S, G0 = T.G; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: T.PRESETS[k].kind || 'glyphs', seed: 'demo', rver: T.RVER }, ch); T.S = A; const c = document.createElement('canvas'); c.width = 400; c.height = 300; T.G = T.compute(400, 300, 0); T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); } finally { T.S = S0; T.G = G0; } }, [k, ch]);
+
+test('Randomize this tab changes this medium only, in one step', async () => {
+  const first = await page.evaluate(() => { const o = {}; for (const [k, v] of Object.entries(__T.PRESETS)) o[v.kind || 'glyphs'] ??= k; return o; });
+  assert.equal(Object.keys(first).length, 10, 'ten mediums');
+  for (const kind in first) for (const [i, name] of ['Marks', 'Composition', 'Colour', 'Flair'].entries()) {
+    await preset(first[kind]); await page.waitForTimeout(520); await tab(i);
+    const n0 = await page.evaluate(() => __T.hist.length);
+    const own = new Set();
+    /* up to four presses: a single roll may land on the value it had */
+    let presses = 0;
+    while (presses < 4 && !own.size) {
+      presses++;
+      const ch = await page.evaluate(() => { const a = JSON.parse(JSON.stringify(__T.S)); [...document.querySelectorAll('[aria-label="Randomize this tab"]')].find(e => e.offsetWidth).click(); const z = __T.S; return Object.keys(z).filter(k => JSON.stringify(a[k]) !== JSON.stringify(z[k])); });
+      const foreign = ch.filter(k => Object.entries(PREFIX).some(([kd, p]) => kd !== kind && !(kd === 'chart' && kind === 'diagram') && k.startsWith(p) && /[A-Z]/.test(k[p.length] || '')));
+      assert.deepEqual(foreign, [], `${kind} ${name} left other mediums alone`);
+      ch.filter(k => k !== 'preset' && k !== 'rver').forEach(k => own.add(k));
+    }
+    assert.ok(own.size, `${kind} ${name} changes something`);
+    const n1 = await page.evaluate(() => __T.hist.length);
+    assert.ok(n1 - n0 <= presses, `${kind} ${name}: ${n1 - n0} steps for ${presses} presses`);
+  }
+  assert.deepEqual(page.errors, []);
+});
+
+test('History opens where you are looking, takes focus and gives it back', async () => {
+  await preset('city0'); await page.waitForTimeout(400); await tab(1);
+  await page.evaluate(() => { document.querySelector('.insp').scrollTop = 600; });
+  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => /history/i.test(e.getAttribute('aria-label') || '')); b.click(); });
+  await page.waitForTimeout(150);
+  const r = await page.evaluate(() => { const h = document.querySelector('.hp'), q = h.getBoundingClientRect(), i = document.querySelector('.insp').getBoundingClientRect(); return { hidden: h.hidden, top: q.top - i.top, h: q.height - i.height, focus: h.contains(document.activeElement), says: h.querySelector('.hpSub').textContent }; });
+  assert.equal(r.hidden, false); assert.ok(Math.abs(r.top) < 2 && Math.abs(r.h) < 2, JSON.stringify(r)); assert.ok(r.focus);
+  assert.match(r.says, /300/, 'says how much is kept');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.querySelector('.hp').hidden), true);
+});
+
+test('Redo survives closing the app after an undo', async () => {
+  const c = await br.newContext({ viewport: { width: 1470, height: 900 } });
+  try {
+    let p = await open(c, srv.origin, 'index.html', { query: '?nosplash' });
+    for (const k of ['flow3', 'city0']) { await p.evaluate(k => document.querySelector(`#presets .chip[data-k="${k}"]`).click(), k); await p.waitForTimeout(900); }
+    await p.evaluate(() => document.getElementById('back').click()); await p.waitForTimeout(1200); await p.close();
+    p = await open(c, srv.origin, 'index.html', { query: '?nosplash' });
+    await p.waitForTimeout(1500);
+    assert.equal(await p.evaluate(() => document.getElementById('fwd').disabled), false);
+    await p.evaluate(() => document.getElementById('fwd').click()); await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(() => document.body.dataset.kind), 'city');
+  } finally { await c.close(); }
+});
+
+test('Flow labels do not depend on the grid, and older pieces keep their look', async () => {
+  const off = await shot('flow3');
+  assert.equal(await shot('flow3', { marks: 'numbers' }), off, 'a piece from before (no density) shows labels only with its grid');
+  const lab = await shot('flow3', { marks: 'numbers', flAnnD: .16 });
+  assert.notEqual(lab, off); assert.notEqual(await shot('flow3', { marks: 'numbers', flAnnD: .8 }), lab);
+  assert.equal(await shot('flow3', { marks: 'numbers', flAnnD: .16, cell: 40 }), await shot('flow3', { marks: 'numbers', flAnnD: .16, cell: 20 }), 'grid size does nothing without a grid');
+});
+
+test('Glyphs grids: Radial, Irregular and Bend change the picture; the plain grid is untouched', async () => {
+  const base = await shot('babel'), seen = new Set([base]);
+  for (const ch of [{ gGrid: 'radial' }, { gGrid: 'radial', gDir: 'out' }, { gGrid: 'irregular' }, { gBend: .6 }]) { const u = await shot('babel', ch); assert.ok(!seen.has(u), JSON.stringify(ch)); seen.add(u); assert.equal(await shot('babel', ch), u, 'same seed, same picture'); }
+  assert.equal(await shot('babel', { gBend: 0, gGrid: 'regular' }), base);
+});
+
+test('Glyphs fonts: Individual keeps each script\'s font, and Unified comes back unchanged', async () => {
+  await preset('babel'); await page.waitForTimeout(900);
+  const pic = () => page.evaluate(() => { __T.G = __T.compute(400, 300, 0); const c = document.createElement('canvas'); c.width = 400; c.height = 300; __T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); });
+  await page.evaluate(() => { __T.S.seed = 'demo'; __T.S.scripts = ['latin', 'greek']; __T.sync(); __T.req(); }); await page.waitForTimeout(300);
+  const one = await pic(), press = n => page.evaluate(n => [...document.querySelectorAll('.glFSeg .chip')].find(b => b.textContent === n).click(), n);
+  await press('Individual'); await page.waitForTimeout(500);
+  const opts = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.glFRow select')].map(s => [s.dataset.script, [...s.options].map(o => o.value)])));
+  assert.deepEqual(Object.keys(opts), ['latin', 'greek']); assert.ok(opts.latin.includes('gothic')); assert.ok(!opts.greek.includes('gothic'), 'only fonts that can write the script are offered');
+  await page.evaluate(() => { const s = document.querySelector('.glFRow select[data-script=latin]'); s.value = 'gothic'; s.dispatchEvent(new Event('change')); });
+  await page.waitForTimeout(2500); assert.notEqual(await pic(), one);
+  await press('Unified'); await page.waitForTimeout(2000); assert.equal(await pic(), one);
+  await press('Individual'); await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => document.querySelector('.glFRow select[data-script=latin]').value), 'gothic', 'the assignment is remembered');
+});
+
+test('Burst response curve: the handle follows from where you hold it, one step per drag, Escape puts it back', async () => {
+  await preset('bx0'); await page.waitForTimeout(500); await tab(1);
+  await page.evaluate(() => { const r = document.querySelector('.buWrap [data-row=bdist]'); if (!r.classList.contains('open')) r.querySelector('.crHead').click(); }); await page.waitForTimeout(1200);
+  const at = await page.evaluate(() => { const e = document.querySelector('.bxResp'), i = document.querySelector('.insp'); i.scrollTop += e.getBoundingClientRect().top - i.getBoundingClientRect().top - 60; const q = document.querySelector('.bxRespH').getBoundingClientRect(); return [q.x + 32, q.y + 28]; });
+  const v = () => page.evaluate(() => __T.S.bxResp && __T.S.bxResp.p[0]), n0 = await page.evaluate(() => __T.hist.length);
+  await page.mouse.move(...at); await page.mouse.down(); const seq = [.33];
+  for (let i = 1; i <= 24; i++) { await page.mouse.move(at[0] + i * 4, at[1]); const x = await v(); if (x != null) seq.push(x); }
+  await page.mouse.up(); await page.waitForTimeout(700);
+  for (let i = 1; i < seq.length; i++) assert.ok(seq[i] >= seq[i - 1] && seq[i] - seq[i - 1] < .05, 'moves smoothly: ' + seq.join(' '));
+  assert.equal(await page.evaluate(() => __T.hist.length) - n0, 1);
+  const held = await v(); const q = await page.evaluate(() => { const r = document.querySelector('.bxRespH').getBoundingClientRect(); return [r.x + 22, r.y + 22]; });
+  await page.mouse.move(...q); await page.mouse.down(); await page.mouse.move(q[0] - 60, q[1] - 40, { steps: 4 }); await page.keyboard.press('Escape'); await page.mouse.up();
+  assert.equal(await v(), held);
+  assert.equal(await page.evaluate(() => !!(window.UW_SCRUB || window.UW_DRAFT)), false);
+});
+
+test('A one-colour palette draws in every medium', async () => {
+  const bad = await page.evaluate(() => { const P = __T.PAL || PAL, S0 = __T.S, G0 = __T.G, out = []; P.zzone = { n: 'One', bg: '#101010', s: ['#ff5533'], a: '#ff5533', custom: true };
+    for (const k of Object.keys(__T.PRESETS)) try { const A = __T.presetApply(k, JSON.parse(JSON.stringify(S0))); A.kind = __T.PRESETS[k].kind || 'glyphs'; A.palette = A.pwBase = 'zzone'; __T.S = A; const x = document.createElement('canvas').getContext('2d'); __T.G = __T.compute(200, 150, 0); __T.draw(x, 200, 150, 1); } catch (e) { out.push(k + ': ' + e.message); } finally { __T.S = S0; __T.G = G0; } delete P.zzone; return out; });
+  assert.deepEqual(bad, []);
+});

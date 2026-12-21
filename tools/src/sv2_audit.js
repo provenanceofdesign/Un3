@@ -17,7 +17,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
   const hid=PN.map(p=>p.hidden);PN.forEach(p=>p.hidden=false);
   const rd={},xy=$('xyPad'),xyOn=xy&&PN.some(p=>p.contains(xy))&&vis(xy,xy.closest('.panel'));
   for(const pn of PN){
-   pn.querySelectorAll('input[type=range]').forEach(i=>{const k=i.dataset.key||i.id;if(!k||SKIP.has(k))return;if(vis(i,pn)||(xyOn&&(k==='scale'||k==='warp')))setP(rd,k,i.dataset.inv!=null?+(+i.dataset.inv-+i.value).toFixed(4):+i.value)/* flipped tracks (City Density) store inv - value */});
+   pn.querySelectorAll('input[type=range]').forEach(i=>{const k=i.dataset.key||i.id;if(!k||SKIP.has(k)||i.hidden)return;/* a hidden slider is not a visible control */if(vis(i,pn)||(xyOn&&(k==='scale'||k==='warp')))setP(rd,k,i.dataset.inv!=null?+(+i.dataset.inv-+i.value).toFixed(4):+i.value)/* flipped tracks (City Density) store inv - value */});
    pn.querySelectorAll('input[type=checkbox][id]').forEach(i=>{if(vis(i,pn)&&!SKIP.has(i.id))rd[i.id]=i.checked});
    pn.querySelectorAll('input[type=text][id],textarea[id]').forEach(i=>{if(vis(i,pn)&&!SKIP.has(i.id))rd[i.id]=i.value});
    pn.querySelectorAll('.ddwrap[id]').forEach(d=>{if(!vis(d,pn)||SKIP.has(d.id))return;const o=d.querySelector('.ddo[aria-selected=true]');if(o)rd[MAPID[d.id]||d.id]=o.dataset.k});
