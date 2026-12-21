@@ -3250,6 +3250,9 @@ html body:is(.dfUI,.dfW) .crow .chips.seg .chip:not(#_):not(#__){-webkit-hyphens
 .ctPv .pill{height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--df-ctrl);color:var(--df-pri);font:600 14.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer}
 .ctPv .ctAp{background:var(--df-sel);color:var(--df-onsel)}
 .ctX{font:400 13px/1.4 -apple-system,system-ui,sans-serif;color:var(--df-sec);margin:8px 0 0}
+/* 12-21 Rin ("How the heck am I supposed to exit from this??"): an open row's header stays pinned to the top of the panel while you scroll its contents, so it can always be closed. clip (not hidden) keeps the rounded corners without breaking sticky. */
+html body:is(.dfUI,.dfW) .crows>.crow.open{overflow:clip}
+html body:is(.dfUI,.dfW) .crows>.crow.open>.crHead{position:sticky;top:0;z-index:3;background:var(--df-surf);border-radius:12px 12px 0 0}
 
 
 /* Default UI wide */
