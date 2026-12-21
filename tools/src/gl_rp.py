@@ -13,7 +13,7 @@ _r("const f=fit(m,Fz,g.cw*0.96,g.ch*0.96),x=ox+(i+0.5)*g.cw,",
 _r(" const V=new Float32Array(cols*rows),V0=new Float32Array(cols*rows),",
    " const _ge=S.gEdge==null||(S.kind&&S.kind!=='glyphs')?null:+S.gEdge,_gc=typeof glCaseFn==='function'?glCaseFn():null;\n const V=new Float32Array(cols*rows),V0=new Float32Array(cols*rows),")
 _r("if(S.mask==='orb')m=1-sstep(orb[2]*0.75,orb[2]*1.15,R);",
-   "if(S.mask==='orb')m=_ge==null?1-sstep(orb[2]*0.75,orb[2]*1.15,R):1-sstep(orb[2]*(0.97-0.5*_ge),orb[2]*(1.0+0.3*_ge),R);\n  else if(S.mask==='none'&&_ge>0)m=1-sstep(0.78-0.55*_ge,0.8,Math.hypot(X/asp*1.2,Y));")
+   "if(S.mask==='orb')m=_ge==null?1-sstep(orb[2]*0.75,orb[2]*1.15,R):1-sstep(orb[2]*(0.97-0.44*_ge),orb[2]*(1.0+0.3*_ge),R);\n  else if(S.mask==='none'&&_ge>0)m=1-sstep(0.78-0.55*_ge,0.8,Math.hypot(X/asp*1.2,Y));")
 _r("if(S.mask!=='none')v=S.mask==='glyph'","if(S.mask!=='none'||_ge>0)v=S.mask==='glyph'")
 _r("const idx=Math.max(0,","const idx=S.gPick==='random'&&(!S.kind||S.kind==='glyphs')?Math.min(ramp.length-1,Math.floor(cellR(i+oi+7,j+oj+3)*ramp.length)):Math.max(0,")
 _r("C[p]=ramp[idx];","C[p]=ramp[idx];if(_gc)C[p]=_gc(C[p]);")
