@@ -13,7 +13,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
  const PN=['kind','marks','layout','effects'].map(k=>document.querySelector(`.panel[data-panel="${k}"]`)).concat(document.querySelector('.wsTray')/* the mediums, on a wide screen */).filter(Boolean);
  for(const pk of Object.keys(PRESETS)){if(only&&!only.includes(pk))continue;
   const A=presetApply(pk,JSON.parse(keep));for(const k in LK)A[k]=LK[k];A.preset=pk;A.secret='';
-  S=JSON.parse(JSON.stringify(A));try{sync()}catch(e){console.warn('audit sync',pk,e.stack)}await wait(160);
+  S=JSON.parse(JSON.stringify(A));try{sync()}catch(e){console.warn('audit sync',pk,e.stack)}await wait(160);/* the controls refresh on short timers, which a busy machine runs late: ask them now rather than trust the clock */if(window.__WS){__WS.rows();await wait(0);__WS.rows()}
   const hid=PN.map(p=>p.hidden);PN.forEach(p=>p.hidden=false);/* every section of this medium counts as visible, the way every tab does */const secs=[...document.querySelectorAll('.wsSec')].filter(e=>e.dataset.k===(S.kind||'glyphs')),sHid=secs.map(e=>e.hidden);secs.forEach(e=>e.hidden=false);document.querySelectorAll('.wsNil,.wsEmpty,.wsNone').forEach(e=>e.classList.remove('wsNil','wsEmpty','wsNone'));
   const rd={},xy=$('xyPad'),xyOn=xy&&PN.some(p=>p.contains(xy))&&vis(xy,xy.closest('.panel'));
   for(const pn of PN){

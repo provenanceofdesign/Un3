@@ -10797,7 +10797,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
  const PN=['kind','marks','layout','effects'].map(k=>document.querySelector(`.panel[data-panel="${k}"]`)).concat(document.querySelector('.wsTray')/* the mediums, on a wide screen */).filter(Boolean);
  for(const pk of Object.keys(PRESETS)){if(only&&!only.includes(pk))continue;
   const A=presetApply(pk,JSON.parse(keep));for(const k in LK)A[k]=LK[k];A.preset=pk;A.secret='';
-  S=JSON.parse(JSON.stringify(A));try{sync()}catch(e){console.warn('audit sync',pk,e.stack)}await wait(160);
+  S=JSON.parse(JSON.stringify(A));try{sync()}catch(e){console.warn('audit sync',pk,e.stack)}await wait(160);/* the controls refresh on short timers, which a busy machine runs late: ask them now rather than trust the clock */if(window.__WS){__WS.rows();await wait(0);__WS.rows()}
   const hid=PN.map(p=>p.hidden);PN.forEach(p=>p.hidden=false);/* every section of this medium counts as visible, the way every tab does */const secs=[...document.querySelectorAll('.wsSec')].filter(e=>e.dataset.k===(S.kind||'glyphs')),sHid=secs.map(e=>e.hidden);secs.forEach(e=>e.hidden=false);document.querySelectorAll('.wsNil,.wsEmpty,.wsNone').forEach(e=>e.classList.remove('wsNil','wsEmpty','wsNone'));
   const rd={},xy=$('xyPad'),xyOn=xy&&PN.some(p=>p.contains(xy))&&vis(xy,xy.closest('.panel'));
   for(const pn of PN){
@@ -11138,6 +11138,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   apply(st){one(()=>{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,copy(st));if(S.palette==='__w')try{pwBuild()}catch(_){}})},
   /* what the piece would be if...: the controls themselves are asked, one change after another, and everything goes back before the next frame is drawn.
      f(take) makes changes and calls take() for each state it wants. No render, no History, no storage */
+  rows,/* the open medium's controls, brought up to date now */
   probe(f){if(held)return[];const h={S:copy(S),M:copy(TMEM),P:copy(tmpPal()),T,PH},out=[],w0=window.__uwHold,back=()=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(h.S));rows()/* the controls answer the next question from the piece as it is, not from the last question */};window.__uwHold=1;window.__uwQuiet=1;window.__noRec=(window.__noRec||0)+1;const r0=restoring;
    window.__uwMute=1/* rulers and small pictures wait until the questions are over */;try{f((x)=>{out.push({state:copy(S),...x});back()},back)}catch(e){console.warn('probe',e)}
    finally{window.__uwMute=0;back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
