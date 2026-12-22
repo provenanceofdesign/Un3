@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v132';
+<script>window.UW_BUILD='v133';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -6584,7 +6584,7 @@ function showReveal(m,set){revealed=set||null;$('revealErr').textContent='';$('r
  let t0=performance.now();const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1100;
  (function tick(){const k=dur?(performance.now()-t0)/dur:1;el.textContent=chars.map((c,i)=>/\s/.test(c)||k>i/chars.length*0.8+0.2?c:pool[Math.floor(Math.random()*pool.length)]).join('');if(k<1)requestAnimationFrame(tick);else el.textContent=m})()}
 function revealFail(t){$('revealOut').hidden=true;$('revealErr').textContent=t}
-async function revealFile(f){if(!f)return;revealFail('Reading…');try{const j=await fromPngChunk(f);if(j&&j.m){showReveal(j.m,j.s);return}
+async function revealFile(f){if(!f)return;revealFail('Reading…');try{const j=await fromPngChunk(f);if(j&&j.m){showReveal(j.m,j.s&&j.s.seed!=null?recipeClean(j):null);return}
  const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const m=fromPixels(img);URL.revokeObjectURL(url);m?showReveal(m):revealFail('No message found. Make sure the whole code strip under the art is visible and not cropped.')};img.onerror=()=>revealFail('That file could not be opened as an image.');img.src=url}catch(e){revealFail('Something went wrong reading that file.')}}
 $('revealFile').addEventListener('change',e=>revealFile(e.target.files[0]));
 ['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
@@ -6592,7 +6592,7 @@ $('revealFile').addEventListener('change',e=>revealFile(e.target.files[0]));
 $('drop').addEventListener('drop',e=>{e.preventDefault();revealFile(e.dataTransfer.files[0])});
 $('revealTxt').addEventListener('input',e=>{const m=fromText(e.target.value);m?showReveal(m):revealFail(e.target.value.trim()?'No hidden message in that text.':'')});
 $('secretModal').addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();setMode('reveal');revealFile(f)}});
-$('revealOpen').onclick=()=>{if(revealed){applyFav({settings:revealed});openSecret(false);toast('Opened in the studio')}};
+$('revealOpen').onclick=()=>{if(revealed){UWPIC.open(revealed);openSecret(false);toast('Opened in the studio')}};
 function dockSync(){if(!$('dock'))return;$('dSeed').textContent=S.seed;$('dNewLbl').textContent=lbl('p');
  if(typeof hist!=='undefined'){$('dBack').disabled=hi<=0;$('dFwd').disabled=hi>=hist.length-1}
  const d=$('dPlay');d.innerHTML=(S.drift?ICON.pause:ICON.play)+`<span class="cap">${S.drift?'Pause':'Play'}</span>`;d.setAttribute('aria-pressed',S.drift);d.setAttribute('aria-label',S.drift?'Pause':'Play')}
@@ -6695,24 +6695,29 @@ function drawStrip(x,W2,y,msg){const pad=Math.round(W2*0.05),cw=(W2-pad*2)/SC.C,
  x.fillText(`Unwritten. · seed ${S.seed} · guess what it do`,pad,top+SC.R*cw+Math.round(W2*0.014))}
 const stripH=W2=>Math.round(W2*0.035)+Math.ceil((W2-Math.round(W2*0.05)*2)/SC.C*SC.R)+Math.round(W2*0.05);
 /* ===== What an exported picture or text is made of, and how a message is read back from one (gathered from the base in v132).
-   pngBlob       the piece at export size, with the message strip under it when there is a message
-   addText       writes the message and the piece's settings into the PNG itself. The key stays 'GlyphLoom' so older files still open
+   pngBlob(o)    the piece at export size. Two independent parts can go with it, both on unless switched off:
+                   recipe    everything needed to edit it again (piece/recipe.js), in the PNG itself
+                   message   the hidden message: in the PNG, and as the code strip under the art
+                 Letters drawn into the art (Show the letters) are part of the picture and always there
+   addText       writes a text into the PNG. The key stays 'GlyphLoom' so every version can read what it knows
    exportText    the art as text, with the message in invisible characters
-   fromPngChunk, fromText, fromPixels   the three ways back: from the file, from the text, from a photo of the strip ===== */
+   pngRecipe     what a PNG holds: {j}, or why not. fromPngChunk, fromText, fromPixels find a message: in the file, in text, in a photo of the strip ===== */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 async function addText(blob,key,val){const a=new Uint8Array(await blob.arrayBuffer()),body=new Uint8Array([...new TextEncoder().encode(key),0,...new TextEncoder().encode(val)]);
  const ch=new Uint8Array(12+body.length),dv=new DataView(ch.buffer);dv.setUint32(0,body.length);ch.set([116,69,88,116],4);ch.set(body,8);dv.setUint32(8+body.length,crc32(ch.subarray(4,8+body.length)));
  const at=a.length-12;return new Blob([a.subarray(0,at),ch,a.subarray(at)],{type:'image/png'})}
-const b64=t=>btoa(String.fromCharCode(...utf8(t))),unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
-function pngBlob(){return new Promise((res,rej)=>{const k=Math.max(2,1400/W),c=document.createElement('canvas'),Wp=Math.round(W*k),Hp=Math.round(H*k),sec=S.secret?fitMsg(S.secret):'';
- c.width=Wp;c.height=Hp+(sec?stripH(Wp):0);const x=c.getContext('2d');SFULL=true;try{draw(x,W,H,k)}finally{SFULL=false}x.setTransform(1,0,0,1,0,0);if(sec)drawStrip(x,Wp,Hp,sec);
- c.toBlob(async b=>{if(!b)return rej(new Error('png'));if(!sec)return res(b);try{res(await addText(b,'GlyphLoom',b64(JSON.stringify({m:S.secret,s:snap()}))))}catch(e){res(b)}},'image/png')})}
+const b64=t=>{let s='';for(const c of utf8(t))s+=String.fromCharCode(c);return btoa(s)},unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+function pngBlob({recipe=true,message=true}={}){return new Promise((res,rej)=>{const k=Math.max(2,1400/W),c=document.createElement('canvas'),Wp=Math.round(W*k),Hp=Math.round(H*k),sec=message&&S.secret?fitMsg(S.secret):'',d0=window.UW_DRAFT;
+ const info=recipe?recipeNow({message}):sec?{m:S.secret}:null;
+ c.width=Wp;c.height=Hp+(sec?stripH(Wp):0);const x=c.getContext('2d');SFULL=true;window.UW_DRAFT=0;try{draw(x,W,H,k)}finally{SFULL=false;window.UW_DRAFT=d0}x.setTransform(1,0,0,1,0,0);if(sec)drawStrip(x,Wp,Hp,sec);
+ c.toBlob(b=>{if(!b)return rej(new Error('png'));info?addText(b,'GlyphLoom',b64(JSON.stringify(info))).then(res,rej):res(b)},'image/png')})}
 const ZW=['​','‌'];
 function exportText(){const t=asText();if(!S.secret)return t;const m=utf8(S.secret);let z='⁠';for(const x of m)for(let i=7;i>=0;i--)z+=ZW[(x>>i)&1];return t+z+'⁠'}
 function fromText(t){const m=t.match(/⁠([​‌]+)⁠/);if(!m||m[1].length%8)return null;const b=new Uint8Array(m[1].length/8);for(let i=0;i<m[1].length;i++)if(m[1][i]===ZW[1])b[i>>3]|=1<<(7-(i&7));try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return null}}
-async function fromPngChunk(file){const a=new Uint8Array(await file.arrayBuffer());if(a[1]!==80||a[2]!==78||a[3]!==71)return null;let o=8;const dv=new DataView(a.buffer);
- while(o+8<=a.length){const len=dv.getUint32(o),type=String.fromCharCode(...a.subarray(o+4,o+8));if(type==='tEXt'){const d=a.subarray(o+8,o+8+len),z=d.indexOf(0);if(new TextDecoder().decode(d.subarray(0,z))==='GlyphLoom'){try{return JSON.parse(unb64(new TextDecoder().decode(d.subarray(z+1))))}catch(e){}}}if(type==='IEND')break;o+=12+len}return null}
+async function pngRecipe(file){const a=new Uint8Array(await file.arrayBuffer());if(a[1]!==80||a[2]!==78||a[3]!==71)return{why:'type'};let o=8;const dv=new DataView(a.buffer);
+ while(o+12<=a.length){const len=dv.getUint32(o),type=String.fromCharCode(...a.subarray(o+4,o+8));if(type==='tEXt'){const d=a.subarray(o+8,o+8+len),z=d.indexOf(0);if(new TextDecoder().decode(d.subarray(0,z))==='GlyphLoom'){try{if(crc32(a.subarray(o+4,o+8+len))!==dv.getUint32(o+8+len))return{why:'damaged'};return{j:JSON.parse(unb64(new TextDecoder().decode(d.subarray(z+1))))}}catch(e){return{why:'damaged'}}}}if(type==='IEND')break;o+=12+len}return{}}
+const fromPngChunk=async f=>(await pngRecipe(f)).j||null;
 function fromPixels(img){const sc=Math.min(1,1600/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
  const d=x.getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
  const dark=i=>L[i]<110,light=i=>L[i]>150;const groups=[],open=[];
@@ -6738,8 +6743,9 @@ let favs=[],favCol=null,favLocal=true;
 /* ---------- history ---------- */
 let hist=[],hi=-1,restoring=false,recT=0;const HK='glyphloom-hist';
 let HQ=[],hReady=false;/* HQ[i] = storage key of step i. History arrives from UWStore after startup (uwHydrate) */
+const copyVal=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v;
 const hSame=(a,b)=>{if(!a||!b)return false;const n=(o,k,p)=>o[k]!==undefined?o[k]:k in DV?DV[k]:p[k]===''||p[k]===false||p[k]===0||p[k]===null?p[k]:undefined;return KEEP.every(k=>a[k]===b[k]||k==='palCur'&&(a[k]===undefined||b[k]===undefined)||JSON.stringify(n(a,k,b))===JSON.stringify(n(b,k,a)))};
-const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
+const snap=()=>Object.fromEntries(KEEP.map(k=>[k,copyVal(S[k])]));
 let HM=[];
 if(!Array.isArray(HM)||HM.length!==hist.length)HM=hist.map((_,i)=>({t:0,p:i-1}));
 const hEnt=i=>{const m=HM[i]||{},e={q:HQ[i],s:hist[i],t:m.t||0,pq:m.p>=0&&HQ[m.p]!==undefined?HQ[m.p]:-1};if(m.pr)e.pr=m.pr;if(m.sur)e.sur=1;if(m.star)e.star=true;if(m.th)e.th=m.th;return e};
@@ -6771,12 +6777,29 @@ function renderFavs(){
  const rf=$('railFavs');if(rf){rf.innerHTML=favs.slice(0,12).map((f,i)=>`<button class="rth" data-i="${i}" aria-current="${same(f)}" aria-label="Load ${esc(f.name)}" style="background-image:url('${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.thumb||'')?f.thumb:''}')"></button>`).join('');$('railEmpty').hidden=favs.length>0;$('railCount').textContent=favs.length||''}
  el.innerHTML=favs.map((f,i)=>`<div class="fav" data-i="${i}" aria-current="${same(f)}"><button class="th" aria-label="Load ${esc(f.name)}" style="background-image:url('${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.thumb||'')?f.thumb:''}')"></button><button class="x" aria-label="Delete ${esc(f.name)}">×</button><input value="${esc(f.name)}" aria-label="Name" maxlength="40"><small>${esc(f.settings.seed)} · ${esc((PAL[f.settings.palette]||{}).n||'')}</small></div>`).join('');
 }
-function applyFav(f){const st=f.settings||{};if(st.palette&&!PAL[st.palette]&&f.palData&&palOk(f.palData))PAL[st.palette]={...f.palData,s:f.palData.s.slice(),custom:true};KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k];else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)S.rver='legacy';S.scripts=S.scripts.filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
- if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';if(!TYPES[S.font])S.font='clean';S.preset='';T=0;sync();req();setTimeout(renderFavs,0)}
+/* ===== What a piece is (v133). One description, used by the Collection, Studio, exported pictures and imports.
+   pieceNow()     {settings, palData?, palBase?, W, H, speed}: everything needed to draw the piece again and keep editing it
+                  settings = every key in KEEP (medium, seed, all controls, objects placed by hand, version of the drawing rules: rver)
+                  palData  = the colours in use, when they are the person's own and not one of the app's palettes
+                  palBase  = the person's own palette that a tuned one ('__w') starts from
+   applyFav(f)    opens one. Undo and Redo use it too, with settings only
+   A palette of the person's own is known by a key that means something on one device only, and may be changed or deleted later.
+   So a piece carries its colours, and when they are not what this device has under that key, the piece opens with its own
+   (as an edited palette, S.pEd, which history, reopening and saving already keep). Nothing on this device is replaced. ===== */
+const palRoot=st=>st.palette==='__w'?st.pwBase:st.palette,palOwn=k=>!!k&&!/^__[wem]$/.test(k)&&(!PAL[k]||!!PAL[k].custom);
+const palCopy=q=>({n:q.n,bg:q.bg,s:q.s.slice(),a:q.a}),palSame=(a,b)=>!!a&&!!b&&a.bg===b.bg&&a.a===b.a&&a.s.join()===b.s.join();
+function pieceNow(){const o={settings:JSON.parse(JSON.stringify(snap())),W,H,speed:+S.speed||1},k=palRoot(S);if(palOwn(k)&&PAL[k])o[S.palette==='__w'?'palBase':'palData']=palCopy(PAL[k]);return o}
+function palCarry(st,f){const k=palRoot(st),d=st.palette==='__w'?f.palBase:f.palData;if(!palOwn(k)||!palOk(d)||palSame(PAL[k],d))return st;
+ return{...st,pEd:{n:String(d.n||'Palette').replace(/[<>&"]/g,'').slice(0,30),bg:d.bg,s:d.s.slice(),a:d.a,cols:palCols(d),from:k,link:'free'},palette:st.palette==='__w'?'__w':'__e',pwBase:'__e'}}
+/* a piece can come from someone else (a picture, a Studio code, a backup). Choices never hold markup, so it is taken out of them; what people write themselves (FREE) is always shown as text. Edited colours must be colours */
+const FREE=new Set(['secret','lex','chNames','chXT','chYT','bxChars','gFonts','seed']);
+function pieceSafe(st){const t=v=>typeof v==='string'?v.replace(/[<>"]/g,''):Array.isArray(v)?v.map(t):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,t(x)])):v,o={};
+ for(const k in st)o[k]=FREE.has(k)?st[k]:t(st[k]);if(o.pEd&&!(palOk(o.pEd)&&(o.pEd.cols||[]).every(hexOk)))o.pEd=null;return o}
+function applyFav(f){const st=palCarry(pieceSafe(f.settings||{}),f);KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=copyVal(st[k]);else if(k in DV)S[k]=copyVal(DV[k]);else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)S.rver='legacy';S.scripts=S.scripts.filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
+ if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(S.pEd&&S.pEd.s&&(S.palette==='__e'||S.pwBase==='__e'))PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1};if(S.palette==='__w'?!PAL[S.pwBase]:!PAL[S.palette])S.palette=S.pwBase='ember';/* '__w' is made from its base when drawn */if(!TYPES[S.font])S.font='clean';S.preset='';if(f.speed&&SPEEDS.includes(+f.speed)&&+f.speed!==S.speed)setSpeed(+f.speed);T=0;sync();req();setTimeout(renderFavs,0)}
 async function writeFav(f){if(favLocal){try{await UWStore.put('pieces',f);return true}catch(e){uwSaveFail('piece',e);return false}}try{await favCol.doc(f.id).set(f);return true}catch(e){toast(e&&e.code==='quota_exceeded'?'Favourites are full, delete a few':'Could not save to your account');return false}}
 $('saveFav').onclick=async()=>{
- if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),settings:Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]))};
- if(PALE()&&PALE().custom){const q=PALE();f.palData={n:q.n,bg:q.bg,s:q.s.slice(),a:q.a}}
+ if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),...pieceNow()};
  favs.unshift(f);renderFavs();window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();await delFav(f)};const ok=await writeFav(f);if(ok){toast('Added to Collection');try{uwIconPush()}catch(e){}try{UWStore.persist()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}try{window.dispatchEvent(new CustomEvent('uw:collect',{detail:{ok,id:f.id}}))}catch(_){}};
 $('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav');if(!card)return;const f=favs[+card.dataset.i];if(!f)return;
  const xb=e.target.closest('.x');if(xb&&!xb.dataset.armed){xb.dataset.armed='1';xb.textContent='Delete?';xb.classList.add('armed');setTimeout(()=>{if(xb.isConnected){delete xb.dataset.armed;xb.textContent='×';xb.classList.remove('armed')}},3000);return}
@@ -6823,8 +6846,43 @@ window.UWSAVE={async send(name,data,{share=false}={}){const blob=data instanceof
  }catch(e){if(said(e))return'cancelled';console.warn('save',e);return'failed'}}};
 const saveSaid=ok=>dispatchEvent(new CustomEvent('uw:exported',{detail:{ok}}));
 async function saveFile(name,data){const r=await UWSAVE.send(name,data);if(r!=='cancelled')saveSaid(r==='saved')}
-$('savePng').onclick=async()=>{let b;try{b=await pngBlob()}catch(e){console.warn('export',e);return saveSaid(false)}await saveFile(fname('png'),b)};
+/* Export file. what = pngBlob's parts, so 'picture only' is {recipe:false,message:false} */
+async function exportPicture(what){let b;try{b=await pngBlob(what)}catch(e){console.warn('export',e);return saveSaid(false)}await saveFile(fname('png'),b)}
+$('savePng').onclick=()=>exportPicture();
+/* Save to Photos: the same full-size picture with its recipe. The message stays out: photos get posted */
+async function photoPicture(){let b;try{b=await pngBlob({message:false})}catch(e){console.warn('export',e);return'failed'}return UWSAVE.send('un3-'+S.seed+'.png',b,{share:true})}
 $('saveTxt').onclick=()=>saveFile(fname('txt'),exportText());
+/* ===== The recipe inside an exported picture (v133): enough to draw the same piece again, anywhere, and keep editing it.
+   Kept in the PNG under the key 'GlyphLoom' as base64 JSON. Pictures from before v133 hold {m, s} and only when there was a message.
+     v    2, the version of this format          app   the Un³ version that made it
+     m    the hidden message, if it is included   s     the settings (piece.js). s.rver = the version of the drawing rules
+     pal  the colours in use                      palData, palBase, W, H, speed   as in pieceNow()
+     at   [T, PH, SCLK], the moment of a moving piece that the picture shows
+   Nothing else goes in: no name, collection, history or preferences.
+   A file can come from anyone, so recipeClean keeps only known settings of the right kind. ===== */
+const RECIPE_V=2;
+function recipeNow({message=true}={}){const p=pieceNow(),s=p.settings,q=PAL[S.palette];if(!message&&!S.secretWeave)s.secret='';/* letters drawn in the art stay: they are part of the picture */
+ const o={v:RECIPE_V,app:window.UW_BUILD||'',s,W,H,speed:p.speed,at:[T,PH,SCLK]};if(s.secret)o.m=s.secret;for(const k of['palData','palBase'])if(p[k])o[k]=p[k];if(q)o.pal=palUse(q);return o}
+const palUse=q=>{const o=palCopy(q);if(q.cols)o.cols=q.cols.slice();if(q.light)o.light=1;return o};
+function recipeClean(j){const kind=v=>v==null?'':typeof v==='object'?'o':'v',s={},num=(v,a,b)=>Number.isFinite(+v)&&+v>=a&&+v<=b?+v:0;
+ for(const k of KEEP){const v=j.s[k];if(v===undefined)continue;const ref=DV[k]??S[k];if(v!==null&&kind(ref)&&kind(ref)!==kind(v)&&!Array.isArray(v))continue;/* some choices are one word or a list */if(JSON.stringify(v).length>2e5)continue;s[k]=copyVal(v)}
+ s.seed=String(s.seed).slice(0,64);const pal=q=>palOk(q)?{n:String(q.n||'Palette').replace(/[<>&"]/g,'').slice(0,30),bg:q.bg,s:q.s.slice(),a:q.a,...(Array.isArray(q.cols)&&q.cols.length<33&&q.cols.every(hexOk)?{cols:q.cols.slice()}:{}),...(q.light?{light:1}:{})}:undefined;
+ const o={settings:s,W:num(j.W,40,8000),H:num(j.H,40,8000),at:(Array.isArray(j.at)?j.at:[]).slice(0,3).map(v=>num(v,0,1e7))};if(j.speed)o.speed=+j.speed;for(const k of['pal','palData','palBase']){const q=pal(j[k]);if(q)o[k]=q}return o}
+window.UWPIC={
+ /* -> {piece} or {why}, in words for the person */
+ async read(file){let r;try{r=await pngRecipe(file)}catch(e){return{why:'This file could not be read.'}}
+  if(r.why==='type')return{why:'This isn’t a PNG picture from Un³.'};if(r.why==='damaged')return{why:'The recipe in this picture is damaged, so it can’t be opened.'};
+  if(!r.j||!r.j.s)return{why:'This picture has no recipe inside, so it can’t be edited again. It may be a screenshot, a picture-only export, or a copy made by another app.'};
+  if(r.j.v>RECIPE_V)return{why:'This picture was made with a newer version of Un³. Update Un³ to open it.'};
+  if(typeof r.j.s!=='object'||r.j.s.seed==null||!((r.j.s.kind||'glyphs')==='glyphs'||KDRAW[r.j.s.kind]))return{why:'The recipe in this picture is damaged, so it can’t be opened.'};
+  return{piece:recipeClean(r.j)}},
+ /* opens it as one step, so Undo goes back to what was there */
+ open(p){record();applyFav(p);[T,PH]=[p.at&&p.at[0]||0,p.at&&p.at[1]||0];if(p.at&&p.at[2])SCLK=p.at[2];req();record();return{reshaped:!!(p.W&&p.H)&&Math.abs(Math.log((p.W/p.H)/(W/H)))>.03}},
+ now:recipeNow,make:o=>pngBlob(o)};
+/* a picture dropped anywhere opens. Without this the browser leaves the app to show the file */
+{const files=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!(e.target.closest&&e.target.closest('#drop'));
+ addEventListener('dragover',e=>{if(files(e))e.preventDefault()});
+ addEventListener('drop',async e=>{if(!files(e))return;e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;const r=await UWPIC.read(f);dispatchEvent(new CustomEvent('uw:picture',{detail:r.piece?UWPIC.open(r.piece):r}))})}
 
 $('exploreClose').onclick=()=>openExplore(false);$('exploreMore').onclick=shuffleExplore;
 $('exploreModal').addEventListener('click',e=>{if(e.target.id==='exploreModal')openExplore(false)});
@@ -10505,7 +10563,7 @@ const STUDIO_GATE = {
  function withSettings(st,palData,f){const keep={},had={};for(const k of KEEP){had[k]=Object.prototype.hasOwnProperty.call(S,k);keep[k]=S[k]}const cmk=Object.keys(S).filter(k=>/^cm[A-Z]/.test(k)&&!KEEP.includes(k)),cmv={};cmk.forEach(k=>cmv[k]=S[k]);
   const pk=st.palette,oldPal=PAL[pk],g0=G,t0=T,p0=PH,sw=window.__mvOff;
   try{for(const k of KEEP){if(st[k]!==undefined)S[k]=JSON.parse(JSON.stringify(st[k]));else if(k in DV)S[k]=DV[k];else if(/^cm[A-Z]/.test(k))delete S[k]}if(st.rver===undefined)S.rver='legacy';
-   if(palData&&(!PAL[pk]||pk==='__e'||pk==='__w'||pk==='__m'))PAL[pk]={...palData,s:palData.s.slice()};if(!PAL[S.palette])S.palette='ember';T=0;PH=0;return f()}
+   if(palData&&(!PAL[pk]||PAL[pk].custom||/^__/.test(pk)))PAL[pk]={...palData,s:palData.s.slice()};if(!PAL[S.palette])S.palette='ember';T=0;PH=0;return f()}
   finally{for(const k of KEEP){if(had[k])S[k]=keep[k];else delete S[k]}cmk.forEach(k=>S[k]=cmv[k]);if(oldPal)PAL[pk]=oldPal;else if(palData&&pk&&!oldPal)delete PAL[pk];G=g0;T=t0;PH=p0;window.__mvOff=sw}}
  function renderTo(st,palData,w,h,k){const c=D.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
   withSettings(st,palData,()=>{if((S.kind||'glyphs')==='glyphs')G=compute(w,h,0);SFULL=true;try{draw(c.getContext('2d'),w,h,k)}finally{SFULL=false}});return c}
@@ -10525,9 +10583,10 @@ const STUDIO_GATE = {
  /* ---------- recipe codes ---------- */
  const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  const slim=st=>{const o={};for(const k in st){if(k==='kind'||k==='seed'||k==='rver'||JSON.stringify(st[k])!==JSON.stringify(DV[k]))o[k]=st[k]}return o};
- const code=it=>'UN3:'+b64u({v:1,m:it.m,s:slim(it.s),seed:it.s.seed,W:it.W,H:it.H,t:it.t||'',...(it.palData&&it.s&&/^__/.test(it.s.palette)?{pd:it.palData}:{})});
+ const code=it=>'UN3:'+b64u({v:1,m:it.m,s:slim(it.s),seed:it.s.seed,W:it.W,H:it.H,t:it.t||'',...(it.palData&&it.s&&(/^__/.test(it.s.palette)||palOwn(it.s.palette))?{pd:it.palData}:{}),...(it.palBase?{pb:it.palBase}:{})});
+ const plain=v=>String(v||'').replace(/[<>"]/g,'').slice(0,120);/* names can come from someone else */
  function uncode(c){c=String(c).trim().replace(/^UN3:/i,'').replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const o=JSON.parse(decodeURIComponent(escape(atob(c))));
-  if(!o||!(o.s||o.ov))throw new Error('bad');const s=o.s||{...o.ov,kind:o.m||'score',seed:String(o.seed)};if(o.seed!=null)s.seed=String(o.seed);return{m:o.m||s.kind,s,W:o.W||540,H:o.H||675,t:o.t||'',palData:o.pd||null}}
+  if(!o||!(o.s||o.ov))throw new Error('bad');const s=o.s||{...o.ov,kind:o.m||'score',seed:String(o.seed)};if(o.seed!=null)s.seed=String(o.seed);return{m:plain(o.m||s.kind),s:pieceSafe(s),W:+o.W||540,H:+o.H||675,t:plain(o.t),palData:o.pd||null,palBase:o.pb||null}}
  /* ---------- names, post kit ---------- */
  const MN=m=>((typeof KD!=='undefined'&&KD[m])||{}).n||(m==='glyphs'?'Glyphs':m);
  const MD=m=>((typeof KD!=='undefined'&&KD[m])||{}).d||'';
@@ -10547,22 +10606,25 @@ const STUDIO_GATE = {
  const IC=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
  const I={send:IC('<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>'),
   photo:IC('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>'),file:IC('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>'),
-  x:IC('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),l:IC('<path d="m15 18-6-6 6-6"/>'),r:IC('<path d="m9 18 6-6-6-6"/>'),lock:IC('<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),chev:IC('<path d="m9 18 6-6-6-6"/>')};
+  img:IC('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>'),x:IC('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),l:IC('<path d="m15 18-6-6 6-6"/>'),r:IC('<path d="m9 18 6-6-6-6"/>'),lock:IC('<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),chev:IC('<path d="m9 18 6-6-6-6"/>')};
  /* toast: replaces any earlier one, ~2 s, optional action + Undo */
  const nt=mk('div','stNote');nt.setAttribute('role','status');let nT=0;
- function note(m,act,undo){clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(act){const b=bt('stNoteB',act[0]);b.onclick=()=>{nt.classList.remove('on');act[1]()};nt.append(b)}if(undo){const b=bt('stNoteB',"Undo");b.onclick=()=>{nt.classList.remove('on');undo()};nt.append(b)}if(!nt.parentNode)B.appendChild(nt);nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),act||undo?2600:1800)}
+ function note(m,act,undo,ms){clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(act){const b=bt('stNoteB',act[0]);b.onclick=()=>{nt.classList.remove('on');act[1]()};nt.append(b)}if(undo){const b=bt('stNoteB',"Undo");b.onclick=()=>{nt.classList.remove('on');undo()};nt.append(b)}if(!nt.parentNode)B.appendChild(nt);nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),ms||(act||undo?2600:1800))}
  /* ---------- Send to Studio ---------- */
  async function send(){const c=D.getElementById('cv');if(!c)return;const sc=Math.min(1,540/Math.max(c.width,c.height)),t=D.createElement('canvas');t.width=Math.round(c.width*sc);t.height=Math.round(c.height*sc);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-  const s=snap();const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:S.kind||'glyphs',s:JSON.parse(JSON.stringify(s)),palData:PAL[S.palette]?JSON.parse(JSON.stringify(PAL[S.palette])):null,W,H,preview:t.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false};
+  const P=pieceNow(),s=P.settings;const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:S.kind||'glyphs',s,palData:PAL[S.palette]?JSON.parse(JSON.stringify(PAL[S.palette])):null,...(P.palBase?{palBase:P.palBase}:{}),W,H,preview:t.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false};
   if(!await keep(it))return;badge();if(studioOn())paint();note('Sent to Studio',['Open',()=>openStudio()],async()=>{ITEMS=ITEMS.filter(x=>x.id!==it.id);await delI(it.id);badge();if(studioOn())paint()})}
  /* ---------- Save drawer: drops from the top header ---------- */
  const sd=mk('div','stDrop');sd.hidden=true;sd.setAttribute('role','menu');const scr=mk('div','stScrim');scr.hidden=true;
- function saveMenu(anchor,photos){if(!sd.parentNode){B.append(scr,sd)}if(!sd.hidden){closeDrop();return}sd.innerHTML='';
+ function saveMenu(anchor){if(!sd.parentNode){B.append(scr,sd)}if(!sd.hidden){closeDrop();return}sd.innerHTML='';
   const row=(ic,t,sub,f)=>{const b=bt('stRow',ic+'<span><b>'+t+'</b><em>'+sub+'</em></span>');b.setAttribute('role','menuitem');b.onclick=()=>{closeDrop();f()};sd.append(b)};
-  row(I.send,'Send to Studio','Keep it to remix and post later',send);row(I.photo,'Save to Photos','Share sheet or Photos',photos);row(I.file,'Export file','PNG with its recipe inside',()=>{const e=D.getElementById('savePng');if(e)e.click()});
+  row(I.send,'Send to Studio','Keep it to remix and post later',send);const m=!!S.secret;row(I.photo,'Save to Photos',m&&!S.secretWeave?'Can be edited again. Leaves your message out':'Can be edited again',photos);
+  row(I.file,'Export file','PNG with its recipe'+(m?' and your message':'')+' inside',()=>exportPicture());if(m)row(I.lock,'Export with message only','PNG with your message, no recipe',()=>exportPicture({recipe:false}));
+  row(I.img,'Export picture only',m?(S.secretWeave?'No recipe or code strip. The letters you show stay':'No recipe or message inside'):'No recipe inside',()=>exportPicture({recipe:false,message:false}));
   const r=anchor.getBoundingClientRect();sd.style.top=Math.round(r.bottom+8)+'px';sd.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';sd.hidden=false;scr.hidden=false;requestAnimationFrame(()=>sd.classList.add('on'))}
+ async function photos(){const how=await photoPicture();if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')}
  function closeDrop(){sd.classList.remove('on');sd.hidden=true;scr.hidden=true}
- /* Export file says how it ended (saveFile, export/save.js) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
+ /* Export file says how it ended (saveFile, export/save.js) */addEventListener('uw:picture',e=>{const r=e.detail;r.why?note(r.why,null,null,5000):note(r.reshaped?'Opened to edit. The picture had another shape, so the layout can shift.':'Opened to edit',null,()=>{const b=D.getElementById('back');if(b)b.click()},5000)});addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
  scr.onclick=closeDrop;addEventListener('keydown',e=>{if(e.key==='Escape'&&!sd.hidden)closeDrop()});
  /* ---------- Collection | Studio switch ---------- */
  let mode='collection',filter='all';const alb=()=>D.getElementById('album');
@@ -10606,10 +10668,10 @@ const STUDIO_GATE = {
    setTimeout(()=>{try{const r=fr.getBoundingClientRect(),[w,h]=fmtWH(it),k=Math.min(3,Math.max(1,(devicePixelRatio||1)*Math.min(r.width/w,r.height/h)));const c=renderTo(it.s,it.palData,w,h,k);if(L[i]===it)im.src=c.toDataURL('image/png')}catch(_){}},60)};
   show();addEventListener('keydown',function kd(e){if(!p.isConnected){removeEventListener('keydown',kd);return}if(e.key==='Escape')p.remove()})}
  async function keepNew(it){const n={...JSON.parse(JSON.stringify(it)),id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sentAt:Date.now(),seen:true};return await keep(n)?n:null}
- function openCreate(it){closeAll();try{applyFav({settings:JSON.parse(JSON.stringify(it.s)),palData:it.palData});record()}catch(_){}try{openAlbum(false)}catch(_){}note('Opened in Create',null,()=>{const b=D.getElementById('back');if(b)b.click()})}
+ function openCreate(it){closeAll();try{applyFav({settings:it.s,palData:it.palData,palBase:it.palBase});record()}catch(_){}try{openAlbum(false)}catch(_){}note('Opened in Create',null,()=>{const b=D.getElementById('back');if(b)b.click()})}
  /* ---------- full size: press and hold to save, or Save to Photos ---------- */
  function fullSize(it,s,f){const p=panel('stFull');const st=s||it.s,[w,h]=f?fmtWH(it,f):fmtWH(it);p.append(head('Full size',()=>p.remove()));const im=mk('img','stImg');im.alt=it.t||MN(it.m);p.append(im);const cap=mk('p','stTxt','Rendering…');p.append(cap);
-  setTimeout(async()=>{const k=Math.min(4,2400/Math.max(w,h));const c=renderTo(st,it.palData,w,h,k);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const u=URL.createObjectURL(blob);im.src=u;cap.textContent='Press and hold the picture to save it.';
+  setTimeout(async()=>{const k=Math.min(4,2400/Math.max(w,h));const c=renderTo(st,it.palData,w,h,k);let blob=await new Promise(r=>c.toBlob(r,'image/png'));if(blob)blob=await addText(blob,'GlyphLoom',b64(JSON.stringify({v:RECIPE_V,app:window.UW_BUILD||'',s:st.secretWeave?st:{...st,secret:''},...(it.palData&&!(s&&s.palette!==it.s.palette)?{pal:it.palData,palData:it.palData}:{}),...(it.palBase?{palBase:it.palBase}:{}),W:w,H:h})));const u=URL.createObjectURL(blob);im.src=u;cap.textContent='Press and hold the picture to save it.';
    const sv=bt('stBtn pri','Save to Photos');sv.onclick=async()=>{const how=blob?await UWSAVE.send('un3-'+(st.seed||'piece')+'.png',blob,{share:true}):'failed';if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};p.append(sv)},40)}
  /* ---------- remix ---------- */
  function openRemix(it){const p=panel('stRemix');const R={f:'o',d:{},pal:null,seed:it.s.seed,hist:[]};const m=it.m;
@@ -10627,7 +10689,7 @@ const STUDIO_GATE = {
    for(const k of Object.keys(PAL)){const q=PAL[k];if(!q||!q.s||/^__/.test(k)||q.custom)continue;const b=bt('stPal','<i style="background:'+q.bg+'">'+q.s.slice(0,4).concat(q.a||[]).slice(0,5).map(x=>'<b style="background:'+x+'"></b>').join('')+'</i>',q.n||k);b.setAttribute('aria-pressed',String(R.pal===k));b.onclick=()=>{push();R.pal=k;sync();go()};pl.append(b)}g3.append(pl);c.append(g3);
    const r1=mk('div','stRow2');const ns=bt('stBtn','New seed'),un=bt('stBtn','Undo'),rs=bt('stBtn','Reset');un.disabled=!R.hist.length;
    ns.onclick=()=>{push();R.seed=String(Math.floor(Math.random()*1e6)).padStart(6,'0');sync();go()};un.onclick=()=>{const h=R.hist.pop();if(!h)return;Object.assign(R,JSON.parse(h));sync();go()};rs.onclick=()=>{push();Object.assign(R,{f:'o',d:{},pal:null,seed:it.s.seed,extra:null});sync();go()};r1.append(ns,un,rs);c.append(r1);
-   const r2=mk('div','stRow2');const kp=bt('stBtn pri','Keep in Studio');kp.onclick=async()=>{const s=remixSettings(it,R),[w,h]=fmtWH(it,R.f);const sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(s,it.palData,w,h,sc*1);const n={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s,palData:R.pal?null:it.palData,W:w,H:h,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:true,lab:'Remix · '+FMTS[R.f][0]};if(!await keep(n))return;paint();note('Kept in Studio')};
+   const r2=mk('div','stRow2');const kp=bt('stBtn pri','Keep in Studio');kp.onclick=async()=>{const s=remixSettings(it,R),[w,h]=fmtWH(it,R.f);const sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(s,it.palData,w,h,sc*1);const n={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s,palData:R.pal?null:it.palData,...(!R.pal&&it.palBase?{palBase:it.palBase}:{}),W:w,H:h,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:true,lab:'Remix · '+FMTS[R.f][0]};if(!await keep(n))return;paint();note('Kept in Studio')};
    r2.append(kp,gateBtn('fullSize','stBtn','Full size',()=>fullSize(it,remixSettings(it,R),R.f),it));c.append(r2)};
   sync();go()}
  /* ---------- start from here: 6 new seeds + nudges, grown in a band at the top of the Studio ---------- */
@@ -10651,7 +10713,7 @@ const STUDIO_GATE = {
  async function copy(t,msg){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}if(!ok){const ta=mk('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';B.append(ta);ta.select();try{ok=D.execCommand('copy')}catch(_){}ta.remove()}note(ok?msg:'Copy is blocked here. Select the text and copy it.')}
  /* ---------- paste a code ---------- */
  function pasteUI(){const p=panel('stPaste');p.append(head('Paste a code',()=>p.remove()));const ta=mk('textarea','stCode');ta.rows=4;ta.placeholder='UN3:…';const er=mk('p','stTxt stErr','');const go=bt('stBtn pri','Add to Studio');
-  go.onclick=async()=>{try{const o=uncode(ta.value);const [w,h]=[o.W,o.H],sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(o.s,o.palData,w,h,sc);const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:o.m,s:o.s,palData:o.palData,W:w,H:h,t:o.t,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From code'};if(!await keep(it))return;p.remove();paint();badge();note('Added to Studio')}
+  go.onclick=async()=>{try{const o=uncode(ta.value);const [w,h]=[o.W,o.H],sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(o.s,o.palData,w,h,sc);const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:o.m,s:o.s,palData:o.palData,...(o.palBase?{palBase:o.palBase}:{}),W:w,H:h,t:o.t,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From code'};if(!await keep(it))return;p.remove();paint();badge();note('Added to Studio')}
    catch(e){er.textContent='That code couldn’t be read. Check it starts with UN3: and was copied whole.'}};p.append(ta,er,go);setTimeout(()=>ta.focus(),60)}
  /* ---------- styles ---------- */
  const st=mk('style');st.textContent=`
@@ -10709,12 +10771,15 @@ body.dfW .stRemix{flex-direction:row;flex-wrap:wrap;align-content:flex-start}bod
 `;D.head.appendChild(st);
  load().then(()=>badge());
  /* Backups (store.js): a piece carries what was written for its post (title, caption, tags) as _kit. Seen or not, and the small picture, don't make it different work. */
- const work=it=>JSON.stringify(['m','W','H','t','lab'].map(k=>it[k]??'').concat([Object.entries(it.s).sort(([a],[b])=>a<b?-1:1),it.palData??null]));
+ const work=it=>JSON.stringify(['m','W','H','t','lab'].map(k=>it[k]??'').concat([Object.entries(it.s).sort(([a],[b])=>a<b?-1:1),it.palData??null,...(it.palBase?[it.palBase]:[])]));
  UWStore.source('studio',{all:async()=>{const K=kits();return((await tx('readonly',s=>s.getAll()))||[]).map(it=>K[it.id]?{...it,_kit:K[it.id]}:it)},
   valid:r=>!!r&&typeof r.id==='string'&&!!r.id&&!!r.s&&typeof r.s==='object'&&r.W>0&&r.H>0,same:(a,b)=>work(a)===work(b),
-  put:async({_kit,...it})=>{await tx('readwrite',s=>s.put(it));if(_kit){const K=kits();if(!K[it.id])UWStore.lsSet(KK,JSON.stringify({...K,[it.id]:_kit}))}},
+  put:async({_kit,...it})=>{for(const k of['m','t','lab'])if(it[k])it[k]=plain(it[k]);it.s=pieceSafe(it.s);await tx('readwrite',s=>s.put(it));if(_kit){const K=kits();if(!K[it.id])UWStore.lsSet(KK,JSON.stringify({...K,[it.id]:_kit}))}},
   done:async()=>{await load();badge();if(studioOn())paint()}});
- return{send,saveMenu,openStudio,setMode,items:()=>ITEMS,gate:STUDIO_GATE,price:typeof STUDIO_PRICE_USD!=='undefined'?STUDIO_PRICE_USD:null,allowed,renderTo,remixSettings,code,uncode,DIALS,reload:load}})();
+ /* a picture opened from a file, kept in its own shape */
+ async function addPicture(p){const w=p.W||540,h=p.H||675,sc=Math.min(1,540/Math.max(w,h)),m=p.settings.kind||'glyphs';const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s:p.settings,palData:p.pal||null,...(p.palBase?{palBase:p.palBase}:{}),W:w,H:h,preview:renderTo(p.settings,p.pal,w,h,sc).toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From picture'};
+  if(!await keep(it))return false;badge();if(studioOn())paint();return true}
+ return{send,addPicture,saveMenu,openStudio,setMode,items:()=>ITEMS,gate:STUDIO_GATE,price:typeof STUDIO_PRICE_USD!=='undefined'?STUDIO_PRICE_USD:null,allowed,renderTo,remixSettings,code,uncode,DIALS,reload:load}})();
 window.UWST=UWST;
 
 /* Chrome reference for #rtest (16x12 block-average RGB of each starting point at 400x300 2x: RT_REF corrected renderer, RT_REFL old renderer 2026-12-13.flair as WebKit draws it, canvas filter ignored). Regenerate when the renderer changes. */
@@ -11494,9 +11559,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   const hd=mk('div','dfwHead');const mb=btn('dfBtn dfwMenu',I.menu,'Menu');const g=mk('div','dfGrp');const cb=btn('dfSeg dfCollect dfwCollect',I.star+'<span>Collect</span>','Collect'),sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');g.append(cb,sb);hd.append(mb,mk('span','dfSp'),g);top.appendChild(hd);
   el.nt=mk('div','dfNote dfwNote');el.nt.setAttribute('role','status');B.appendChild(el.nt);
   cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
-  const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png',how=blob?await UWSAVE.send(name,blob,{share:true}):'failed';
-   if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};
-  sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
+  sb.onclick=e=>{if(e)e.stopPropagation();UWST.saveMenu(sb)};
   el.cb=cb;
   /* undo / redo pill, bottom-left of the canvas */
   const ur=mk('div','dfUR dfwUR');const ub=btn('dfURb',I.undo,'Undo'),rb=btn('dfURb',I.redo,'Redo');ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');ur.append(ub,rb);wall.appendChild(ur);el.ub=ub;el.rb=rb;
@@ -11578,9 +11641,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const nt=mk('div','dfNote');nt.setAttribute('role','status');B.appendChild(nt);let nT=0;
  const note=(m,u)=>{clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(u){const b=btn('dfNoteU','Undo');b.onclick=()=>{u();nt.classList.remove('on')};nt.append(b)}nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),u?3200:1800)};
  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
- const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png',how=blob?await UWSAVE.send(name,blob,{share:true}):'failed';
-   if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};
- sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
+ sb.onclick=e=>{if(e)e.stopPropagation();UWST.saveMenu(sb)};
  /* ---------- footer: medium row above the tab row ---------- */
  const bench=$('.bench'),stabs=bench&&bench.querySelector('.stabs');
  const med=mk('div','dfMed');const mbtn=btn('dfMedBtn','<canvas class="dfTh" width="96" height="96"></canvas><span class="dfMedN"></span>','Change medium');
@@ -12513,7 +12574,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
     const ms = D.getElementById('moreSheet'); if (!ms || ms.querySelector('.uwWork')) return;
     sec = mk('section', 'uwWork'); sec.append(mk('div', 'lbl', 'Your work'));
     stat = mk('p'); sub = mk('p'); sec.append(stat, sub);
-    const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); sec.append(row);
+    const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); const op = mk('button', 'uwBtn', 'Open an exported picture'); op.type = 'button'; const row0 = mk('div', 'uwRow'); row0.append(op); sec.append(row, row0);
     box = mk('div', 'uwBox'); box.hidden = true; sec.append(box); dmg = mk('div', 'uwBox'); dmg.hidden = true; sec.append(dmg);
     const inp = mk('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; sec.append(inp);
     const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
@@ -12522,6 +12583,15 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
       try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
+    };
+    const pic = mk('input'); pic.type = 'file'; pic.accept = '.png,image/png'; pic.hidden = true; pic.className = 'uwPic'; sec.append(pic);
+    op.onclick = () => { pic.value = ''; pic.click(); };
+    pic.onchange = async () => {
+      const f = pic.files && pic.files[0]; if (!f) return; const r = await UWPIC.read(f); if (!r.piece) { say(r.why); return; }
+      const p = r.piece, r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Open to edit'), st = mk('button', 'uwBtn', 'Add to Studio'); go.type = st.type = 'button'; r2.append(go); if (p.pal && p.W && p.H) r2.append(st);
+      say('This picture can be edited again. Opening it replaces what is on the canvas, and Undo brings that back.' + (p.pal && p.W && p.H ? ' Studio keeps it in its own shape.' : ''), r2);
+      go.onclick = () => { const how = UWPIC.open(p); box.hidden = true; const x = D.querySelector('#moreSheet [data-close], [data-close]'); if (x) x.click(); dispatchEvent(new CustomEvent('uw:picture', { detail: how })); };
+      st.onclick = async () => { st.disabled = true; if (await UWST.addPicture(p)) say('Added to Studio.'); else st.disabled = false; paint(); };
     };
     rs.onclick = () => { inp.value = ''; inp.click(); };
     inp.onchange = async () => {

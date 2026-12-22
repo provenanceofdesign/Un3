@@ -4,15 +4,19 @@ def RP(a,b):
     global src
     assert src.count(a)==1,a
     src=src.replace(a,b)
-# A part of the base that has become a module of its own: the old text is taken out here and the module is put back in its place after every patch below.
+# A part of the base that has become a module of its own: the old text is taken out here and the module is put back in its place after every patch below. path can name several files, in order.
 MODULES={}
 def MODULE(path,start,end):
     global src
     i=src.index(start);j=src.index(end,i);assert src.count(start)==1,start
     MODULES['/*@'+path+'*/']=path;src=src[:i]+'/*@'+path+'*/'+src[j:]
+RP("const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));","const copyVal=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v;\nconst snap=()=>Object.fromEntries(KEEP.map(k=>[k,copyVal(S[k])]));")
+RP("if(j&&j.m){showReveal(j.m,j.s);return}","if(j&&j.m){showReveal(j.m,j.s&&j.s.seed!=null?recipeClean(j):null);return}")
+RP("if(revealed){applyFav({settings:revealed});openSecret(false);","if(revealed){UWPIC.open(revealed);openSecret(false);")
 MODULE('aurora/draw.js','let AOC=null;\nfunction auroraBegin(','\nfunction townCity(x,W,H,r,C,o){const n=vnz(r),sid=o.sid,p=PAL[S.palette],light=C.light;')  # v131: how an aurora is drawn (sky, stars, curtains, horizon)
+MODULE('piece/piece.js','function applyFav(f){const st=f.settings||{};',"\n$('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav')")  # v133: what a piece is: collecting one, and opening one
 MODULE('export/picture.js','const CRC=(()=>{',"\n$('copyTxt').onclick=async")  # v132: what an exported picture or text is made of, and how a message is read back
-MODULE('export/save.js','let dl=null;\n(async()=>{try{if(window.claude&&claude.use)',"\n\n$('exploreClose').onclick=()=>openExplore(false);")  # v132: how a file reaches the person
+MODULE('export/save.js piece/recipe.js','let dl=null;\n(async()=>{try{if(window.claude&&claude.use)',"\n\n$('exploreClose').onclick=()=>openExplore(false);")  # v132: how a file reaches the person
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 # history labels: name nested settings by their visible control, hide bookkeeping keys (Rin 12-12)
@@ -57,7 +61,7 @@ RP("marks:'What gets drawn, and how big',layout:'Where marks gather, detail and 
 RP(" diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}}\n};"," diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}},\n formula:{n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}}\n};")
 RP("'flow','aurora','chart','diagram'].includes(S.kind))S.kind='glyphs';","'flow','aurora','chart','diagram','formula'].includes(S.kind))S.kind='glyphs';")
 src=src.replace("PAL[S.palette]","PALE()")
-assert src.count("if(!PALE())S.palette='ember';")==2
+assert src.count("if(!PALE())S.palette='ember';")==1
 src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")
 assert src.count("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")==1
 src=src.replace("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';","if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';")  # v68 keep the working palette if its startup build failed
@@ -77,12 +81,9 @@ RP("const [kind,val0]=c.dataset.pv.split(':'),","PVN=(pvNeutral(c)&&!/^(kind|pal
 RP("}finally{S=keep;G=keepG}}","}finally{S=keep;G=keepG;PVN=0}}")
 
 # living app icon hook (Rin 12-11 9:36 PM)
-RP("if(await writeFav(f))toast('Added to Masterpieces');","if(await writeFav(f)){toast('Added to Masterpieces');try{uwIconPush()}catch(e){}}")
 
 # Contrast v2, gated by renderer version (Rin 12-11 10:37 PM)
 RP("if(!isBg)L=bL+(L-bL)*(1+c*.55);return fromLCh(L,Math.hypot(A,B),Math.atan2(B,A))};return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}","if(!isBg&&!nc)L=bL+(L-bL)*(1+c*.55);const o=fromLCh(L,Math.hypot(A,B),Math.atan2(B,A));return(!isBg&&nc)?pwMixHex(o,c>0?ink:p.bg,pwAmt(c)):o};const nc=!!c&&rverAtLeast('2026-12-12.contrast2'),ink=nc?pwInk(p):null;return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}")
-RP("KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});","KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)S.rver='legacy';")
-RP("else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)","else if(k in DV)S[k]=DV[k];else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)")
 
 # Burst v2: old symbol-burst type memory is not restored into the new Burst
 RP("function tmLoad(k){const o=TMEM[k];if(!o)return false;","function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;")
@@ -124,7 +125,6 @@ RP("function record(){const cur=snap();","function record(){save();const cur=sna
 RP("hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}","hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();")
 RP("hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}","hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();")
 RP("applySkin();sync();size();setDrift(false);","applySkin();restoring=true;try{sync()}finally{restoring=false}setTimeout(()=>{try{record()}catch(_){}},0);size();setDrift(false);")
-RP(" if(!G)return;const f={id:'f'+Date.now().toString(36)"," if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)")
 RP("function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.max(320/sw,200/sh);","function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.min(320/sw,200/sh);try{x.fillStyle=PALE().bg||'#000'}catch(_){x.fillStyle='#000'}x.fillRect(0,0,320,200);")
 RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
 
@@ -181,7 +181,7 @@ ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 for _m,_p in MODULES.items():
     assert src.count(_m)==1,_m
-    src=src.replace(_m,open(_p).read().rstrip('\n'))
+    src=src.replace(_m,'\n'.join(open(f).read().rstrip('\n') for f in _p.split()))
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 out=DGSIZE(out)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)

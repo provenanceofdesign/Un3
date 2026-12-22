@@ -51,6 +51,10 @@ The panel watches itself (v129): `tidy()` in `mobile/ws.js` runs whenever `hidde
 
 Saving a file (v132): `tools/src/export/save.js` is the only place that decides how a file reaches the person. `UWSAVE.send(name, data, {share})` offers the share sheet when asked, uses the download service when the page runs in a Claude artifact, and an ordinary browser download everywhere else. It returns `shared`, `saved`, `cancelled` or `failed` and never throws, so the caller says what happened. Export file, Save to Photos and Back up all use it. `export/picture.js` makes the picture itself and reads a message back out of one.
 
+What a piece is (v133): `tools/src/piece/piece.js`. `pieceNow()` describes the piece on screen and `applyFav()` opens one; the Collection, Studio, exported pictures and imports all use them. A piece carries its own colours, and when they differ from what the device has under the same palette key it opens with its own, as an edited palette. `pieceSafe()` runs on every piece that is opened, because pictures, Studio codes and backups can come from someone else: add a setting that holds free text to its `FREE` list, and show such text with `textContent`, never `innerHTML`.
+
+Exported pictures (v133): `tools/src/piece/recipe.js` writes and reads the recipe, `export/picture.js` puts it in the PNG. `pngBlob({recipe, message})`: both parts are independent and on by default. The format has a version (`v`, now 2). Pictures from before v133 hold `{m, s}` and only when there was a message; they still open. Older versions of Un³ can still find the message in new pictures. A newer format is refused with a reason rather than guessed at.
+
 Load order (v129): a module that others use while the panel is being built must come before them in `svb.py`. `fl_src.js` came after `kr_ui.js` from v124 to v128, and a saved Flow piece stopped the app from starting.
 
 Name and icon (v129): the app is called Un³. The icons come from `brand/un3.svg`. The native project keeps its earlier target name and bundle id, because saved work belongs to the bundle id.
@@ -73,6 +77,7 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 | `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
 | `tests/preview.test.mjs` | Looking at mediums is a transaction: Cancel restores the exact piece, history, Undo and Redo with 2 to 300 steps, after rotation, resizing and reopening; Use this is one step. |
 | `tests/hybrid.test.mjs` | Switching layout keeps the piece, History, section, zoom and canvas on Mac, tablet and phone sizes; both layouts hold the same settings; Try things is reversible and one step; instruments have names and answer the keyboard; the interface calls no outside server. |
+| `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
 | `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |

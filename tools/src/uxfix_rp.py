@@ -10,7 +10,6 @@ UX('title="Shuffle everything except the kind"','title="Randomize everything exc
 UX("d.setAttribute('aria-label','Shuffle '+(MODN[k]||'')+' only')","d.setAttribute('aria-label','Randomize '+(MODN[k]||'')+' only')")
 UX("{p:'New arrangement',s:'Surprise me',v:'Saved'}[k]","{p:'New arrangement',s:'Randomize all',v:'Saved'}[k]")
 UX("const sl=$('surLbl');if(sl){sl.textContent='Surprise me';","const sl=$('surLbl');if(sl){sl.textContent='Randomize all';")
-UX("toast('Added to Masterpieces')","toast('Added to Collection')")
 # History: readable names, medium wording, and a randomize that also touched other mediums' hidden keys only lists this medium's settings
 UX("if(m.sur)return['Surprise me','Everything except Secret'];","if(m.sur)return['Randomize all','Everything except Secret'];")
 UX("if(ch.includes('kind'))return['Changed type',","if(ch.includes('kind'))return['Changed medium',")

@@ -20,7 +20,7 @@ const startingPoint = async i => { await page.evaluate(i => { const L = [...docu
 const cancel = async () => { await page.evaluate(() => document.querySelector('.wsCancel').click()); await wait(500); };
 const use = async () => { await page.evaluate(() => document.querySelector('.wsUse').click()); await wait(500); };
 const settled = async () => { await wait(900); return [await state(), await art()]; };
-const same = async (was, what) => { await wait(400); const s = await state(); assert.deepEqual(JSON.parse(s), JSON.parse(was[0]), what); assert.ok(await art() === was[1], `${what}: same picture`); };
+const same = async (was, what) => { await wait(400); const s = await state(); assert.deepEqual(JSON.parse(s), JSON.parse(was[0]), what); let ok; for (let i = 0; i < 25 && !(ok = await art() === was[1]); i++) await wait(200); /* a busy machine draws later */ assert.ok(ok, `${what}: same picture`); };
 
 for (const n of [2, 100, 298, 299, 300]) test(`Cancel gives back the exact piece with ${n} steps of history`, async () => {
   await steps(n); const was = await settled();

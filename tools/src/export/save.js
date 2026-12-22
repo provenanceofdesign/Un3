@@ -14,5 +14,9 @@ window.UWSAVE={async send(name,data,{share=false}={}){const blob=data instanceof
  }catch(e){if(said(e))return'cancelled';console.warn('save',e);return'failed'}}};
 const saveSaid=ok=>dispatchEvent(new CustomEvent('uw:exported',{detail:{ok}}));
 async function saveFile(name,data){const r=await UWSAVE.send(name,data);if(r!=='cancelled')saveSaid(r==='saved')}
-$('savePng').onclick=async()=>{let b;try{b=await pngBlob()}catch(e){console.warn('export',e);return saveSaid(false)}await saveFile(fname('png'),b)};
+/* Export file. what = pngBlob's parts, so 'picture only' is {recipe:false,message:false} */
+async function exportPicture(what){let b;try{b=await pngBlob(what)}catch(e){console.warn('export',e);return saveSaid(false)}await saveFile(fname('png'),b)}
+$('savePng').onclick=()=>exportPicture();
+/* Save to Photos: the same full-size picture with its recipe. The message stays out: photos get posted */
+async function photoPicture(){let b;try{b=await pngBlob({message:false})}catch(e){console.warn('export',e);return'failed'}return UWSAVE.send('un3-'+S.seed+'.png',b,{share:true})}
 $('saveTxt').onclick=()=>saveFile(fname('txt'),exportText());

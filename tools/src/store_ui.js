@@ -72,7 +72,7 @@
     const ms = D.getElementById('moreSheet'); if (!ms || ms.querySelector('.uwWork')) return;
     sec = mk('section', 'uwWork'); sec.append(mk('div', 'lbl', 'Your work'));
     stat = mk('p'); sub = mk('p'); sec.append(stat, sub);
-    const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); sec.append(row);
+    const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); const op = mk('button', 'uwBtn', 'Open an exported picture'); op.type = 'button'; const row0 = mk('div', 'uwRow'); row0.append(op); sec.append(row, row0);
     box = mk('div', 'uwBox'); box.hidden = true; sec.append(box); dmg = mk('div', 'uwBox'); dmg.hidden = true; sec.append(dmg);
     const inp = mk('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; sec.append(inp);
     const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
@@ -81,6 +81,15 @@
       try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
+    };
+    const pic = mk('input'); pic.type = 'file'; pic.accept = '.png,image/png'; pic.hidden = true; pic.className = 'uwPic'; sec.append(pic);
+    op.onclick = () => { pic.value = ''; pic.click(); };
+    pic.onchange = async () => {
+      const f = pic.files && pic.files[0]; if (!f) return; const r = await UWPIC.read(f); if (!r.piece) { say(r.why); return; }
+      const p = r.piece, r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Open to edit'), st = mk('button', 'uwBtn', 'Add to Studio'); go.type = st.type = 'button'; r2.append(go); if (p.pal && p.W && p.H) r2.append(st);
+      say('This picture can be edited again. Opening it replaces what is on the canvas, and Undo brings that back.' + (p.pal && p.W && p.H ? ' Studio keeps it in its own shape.' : ''), r2);
+      go.onclick = () => { const how = UWPIC.open(p); box.hidden = true; const x = D.querySelector('#moreSheet [data-close], [data-close]'); if (x) x.click(); dispatchEvent(new CustomEvent('uw:picture', { detail: how })); };
+      st.onclick = async () => { st.disabled = true; if (await UWST.addPicture(p)) say('Added to Studio.'); else st.disabled = false; paint(); };
     };
     rs.onclick = () => { inp.value = ''; inp.click(); };
     inp.onchange = async () => {
