@@ -131,8 +131,7 @@ function build(){
   const RS=srand(SEEDS.swap);                                   // the turnover sequence is the same in every layout too
   const lay=CFG.lay,strip=root.querySelector('.eqStrip'),track=root.querySelector('.eqTrack'),hint=root.querySelector('.eqHint'),idEl=root.querySelector('.eqId'),sug=root.querySelector('.eqSug');
   const K=opt.kind,rs=()=>Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
-  const items=mode==='starts'?keysOf(K).map(k=>({kind:K,k,seed:SEEDS[K].seed,st:1}))
-   :mode==='var'?keysOf(K).sort(()=>Math.random()-.5).concat(keysOf(K)).slice(0,6).map(k=>({kind:K,k,seed:rs(),st:1})).concat([{sp:'more',kind:K}])
+  const items=mode==='var'?keysOf(K).sort(()=>Math.random()-.5).concat(keysOf(K)).slice(0,6).map(k=>({kind:K,k,seed:rs(),st:1})).concat([{sp:'more',kind:K}])
    :[...(RET?[{sp:'cont'}]:[]),...ORDER.map(k=>({kind:k,k:SEEDS[k].k,seed:SEEDS[k].seed})),{sp:'rand'}];
   track.innerHTML=items.map((it,i)=>{const lab=it.sp?({cont:'Continue your piece',rand:'Random: anything',more:'More like this'})[it.sp]:it.st?`${OB().KD[it.kind].n}: ${pName(it.k)}`:`${OB().KD[it.kind].n}: ${OB().KD[it.kind].d}`;
    return `<button class="eqT${it.sp?' sp-'+it.sp:''}" type="button" role="option" aria-selected="false" tabindex="${i?-1:0}" data-i="${i}" aria-label="${esc(lab)}"><span class="art">${it.sp==='rand'?'<span class="q">?</span>':it.sp==='more'?'<span class="q m">More like this</span>':'<canvas class="a"></canvas><canvas class="b off"></canvas>'}</span></button>`}).join('');
@@ -159,7 +158,7 @@ function build(){
   /* --- focus model: one focused artwork at a time; the equation names it --- */
   let focus=-1,last=0,pointerIn=false,scrolling=0,armed=-1;
   const busyNow=()=>pointerIn||focus>=0||scrolling||Date.now()-last<3000||typed;
-  function label(t){return t.sp?SPEC[t.sp]:t.st?{n:pName(t._k),d:OB().KD[t.kind].n+(mode==='starts'?'. A starting point: every part of it can be changed.':'. One variation.')}:{n:OB().KD[t.kind].n,d:OB().KD[t.kind].d}}
+  function label(t){return t.sp?SPEC[t.sp]:t.st?{n:pName(t._k),d:OB().KD[t.kind].n+'. A way to begin. Every part of it can be changed.'}:{n:OB().KD[t.kind].n,d:OB().KD[t.kind].d}}
   function setFocus(i,how){if(i===focus&&how!=='force')return;focus=i;last=Date.now();tiles.forEach((t,j)=>{t.classList.toggle('foc',j===i);t.setAttribute('aria-selected',j===i);t.tabIndex=j===(i<0?0:i)?0:-1});
    if(i<0){if(!typed)clearRHS();hint.textContent=baseHint;armed=-1;target();return}
    const t=tiles[i],L=label(t);if(!typed){const nm=t.sp==='cont'?OB().KD[OB().S.kind].n:L.n;setRHS(nm,L.d)}
@@ -242,9 +241,9 @@ function build(){
    if(/^[a-zA-Z ?]$/.test(e.key)&&typed.length<24){e.preventDefault();typed+=e.key;inp.value=typed;renderTyped()}}
   function choose(t){if(!t)return;
    if(t.sp==='more'){toStrip('var',{kind:t.kind,typed0:''});return}
-   if(mode==='open'&&!t.sp&&want){toStrip(want==='vague'?'var':'starts',{kind:t.kind});return}
+   if(mode==='open'&&!t.sp&&want==='vague'){toStrip('var',{kind:t.kind});return}
    pick(t)}
-  if(mode!=='open'){setRHS(OB().KD[K].n,mode==='var'?'Variations. Pick one, or ask for more like this.':'Pick a starting point. Every part of it can be changed.');hint.textContent=''}
+  if(mode!=='open'){setRHS(OB().KD[K].n,'Ways to begin. Pick one, or ask for more like this.');hint.textContent=''}
   keyH=key;addEventListener('keydown',keyH,true);
   inp.addEventListener('input',()=>{if(mode!=='open'){const v=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);if(v)toStrip('open',{typed0:v});return}typed=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);inp.value=typed;renderTyped()});
   svg.addEventListener('click',()=>inp.focus({preventScroll:true}));
@@ -254,16 +253,16 @@ function build(){
   intents(mode);
  }
  /* ================= three intentions, under the strip (Rin 12-21: strip first, intentions below) =================
-    No idea yet: one piece at a time, Another / Make it mine. A vague idea: a medium shows variations of itself.
-    I know what I want: a medium shows its starting points. With none chosen, a tile opens exactly what it shows. */
+    No idea: one unexpected piece at a time, and once it is yours the editor opens with alternatives of it. A vague idea: a medium shows ways it can begin.
+    I know what I want: a medium opens straight at its settings. The choice only decides how this begins: the editor and its control layout are the same for all three (Rin 12-22). With none chosen, a tile opens exactly what it shows. */
  let stage='intro',want=null;
- const OPTS=[['none','No idea yet','Surprise me, one piece at a time'],['vague','A vague idea','Pick a medium, see variations'],['exact','I know what I want','Pick a medium, then a starting point']];
+ const OPTS=[['none','I have no idea yet','Start from something unexpected, then try alternatives'],['vague','I have a vague idea','Pick a medium and look at ways to begin'],['exact','I know what I want','Pick a medium and go straight to its settings']];
  function intents(mode){const q=root.querySelector('.eqQ'),bk=root.querySelector('.eqBack');bk.hidden=mode==='open';bk.onclick=back;
   if(mode!=='open'){q.hidden=true;return}q.hidden=false;
   q.innerHTML=OPTS.map(([a,b,i])=>`<button type="button" data-w="${a}" aria-pressed="${want===a}"><b>${b}</b><i>${i}</i></button>`).join('');
   q.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;if(w==='none'){noIdea();return}
    want=want===w?null:w;q.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===want));
-   const h=root.querySelector('.eqHint');h.textContent=want==='vague'?'Pick a medium to see variations of it':want==='exact'?'Pick a medium to see its starting points':''}}
+   const h=root.querySelector('.eqHint');h.textContent=want==='vague'?'Pick a medium to see variations of it':want==='exact'?'Pick a medium to open its settings':''}}
  function resetStrip(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];
   const old=root.querySelector('.eqStrip'),nu=D.createElement('div');nu.className=old.className.replace(/\s*typing/,'');nu.innerHTML='<div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div>';old.replaceWith(nu);
   const inp=root.querySelector('.eqIn');if(inp)inp.remove();root.querySelector('.eqSug').innerHTML='';root.querySelector('.eqHint').textContent='';clearRHS();
@@ -284,9 +283,11 @@ function build(){
   if(t.sp==='rand'){const ks=Object.keys(OB().PRESETS);k=ks[Math.floor(Math.random()*ks.length)];seed=OB().randSeed()}
   go(k,seed,t.querySelector('canvas:not(.off)'),t.firstChild,t.sp==='cont')}
  function go(k,seed,c,box,cont){if(!root||root.classList.contains('out'))return;timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];if(keyH)removeEventListener('keydown',keyH,true);keyH=null;
-  const h0=OB().histLen(),art=$('#cv')||$('.studio'),st=art.getBoundingClientRect();
+  const how=cont?'':stage==='none'?'none':want,h0=OB().histLen(),art=$('#cv')||$('.studio'),st=art.getBoundingClientRect();
   if(!cont)OB().startFrom(k,seed);
-  window.__uwOpened={k:cont?'':k,seed:cont?'':seed,steps:OB().histLen()-h0};
+  window.__uwOpened={k:cont?'':k,seed:cont?'':seed,steps:OB().histLen()-h0,how:how||''};
+  /* what the intention opens once the piece is in place */
+  setTimeout(()=>{try{if(how==='none')UWTRY.show(true,'all');else if(how==='exact')UWWS.go(UWWS.secs()[0][0],true)}catch(e){console.warn(e)}},reduce?80:1150);
   if(reduce||!c){root.classList.add('out');setTimeout(()=>{root.remove();root=null},reduce?0:350);return}
   const r=box.getBoundingClientRect(),cl=D.createElement('canvas');cl.width=c.width;cl.height=c.height;cl.getContext('2d').drawImage(c,0,0);
   Object.assign(cl.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',objectFit:'cover',borderRadius:'12px',zIndex:310,transition:'left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),border-radius .6s'});D.body.appendChild(cl);

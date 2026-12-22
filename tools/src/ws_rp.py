@@ -18,3 +18,13 @@ WS_("o.bxPat='rays';TMEM[S.kind]=o;try{","o.bxPat='rays';TMEM[S.kind]=o;if(!wind
 for _f in("function histGo(d){","function histJump(i){"):WS_(_f,_f+"if(window.__uwHold){if(window.UWWS)UWWS.pickEnd(false);return}")
 WS_("{const idx=hi,ref=hist[hi];setTimeout(()=>{if(hist[idx]!==ref)return;try{const c=$('cv')","{const idx=hi,ref=hist[hi];let _th=0;const _go=()=>{if(_th||hist[idx]!==ref)return;_th=1;try{const c=$('cv')")
 WS_("window.__hpRender&&window.__hpRender()}catch(_){}},700)}histUI()}","window.__hpRender&&window.__hpRender()}catch(_){}};window.__thNow=_go;setTimeout(_go,700)}histUI()}")
+
+# asking the controls "what if" (ws_core.js probe) must not draw the big picture
+WS_("function req(){if(pending)return;","function req(){if(window.__uwQuiet||pending)return;")
+# the interface font is bundled now (mobile/ui_font.css): nothing is fetched from Google any more
+import re as _re2
+_n=len(_re2.findall(r'<link href="https://fonts.googleapis.com[^>]*>',src));assert _n==1,_n
+src=_re2.sub(r'<link href="https://fonts.googleapis.com[^>]*>','',src)
+src=_re2.sub(r'<link rel="preconnect" href="https://fonts.g[^>]*>','',src)
+# Accent colour can now reach every building, node or label (kr_ui.js share()). Each medium keeps its own end, so a city's setting never floods Glyphs with sparkles
+WS_("if(typeof S.sparks!=='number')S.sparks=","{const c={city:12.5,aurora:4.1667,score:3.5714,chart:2.2727,contours:2,flow:1.6667,diagram:1.4286}[S.kind]||1;if(typeof S.sparks==='number'&&S.sparks>c)S.sparks=c}if(typeof S.sparks!=='number')S.sparks=")

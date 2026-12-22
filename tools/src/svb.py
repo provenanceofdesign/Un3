@@ -199,8 +199,8 @@ if os.path.exists(MD+'motion.css'):
 if os.path.exists(MD+'motion.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'motion.js').read()+'\n</script>\n'+out[i:]
 # v125 workspace redesign (Rin 12-21): medium-specific sections, property lines, section rail, picker. Styles after every other layer, script last
-i=out.rfind('</style>');out=out[:i]+'\n/* workspace (v125) */\n'+open(MD+'ws.css').read()+'\n'+out[i:]
-i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'ws_sections.js').read()+'\n'+open(MD+'ws_props.js').read()+'\n'+open(MD+'ws.js').read()+'\n'+open(MD+'ws_view.js').read()+'\n</script>\n'+out[i:]
+i=out.rfind('</style>');out=out[:i]+'\n/* workspace (v125) */\n'+open(MD+'ws.css').read()+'\n'+open(MD+'ui_font.css').read()+'\n'+open(MD+'hy.css').read()+'\n'+out[i:]
+i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'hy_lay.js').read()+'\n'+open(MD+'ws_sections.js').read()+'\n'+open(MD+'prop.js').read()+'\n'+open(MD+'ws_props.js').read()+'\n'+open(MD+'ws.js').read()+'\n'+open(MD+'ws_view.js').read()+'\n'+open(MD+'hy.js').read()+'\n</script>\n'+out[i:]
 # v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
 _i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('lex_vocab.js').read()+'\n'+out[_k:]
 # stabilization 12-16: storage layer first in <head> (the app's startup reads through it); every small-settings write and read

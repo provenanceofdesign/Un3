@@ -72,7 +72,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const top=mk('div','dfTop');top.setAttribute('role','dialog');top.setAttribute('aria-label','Menu');top.hidden=true;
  top.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfTopX" aria-label="Close">${I.x}</button><b>Menu</b><button type="button" class="dfBtn dfTopSet" aria-label="Settings">${I.gear}</button></div>
   <button type="button" class="dfCard dfColl"><span class="dfCardT">${I.coll}<b>Collection</b><em class="dfCount"></em>${I.chev}</span><span class="dfThumbs"></span></button>
-  <div class="dfList"><button type="button" class="dfRow dfHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfView">${I.eye}<span>View art</span>${I.chev}</button></div>`;
+  <div class="dfList"><button type="button" class="dfRow dfHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfView">${I.eye}<span>View art</span>${I.chev}</button><button type="button" class="dfRow dfAgain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Start something new</span>${I.chev}</button><button type="button" class="dfRow dfSetR">${I.gear}<span>Settings</span>${I.chev}</button></div>`;
  const scrim=mk('div','dfScrim');scrim.hidden=true;B.append(scrim,top);let suspended=null;
  const curTabBtn=()=>stabs&&stabs.querySelector('button[aria-selected=true],button.on');
  const openTop=on=>{if(on){suspended=B.classList.contains('shOpen')?((curTabBtn()||{}).textContent||'').trim():null;if(suspended)clickEl('.shDone');fillTop()}

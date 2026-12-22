@@ -12,7 +12,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  function draw1(o){const keep=S,g0=G,t0=T,d0=window.UW_DRAFT,p0=PAL.__w,e0=PAL.__e,fl=typeof FM!=='undefined'?FM.last:null,c=document.createElement('canvas'),k=o.w/o.W;c.width=Math.round(o.w);c.height=Math.max(1,Math.round(o.H*k));
   try{S=copy(o.state);window.UW_DRAFT=0;if(S.palette==='__w')try{pwBuild()}catch(_){}G=compute(o.W,o.H,S.drift?t0:0);if(typeof FM!=='undefined')FM.pv=k;draw(c.getContext('2d'),o.W,o.H,k)}
   catch(e){console.warn('preview',e)}
-  finally{S=keep;G=g0;T=t0;window.UW_DRAFT=d0;PAL.__w=p0;if(e0)PAL.__e=e0;if(typeof FM!=='undefined'){FM.pv=0;FM.last=fl}}return c}
+  finally{S=keep;G=g0;T=t0;window.UW_DRAFT=d0;for(const [k,v] of [['__w',p0],['__e',e0]])if(v)PAL[k]=v;else delete PAL[k];if(typeof FM!=='undefined'){FM.pv=0;FM.last=fl}}return c}
  function put(k,c){cache.set(k,c);bytes+=c.width*c.height*4;while(bytes>MAX&&cache.size>1){const [k0,c0]=cache.entries().next().value;cache.delete(k0);bytes-=c0.width*c0.height*4}}
  function step(){if(!jobs.length){run=0;return}if(busy()){setTimeout(later,60);return}
   jobs.sort((a,b)=>a.p-b.p);const j=jobs.shift(),hit=cache.get(j.k);if(hit){st.hits++;j.f(hit);later();return}

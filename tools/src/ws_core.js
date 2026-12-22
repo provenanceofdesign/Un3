@@ -4,6 +4,8 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  const one=f=>{window.__noRec=(window.__noRec||0)+1;try{f()}finally{window.__noRec--}try{save()}catch(_){}sync();req();try{record()}catch(_){}};
  const kinds=k=>Object.keys(PRESETS).filter(p=>(PRESETS[p].kind||'glyphs')===k);
  let held=null;const tmpPal=()=>Object.fromEntries(Object.entries(PAL).filter(([k,v])=>k.startsWith('__')||v&&v.temp));
+ /* the open medium's rows, brought up to date now instead of at its next pause */
+ const rows=()=>{const f=window[{score:'__svRefresh',formula:'__fmRefresh',burst:'__buRefresh',glyphs:'__glRefresh'}[S.kind]||'__krRefresh'];try{f&&f()}catch(e){console.warn(e)}};
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
@@ -19,6 +21,14 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
    if(keep){try{UWStore.lsSet('glyphloom-typemem',JSON.stringify(TMEM))}catch(_){}record();return}
    const play=!!S.drift;for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(h.S));TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;window.__sur=h.n;
    const r0=restoring;restoring=true;try{if(play!==!!S.drift)setDrift(!!S.drift);sync()}finally{restoring=r0}req();save();histUI()},
+  /* a whole state in one step (Try things) */
+  apply(st){one(()=>{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,copy(st));if(S.palette==='__w')try{pwBuild()}catch(_){}})},
+  /* what the piece would be if...: the controls themselves are asked, one change after another, and everything goes back before the next frame is drawn.
+     f(take) makes changes and calls take() for each state it wants. No render, no History, no storage */
+  probe(f){if(held)return[];const h={S:copy(S),M:copy(TMEM),P:copy(tmpPal()),T,PH},out=[],w0=window.__uwHold,back=()=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(h.S));rows()/* the controls answer the next question from the piece as it is, not from the last question */};window.__uwHold=1;window.__uwQuiet=1;window.__noRec=(window.__noRec||0)+1;const r0=restoring;
+   try{f((x)=>{out.push({state:copy(S),...x});back()},back)}catch(e){console.warn('probe',e)}
+   finally{back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
+  now:()=>copy(S),newSeed:()=>randSeed(),PAL,pal(k){pickMood(k)},palNow:()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette,
   commit(){req();try{record()}catch(_){}},
   tab(k){diceMod(k)},
   /* same settings, drawn again */

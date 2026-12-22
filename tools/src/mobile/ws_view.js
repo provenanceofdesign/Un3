@@ -6,9 +6,10 @@ window.UWVIEW=(()=>{const D=document,cv=D.getElementById('cv'),st=D.getElementBy
  const fit=D.createElement('button');fit.type='button';fit.className='wsFit';fit.hidden=true;fit.title='Show the whole artwork';fit.onclick=e=>{e.stopPropagation();reset(true)};st.append(fit);
  const other=()=>!!(window.__uwVP&&__uwVP.state.geo&&D.body.classList.contains('shOpen'));
  const put=ease=>{const w=st.clientWidth,h=st.clientHeight;z=Math.min(MAX,Math.max(1,z));x=Math.min(0,Math.max(w*(1-z),x));y=Math.min(0,Math.max(h*(1-z),y));
-  cv.style.transformOrigin='0 0';cv.style.transition=ease?'transform .22s cubic-bezier(.2,.8,.2,1)':'none';cv.style.transform=z>1.001?`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z.toFixed(4)})`:'';fit.hidden=z<=1.001;fit.textContent='Fit · '+Math.round(z*100)+'%'};
+  cv.style.transformOrigin='0 0';cv.style.transition=ease?'transform .22s cubic-bezier(.2,.8,.2,1)':'none';cv.style.transform=z>1.001?`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z.toFixed(4)})`:'';fit.hidden=z<=1.001;fit.textContent='Fit · '+Math.round(z*100)+'%';for(const f of LS)f()};
  const reset=e=>{z=1;x=y=0;put(e)};
- const at=(px,py,k)=>{const r=st.getBoundingClientRect(),ax=(px-r.left-x)/z,ay=(py-r.top-y)/z;z=Math.min(MAX,Math.max(1,k));x=px-r.left-ax*z;y=py-r.top-ay*z};
+ const at=(px,py,k)=>{const r=st.getBoundingClientRect(),f=r.width/st.clientWidth||1,qx=(px-r.left)/f,qy=(py-r.top)/f,ax=(qx-x)/z,ay=(qy-y)/z;z=Math.min(MAX,Math.max(1,k));x=qx-ax*z;y=qy-ay*z};
+ /* buttons do what the fingers do, around the middle */const by=k=>{const r=st.getBoundingClientRect();at(r.left+r.width/2,r.top+r.height/2,z*k);put(true)},LS=[];
  const on=e=>e.target===cv||e.target===st||e.target.closest&&e.target.closest('#stage')&&!e.target.closest('button,.uwsL,.uwcm .hit,.buHandles button');
  const mid=()=>{const a=[...P.values()];return a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}:{x:a[0].x,y:a[0].y,d:0}};
  const start=()=>{g=P.size?{...mid(),z,vx:x,vy:y,n:P.size}:null};
@@ -21,4 +22,4 @@ window.UWVIEW=(()=>{const D=document,cv=D.getElementById('cv'),st=D.getElementBy
  addEventListener('wheel',e=>{if(other()||!on(e))return;if(e.ctrlKey||e.metaKey){e.preventDefault();at(e.clientX,e.clientY,z*Math.exp(-e.deltaY*(e.deltaMode?.05:.01)));put()}else if(z>1){e.preventDefault();x-=e.deltaX;y-=e.deltaY;put()}},{passive:false,capture:true});
  /* a different shape of canvas or another medium starts from the whole picture */
  new ResizeObserver(()=>reset()).observe(st);new MutationObserver(()=>{if(z>1)reset()}).observe(D.body,{attributes:true,attributeFilter:['data-kind']});
- return{reset,get z(){return z}}})();
+ return{reset,by,on:f=>LS.push(f),get z(){return z}}})();

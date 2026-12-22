@@ -220,16 +220,28 @@ test('A place is set on a pad and a from-to on one line: one step per drag, Esca
   assert.deepEqual(page.errors, []);
 });
 
-test('Navigation: every category is in view on every size, shared ones apart, Surprise me outside', async () => {
+test('Navigation: every section and shared category is one step away on every size, Surprise me outside', async () => {
   for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180], [844, 390], [1180, 820], [1470, 900]]) {
     const c = await br.newContext({ viewport: { width: w, height: h } });
     try {
       const p = await open(c, srv.origin); await p.waitForTimeout(600);
       for (const k of ['babel', 'city0', 'aur1', 'dg1']) {
         await p.evaluate(k => { const q = __T.PRESETS[k] ? k : Object.keys(__T.PRESETS).find(p => __T.PRESETS[p].kind === 'diagram'); __T.presetApply(q); __T.sync(); __T.req(); }, k); await p.waitForTimeout(250);
-        const r = await p.evaluate(() => ({ off: [...document.querySelectorAll('.wsNav .wsTab')].filter(b => { const q = b.getBoundingClientRect(), s = b.querySelector('span').getBoundingClientRect(); return q.width < 40 || s.right > innerWidth || s.left < 0 || q.bottom > innerHeight + 12 || q.top < 0; }).map(b => b.dataset.s), shared: [...document.querySelectorAll('.wsAll .wsTab')].map(b => b.dataset.s), own: document.querySelectorAll('.wsOwn .wsTab').length, n: UWWS.secs().length, sur: !!document.querySelector('.wsNav .wsNew'), surOn: document.querySelector('.wsNew').getBoundingClientRect().width > 60 }));
-        assert.deepEqual(r, { off: [], shared: ['colour', 'effects', 'motion', 'message'], own: r.n, n: r.n, sur: false, surOn: true }, `${w} by ${h}, ${k}`);
+        const r = await p.evaluate(async () => {
+          const wait = ms => new Promise(r => setTimeout(r, ms)), own = UWWS.secs().map(s => s[1]), shared = ['Colour', 'Flair', 'Motion', 'Message'];
+          const name = b => (b.querySelector('b') || b.querySelector('span') || b).textContent.trim();
+          const pager = document.querySelector('.hyPgM'), phone = pager && pager.offsetWidth > 0;
+          if (phone) { UWWS.go(UWWS.secs()[0][0], true); await wait(300); pager.click(); await wait(350); } else { UWWS.go(UWWS.secs()[0][0], true); await wait(250); }
+          const L = [...document.querySelectorAll(phone ? '.hyIxB' : '.wsNav .wsTab, .hySec')].filter(b => b.offsetWidth);
+          const off = L.filter(b => { const q = b.getBoundingClientRect(); return q.width < 28 || q.right > innerWidth + 1 || q.left < -1 || q.bottom > innerHeight + 1 && phone && !b.closest('.hyIx'); }).map(name);
+          const text = L.map(name), title = [...document.querySelectorAll('.wsTitle, .wsHead b, .wsPanelT')].map(e => e.textContent).join(' '), missing = [...own, ...shared].filter(n => !text.includes(n) && !title.includes(n) && !document.querySelector(`.wsSec.on`)?.textContent.includes(n));
+          const s = document.querySelector('.wsNew').getBoundingClientRect();
+          if (phone) pager.click();
+          return { off, missing, surprise: s.width > 40 && s.right <= innerWidth && !document.querySelector('.wsNew').closest('.wsNav, .hyIx') };
+        });
+        assert.deepEqual(r, { off: [], missing: [], surprise: true }, `${w} by ${h}, ${k}`);
       }
+      assert.deepEqual(p.errors, []);
     } finally { await c.close(); }
   }
 });

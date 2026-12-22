@@ -117,7 +117,7 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
   /* Soft edge is now Edge softness on Full; the old shape stays for pieces that use it */
   const sv=document.querySelector('#mask [data-k="vignette"],[data-k="vignette"].chip');if(sv)sv.hidden=S.mask!=='vignette';
   for(const k in CAP){const b=document.querySelector(`#presets .chip[data-k="${k}"]`);if(b&&b.title!==CAP[k])b.title=CAP[k]}}
- const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60)};
+ window.__glRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,60)};
  document.addEventListener('click',soon);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
  setTimeout(refresh,300);setTimeout(refresh,1500)})();

@@ -53,7 +53,7 @@
   const scr=mk('div','dfScrim dfwScrim');scr.hidden=true;const dr=mk('div','dfTop dfwTop');dr.hidden=true;
   dr.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfwX" aria-label="Close">${I.x}</button><b>Menu</b><button type="button" class="dfBtn dfwGear" aria-label="Settings">${I.gear}</button></div>
    <button type="button" class="dfCard dfwColl"><span class="dfCardT">${I.coll}<b>Collection</b><em class="dfCount"></em>${I.chev}</span></button>
-   <div class="dfList"><button type="button" class="dfRow dfwHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfwView">${I.eye}<span>View art</span>${I.chev}</button></div>`;
+   <div class="dfList"><button type="button" class="dfRow dfwHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfwView">${I.eye}<span>View art</span>${I.chev}</button><button type="button" class="dfRow dfAgain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Start something new</span>${I.chev}</button><button type="button" class="dfRow dfSetR">${I.gear}<span>Settings</span>${I.chev}</button></div>`;
   B.append(scr,dr);const shut=()=>{dr.hidden=true;scr.hidden=true};mb.onclick=()=>{const n=($('#albumBadge')||{}).textContent||'';dr.querySelector('.dfCount').textContent=n.trim();dr.hidden=false;scr.hidden=false};
   scr.onclick=shut;dr.querySelector('.dfwX').onclick=shut;dr.querySelector('.dfwGear').onclick=()=>{shut();clickEl('#moreBtn')};dr.querySelector('.dfwColl').onclick=()=>{shut();SH()&&SH().album(true)};
   dr.querySelector('.dfwHist').onclick=()=>{shut();clickEl('#histBtn')};dr.querySelector('.dfwView').onclick=()=>{shut();clickEl('.acts .pvBtn')};

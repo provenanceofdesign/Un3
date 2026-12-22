@@ -110,19 +110,7 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     const page = await go(ctx, srv.origin);
     await page.keyboard.press('Escape');
     await stripReady(page);
-    assert.deepEqual(await page.locator('#eq .eqQ button b').allTextContents(), ['No idea yet', 'A vague idea', 'I know what I want']);
-    // I know what I want: a medium shows its starting points, all with one seed; picking one opens exactly it
-    await page.locator('#eq .eqQ [data-w=exact]').click();
-    const want = await page.evaluate(() => Object.keys(__UNO.PRESETS).filter(p => (__UNO.PRESETS[p].kind || 'glyphs') === 'score').length);
-    await page.locator('#eq .eqT[aria-label^="Score"]').first().click();
-    await page.waitForFunction(n => document.querySelectorAll('#eq .eqT').length === n && document.querySelectorAll('#eq .eqT.drawn').length === n, want, { timeout: 30000 });
-    assert.equal(await page.locator('#eq .eqQ').isHidden(), true, 'intentions step aside on the sub-strip');
-    assert.equal(await page.locator('#eq .eqBack').isVisible(), true);
-    // Back returns to the ten mediums with the intention still chosen
-    await page.locator('#eq .eqBack').click();
-    await stripReady(page);
-    assert.equal(await page.locator('#eq .eqT').count(), 11);
-    assert.equal(await page.locator('#eq .eqQ [data-w=exact]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(await page.locator('#eq .eqQ button b').allTextContents(), ['I have no idea yet', 'I have a vague idea', 'I know what I want']);
     // A vague idea: six variations plus More like this
     await page.locator('#eq .eqQ [data-w=vague]').click();
     await page.locator('#eq .eqT[aria-label^="City"]').first().click();
@@ -143,7 +131,27 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     assert.equal(after.preset, opened.k);
     assert.equal(after.seed, opened.seed);
     assert.equal(after.hist - before.hist, 1);
+    // ...and alternatives of it are on the table; the piece itself stays as opened
+    await page.waitForFunction(() => document.body.classList.contains('hyTry'), null, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => UWTRY.scope), 'all');
     assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await t.test('I know what I want: a medium opens straight at its own settings, in the saved control layout', async () => {
+    const ctx = await br.newContext({ viewport: MAC });
+    const page = await go(ctx, srv.origin);
+    await page.evaluate(() => UWLAY.set('compose'));
+    await page.keyboard.press('Escape');
+    await stripReady(page);
+    const before = await state(page);
+    await page.locator('#eq .eqQ [data-w=exact]').click();
+    await page.locator('#eq .eqT[aria-label^="Score"]').first().click();
+    await page.waitForFunction(() => !document.getElementById('eq'), null, { timeout: 5000 });
+    await page.waitForFunction(() => UWWS.active() === UWWS.secs()[0][0], null, { timeout: 5000 });
+    const r = await page.evaluate(() => [document.body.dataset.kind, UWLAY.layout, document.body.classList.contains('hyTry')]);
+    assert.deepEqual(r, ['score', 'compose', false]);
+    assert.equal((await state(page)).hist - before.hist, 1);
     await ctx.close();
   });
 
