@@ -3817,7 +3817,7 @@ html body.ws.dfW .ctOrbWrap .ctOrb:not(#_){width:min(236px,calc(100% - 66px))!im
 /* small round things are easy to hit with a finger: the target is larger than the drawing */
 @media (max-width:820px){
 .ws .bench :is(.info,.wsToggle,.fmChg,.eqT){position:relative}
-.ws .bench :is(.info,.wsToggle,.fmChg,.eqT)::after{content:'';position:absolute;inset:-9px -6px}
+.ws .bench :is(.info,.wsToggle,.eqT:not(.fn,.ch))::after,.ws .bench :is(.fmChg,.eqT.fn,.eqT.ch)::before{content:'';position:absolute;inset:-9px -6px}
 }
 html body.ws .xyg .xyt:not(#_){color:var(--df-sec)!important;opacity:1!important}
 html body.ws :is(.bxRespX,.bxRespY):not(#_){color:var(--df-sec)!important;opacity:1!important}
@@ -4060,7 +4060,7 @@ html body.ws.loH .wsRg::before{height:10px;margin:0;top:auto;bottom:5px;border-r
 html body.ws.loH .wsRg u{top:auto;bottom:3px;margin:0}
 html body.ws.loH .wsRg i{width:2px;height:auto;top:2px;bottom:2px;margin:0 0 0 -1px;border:0;border-radius:0;background:var(--df-pri)}html body.ws.loH .wsRg i::before{content:'';position:absolute;left:-4px;top:0;border:5px solid transparent;border-top:7px solid var(--df-pri);border-bottom:0}html body.ws.loH .wsRg i::after{inset:-4px -12px}
 /* choices: a ruled grid, the chosen cell inverted */
-html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){gap:0!important;padding:0!important;margin:4px 0 var(--hy-gap)!important;border:solid var(--df-line)!important;border-width:1px 0 0 1px!important;border-radius:0!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))!important;align-items:stretch!important}
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){gap:0!important;padding:0!important;margin:4px 0 var(--hy-gap)!important;border:solid var(--df-line)!important;border-width:1px 0 0 1px!important;border-radius:0!important;grid-template-columns:repeat(var(--hy-n,4),minmax(0,1fr))!important;align-items:stretch!important}
 html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_):not([hidden]){border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;border-radius:0!important;padding:7px 3px 6px!important;gap:3px!important;box-sizing:border-box;min-width:0;justify-content:flex-start}
 html body.ws .crows:not(#_):not(#_) .chips.pvs:not(#_):not(#_):not(#_)>.chip.pv:not(#_):not([hidden]){padding:0 0 6px!important}
 html body.ws .crows:not(#_):not(#_) .chips.pvs:not(#_)>.chip.pv:not(#_) canvas{border-radius:0!important;outline:0!important}
@@ -4125,7 +4125,7 @@ html body.ws .crows:not(#_):not(#_) .chip:is(.fmFit,.fmAdd,.fmPlace):not(#_):not
 /* Motion */
 html body.ws :is(.dfwAlt,.mvSheet,.mvP) :is(button,.seg,.chips,.chip,select,input):not(#_):not(#_):not(.wsToggle){border-radius:0!important}
 /* the wheel's three directions as three lines, for Compose */
-html body.ws.loH .ctLines{display:none!important}html body.ws.loC :is(.ctOrbWrap,.ctLeg):not(#_){display:none!important}
+html body.ws.loC :is(.ctOrbWrap,.ctLeg):not(#_){display:none!important}
 html body.ws .ctName:not(#_){font:400 15px/1.3 var(--df-font)}html body.ws .ctName b:not(#_){font-weight:600}html body.ws .ctNameIn:not(#_){font-family:var(--df-font);border-radius:0}
 html body.ws .crows:not(#_):not(#_) .ctLinks>.chip[aria-pressed=true]:not(#_) svg circle[fill]:not([fill=none]){fill:currentColor}
 html body.ws :is(.mvSegB[aria-pressed=true],.stSwB[aria-selected=true],.stSegB[aria-pressed=true],.hpSeg button[aria-selected=true]):not(#_):not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important;box-shadow:none!important}
@@ -4153,6 +4153,24 @@ html body.ws #moreSheet:not(#x) .dfSegB.on:not(#_){background:var(--df-sel)!impo
 html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_) :is(canvas,img):not(#_){border-radius:0!important}
 html body.ws.dfUI .shbar>.grab:not(#_):not(#_){background:var(--hy-tick)!important}
 html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_):not(#_){border-radius:0!important}
+/* the colour in hand as three exact numbers, under the wheel that sets them by eye */
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;margin:0 0 var(--hy-gap)!important;border:1px solid var(--df-line);padding:0!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>:not(.lbl){display:none!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl:not(#_){display:flex!important;grid-area:auto!important;width:auto!important;flex-direction:column;align-items:flex-start;gap:3px;margin:0!important;padding:7px 10px!important;min-height:0!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl~.lbl:not(#_){border-left:1px solid var(--df-line)!important}
+html body.ws.loH .ctLeg:not(#_):not(#_){display:none!important}
+/* seven typefaces in one even block */
+html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:solid var(--df-line);border-width:1px 0 0 1px;padding:0!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important}
+html body.ws.dfW .dfwAlt:not(#_)::before{content:"Motion";display:block;font:600 25px/1.1 var(--df-font);letter-spacing:-.015em;margin:2px 0 14px;flex-basis:100%}
+html body.ws.dfW .dfwAlt:not(#_)>.dfwAltN{margin-top:10px}
+html body.ws .hyPg:not(#_),html body.ws .hyPg:not(#_) *{line-height:1.3!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden])>:first-child{font-size:19px!important;letter-spacing:0!important;max-width:100%}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_)>.lbl:not(#_) b:not(#_){margin:0!important;padding:0!important;min-width:0!important;width:auto!important;text-align:left!important;justify-self:start!important}
+/* small to look at, full size to touch */
+@media (pointer:coarse),(max-width:1299px){html body.ws :is(.wsSw>.chip,.wsToggle):not(#_):not(#_){position:relative;overflow:visible!important}html body.ws :is(.wsSw>.chip,.wsToggle):not(#_):not(#_)::after{content:""!important;position:absolute!important;inset:-12px -6px!important;background:none!important;border:0!important;width:auto!important;height:auto!important;opacity:1!important;transform:none!important}
+html body.ws .crows input:is([type=number],[type=text],[inputmode]):not(.tunsrc):not(#_):not(#_){min-height:40px!important}}
 
 
 /* Un³ = opening */
@@ -7333,7 +7351,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const settleDS=()=>{const q=Q(cur);if(RMo()||Math.abs(q-cur)<span/2000||span/stp>60){finish();return}const from=cur,t0=performance.now();sn={};
   const f=()=>{if(!sn)return;const p=Math.min(1,(performance.now()-t0)/180);cur=from+(q-from)*EZ(p);draw();if(p<1)sn.id=requestAnimationFrame(f);else{sn=null;finish()}};sn.id=requestAnimationFrame(f)};
  const dsGrab=px=>{if(Math.abs(px-thumbPx())<=22){drag.off=cur-vAt(px)}else{drag.off=0;glide(vAt(px))}};
- function draw(){const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(3,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ function draw(){if(window.__uwMute)return;const w=t.clientWidth,h=t.clientHeight;if(!w)return;const d=Math.min(3,devicePixelRatio||1);if(cv2.width!==Math.round(w*d)){cv2.width=Math.round(w*d);cv2.height=Math.round(h*d)}const x=cv2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
   const cs=getComputedStyle(t),ink=cs.color,TK='#5c5c58',P=ppr(),v=Q(drag||raf?cur:+inp.value),cx=w/2,X=val=>cx+(val-v)/span*P,FF=cs.fontFamily;
   if(DS()&&HY()){const bs=getComputedStyle(document.body),tok=(n,f)=>(bs.getPropertyValue(n)||'').trim()||f,PRI=tok('--df-pri','#111'),TKC=tok('--hy-tick','#8c8c8c'),y=h-6,f=Math.min(1,Math.max(0,((drag||gl||sn?cur:v)-mn)/span)),xw=w-12,tx=6+xw*f,at=q=>6+xw*(q-mn)/span,both=mn<0&&mx>0&&Math.abs(mn+mx)<span*.01;
    const ok=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));for(const m of [1,2,5,10])if(m*p>=r*.999)return m*p;return 10*p},dv=Math.max(stp>=1?stp:0,ok(span*6.5/w)),mj=dv*(Math.round(dv/Math.pow(10,Math.floor(Math.log10(dv)+1e-9)))===2?5:stp>=1&&span/dv<=12?1:5),big=h>=38?14:12;
@@ -7425,7 +7443,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  function chipset(G,id,opts,cfg){const box=mk('div','chips'+(cfg.pv?' pvs':''));if(id)box.id=id;G.insertBefore(box,G.querySelector('.why'));const btn={};
   for(const k in opts){const b=mk('button','chip'+(cfg.pv?' pv':''));b.type='button';b.dataset.k=k;b.innerHTML=(cfg.pv?'<canvas width="152" height="96" aria-hidden="true"></canvas>':'')+`<span>${esc(typeof opts[k]==='string'?opts[k]:opts[k][0])}</span>`;b.onclick=e=>{e.stopPropagation();if(b.classList.contains('svOff')){const w=cfg.off&&cfg.off(k);if(w)try{toast(w)}catch(_){}return}cfg.set(k);commit()};box.appendChild(b);btn[k]=b}
   const seg=!cfg.pv&&Object.keys(opts).length<=4;box.classList.toggle('seg',seg);
-  const api={box,btn,refresh(lab){const on=cfg.get();for(const k in btn){const b=btn[k];b.setAttribute('aria-pressed',Array.isArray(on)?on.includes(k):on===k);const off=cfg.off&&cfg.off(k);b.classList.toggle('svOff',!!off);b.title=off||'';b.hidden=!!(cfg.hide&&cfg.hide(k));if(lab&&lab[k]!=null)b.querySelector('span').textContent=lab[k];if(cfg.pv&&box.offsetParent){const c=b.querySelector('canvas'),sig=cfg.sig?cfg.sig(k):S.palette;if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,cfg.pv(k))}}}}};if(cfg.pv&&window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))api.refresh()}).observe(box);return api}
+  const api={box,btn,refresh(lab){const on=cfg.get();for(const k in btn){const b=btn[k];b.setAttribute('aria-pressed',Array.isArray(on)?on.includes(k):on===k);const off=cfg.off&&cfg.off(k);b.classList.toggle('svOff',!!off);b.title=off||'';b.hidden=!!(cfg.hide&&cfg.hide(k));if(lab&&lab[k]!=null)b.querySelector('span').textContent=lab[k];if(cfg.pv&&!window.__uwMute&&box.offsetParent){const c=b.querySelector('canvas'),sig=cfg.sig?cfg.sig(k):S.palette;if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,cfg.pv(k))}}}}};if(cfg.pv&&window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))api.refresh()}).observe(box);return api}
  function tuner(G,id,label,mn,mx,st,fmt,get,setv){const L=mk('label','lbl');L.innerHTML=`<span class="lt">${esc(label)}</span> <b></b>`;const inp=mk('input');inp.type='range';inp.min=mn;inp.max=mx;inp.step=st;if(id){inp.id=id;L.htmlFor=id}inp.value=get();G.appendChild(L);G.appendChild(inp);
   makeTuner(inp,fmt);const vb=L.querySelector('b');inp.addEventListener('input',()=>{setv(+inp.value);vb.textContent=fmt(+inp.value);try{fill(inp)}catch(_){}S.preset='';try{save()}catch(_){}req();recordSoon(700);clearTimeout(inp._t);inp._t=setTimeout(refresh,120)});
   return{G,L,inp,refresh(){const v=get();if(+inp.value!==+v)inp.value=v;vb.textContent=fmt(+v);try{fill(inp)}catch(_){}if(inp._tun)inp._tun()}}}
@@ -7796,7 +7814,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  function chipset(G,key,opts,cfg){const box=mk('div','chips'+(cfg.pv?' pvs':''));if(key)box.dataset.key=key;G.insertBefore(box,G.querySelector('.why'));const btn={};
   for(const k in opts){const b=mk('button','chip'+(cfg.pv?' pv':''));b.type='button';b.dataset.k=k;b.innerHTML=(cfg.pv?'<canvas width="152" height="96" aria-hidden="true"></canvas>':'')+`<span>${esc(opts[k])}</span>`;b.onclick=e=>{e.stopPropagation();if(b.classList.contains('svOff'))return;cfg.set(k);cfg.commit()};box.appendChild(b);btn[k]=b}
   box.classList.toggle('seg',!cfg.pv&&Object.keys(opts).length<=4);
-  const api={box,btn,refresh(){const on=cfg.get();for(const k in btn){const b=btn[k];b.setAttribute('aria-pressed',on===k);const off=cfg.off&&cfg.off(k);b.classList.toggle('svOff',!!off);b.hidden=!!(cfg.hide&&cfg.hide(k));if(cfg.pv&&box.offsetParent){const c=b.querySelector('canvas'),sig=(cfg.sig?cfg.sig(k):'')+S.palette+S.seed;if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,cfg.pv(k))}}}}};if(cfg.pv&&window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))api.refresh()}).observe(box);return api}
+  const api={box,btn,refresh(){const on=cfg.get();for(const k in btn){const b=btn[k];b.setAttribute('aria-pressed',on===k);const off=cfg.off&&cfg.off(k);b.classList.toggle('svOff',!!off);b.hidden=!!(cfg.hide&&cfg.hide(k));if(cfg.pv&&!window.__uwMute&&box.offsetParent){const c=b.querySelector('canvas'),sig=(cfg.sig?cfg.sig(k):'')+S.palette+S.seed;if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,cfg.pv(k))}}}}};if(cfg.pv&&window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))api.refresh()}).observe(box);return api}
  function tuner(G,key,label,mn,mx,st,fmt,get,setv,commit){const L=mk('label','lbl');L.innerHTML=`<span class="lt">${esc(label)}</span> <b></b>`;const inp=mk('input');inp.type='range';inp.min=mn;inp.max=mx;inp.step=st;if(key)inp.dataset.key=key;inp.value=get();G.insertBefore(L,G.querySelector('.why'));G.insertBefore(inp,G.querySelector('.why'));
   makeTuner(inp,fmt);const vb=L.querySelector('b');inp.addEventListener('input',()=>{setv(+inp.value);vb.textContent=fmt(+inp.value);try{fill(inp)}catch(_){}commit(700,true)});
   return{G,L,inp,refresh(){const v=get();if(+inp.value!==+v)inp.value=v;vb.textContent=fmt(+v);try{fill(inp)}catch(_){}if(inp._tun)inp._tun()}}}
@@ -9144,7 +9162,7 @@ window.UWOBJ=UWOBJ;
  LAYOUT.chart=[
   {id:'chRel',n:'Relationship',q:'How do the points relate?',ctl:[C('chRel',null,{trend:'Trend',clusters:'Clusters',scatter:'Scatter',cycle:'Cycle'},{get:rel,set:k=>{S.chRel=k;if(k==='scatter')S.chTrend='scatter';else if(S.chTrend==='scatter')S.chTrend='down'}}),
    C('chTrend','Trend',{down:'Falling',up:'Rising',arc:'Hill'},{hide:()=>rel()!=='trend'}),T('chClu','Clusters',1,6,1,num,{hide:()=>rel()!=='clusters'})]},
-  {id:'chCorr',n:'Correlation',q:'How tightly do points follow it?',ctl:[loose('Looseness','trend'),loose('Cluster spread','clusters'),loose('Jitter','scatter'),loose('Looseness','cycle')],why:()=>noShow()||(blobF()?'The colour field follows the same data, so it loosens too.':'')},
+  {id:'chCorr',n:'Correlation',q:'How far do points stray from it?',ctl:[loose('Looseness','trend'),loose('Cluster spread','clusters'),loose('Jitter','scatter'),loose('Looseness','cycle')],why:()=>noShow()||(blobF()?'The colour field follows the same data, so it loosens too.':'')},
   {id:'chN',n:'Points',q:'How many points?',ctl:[T('chN','Points',0,30,1,v=>v?num(v):'None'),T('chSer','Series',1,4,1,num,{hide:()=>!nPts()})],why:noShow},
   {id:'chBand',n:'Distribution bands',q:'How widely do points spread around the line?',hide:()=>!['trend','cycle'].includes(rel()),ctl:[C('chBand',null,{0:'Off',1:'One band',2:'Two bands'},{get:()=>String(+S.chBand||0)})]},
   {id:'chAxes',n:'Axes',q:'How is the chart measured?',ctl:[C('chAxes',null,{log:'Logarithmic',linear:'Linear',hidden:'Hidden'},{hide:()=>S.chCoord==='polar'}),C('chGrid','Grid',ONOFF),C('chCoord','Coordinates',{cart:'Cartesian',polar:'Polar'})]}];
@@ -11121,8 +11139,8 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   /* what the piece would be if...: the controls themselves are asked, one change after another, and everything goes back before the next frame is drawn.
      f(take) makes changes and calls take() for each state it wants. No render, no History, no storage */
   probe(f){if(held)return[];const h={S:copy(S),M:copy(TMEM),P:copy(tmpPal()),T,PH},out=[],w0=window.__uwHold,back=()=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(h.S));rows()/* the controls answer the next question from the piece as it is, not from the last question */};window.__uwHold=1;window.__uwQuiet=1;window.__noRec=(window.__noRec||0)+1;const r0=restoring;
-   try{f((x)=>{out.push({state:copy(S),...x});back()},back)}catch(e){console.warn('probe',e)}
-   finally{back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
+   window.__uwMute=1/* rulers and small pictures wait until the questions are over */;try{f((x)=>{out.push({state:copy(S),...x});back()},back)}catch(e){console.warn('probe',e)}
+   finally{window.__uwMute=0;back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
   now:()=>copy(S),newSeed:()=>randSeed(),PAL,pal(k){pickMood(k)},palNow:()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette,
   commit(){req();try{record()}catch(_){}},
   tab(k){diceMod(k)},
@@ -11807,7 +11825,7 @@ const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'
  kr_ctTer:'Relief of the land',kr_ctSrcR:'Peaks and valleys',kr_ctLv:'Contour lines','kr_ctSrcR/Background land':'Land around them',kr_ctAcc:'Labels in the accent colour',kr_ctTr:'Summits and trails',
  kr_cyWorld:'City or miniature',kr_cyArr:'Position in the frame',kr_cyPut:'Placed by you',kr_cySky:'Building heights',kr_cyProg:'Where the tall ones stand',kr_cyDen:'Built-up area',kr_cyMass:'Buildings per block',kr_cyRep:'Drawn as',kr_cyTone:'Colour by',kr_cyAcc:'Buildings in the accent colour',
  'kr_cyProg/Order':'How strictly','kr_cyProg/Emphasis':'Extra height at the peak',
- kr_chRel:'What the points do',kr_chCorr:'How closely they follow',kr_chN:'How many',kr_chBand:'Spread around the line',kr_chAcc:'Points in the accent colour',kr_chCon:'Joined by',
+ kr_chRel:'What the points do',kr_chCorr:'How far they stray',kr_chN:'How many',kr_chBand:'Spread around the line',kr_chAcc:'Points in the accent colour',kr_chCon:'Joined by',
  dom:'How much is drawn',disp:'Wobble',frm:'Zoom and position',mrep:'Drawn as',mscale:'Size and weight',mapp:'Finish',msamp:'Precision',mvar:'Changes along the way',
  bscr:'Grid of cells',bpat:'Pattern',bsrc:'Sources',bform:'Form',bdist:'Light and dark',bmod:'Tone shown by',brng:'From light to dark',bmix:'Mixing shapes',bprop:'Stretch',bori:'Which way cells face','bscr/Screen angle':'Grid angle','bscr/Screen density':'Cells across',
  'bdist/Intensity cutoff':'Leave out faint cells','bdist/Midtone response':'Midtones','bdist/Response curve':'Curve',
@@ -11853,7 +11871,7 @@ window.UWPROP=(()=>{const D=document,$$=(s,r)=>[...(r||D).querySelectorAll(s)];
  const list=(k,s,all)=>boxes(k||D.body.dataset.kind,s).flatMap(b=>within(b).map(p=>Object.assign(p,{section:b.dataset.s,medium:b.dataset.k}))).filter(p=>all||p.applies);
  const of=e=>{const i=e.closest('.chips');if(i)return pickOf(i);const t=e.closest('.tuner');if(t)return num(t.previousElementSibling);const o=e.closest('.wsPad,.wsRg,.wsDial,.wsStep');if(o){let q=o;while(q&&!q.matches('.tunsrc'))q=q.previousElementSibling;return q?num(q):null}return null};
  /* a closed section in a few words: its first choice, then its first number */
- const sum=(k,s)=>{const L=list(k,s),a=L.find(p=>['picture','choice'].includes(p.kind)),b=L.find(p=>['amount','count','angle'].includes(p.kind)),o=[];if(a)o.push(a.say());if(b&&(!a||o[0].length<14)){const v=b.say();o.push(a||L.length>1&&!/[a-z]/i.test(v)?b.name+' '+v:v)}return o.filter(Boolean).join(', ')};
+ const sum=(k,s)=>{const L=list(k,s),a=L.find(p=>['picture','choice'].includes(p.kind)),b=L.find(p=>['amount','count','angle'].includes(p.kind)&&!/(\.lo|\.hi|Lo|Hi)$/.test(p.key)/* half a range says nothing on its own */),o=[];if(a)o.push(a.say());if(b&&(!a||o[0].length<14)){const v=b.say();o.push(a||L.length>1&&!/[a-z]/i.test(v)?b.name+' '+v:v)}return o.filter(Boolean).join(', ')};
  return{SHOW,present,numKind,num,pick:pickOf,list,of,sum,applies}})();
 
 /* ===== Property controls (v126): the control has the shape of the property. Each one drives the module's own hidden slider or buttons,
@@ -12128,6 +12146,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    if(B.classList.contains('wsPeek')&&(!phone()||!B.classList.contains('shOpen')&&!opening||B.dataset.sh==='full'))B.classList.remove('wsPeek');
    /* the drawer was open and got pulled down: same as Cancel */if(lk==='p'&&picking()){if(B.classList.contains('shOpen'))drawn=1;else if(drawn){drawn=0;setTimeout(()=>pickEnd(false),0)}}else drawn=0
    for(const r of $$('.crow'))if(r.parentElement.offsetParent)dress(r);
+   /* pictures sit in even rows: as many columns as leave the fewest gaps */
+   for(const c of $$('.crows .chips')){if(!c.offsetParent||!c.matches('.pvs,.wsPics'))continue;const n=[...c.children].filter(x=>x.matches('.chip')&&!x.hidden).length,long=[...c.children].some(x=>!x.hidden&&(x.textContent||'').trim().length>11),k={1:2,2:2,3:3,5:long?3:5,6:3,9:3,10:5}[n]||4;if(c._n!==k){c._n=k;c.style.setProperty('--hy-n',k)}}
    /* a small heading goes when nothing under it applies */
    for(const h of $$('.crows>.crH')){let any=false;for(let e=h.nextElementSibling;e&&!e.matches('.crH');e=e.nextElementSibling)if(!e.hidden&&!e.classList.contains('wsEmpty'))any=true;h.classList.toggle('wsNone',!any)}}finally{busy=0}}
  /* what you see while dragging is the art; it doesn't need a caption */

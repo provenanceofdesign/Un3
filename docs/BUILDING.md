@@ -38,6 +38,12 @@ The workspace (v125) is one layer over the modules, so the renderers and saved p
 
 `mobile/ws_props.js` (v126) gives a property the control that has its shape: a pad for a place, one line with two ends for a from-to, and drawn pictures for choices that differ in shape (`PIC`, by setting key). Each drives the module's own hidden slider or buttons, so a new pair or picture needs no renderer change.
 
+Hybrid and Compose (v127) are two presentations of the same settings, never two sets of them. A module still declares a setting once (its hidden slider or its row of choices). `mobile/prop.js` (`UWPROP`) reads that declaration into one description: name, range, step, default, value, how it is written, whether it applies now, and how each layout shows it. `mobile/hy_lay.js` (`UWLAY`) holds the choice and the comfort preferences; it only sets classes on `<body>` (`loH`, `loC`, `co-big`, `co-strong`, `co-still`) and never touches the piece, so switching cannot change the art or History. `mobile/hy.css` is the last style layer and the place for the look of both.
+
+`mobile/hy.js` (`UWTRY`) is the Try things drawer. Its pictures come from `vary.js` (`__VARY`): one queue on the real renderer, drawn at the size shown, nearest first, dropped when no longer needed. `__WS.probe()` asks the controls themselves what the piece would be, then puts everything back in the same task. Ask only through `probe()`; anything else that sets a value counts as an edit. While it runs `__uwQuiet` stops redraws and `__uwMute` stops rulers and option pictures.
+
+A setting that can do nothing right now is hidden by its module (`hide`), not by a layout. The accent settings store a dial on a chance that the renderer fixes per medium; `share()` in `kr_ui.js` turns it into the share people see.
+
 Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in `ws_core.js`): while it is open `record()`, `save()` and the medium memory do not write. Only Use this keeps the result, as one step. Any other way out restores everything.
 
 `tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
@@ -51,6 +57,7 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 | `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore. |
 | `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
 | `tests/preview.test.mjs` | Looking at mediums is a transaction: Cancel restores the exact piece, history, Undo and Redo with 2 to 300 steps, after rotation, resizing and reopening; Use this is one step. |
+| `tests/hybrid.test.mjs` | Switching layout keeps the piece, History, section, zoom and canvas on Mac, tablet and phone sizes; both layouts hold the same settings; Try things is reversible and one step; instruments have names and answer the keyboard; the interface calls no outside server. |
 | `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 

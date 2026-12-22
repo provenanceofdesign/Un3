@@ -26,8 +26,8 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   /* what the piece would be if...: the controls themselves are asked, one change after another, and everything goes back before the next frame is drawn.
      f(take) makes changes and calls take() for each state it wants. No render, no History, no storage */
   probe(f){if(held)return[];const h={S:copy(S),M:copy(TMEM),P:copy(tmpPal()),T,PH},out=[],w0=window.__uwHold,back=()=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(h.S));rows()/* the controls answer the next question from the piece as it is, not from the last question */};window.__uwHold=1;window.__uwQuiet=1;window.__noRec=(window.__noRec||0)+1;const r0=restoring;
-   try{f((x)=>{out.push({state:copy(S),...x});back()},back)}catch(e){console.warn('probe',e)}
-   finally{back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
+   window.__uwMute=1/* rulers and small pictures wait until the questions are over */;try{f((x)=>{out.push({state:copy(S),...x});back()},back)}catch(e){console.warn('probe',e)}
+   finally{window.__uwMute=0;back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
   now:()=>copy(S),newSeed:()=>randSeed(),PAL,pal(k){pickMood(k)},palNow:()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette,
   commit(){req();try{record()}catch(_){}},
   tab(k){diceMod(k)},

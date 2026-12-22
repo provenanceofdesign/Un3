@@ -77,7 +77,7 @@
  LAYOUT.chart=[
   {id:'chRel',n:'Relationship',q:'How do the points relate?',ctl:[C('chRel',null,{trend:'Trend',clusters:'Clusters',scatter:'Scatter',cycle:'Cycle'},{get:rel,set:k=>{S.chRel=k;if(k==='scatter')S.chTrend='scatter';else if(S.chTrend==='scatter')S.chTrend='down'}}),
    C('chTrend','Trend',{down:'Falling',up:'Rising',arc:'Hill'},{hide:()=>rel()!=='trend'}),T('chClu','Clusters',1,6,1,num,{hide:()=>rel()!=='clusters'})]},
-  {id:'chCorr',n:'Correlation',q:'How tightly do points follow it?',ctl:[loose('Looseness','trend'),loose('Cluster spread','clusters'),loose('Jitter','scatter'),loose('Looseness','cycle')],why:()=>noShow()||(blobF()?'The colour field follows the same data, so it loosens too.':'')},
+  {id:'chCorr',n:'Correlation',q:'How far do points stray from it?',ctl:[loose('Looseness','trend'),loose('Cluster spread','clusters'),loose('Jitter','scatter'),loose('Looseness','cycle')],why:()=>noShow()||(blobF()?'The colour field follows the same data, so it loosens too.':'')},
   {id:'chN',n:'Points',q:'How many points?',ctl:[T('chN','Points',0,30,1,v=>v?num(v):'None'),T('chSer','Series',1,4,1,num,{hide:()=>!nPts()})],why:noShow},
   {id:'chBand',n:'Distribution bands',q:'How widely do points spread around the line?',hide:()=>!['trend','cycle'].includes(rel()),ctl:[C('chBand',null,{0:'Off',1:'One band',2:'Two bands'},{get:()=>String(+S.chBand||0)})]},
   {id:'chAxes',n:'Axes',q:'How is the chart measured?',ctl:[C('chAxes',null,{log:'Logarithmic',linear:'Linear',hidden:'Hidden'},{hide:()=>S.chCoord==='polar'}),C('chGrid','Grid',ONOFF),C('chCoord','Coordinates',{cart:'Cartesian',polar:'Polar'})]}];

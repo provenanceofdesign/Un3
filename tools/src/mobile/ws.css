@@ -355,7 +355,7 @@ html body.ws.dfW .ctOrbWrap .ctOrb:not(#_){width:min(236px,calc(100% - 66px))!im
 /* small round things are easy to hit with a finger: the target is larger than the drawing */
 @media (max-width:820px){
 .ws .bench :is(.info,.wsToggle,.fmChg,.eqT){position:relative}
-.ws .bench :is(.info,.wsToggle,.fmChg,.eqT)::after{content:'';position:absolute;inset:-9px -6px}
+.ws .bench :is(.info,.wsToggle,.eqT:not(.fn,.ch))::after,.ws .bench :is(.fmChg,.eqT.fn,.eqT.ch)::before{content:'';position:absolute;inset:-9px -6px}
 }
 html body.ws .xyg .xyt:not(#_){color:var(--df-sec)!important;opacity:1!important}
 html body.ws :is(.bxRespX,.bxRespY):not(#_){color:var(--df-sec)!important;opacity:1!important}

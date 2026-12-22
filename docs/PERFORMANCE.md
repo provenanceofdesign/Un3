@@ -63,6 +63,21 @@ database record per step.
 
 Rollback for either fix: delete its `RP(...)` line in `tools/src/boot_rp.py` and run `python3 tools/make.py`.
 
+**Small previews (v127, 12-22).** Try things draws nine pictures of the real piece. The exploration board drew them at 0.3 scale with every full-size step and reported about 4.3 s for nine Formula pictures. The app draws them at the size shown, one per task, and Formula's blur and exposure passes work at that size. The final art and exports still take the full path.
+
+Measured in headless Chrome on the 4-core build container, 1470x900, medians of 3, cache emptied before each run. Not a device.
+
+| Piece | First picture (Seed) | All nine (Seed) | All nine (Whole piece) |
+|---|---|---|---|
+| Formula, slowest (fs5) | 95 ms | 431 ms | 568 ms |
+| Formula, typical (fs0) | 104 ms | 368 ms | 690 ms |
+| Formula, lightest (fs8) | 40 ms | 151 ms | 154 ms |
+| Burst (bx0) | 33 ms | 175 ms | 429 ms |
+| Burst, densest (bx9) | 196 ms | 1225 ms | 1576 ms |
+| City (city0) | 94 ms | 446 ms | 584 ms |
+
+Switching control layout takes 9 to 17 ms and draws no art. Burst's densest starting point is the slow case left: its cell count does not fall with picture size.
+
 ## Investigated, not changed
 
 **Rendering in a Worker.** `worker-probe.mjs` draws a test scene (400 anti-aliased gradient strokes, a blended

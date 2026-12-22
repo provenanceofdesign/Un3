@@ -75,7 +75,8 @@ Note: the SMuFL repository has no separate licence file. SMuFL is published by a
 | Asset | Used for | Source | Licence | Licence file |
 |---|---|---|---|---|
 | Lucide icons | All UI icons (SVG paths copied inline) | https://lucide.dev, https://github.com/lucide-icons/lucide | ISC (some icons derived from Feather, MIT) | licenses/lucide-LICENSE.txt |
-| DM Sans | UI text on the web version (loaded from Google Fonts, not bundled) | https://github.com/google/fonts/tree/main/ofl/dmsans | SIL OFL 1.1 | licenses/dmsans-ofl.txt |
+| Barlow Semi Condensed (400, 500, 600, latin) | All interface text since v127, bundled as `Un3 UI` | https://github.com/jpt/barlow, files from @fontsource/barlow-semi-condensed 5.3.1 | SIL OFL 1.1 | licenses/barlowsemicondensed-ofl.txt |
+| DM Sans (500, latin) | The word after Un³ = in the opening, bundled since v127 (it used to load from Google Fonts) | https://github.com/google/fonts/tree/main/ofl/dmsans, file from @fontsource/dm-sans 5.3.1 | SIL OFL 1.1 | licenses/dmsans-ofl.txt |
 | SF (Apple system font) | UI text in the native apps | Built into Apple devices | Apple system font: used only by the OS for interface text, never bundled, never draws artwork | n/a |
 
 ## Removed in this audit

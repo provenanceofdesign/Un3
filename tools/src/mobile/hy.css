@@ -190,7 +190,7 @@ html body.ws.loH .wsRg::before{height:10px;margin:0;top:auto;bottom:5px;border-r
 html body.ws.loH .wsRg u{top:auto;bottom:3px;margin:0}
 html body.ws.loH .wsRg i{width:2px;height:auto;top:2px;bottom:2px;margin:0 0 0 -1px;border:0;border-radius:0;background:var(--df-pri)}html body.ws.loH .wsRg i::before{content:'';position:absolute;left:-4px;top:0;border:5px solid transparent;border-top:7px solid var(--df-pri);border-bottom:0}html body.ws.loH .wsRg i::after{inset:-4px -12px}
 /* choices: a ruled grid, the chosen cell inverted */
-html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){gap:0!important;padding:0!important;margin:4px 0 var(--hy-gap)!important;border:solid var(--df-line)!important;border-width:1px 0 0 1px!important;border-radius:0!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))!important;align-items:stretch!important}
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){gap:0!important;padding:0!important;margin:4px 0 var(--hy-gap)!important;border:solid var(--df-line)!important;border-width:1px 0 0 1px!important;border-radius:0!important;grid-template-columns:repeat(var(--hy-n,4),minmax(0,1fr))!important;align-items:stretch!important}
 html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_):not([hidden]){border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;border-radius:0!important;padding:7px 3px 6px!important;gap:3px!important;box-sizing:border-box;min-width:0;justify-content:flex-start}
 html body.ws .crows:not(#_):not(#_) .chips.pvs:not(#_):not(#_):not(#_)>.chip.pv:not(#_):not([hidden]){padding:0 0 6px!important}
 html body.ws .crows:not(#_):not(#_) .chips.pvs:not(#_)>.chip.pv:not(#_) canvas{border-radius:0!important;outline:0!important}
@@ -255,7 +255,7 @@ html body.ws .crows:not(#_):not(#_) .chip:is(.fmFit,.fmAdd,.fmPlace):not(#_):not
 /* Motion */
 html body.ws :is(.dfwAlt,.mvSheet,.mvP) :is(button,.seg,.chips,.chip,select,input):not(#_):not(#_):not(.wsToggle){border-radius:0!important}
 /* the wheel's three directions as three lines, for Compose */
-html body.ws.loH .ctLines{display:none!important}html body.ws.loC :is(.ctOrbWrap,.ctLeg):not(#_){display:none!important}
+html body.ws.loC :is(.ctOrbWrap,.ctLeg):not(#_){display:none!important}
 html body.ws .ctName:not(#_){font:400 15px/1.3 var(--df-font)}html body.ws .ctName b:not(#_){font-weight:600}html body.ws .ctNameIn:not(#_){font-family:var(--df-font);border-radius:0}
 html body.ws .crows:not(#_):not(#_) .ctLinks>.chip[aria-pressed=true]:not(#_) svg circle[fill]:not([fill=none]){fill:currentColor}
 html body.ws :is(.mvSegB[aria-pressed=true],.stSwB[aria-selected=true],.stSegB[aria-pressed=true],.hpSeg button[aria-selected=true]):not(#_):not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important;box-shadow:none!important}
@@ -283,3 +283,21 @@ html body.ws #moreSheet:not(#x) .dfSegB.on:not(#_){background:var(--df-sel)!impo
 html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_) :is(canvas,img):not(#_){border-radius:0!important}
 html body.ws.dfUI .shbar>.grab:not(#_):not(#_){background:var(--hy-tick)!important}
 html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_):not(#_){border-radius:0!important}
+/* the colour in hand as three exact numbers, under the wheel that sets them by eye */
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;margin:0 0 var(--hy-gap)!important;border:1px solid var(--df-line);padding:0!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>:not(.lbl){display:none!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl:not(#_){display:flex!important;grid-area:auto!important;width:auto!important;flex-direction:column;align-items:flex-start;gap:3px;margin:0!important;padding:7px 10px!important;min-height:0!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl~.lbl:not(#_){border-left:1px solid var(--df-line)!important}
+html body.ws.loH .ctLeg:not(#_):not(#_){display:none!important}
+/* seven typefaces in one even block */
+html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:solid var(--df-line);border-width:1px 0 0 1px;padding:0!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important}
+html body.ws.dfW .dfwAlt:not(#_)::before{content:"Motion";display:block;font:600 25px/1.1 var(--df-font);letter-spacing:-.015em;margin:2px 0 14px;flex-basis:100%}
+html body.ws.dfW .dfwAlt:not(#_)>.dfwAltN{margin-top:10px}
+html body.ws .hyPg:not(#_),html body.ws .hyPg:not(#_) *{line-height:1.3!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden])>:first-child{font-size:19px!important;letter-spacing:0!important;max-width:100%}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_)>.lbl:not(#_) b:not(#_){margin:0!important;padding:0!important;min-width:0!important;width:auto!important;text-align:left!important;justify-self:start!important}
+/* small to look at, full size to touch */
+@media (pointer:coarse),(max-width:1299px){html body.ws :is(.wsSw>.chip,.wsToggle):not(#_):not(#_){position:relative;overflow:visible!important}html body.ws :is(.wsSw>.chip,.wsToggle):not(#_):not(#_)::after{content:""!important;position:absolute!important;inset:-12px -6px!important;background:none!important;border:0!important;width:auto!important;height:auto!important;opacity:1!important;transform:none!important}
+html body.ws .crows input:is([type=number],[type=text],[inputmode]):not(.tunsrc):not(#_):not(#_){min-height:40px!important}}

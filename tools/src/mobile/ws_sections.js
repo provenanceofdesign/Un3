@@ -87,7 +87,7 @@ const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'
  kr_ctTer:'Relief of the land',kr_ctSrcR:'Peaks and valleys',kr_ctLv:'Contour lines','kr_ctSrcR/Background land':'Land around them',kr_ctAcc:'Labels in the accent colour',kr_ctTr:'Summits and trails',
  kr_cyWorld:'City or miniature',kr_cyArr:'Position in the frame',kr_cyPut:'Placed by you',kr_cySky:'Building heights',kr_cyProg:'Where the tall ones stand',kr_cyDen:'Built-up area',kr_cyMass:'Buildings per block',kr_cyRep:'Drawn as',kr_cyTone:'Colour by',kr_cyAcc:'Buildings in the accent colour',
  'kr_cyProg/Order':'How strictly','kr_cyProg/Emphasis':'Extra height at the peak',
- kr_chRel:'What the points do',kr_chCorr:'How closely they follow',kr_chN:'How many',kr_chBand:'Spread around the line',kr_chAcc:'Points in the accent colour',kr_chCon:'Joined by',
+ kr_chRel:'What the points do',kr_chCorr:'How far they stray',kr_chN:'How many',kr_chBand:'Spread around the line',kr_chAcc:'Points in the accent colour',kr_chCon:'Joined by',
  dom:'How much is drawn',disp:'Wobble',frm:'Zoom and position',mrep:'Drawn as',mscale:'Size and weight',mapp:'Finish',msamp:'Precision',mvar:'Changes along the way',
  bscr:'Grid of cells',bpat:'Pattern',bsrc:'Sources',bform:'Form',bdist:'Light and dark',bmod:'Tone shown by',brng:'From light to dark',bmix:'Mixing shapes',bprop:'Stretch',bori:'Which way cells face','bscr/Screen angle':'Grid angle','bscr/Screen density':'Cells across',
  'bdist/Intensity cutoff':'Leave out faint cells','bdist/Midtone response':'Midtones','bdist/Response curve':'Curve',
