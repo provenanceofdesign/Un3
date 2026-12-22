@@ -67,7 +67,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const pv=mk('div','dfPv');const pBack=btn('dfPvB','Back','Back'),pApply=btn('dfPvA','Apply','Apply');pv.append(pBack,mk('span','dfSp'),pApply);
  fl.append(ur,mk('span','dfSp'),right,pv);B.appendChild(fl);
  ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');shf.onclick=()=>clickEl('.shDice');dn.onclick=()=>{if(B.classList.contains('mvOpen')&&window.UWMV){UWMV.close();return}clickEl('.shDone')};
- let pick0=null,pickN=0;pApply.onclick=()=>{pick0=null;clickEl('.shDone')};pBack.onclick=()=>{if(pick0!=null&&SH()){SH().undoAt(pick0);SH().trunc&&SH().trunc(pickN)}pick0=null;clickEl('.shDone')};
+ let pick0=null;pApply.onclick=()=>{pick0=null;clickEl('.shDone')};pBack.onclick=()=>{if(window.UWWS&&UWWS.picking())UWWS.pickEnd(false);pick0=null;clickEl('.shDone')};
  /* ---------- Studio (top) drawer ---------- */
  const top=mk('div','dfTop');top.setAttribute('role','dialog');top.setAttribute('aria-label','Menu');top.hidden=true;
  top.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfTopX" aria-label="Close">${I.x}</button><b>Menu</b><button type="button" class="dfBtn dfTopSet" aria-label="Settings">${I.gear}</button></div>
@@ -96,7 +96,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  function heavy(){rename();thumb();try{const on=!!(SH()&&SH().inColl&&SH().inColl());if(cb.classList.contains('on')!==on){cb.classList.toggle('on',on);cb.setAttribute('aria-label',on?'In Collection, open it':'Collect')}}catch(_){}}
  let footC=-1,footT=0,footV=-1;
  function place(){const open=B.classList.contains('shOpen')||B.classList.contains('mvOpen'),sel=B.classList.contains('m-sel'),view=B.classList.contains('pv')||B.classList.contains('preview')||B.classList.contains('album-open')||B.classList.contains('sheet-more')||!top.hidden;
-  if(sel&&pick0==null&&SH()){const h=SH().hist();pick0=h.hi;pickN=h.n}if(!sel&&!open)pick0=null;
+  if(sel&&pick0==null&&SH()){pick0=SH().hist().hi}if(!sel&&!open)pick0=null;
   B.classList.toggle('dfOpen',open);B.classList.toggle('dfSel',sel);if(sel&&B.dataset.sh==='peek'){B.dataset.sh='half';pBack.click();return}
   const bt=bench?(()=>{if(window.uwSheetTop)return uwSheetTop(bench);/* 12-14 motion.js: the drawer's visual edge */let t=bench.getBoundingClientRect().top;try{const m=getComputedStyle(bench).transform;if(m&&m!=='none')t-=new DOMMatrix(m).m42}catch(_){}return t})():innerHeight;fl.style.bottom=Math.max(0,innerHeight-bt+10)+'px';fl.hidden=!!view||(!open&&!sel&&mode!=='visual'&&false);
   const hb=Math.round(head.getBoundingClientRect().bottom);if(hb!==place.hb){place.hb=hb;D.documentElement.style.setProperty('--df-top',hb+'px')}if(!open&&!sel){/* only follow the closed footer once it has stopped moving, so the canvas never resizes mid-animation */const f=Math.round(innerHeight-bt),now=performance.now();if(f!==footC){footC=f;footT=now;setTimeout(soon,320)}else if(now-footT>280&&f!==footV){footV=f;D.documentElement.style.setProperty('--df-foot',f+'px')}}

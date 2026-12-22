@@ -36,6 +36,10 @@ The opening (Un³ = ▏, v120) lives in `tools/src/opening/`: `opening.js` and `
 
 The workspace (v125) is one layer over the modules, so the renderers and saved pieces are untouched. `tools/src/mobile/ws_sections.js` is the map: which section each setting lives in, its name, and which rows fold. `mobile/ws.js` places and dresses the rows and runs the medium picker, `mobile/ws_view.js` is the pinch and scroll zoom, `mobile/ws.css` the look. `ws_core.js` holds the actions that need the main script (section Randomize, Surprise me), `ws_rp.py` the few patches to the base. A new row must be added to `ws_sections.js` or it lands nowhere; `tests/controls.test.mjs` fails if a row appears twice or a section is empty.
 
+`mobile/ws_props.js` (v126) gives a property the control that has its shape: a pad for a place, one line with two ends for a from-to, and drawn pictures for choices that differ in shape (`PIC`, by setting key). Each drives the module's own hidden slider or buttons, so a new pair or picture needs no renderer change.
+
+Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in `ws_core.js`): while it is open `record()`, `save()` and the medium memory do not write. Only Use this keeps the result, as one step. Any other way out restores everything.
+
 `tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
 
 ## Tests
@@ -46,6 +50,7 @@ The workspace (v125) is one layer over the modules, so the renderers and saved p
 | `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
 | `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore. |
 | `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
+| `tests/preview.test.mjs` | Looking at mediums is a transaction: Cancel restores the exact piece, history, Undo and Redo with 2 to 300 steps, after rotation, resizing and reopening; Use this is one step. |
 | `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 

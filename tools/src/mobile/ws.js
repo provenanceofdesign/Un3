@@ -35,11 +35,11 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    const cs=parts.filter(p=>p.matches('.chips')),tn=parts.filter(p=>p.matches('.tuner'));
    for(const c of cs){const ch=[...c.children].filter(x=>x.matches('.chip')&&!x.hidden),len=ch.reduce((s,x)=>s+x.textContent.trim().length,0);
     const sw=!!onOff(ch);c.classList.toggle('wsSw',sw);if(sw)toggle(c,ch,T,g);
-    const pics=c.classList.contains('pvs');c.classList.toggle('wsIn',!pics&&!sw&&!isMul(c)&&parts.some(p=>p.matches('.lbl'))&&ch.length<=3&&len<=16);
+    const pics=WSP.pics(c)||c.classList.contains('pvs');c.classList.toggle('wsIn',!pics&&!sw&&!isMul(c)&&parts.some(p=>p.matches('.lbl'))&&ch.length<=3&&len<=16);
     c.classList.toggle('wsSeg',!pics&&!sw&&!isMul(c)&&ch.length>1&&ch.length<=4&&len<=26);
     c.classList.toggle('wsMul',isMul(c));if(isMul(c))c.setAttribute('aria-description','Choose any number')}
    g.classList.toggle('wsLine',cs.length===1&&!tn.length&&(cs[0].classList.contains('wsIn')||cs[0].classList.contains('wsSw')));
-   for(const t of tn)special(t);
+   WSP.pairs(g);for(const t of tn)special(t);
    g.classList.toggle('wsSay',parts.length===1&&parts[0].matches('.lbl')&&!!$(':scope>.why',g));
    for(const b of $$('.chip',g))if(/^(Snapping|Only selected handles|Preview selected alone)$/.test(b.textContent.trim()))b.classList.add('wsSwC')}
   /* a stepper goes when the slider it drives goes */
@@ -84,7 +84,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const active=()=>{if(modeNow()==='motion')return'motion';const t=tabNow();if(t==='marks'||t==='layout')return secOf()[0];return t==='secret'?'message':t};
  const setMode=m=>{const b=$((phone()?'.dfMed':'.dfwMed')+` .dfMode[data-mode="${m}"]`);if(b)b.click()};
  const openTab=t=>{const b=phone()?$(`.stabs [data-st="${t}"]`):$(`.tabs .tab[data-tab="${t}"]`);if(b)b.click()};
- function go(id,keep){if(picking())pickEnd(true);const now=active();
+ function go(id,keep){if(picking())pickEnd(false);const now=active();
   if(id==='motion'){if(now==='motion'){if(phone()){setMode('visual')}return}if(phone()&&B.classList.contains('shOpen'))close();setMode('motion');return tidy()}
   if(modeNow()==='motion')setMode('visual');
   if(id==='message'){const e=$('.exBtn');if(phone()&&now==='message')close();else if(e)e.click();return tidy()}
@@ -95,14 +95,16 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const close=()=>{const d=$('.shDone');if(d&&phone())d.click()};
  function show(){const k=kind(),s=secOf();for(const e of $$('.wsSec'))e.hidden=!(e.dataset.k===k&&(e.dataset.s===(s&&s[0])))}
  /* the rail (wide) and the bar (phone) are the same list */
- const items=()=>[...secs().map(s=>[s[0],s[1],s[2]]),null,['colour','Colour','palette'],['effects','Flair','spark'],null,['motion','Motion','motion'],['message','Message','message']];
- const nav=mk('nav','wsNav');nav.setAttribute('aria-label','Settings');const strip=mk('div','wsNavL');strip.setAttribute('role','tablist');nav.append(strip);
- let navK='';function navUp(){const k=kind()+(wide()?'w':'p');if(k!==navK){navK=k;for(const c of [...strip.children])if(c!==newB)c.remove();strip.setAttribute('aria-orientation',wide()?'vertical':'horizontal');for(const it of items()){if(!it){strip.append(mk('span','wsGap'));continue}const b=btn('wsTab',ic(it[2])+`<span>${it[1]}</span>`);b.dataset.s=it[0];b.setAttribute('role','tab');b.onclick=e=>{e.stopPropagation();go(it[0])};strip.append(b)}}
-  const a=picking()?'':active();for(const b of strip.children)if(b.dataset.s){const on=b.dataset.s===a;if((b.getAttribute('aria-selected')==='true')!==on){b.setAttribute('aria-selected',on);if(on&&!wide())b.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'})}if(!b.hasAttribute('aria-selected'))b.setAttribute('aria-selected','false')}}
- strip.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;const L=[...strip.querySelectorAll('.wsTab')],i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();L[(i+d+L.length)%L.length].focus()});
+ const SHARED=[['colour','Colour','palette'],['effects','Flair','spark'],['motion','Motion','motion'],['message','Message','message']],items=()=>[...secs().map(s=>[s[0],s[1],s[2]]),...SHARED];
+ /* two groups, two shapes: what only this medium has is a picture over its name, what every medium shares is one quiet line */
+ const nav=mk('nav','wsNav');nav.setAttribute('aria-label','Settings');const strip=mk('div','wsNavL'),gOwn=mk('div','wsOwn'),gAll=mk('div','wsAll');for(const g of [gOwn,gAll])g.setAttribute('role','tablist');gAll.setAttribute('aria-label','Every medium');strip.append(gOwn,gAll);nav.append(strip);const tabs=()=>[...strip.querySelectorAll('.wsTab')];
+ let navK='';function navUp(){const k=kind()+(wide()?'w':'p');if(k!==navK){navK=k;gOwn.setAttribute('aria-label',kname(kind()));for(const g of [gOwn,gAll]){g.textContent='';g.setAttribute('aria-orientation',wide()?'vertical':'horizontal')}
+   for(const it of items()){const b=btn('wsTab',ic(it[2])+`<span>${it[1]}</span>`);b.dataset.s=it[0];b.setAttribute('role','tab');b.onclick=e=>{e.stopPropagation();go(it[0])};(SHARED.includes(it)?gAll:gOwn).append(b)}}
+  const a=picking()?'':active();for(const b of tabs()){const on=b.dataset.s===a;if((b.getAttribute('aria-selected')==='true')!==on){b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({inline:'nearest',block:'nearest'})}if(!b.hasAttribute('aria-selected'))b.setAttribute('aria-selected','false')}}
+ strip.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;const L=tabs(),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();L[(i+d+L.length)%L.length].focus()});
  /* ---------- 4. section title: name + what Randomize reaches ---------- */
  const title=mk('div','wsTitle');const tName=mk('h2','wsName'),tRand=btn('wsRand',ic('shuffle')+'<span>Randomize</span>'),tDone=btn('wsDone','Done','Done');title.append(tName,tRand,tDone);
- tDone.onclick=e=>{e.stopPropagation();if(picking())pickEnd(true);else if(modeNow()==='motion')setMode('visual');else close()};
+ tDone.onclick=e=>{e.stopPropagation();if(picking())pickEnd(false);else if(modeNow()==='motion')setMode('visual');else close()};
  tRand.onclick=e=>{e.stopPropagation();const a=active(),s=secs().find(q=>q[0]===a);if(s)__WS.section(keysOf(kind(),a),()=>roll(a),()=>also(a));else if(a==='colour'||a==='effects')__WS.tab(a);tRand.classList.remove('spin');void tRand.offsetWidth;tRand.classList.add('spin');setTimeout(tidy,80)};
  /* what a section's Randomize may touch = the settings that section shows. What you wrote or placed yourself is never touched */
  const MINE=new Set(['chNames','chTexts','dgNames','fmPts','ctSrc','gPut','flSrc','cyPut','cyPk','cyCtr','auCurP','auSymP','flCtr','bxChars','bxSrc']);
@@ -119,8 +121,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    for(const i of $$(':scope>.tunsrc',g)){const a=+i.min,b=+i.max,st=+i.step||.01,v=a+(b-a)*(.12+.7*R()*R());i.value=Math.round((v-a)/st)*st+a;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
  function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';tRand.hidden=!can;tRand.setAttribute('aria-label','Randomize '+n)}
  /* ---------- 5. medium button and "Something new" ---------- */
- const top=mk('div','wsTop');const med=btn('wsMed','<canvas width="96" height="96" aria-hidden="true"></canvas><span class="wsMedN"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(true):pickStart()};
- const newB=btn('wsNew',ic('surprise')+'<span>Surprise me</span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(med,newB);
+ const top=mk('div','wsTop');const med=btn('wsMed','<canvas width="96" height="96" aria-hidden="true"></canvas><span class="wsMedN"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart()};
+ const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(med,newB);
  const menu=mk('div','wsMenu');menu.setAttribute('role','menu');menu.hidden=true;
  const MI=[['version','redraw','Draw it again','Same settings, a new version'],['piece','image','','New settings and colours'],['medium','layers','Another medium','Start somewhere else']];
  for(const [f,i,t,d] of MI){const b=btn('wsMi',ic(i)+`<span><b>${t}</b><em>${d}</em></span>`);b.setAttribute('role','menuitem');b.dataset.f=f;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS[f]();setTimeout(tidy,80)};menu.append(b)}
@@ -135,9 +137,9 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const pk=mk('div','wsPick');pk.innerHTML='<h3 class="wsH wsHk">Mediums</h3><div class="wsKs"></div><h3 class="wsH wsHp"></h3><div class="wsPs"></div>';
  const foot=mk('div','wsFoot'),fC=btn('wsCancel','Cancel'),fU=btn('wsUse','Use this');foot.append(fC,fU);
  let pick0=null;const picking=()=>pick0!=null;
- function pickStart(){const h=window.__uwShell&&__uwShell.hist();pick0=h?{hi:h.hi,n:h.n,back:active()}:{hi:null,back:active()};if(modeNow()==='motion')setMode('visual');B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp()},60)}
+ function pickStart(){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp()},60)}
  function pickEnd(keep){if(!pick0)return;const p=pick0;pick0=null;B.classList.remove('wsPicking');tray.hidden=true;
-  if(!keep&&p.hi!=null&&window.__uwShell){__uwShell.undoAt(p.hi);__uwShell.trunc&&__uwShell.trunc(p.n)}
+  __WS.lookEnd(keep);
   if(phone())close();else{const s=secOf();openTab(p.back==='colour'||p.back==='effects'?p.back:s[3])}show();tidy();if(!phone())med.focus({preventScroll:true})}
  fC.onclick=e=>{e.stopPropagation();pickEnd(false)};fU.onclick=e=>{e.stopPropagation();pickEnd(true)};
  const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}};
@@ -151,17 +153,19 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  addEventListener('keydown',e=>{if(e.key==='Escape'&&picking()&&menu.hidden){e.preventDefault();e.stopPropagation();pickEnd(false)}},true);
  /* ---------- 7. shells ---------- */
  const hu=mk('div','wsUR');const uB=btn('wsIb',ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),'Undo'),rB=btn('wsIb',ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>'),'Redo'),hB=btn('wsIb wsHist',ic('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'),'History');
- uB.title='Undo';rB.title='Redo';hB.title='History';uB.onclick=()=>$('#back').click();rB.onclick=()=>$('#fwd').click();hB.onclick=()=>$('#histBtn').click();hu.append(uB,rB,hB);
+ uB.title='Undo';rB.title='Redo';hB.title='History';uB.onclick=()=>$('#back').click();rB.onclick=()=>$('#fwd').click();hB.onclick=()=>$('#histBtn').click();
+ /* only Use this keeps a look. Undo, History or the menu while looking puts your piece back first; Undo has then done its job */
+ D.addEventListener('click',e=>{if(!picking())return;const b=e.target.closest('.dfHead button,.dfwHead button');if(!b||/^(collect|save)/i.test((b.getAttribute('aria-label')||b.textContent).trim()))return;pickEnd(false);if(b===uB||b===rB){e.preventDefault();e.stopImmediatePropagation()}},true);hu.append(uB,rB,hB);
  function shells(){const bench=$('.bench');if(!bench)return;const w=wide(),p=phone();if(!w&&!p)return;
   const hd=w?$('.dfwHead'):$('.dfHead');if(hd&&hu.parentNode!==hd){const m=$('.dfMenu,.dfwMenu',hd);m&&m.after(hu)}
-  if(w){if(newB.parentNode!==top)top.append(newB);const dm=$('.dfwMed',bench),tt=$('.dfwTitle',bench);if(dm&&top.parentNode!==bench)bench.insertBefore(top,dm);if(nav.parentNode!==bench||nav._w!==1){bench.insertBefore(nav,tt);nav._w=1}if(title.parentNode!==bench||title._w!==1){bench.insertBefore(title,tt);title._w=1}if(foot.parentNode!==bench)bench.append(foot)}
-  else{let bar=$('.wsBar',bench);if(!bar){bar=mk('div','wsBar');const s=$('.stabs',bench);s.parentNode.insertBefore(bar,s)}if(top.parentNode!==bar)bar.prepend(top);if(nav.parentNode!==bar||nav._w!==0){bar.append(nav);nav._w=0}if(newB.parentNode!==strip)strip.prepend(newB);const sb=$('.shbar',bench);if(sb&&(title.parentNode!==sb||title._w!==0)){sb.append(title);title._w=0}if(foot.parentNode!==bar)bar.append(foot)}
+  if(w){const dm=$('.dfwMed',bench),tt=$('.dfwTitle',bench);if(dm&&top.parentNode!==bench)bench.insertBefore(top,dm);if(nav.parentNode!==bench||nav._w!==1){bench.insertBefore(nav,tt);nav._w=1}if(title.parentNode!==bench||title._w!==1){bench.insertBefore(title,tt);title._w=1}if(foot.parentNode!==bench)bench.append(foot)}
+  else{let bar=$('.wsBar',bench);if(!bar){bar=mk('div','wsBar');const s=$('.stabs',bench);s.parentNode.insertBefore(bar,s)}if(top.parentNode!==bar)bar.prepend(top);if(nav.parentNode!==bar||nav._w!==0){bar.append(nav);nav._w=0}const sb=$('.shbar',bench);if(sb&&(title.parentNode!==sb||title._w!==0)){sb.append(title);title._w=0}if(foot.parentNode!==bar)bar.append(foot)}
   pickPlace()}
- let layK='',opening=0;
- function tidy(){if(busy)return;busy=1;try{const lk=wide()?'w':phone()?'p':'';if(lk!==layK){layK=lk;navK='';if(picking())pickEnd(true)}shells();show();navUp();titleUp();medUp();pickUp();
-   for(const [b,s] of [[uB,'#back'],[rB,'#fwd']]){const x=$(s);b.disabled=!!(x&&x.disabled)}
+ let layK='',opening=0,turned=0,drawn=0;
+ function tidy(){if(busy)return;busy=1;try{const lk=wide()?'w':phone()?'p':'';if(lk!==layK){layK=lk;navK='';turned=picking()}shells();if(turned&&lk){/* turning the device or resizing the window keeps the look open in the other layout */turned=0;drawn=0;const o=()=>{if(picking()&&tabNow()!=='kind')openTab('kind');pickPlace();pickFocus()};setTimeout(o,60);setTimeout(o,400)}show();navUp();titleUp();medUp();pickUp();
+   for(const [b,s] of [[uB,'#back'],[rB,'#fwd']]){const x=$(s);b.disabled=b===uB&&picking()?false:!!(x&&x.disabled)||picking()}
    if(B.classList.contains('wsPeek')&&(!phone()||!B.classList.contains('shOpen')&&!opening||B.dataset.sh==='full'))B.classList.remove('wsPeek');
-   if(phone()&&picking()&&!B.classList.contains('shOpen')){pick0=null;B.classList.remove('wsPicking')}
+   /* the drawer was open and got pulled down: same as Cancel */if(lk==='p'&&picking()){if(B.classList.contains('shOpen'))drawn=1;else if(drawn){drawn=0;setTimeout(()=>pickEnd(false),0)}}else drawn=0
    for(const r of $$('.crow'))if(r.parentElement.offsetParent)dress(r);
    /* a small heading goes when nothing under it applies */
    for(const h of $$('.crows>.crH')){let any=false;for(let e=h.nextElementSibling;e&&!e.matches('.crH');e=e.nextElementSibling)if(!e.hidden&&!e.classList.contains('wsEmpty'))any=true;h.classList.toggle('wsNone',!any)}}finally{busy=0}}

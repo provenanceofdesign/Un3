@@ -205,3 +205,31 @@ test('Phone: every row in every medium opens with something in it', async () => 
     return out; });
   await c.close(); assert.deepEqual(empty, []);
 });
+
+test('A place is set on a pad and a from-to on one line: one step per drag, Escape puts it back', async () => {
+  const drag = async (sel, x0, y0, x1, y1, esc) => { const b = await page.locator(sel).first().boundingBox(); await page.mouse.move(b.x + b.width * x0, b.y + b.height * y0); await page.mouse.down(); await page.mouse.move(b.x + b.width * x1, b.y + b.height * y1, { steps: 5 }); if (esc) await page.keyboard.press('Escape'); await page.mouse.up(); await page.waitForTimeout(150); };
+  const n = () => page.evaluate(() => __T.hist.length);
+  await preset('babel'); await page.evaluate(() => { __T.S.panX = 0; __T.S.panY = 0; __T.sync(); __T.record(); }); await go('form'); await page.waitForTimeout(300);
+  let h = await n(); await drag('.crow[data-row=gmove] .wsPad', .5, .5, .8, .25);
+  const at = await page.evaluate(() => [__T.S.panX, __T.S.panY]); assert.ok(at[0] > .5 && at[1] < -.4, JSON.stringify(at)); assert.equal(await n(), h + 1);
+  await drag('.crow[data-row=gmove] .wsPad', .8, .25, .2, .9, true); assert.deepEqual(await page.evaluate(() => [__T.S.panX, __T.S.panY]), at, 'Escape'); assert.equal(await n(), h + 1);
+  await preset('bx1'); await page.evaluate(() => { __T.S.bxMod = 'size'; __T.S.bxRng = { size: { lo: .3, hi: 1.2 } }; __T.sync(); __T.record(); }); await go('tone'); await page.waitForTimeout(400);
+  h = await n(); const rg = () => page.evaluate(() => __T.S.bxRng.size), a = await rg();
+  await drag('.crow[data-row=brng] .wsRg:not([hidden])', .8, .5, .6, .5); const b = await rg(); assert.equal(b.lo, a.lo); assert.ok(b.hi < a.hi); assert.equal(await n(), h + 1);
+  await drag('.crow[data-row=brng] .wsRg:not([hidden])', .41, .5, .6, .5); const c = await rg(); assert.ok(c.lo > b.lo && Math.abs((c.hi - c.lo) - (b.hi - b.lo)) < .03, 'between the ends moves both ' + JSON.stringify([b, c]));
+  assert.deepEqual(page.errors, []);
+});
+
+test('Navigation: every category is in view on every size, shared ones apart, Surprise me outside', async () => {
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180], [844, 390], [1180, 820], [1470, 900]]) {
+    const c = await br.newContext({ viewport: { width: w, height: h } });
+    try {
+      const p = await open(c, srv.origin); await p.waitForTimeout(600);
+      for (const k of ['babel', 'city0', 'aur1', 'dg1']) {
+        await p.evaluate(k => { const q = __T.PRESETS[k] ? k : Object.keys(__T.PRESETS).find(p => __T.PRESETS[p].kind === 'diagram'); __T.presetApply(q); __T.sync(); __T.req(); }, k); await p.waitForTimeout(250);
+        const r = await p.evaluate(() => ({ off: [...document.querySelectorAll('.wsNav .wsTab')].filter(b => { const q = b.getBoundingClientRect(), s = b.querySelector('span').getBoundingClientRect(); return q.width < 40 || s.right > innerWidth || s.left < 0 || q.bottom > innerHeight + 12 || q.top < 0; }).map(b => b.dataset.s), shared: [...document.querySelectorAll('.wsAll .wsTab')].map(b => b.dataset.s), own: document.querySelectorAll('.wsOwn .wsTab').length, n: UWWS.secs().length, sur: !!document.querySelector('.wsNav .wsNew'), surOn: document.querySelector('.wsNew').getBoundingClientRect().width > 60 }));
+        assert.deepEqual(r, { off: [], shared: ['colour', 'effects', 'motion', 'message'], own: r.n, n: r.n, sur: false, surOn: true }, `${w} by ${h}, ${k}`);
+      }
+    } finally { await c.close(); }
+  }
+});
