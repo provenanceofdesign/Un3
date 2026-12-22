@@ -10,36 +10,61 @@ after(async () => { await br.close(); await srv.close(); });
 
 const PREFIX = { score: 'sv', burst: 'bx', contours: 'ct', flow: 'fl', diagram: 'dg', aurora: 'au', city: 'cy', chart: 'ch', formula: 'fm' };
 const preset = k => page.evaluate(k => { __T.presetApply(k); __T.sync(); __T.req(); }, k);
-const tab = async i => { await page.evaluate(i => [...document.querySelectorAll('.tabs .tab')].filter(e => e.offsetWidth)[i].click(), i); await page.waitForTimeout(80); };
+/* open a section of the settings by its id, or the section that holds a row */
+const go = async id => { await page.evaluate(id => UWWS.go(id, true), id); await page.waitForTimeout(80); };
+const goRow = async row => { await page.evaluate(row => { UWWS.go(UWWS.rowsOf[row].s, true); const r = document.querySelector(`.crow[data-row="${row}"]`); if (r.classList.contains('wsFold') && !r.classList.contains('open')) r.querySelector('.crHead').click(); }, row); await page.waitForTimeout(80); };
 /* small render of a starting point with changes, as a data URL (offscreen, no live state touched) */
 const shot = (k, ch = {}) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S, G0 = T.G; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: T.PRESETS[k].kind || 'glyphs', seed: 'demo', rver: T.RVER }, ch); T.S = A; const c = document.createElement('canvas'); c.width = 400; c.height = 300; T.G = T.compute(400, 300, 0); T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); } finally { T.S = S0; T.G = G0; } }, [k, ch]);
 
-test('Randomize this tab changes this medium only, in one step', async () => {
+test('Randomize changes only what its section shows, in one step', async () => {
   const first = await page.evaluate(() => { const o = {}; for (const [k, v] of Object.entries(__T.PRESETS)) o[v.kind || 'glyphs'] ??= k; return o; });
   assert.equal(Object.keys(first).length, 10, 'ten mediums');
-  for (const kind in first) for (const [i, name] of ['Marks', 'Composition', 'Colour', 'Flair'].entries()) {
-    await preset(first[kind]); await page.waitForTimeout(520); await tab(i);
-    const n0 = await page.evaluate(() => __T.hist.length);
-    const own = new Set();
-    /* up to four presses: a single roll may land on the value it had */
-    let presses = 0;
-    while (presses < 4 && !own.size) {
-      presses++;
-      const ch = await page.evaluate(() => { const a = JSON.parse(JSON.stringify(__T.S)); [...document.querySelectorAll('[aria-label="Randomize this tab"]')].find(e => e.offsetWidth).click(); const z = __T.S; return Object.keys(z).filter(k => JSON.stringify(a[k]) !== JSON.stringify(z[k])); });
-      const foreign = ch.filter(k => Object.entries(PREFIX).some(([kd, p]) => kd !== kind && !(kd === 'chart' && kind === 'diagram') && k.startsWith(p) && /[A-Z]/.test(k[p.length] || '')));
-      assert.deepEqual(foreign, [], `${kind} ${name} left other mediums alone`);
-      ch.filter(k => k !== 'preset' && k !== 'rver').forEach(k => own.add(k));
+  for (const kind in first) {
+    await preset(first[kind]); await page.waitForTimeout(400);
+    const names = await page.evaluate(() => [...UWWS.secs().map(s => s[0]), 'colour', 'effects']);
+    for (const name of names) {
+      await preset(first[kind]); await page.evaluate(() => __T.record()); await go(name);
+      const n0 = await page.evaluate(() => __T.hist.length), own = new Set();
+      /* up to four presses: a single roll may land on the value it had */
+      let presses = 0;
+      while (presses < 4 && !own.size) {
+        presses++;
+        const [ch, keys] = await page.evaluate(n => { const a = JSON.parse(JSON.stringify(__T.S)), keys = n === 'colour' || n === 'effects' ? null : UWWS.keysOf(__T.S.kind, n); document.querySelector('.wsRand').click(); const z = __T.S; return [Object.keys(z).filter(k => k !== 'preset' && k !== 'rver' && JSON.stringify(a[k]) !== JSON.stringify(z[k])), keys]; }, name);
+        const foreign = ch.filter(k => Object.entries(PREFIX).some(([kd, p]) => kd !== kind && !(kd === 'chart' && kind === 'diagram') && k.startsWith(p) && /[A-Z]/.test(k[p.length] || '')));
+        assert.deepEqual(foreign, [], `${kind} ${name} left other mediums alone`);
+        if (keys) assert.deepEqual(ch.filter(k => !keys.includes(k)), [], `${kind} ${name} left the other sections alone`);
+        ch.forEach(k => own.add(k));
+      }
+      assert.ok(own.size, `${kind} ${name} changes something`);
+      const n1 = await page.evaluate(() => __T.hist.length);
+      assert.ok(n1 - n0 <= presses, `${kind} ${name}: ${n1 - n0} steps for ${presses} presses`);
     }
-    assert.ok(own.size, `${kind} ${name} changes something`);
-    const n1 = await page.evaluate(() => __T.hist.length);
-    assert.ok(n1 - n0 <= presses, `${kind} ${name}: ${n1 - n0} steps for ${presses} presses`);
   }
   assert.deepEqual(page.errors, []);
 });
 
+test('Every setting of every medium is in exactly one section, and every section shows something', async () => {
+  const bad = await page.evaluate(async () => { const out = [], first = {}; for (const [k, v] of Object.entries(__T.PRESETS)) first[v.kind || 'glyphs'] ??= k;
+    for (const kind in first) { __T.presetApply(first[kind]); __T.sync(); __T.req(); await new Promise(r => setTimeout(r, 300));
+      for (const s of UWWS.secs()) { UWWS.go(s[0], true); await new Promise(r => setTimeout(r, 60)); const v = [...document.querySelectorAll('.crow, .wsSec .grp')].filter(e => e.offsetParent && e.getBoundingClientRect().height > 20); if (!v.length) out.push(`${kind} ${s[0]} is empty`); }
+      const seen = {}; document.querySelectorAll('.crow[data-row]').forEach(r => { seen[r.dataset.row] = (seen[r.dataset.row] || 0) + 1; }); for (const r in seen) if (seen[r] > 1) out.push(`${r} appears ${seen[r]} times`); }
+    return [...new Set(out)]; });
+  assert.deepEqual(bad, []);
+});
+
+test('Choosing a medium: Cancel brings the piece back, Use this keeps the new one', async () => {
+  await preset('babel'); await page.evaluate(() => __T.record()); await page.waitForTimeout(300);
+  const was = await page.evaluate(() => JSON.stringify([__T.S.kind, __T.S.seed, __T.S.palette, __T.hist.length]));
+  const see = async k => { await page.evaluate(() => UWWS.pickStart()); await page.waitForTimeout(200); await page.evaluate(k => document.querySelector(`#kindk [data-k=${k}]`).click(), k); await page.waitForTimeout(400); assert.equal(await page.evaluate(() => __T.S.kind), k, 'previews live'); };
+  await see('city'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => JSON.stringify([__T.S.kind, __T.S.seed, __T.S.palette, __T.hist.length])), was);
+  await see('score'); await page.evaluate(() => document.querySelector('.wsUse').click()); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => __T.S.kind), 'score');
+});
+
 test('History opens where you are looking, takes focus and gives it back', async () => {
-  await preset('city0'); await page.waitForTimeout(400); await tab(1);
-  await page.evaluate(() => { document.querySelector('.insp').scrollTop = 600; });
+  await preset('city0'); await page.waitForTimeout(400); await go('build');
+  await page.evaluate(() => { document.querySelector('.bench .panels').scrollTop = 600; });
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => /history/i.test(e.getAttribute('aria-label') || '')); b.click(); });
   await page.waitForTimeout(150);
   const r = await page.evaluate(() => { const h = document.querySelector('.hp'), q = h.getBoundingClientRect(), i = document.querySelector('.insp').getBoundingClientRect(); return { hidden: h.hidden, top: q.top - i.top, h: q.height - i.height, focus: h.contains(document.activeElement), says: h.querySelector('.hpSub').textContent }; });
@@ -93,9 +118,8 @@ test('Glyphs fonts: Individual keeps each script\'s font, and Unified comes back
 });
 
 test('Burst response curve: the handle follows from where you hold it, one step per drag, Escape puts it back', async () => {
-  await preset('bx0'); await page.waitForTimeout(500); await tab(1);
-  await page.evaluate(() => { const r = document.querySelector('.buWrap [data-row=bdist]'); if (!r.classList.contains('open')) r.querySelector('.crHead').click(); }); await page.waitForTimeout(1200);
-  const at = await page.evaluate(() => { const e = document.querySelector('.bxResp'), i = document.querySelector('.insp'); i.scrollTop += e.getBoundingClientRect().top - i.getBoundingClientRect().top - 60; const q = document.querySelector('.bxRespH').getBoundingClientRect(); return [q.x + 32, q.y + 28]; });
+  await preset('bx0'); await page.waitForTimeout(500); await goRow('bdist'); await page.waitForTimeout(1200);
+  const at = await page.evaluate(() => { const e = document.querySelector('.bxResp'), i = document.querySelector('.bench .panels'); i.scrollTop += e.getBoundingClientRect().top - i.getBoundingClientRect().top - 60; const q = document.querySelector('.bxRespH').getBoundingClientRect(); return [q.x + 32, q.y + 28]; });
   const v = () => page.evaluate(() => __T.S.bxResp && __T.S.bxResp.p[0]), n0 = await page.evaluate(() => __T.hist.length);
   await page.mouse.move(...at); await page.mouse.down(); const seq = [.33];
   for (let i = 1; i <= 24; i++) { await page.mouse.move(at[0] + i * 4, at[1]); const x = await v(); if (x != null) seq.push(x); }
@@ -154,8 +178,7 @@ for (const [name, k, ch, row, add, id, key] of [
   ['Glyphs: a place', 'babel', {}, 'gput', ['Large'], 'gPut', 'gPut'],
 ]) test(`${name} moves on the art, one step per drag, and undo puts it back`, async () => {
   await page.evaluate(([k, ch]) => { const A = __T.presetApply(k, JSON.parse(JSON.stringify(__T.S))); Object.assign(A, { kind: __T.PRESETS[k].kind || 'glyphs', seed: 'demo', rver: __T.RVER }, ch); __T.S = A; __T.sync(); __T.req(); __T.record(); }, [k, ch]);
-  await page.waitForTimeout(500); await tab(1);
-  await page.evaluate(row => { document.querySelectorAll('.crow.open .crHead').forEach(h => h.offsetParent && h.click()); document.querySelector(`.crow[data-row="${row}"] .crHead`).click(); }, row); await page.waitForTimeout(500);
+  await page.waitForTimeout(500); await goRow(row); await page.waitForTimeout(500);
   for (const t of add) { await page.evaluate(([row, t]) => [...document.querySelectorAll(`[data-row="${row}"] .oAdd .chip`)].find(x => x.textContent.includes(t)).click(), [row, t]); await page.waitForTimeout(600); }
   const h = await page.evaluate(id => { const r = document.querySelector(`[data-cm="${id}"] .uwsH`).getBoundingClientRect(), c = document.getElementById('cv').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, tx: c.left + c.width * .55, ty: c.top + c.height * .6 }; }, id);
   const before = await page.evaluate(k => [__T.hist.length, JSON.stringify(__T.S[k])], key);
@@ -177,8 +200,8 @@ test('Phone: every row in every medium opens with something in it', async () => 
   const empty = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), out = [], first = {}; for (const [k, v] of Object.entries(__T.PRESETS)) first[v.kind || 'glyphs'] ??= k;
     for (const kind in first) { __T.presetApply(first[kind]); __T.S.kind = kind; __T.sync(); __T.req(); await wait(500);
-      for (const t of ['marks', 'layout']) { const b = [...document.querySelectorAll(`[data-st="${t}"]`)].find(e => e.offsetWidth); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); await wait(300);
-        for (const r of document.querySelectorAll('.crow')) { if (!r.offsetWidth) continue; const h = r.querySelector('.crHead'); if (!r.classList.contains('open')) h.click(); await wait(60); if (r.querySelector('.crBody').getBoundingClientRect().height < 30) out.push(`${kind}/${t}/${r.dataset.row}`); h.click(); } } }
+      for (const [t] of UWWS.secs()) { UWWS.go(t, true); await wait(260);
+        for (const r of document.querySelectorAll('.crow')) { if (!r.offsetWidth) continue; const h = r.querySelector('.crHead'), fold = r.classList.contains('wsFold'); if (fold && !r.classList.contains('open')) h.click(); await wait(fold ? 60 : 5); if (r.querySelector('.crBody').getBoundingClientRect().height < 20) out.push(`${kind}/${t}/${r.dataset.row}`); if (fold) h.click(); } } }
     return out; });
   await c.close(); assert.deepEqual(empty, []);
 });

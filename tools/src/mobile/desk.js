@@ -64,14 +64,14 @@
  let thK='';
  function sync(){const on=B.classList.contains('deskcap')&&!B.classList.contains('ph2')&&innerWidth>820;B.classList.toggle('dfW',on);if(!on){sync.was=0;B.classList.remove('dfwPick');return}if(!built){built=build();if(!built){B.classList.remove('dfW');return}}
   const s=SH();
-  {const t0=$('.tabs .tab[aria-selected=true]'),k=t0&&t0.dataset.tab;/* coming from the phone layout or Secret: back to Marks. Kind = the medium picker, opened by the medium button */if(!t0||k==='secret'||(k==='kind'&&!sync.was)){const m=$('.tabs .tab[data-tab=marks]');m&&m.click()}sync.was=1;B.classList.toggle('dfwPick',!!t0&&k==='kind'&&sync.was)}
+  {const t0=$('.tabs .tab[aria-selected=true]'),k=t0&&t0.dataset.tab;/* coming from the phone layout or Secret: back to Marks. Kind = the medium picker, opened by the medium button */if(!t0||(k==='kind'&&!sync.was)){const m=$('.tabs .tab[data-tab=marks]');m&&m.click()}sync.was=1;B.classList.toggle('dfwPick',!!t0&&k==='kind'&&sync.was)}
   const tab=$('.tabs .tab[aria-selected=true]');let tn=tab?(tab.getAttribute('aria-label')||''):'';if(tn==='Effects')tn='Flair';if(tab&&tab.dataset.tab==='kind')tn='Medium';el.tb.textContent=tn;
   D.querySelectorAll('.tabs .tab').forEach(t=>{if(t.getAttribute('aria-label')==='Effects'){t.setAttribute('aria-label','Flair');t.title='Flair'}const w=D.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.trim()==='Effects')n.nodeValue='Flair'});
   const n=((el.tr.querySelector('.trN')||{}).textContent||'').trim(),src=D.getElementById('cv');/* live art copy (the old .trTh is hidden here, so it is never drawn) */const nm=el.mbt.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;
   const k=n+'|'+(src&&src.width)+'|'+Math.floor(Date.now()/4000);if(k!==thK&&src&&src.width){thK=k;const x=el.mbt.querySelector('canvas').getContext('2d');x.clearRect(0,0,96,96);const sc=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*sc)/2,(96-src.height*sc)/2,src.width*sc,src.height*sc)}catch(_){}}
   const bk=$('#back'),fw=$('#fwd');el.ub.disabled=!!(bk&&bk.disabled);el.rb.disabled=!!(fw&&fw.disabled);
   el.modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));B.dataset.dfwMode=mode;
-  const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?'Movement and timing are coming.':'More ways to communicate are coming.';
+  const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?'Play drifts the whole piece slowly. Pause on the moment you want to keep.':'More ways to communicate are coming.';
   {const mv=mode==='motion'&&window.UWMV&&UWMV.supports();el.play.hidden=!!mv;el.an.hidden=!!mv;if(mv&&!el.mv.dataset.on){el.mv.dataset.on='1';el.mv.hidden=false;UWMV.mountWide(el.mv)}else if(!mv&&el.mv.dataset.on){delete el.mv.dataset.on;el.mv.hidden=true;el.mv.innerHTML='';UWMV.unmountWide()}}
   try{const on2=!!(s&&s.inColl&&s.inColl());el.cb.classList.toggle('on',on2)}catch(_){}
   try{const fr=$('#frame'),bg=s&&s.PALE().bg;if(fr&&bg&&fr.dataset.dfwbg!==bg){fr.dataset.dfwbg=bg;fr.style.setProperty('background',bg,'important')}}catch(_){}}

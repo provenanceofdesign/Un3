@@ -153,6 +153,7 @@ exec(open('uxfix_rp.py').read())  # MVP audit BD2/BD3: approved renames, readabl
 exec(open('store_rp.py').read())  # stabilization 12-16: UWStore (IndexedDB schema 1), honest saves, backup and restore
 exec(open('boot_rp.py').read())  # stabilization 12-16 phase 3: measured startup and memory fixes
 exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize wording and scope
+exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
@@ -197,6 +198,9 @@ if os.path.exists(MD+'motion.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* motion system */\n'+open(MD+'motion.css').read()+'\n'+out[i:]
 if os.path.exists(MD+'motion.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'motion.js').read()+'\n</script>\n'+out[i:]
+# v125 workspace redesign (Rin 12-21): medium-specific sections, property lines, section rail, picker. Styles after every other layer, script last
+i=out.rfind('</style>');out=out[:i]+'\n/* workspace (v125) */\n'+open(MD+'ws.css').read()+'\n'+out[i:]
+i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'ws_sections.js').read()+'\n'+open(MD+'ws.js').read()+'\n'+open(MD+'ws_view.js').read()+'\n</script>\n'+out[i:]
 # v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
 _i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('lex_vocab.js').read()+'\n'+out[_k:]
 # stabilization 12-16: storage layer first in <head> (the app's startup reads through it); every small-settings write and read
@@ -212,7 +216,7 @@ assert _n>=20 and 'localStorage.setItem(' not in out
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n'+out[i:]
 # 12-21 Un³ = ▏ opening (Rin approved 12-21, thread "Core creative UX/UI"): replaces the "& undefined" splash.
 # bridge into the app's main scope (same place the test hook goes), then data + flubber (MIT) + the opening module at the end of <body>
-_i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+out[_i:]
+_i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+open('ws_core.js').read()+'\n'+out[_i:]
 _sp="(()=>{const sp=$('splash');let seen=false;";assert out.count(_sp)==1
 out=out.replace(_sp,"(()=>{$('splash')&&$('splash').remove();return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;")
 _oj=open('opening/opening.js').read().replace('/*GLYPHS*/',open('opening/glyphs.json').read().strip()).replace('/*RINLOGO*/',open('opening/logo.json').read().strip())

@@ -83,7 +83,7 @@
 
 /* 12-12 2:36 AM review, no duplication: an open row hides its header tags; a one-control row drops the control label and shows its value at the right of the row header */
 (()=>{const vis=e=>!!e&&e.getClientRects().length>0;let q=0;
- const run=()=>{q=0;document.querySelectorAll('.crow').forEach(r=>{const body=r.querySelector(':scope>.crBody');let L=null;
+ const run=()=>{q=0;if(window.UWWS)return;/* v125: property lines show their own value */document.querySelectorAll('.crow').forEach(r=>{const body=r.querySelector(':scope>.crBody');let L=null;
   if(r.classList.contains('open')&&body&&vis(r)){const gs=[...body.querySelectorAll(':scope>.grp')].filter(vis),ts=[...body.querySelectorAll('.tuner')].filter(vis);
    if(gs.length===1&&ts.length===1&&![...gs[0].querySelectorAll('.chips,.eq,textarea,select')].some(vis)){const inp=ts[0].previousElementSibling;L=inp&&inp.previousElementSibling;if(!L||!L.classList.contains('lbl'))L=gs[0].querySelector('.lbl')}}
   const ov=r._ov;

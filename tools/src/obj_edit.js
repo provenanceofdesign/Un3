@@ -1,6 +1,6 @@
 /* ===== UWOBJ: things you can hold on the art (v124, Rin 12-21; pattern: specs/canvas-manipulation.md, approved 12-14).
    One small editor shared by Aurora, Flow and City. A row lists its objects; the same objects have handles on the art (UWCM.sources).
-   Two ways in: open the row, or press the object on the art. Both edit the same values. One drag is one step in History.
+   Nothing has to be open first (Rin 12-21): press an object on the art and it moves; its settings come to you when you let go. Both edit the same values. One drag is one step in History.
    cfg: {id, kind, row, items(), write(items,live), shape(it), apply(it,change), name(i,it), hit(it,x,y,W,H):distance or null (pressing the object on the art),
          types:{key:label}, make(type,[x,y]), max, canAdd(), tuners:[{id,l,mn,mx,st,f,get,set,hide}], acts:[{n,show(),run()}], ghost, glyph, rmin, rmax, fixed} ===== */
 const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
@@ -10,7 +10,7 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
  function make(G,a,cfg){const {mk,tuner}=UWR,box=mk('div','ctSrcBox uwObj');G.insertBefore(box,G.querySelector('.why'));
   box.innerHTML='<div class="chips oList" role="listbox"></div><div class="chips oAdd"></div><div class="chips oAct"></div><div class="oSel"></div>';
   const list=box.querySelector('.oList'),add=box.querySelector('.oAdd'),act=box.querySelector('.oAct'),ed=box.querySelector('.oSel');list.setAttribute('aria-label',cfg.label||'Objects');
-  const L=()=>cfg.items()||[],esc2=t=>esc(String(t));let CM=null;const sel=()=>CM?CM.sel:[],prim=()=>CM?CM.prim:-1;
+  const L=()=>cfg.items()||[],esc2=t=>esc(String(t));let CM=null;/* the only object of its kind can be set by number without selecting it first */const only=()=>cfg.fixed&&L().length===1,prim=()=>{const p=CM?CM.prim:-1;return p<0&&only()?0:p},sel=()=>{const s=CM?CM.sel:[];return !s.length&&only()?[0]:s},nm=(i,it)=>UWCM.nm(L().map((q,j)=>cfg.name(j,q)),i);
   const chip=(t,run)=>{const b=mk('button','chip');b.type='button';b.innerHTML='<span>'+esc2(t)+'</span>';b.onclick=e=>{e.stopPropagation();run()};return b};
   const w=(I,live)=>{cfg.write(I,live)};
   for(const t in cfg.types||{}){const b=chip('+ '+cfg.types[t],()=>{const I=L();if(I.length>=cfg.max)return;const it=cfg.make(t,free(I.map(q=>{const s=cfg.shape(q);return[s.x,s.y]})),I);w(I.concat([it]),false);CM&&CM.select([I.length],I.length);rf()});add.appendChild(b)}
@@ -21,28 +21,45 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
   /* the selected object's values, with number entry. Several selected: they move by the same amount */
   const T=(cfg.tuners||[]).map(t=>{const g=mk('div','grp wide svG');ed.appendChild(g);g.appendChild(mk('p','why'));let g0=null;
    const api=tuner(g,null,t.l,t.mn,t.mx,t.st,t.f,()=>{const p=prim(),I=L();return p>=0&&I[p]?t.get(I[p]):t.mn},v=>{const I=L().map(q=>JSON.parse(JSON.stringify(q))),p=prim();if(p<0||!I[p])return;if(!g0)g0={v:t.get(I[p]),b:sel().map(i=>[i,t.get(I[i])])};for(const [i,b] of g0.b)if(I[i])I[i]=t.set(I[i],i===p?+v:Math.max(t.mn,Math.min(t.mx,b+(+v-g0.v))));w(I,true)},(ms,soft)=>{if(!soft){g0=null;w(L(),false)}});return{g,t,api}});
-  const open=()=>{const r=box.closest('.crow');return !!(r&&r.classList.contains('open')&&box.offsetParent!==null&&S.kind===cfg.kind&&!box.hidden&&!(cfg.off&&cfg.off()))};
-  CM=UWCM.sources({id:cfg.id,list:L,write:w,visible:open,snap:()=>snap,shape:cfg.shape,apply:cfg.apply,name:cfg.name,glyph:cfg.glyph,ghost:cfg.ghost,rmin:cfg.rmin,rmax:cfg.rmax,changed:()=>rf(),remove,duplicate:dup});
-  function rf(){const I=L(),s=sel(),p=prim();list.innerHTML='';
-   if(!(cfg.fixed&&I.length<2)){I.forEach((it,i)=>{const b=chip(cfg.name(i,it),()=>0);b.setAttribute('role','option');b.setAttribute('aria-selected',s.includes(i));b.setAttribute('aria-pressed',s.includes(i));b.onclick=e=>{e.stopPropagation();if(e.shiftKey||e.metaKey||e.ctrlKey){const n=new Set(s);n.has(i)?n.delete(i):n.add(i);CM.select([...n],n.has(i)?i:null)}else CM.select(s.length===1&&s[0]===i?[]:[i],i)};list.appendChild(b)})}
-   else if(I.length&&!s.length&&CM){CM.select([0],0);return}
-   list.hidden=!list.children.length;const ca=!cfg.canAdd||cfg.canAdd();add.hidden=!cfg.types||!ca||I.length>=cfg.max;bDup.hidden=!s.length||I.length>=cfg.max;bDel.hidden=!s.length;bSnap.hidden=!I.length;bSnap.setAttribute('aria-pressed',snap);for(const [b,x] of extra)b.hidden=!x.show();act.hidden=![...act.children].some(c=>!c.hidden);
+  const here=()=>S.kind===cfg.kind&&!(cfg.off&&cfg.off())&&!busy(),open=()=>{const r=box.closest('.crow');return !!(r&&(r.classList.contains('open')||r.classList.contains('wsLive'))&&box.offsetParent!==null&&!box.hidden&&here())},seen=()=>here()&&!!(open()||CM&&(CM.sel.length||CM.hov>=0||CM.cueing));
+  CM=UWCM.sources({id:cfg.id,list:L,write:w,visible:seen,all:open,snap:()=>snap,shape:cfg.shape,apply:cfg.apply,name:nm,ghost:cfg.ghost,rmin:cfg.rmin,rmax:cfg.rmax,changed:()=>rf(),remove,duplicate:dup});
+  function rf(){const I=L(),s=CM?CM.sel:[],p=prim();list.innerHTML='';
+   if(!(cfg.fixed&&I.length<2)){I.forEach((it,i)=>{const b=chip(nm(i,it),()=>0);b.setAttribute('role','option');b.setAttribute('aria-selected',s.includes(i));b.setAttribute('aria-pressed',s.includes(i));b.onclick=e=>{e.stopPropagation();if(e.shiftKey||e.metaKey||e.ctrlKey){const n=new Set(s);n.has(i)?n.delete(i):n.add(i);CM.select([...n],n.has(i)?i:null)}else CM.select(s.length===1&&s[0]===i?[]:[i],i)};list.appendChild(b)})}
+   list.hidden=!list.children.length;const ca=!cfg.canAdd||cfg.canAdd();add.hidden=!cfg.types||!ca||I.length>=cfg.max;bDup.hidden=!s.length||I.length>=cfg.max;bDel.hidden=!s.length;bSnap.hidden=!I.length||cfg.fixed&&!s.length;bSnap.setAttribute('aria-pressed',snap);for(const [b,x] of extra)b.hidden=!x.show();act.hidden=![...act.children].some(c=>!c.hidden);
    for(const t of T){const h=p<0||!I[p]||(t.t.hide&&t.t.hide(I[p]));t.g.hidden=h;t.g.style.display=h?'none':'';if(!h)t.api.refresh()}ed.hidden=T.every(t=>t.g.hidden);
-   if(open()&&I.length)CM.show();else CM.hide()}
-  const E={cfg,rf,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
+   if(seen()&&I.length)CM.show();else CM.hide()}
+  const E={cfg,rf,open,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
  /* ---- pressing an object on the art ---- */
- const layoutOpen=()=>{const p=document.querySelector('.panel[data-panel="layout"]'),m=document.querySelector('.panel[data-panel="marks"]');return [p,m].some(q=>q&&q.offsetParent!==null&&q.getBoundingClientRect().height>40)};
- const editing=()=>!B.classList.contains('ph2')?layoutOpen():B.classList.contains('shOpen')&&layoutOpen();
- function at(X,Y,touch){const r=frame();if(!r||X<r.left||X>r.right||Y<r.top||Y>r.bottom)return null;let best=null;const x=(X-r.left)/r.width,y=(Y-r.top)/r.height;
-  for(const E of reg){if(E.cfg.kind!==S.kind||!E.cfg.hit||(E.cfg.off&&E.cfg.off()))continue;E.L().forEach((it,i)=>{const d=E.cfg.hit(it,x,y,r.width,r.height,touch?14:6);if(d!=null&&(!best||d<best.d))best={E,i,d}})}return best}
- const reveal=E=>{const row=document.querySelector('.crow[data-row="'+E.cfg.row+'"]');if(!row)return;const pn=row.closest('.panel');if(pn&&pn.offsetParent===null){const t=document.querySelector('.tab[data-tab="'+pn.dataset.panel+'"]'),s=document.querySelector('.stabs button[data-st="'+pn.dataset.panel+'"]');if(t)t.click();if(s&&B.classList.contains('ph2'))s.click()}
-  if(!row.classList.contains('open'))row.querySelector('.crHead').click();setTimeout(()=>{try{row.scrollIntoView({block:'nearest'})}catch(_){}},60)};
+ /* never while picking a medium, in Motion, or when something else covers the art */
+ const busy=()=>!!(window.UWWS&&UWWS.picking&&UWWS.picking())||B.dataset.dfwMode==='motion'||B.dataset.dfMode==='motion'||B.classList.contains('bu-edit');
+ const mine=()=>reg.filter(E=>E.cfg.kind===S.kind&&!(E.cfg.off&&E.cfg.off())&&E.CM);
+ const picked=()=>mine().find(E=>E.CM.sel.length);
+ /* what is under the pointer. Things you can see (a moon, a tower) can always be held. Things you can't see (a pull, the centre of a current)
+    can be held once they are shown: their section is on screen, the mouse is over them, or they were just pointed out */
+ function at(X,Y,touch){const r=frame();if(!r||X<r.left||X>r.right||Y<r.top||Y>r.bottom)return null;let best=null;const x=(X-r.left)/r.width,y=(Y-r.top)/r.height,pad=touch?14:6;
+  for(const E of mine()){const solid=E.cfg.ghost||E.cfg.solid,shown=E.open()||E.CM.cueing||!touch;E.L().forEach((it,i)=>{let d=null;if(solid||shown||E.CM.sel.includes(i)){if(E.cfg.hit)d=E.cfg.hit(it,x,y,r.width,r.height,pad);if(d==null&&(shown||E.CM.sel.includes(i))){const p=E.CM.at(i);if(p){const q=Math.hypot(X-p[0],Y-p[1]);if(q<=(touch?24:16))d=q}}}
+   if(d!=null&&(!best||d<best.d))best={E,i,d}})}return best}
+ const settle=E=>{const s=E.CM.sel;if(s.length)reveal(E)};
+ const reveal=E=>{let row=window.UWWS?UWWS.reveal(E.cfg.row,true):null;if(!row)return;if(row.classList.contains('wsFold')&&!row.classList.contains('open'))row.querySelector('.crHead').click();setTimeout(()=>{try{row.scrollIntoView({block:'nearest'})}catch(_){}},80)};
  const onArt=e=>{const st=document.getElementById('cv');return st&&(e.target===st||e.target.contains&&e.target.contains(st)||e.target.closest&&e.target.closest('.stage'))};
- let dn=null,skip=0;
- addEventListener('pointerdown',e=>{dn=null;if(!e.isPrimary||e.button>0||!onArt(e)||!editing())return;const h=at(e.clientX,e.clientY,e.pointerType!=='mouse');if(!h)return;
-  if(e.pointerType==='mouse'){reveal(h.E);h.E.CM.grab(h.i,e);skip=performance.now()}else dn={h,x:e.clientX,y:e.clientY,t:performance.now()}},true);
- addEventListener('pointerup',e=>{if(!dn)return;const d=dn;dn=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8||performance.now()-d.t>500)return;reveal(d.h.E);d.h.E.CM.select([d.h.i],d.h.i);skip=performance.now()},true);
+ const none=()=>{for(const E of reg)if(E.CM&&E.CM.sel.length)E.CM.select([],-1)};
+ let dn=null,skip=0,held=null,touches=0;
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches++;if(window.__uwPass)return;if(!e.isPrimary||e.button>0||busy()||!onArt(e)){dn=null;return}const h=at(e.clientX,e.clientY,e.pointerType!=='mouse');
+  if(!h){dn={x:e.clientX,y:e.clientY,t:performance.now(),touch:e.pointerType!=='mouse'};return}
+  dn=null;for(const E of reg)if(E!==h.E&&E.CM&&E.CM.sel.length)E.CM.select([],-1);
+  /* the art's own pan and zoom never see this finger */e.stopImmediatePropagation();held=h.E;h.E.CM.grab(h.i,e);skip=performance.now()+6e5},true);
+ const up=e=>{if(e.pointerType==='touch')touches=Math.max(0,touches-1);
+  if(held){held=null;skip=performance.now();return}
+  if(!dn)return;const d=dn;dn=null;if(e.type==='pointercancel'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>6||performance.now()-d.t>500)return;
+  /* a tap on empty art lets go of what was selected; on a touch screen, with nothing selected, it points out what can be held */
+  if(picked()){none();skip=performance.now()}else if(d.touch){const M=mine().filter(E=>E.L().length&&!E.CM.cueing);if(M.length){for(const E of M)E.CM.cue();skip=performance.now()}}};
+ addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+ for(const ev of ['touchstart','touchmove'])addEventListener(ev,e=>{if(held&&e.touches.length<2){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
  addEventListener('click',e=>{if(skip&&performance.now()-skip<600&&onArt(e)){skip=0;e.stopPropagation();e.preventDefault()}},true);
- let hv=null;addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const c=document.getElementById('cv');if(!c)return;const h=onArt(e)&&editing()?at(e.clientX,e.clientY,false):null;if(!!h!==!!hv){hv=h;c.style.cursor=h?'grab':''}},{passive:true});
- return{make,at,reg,free}})();
+ let hv=null;const unhov=()=>{if(hv){hv.E.CM.hover(-1);hv=null;const c=document.getElementById('cv');if(c)c.style.cursor=''}};
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const c=document.getElementById('cv');if(!c)return;if(!onArt(e)||busy()){if(hv&&!(e.target.closest&&e.target.closest('.uwsL')))unhov();return}const h=at(e.clientX,e.clientY,false);if(h&&hv&&h.E===hv.E&&h.i===hv.i)return;unhov();if(h){hv=h;h.E.CM.hover(h.i);c.style.cursor='grab'}},{passive:true});
+ /* arrow keys, Delete, Duplicate and Escape work on what is selected, wherever the focus is, unless you are in a control */
+ addEventListener('keydown',e=>{const E=picked();if(!E||busy())return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,button,[role=slider],[contenteditable]')&&e.key!=='Escape')return;if(!/^(Arrow|Backspace$|Delete$|Escape$)/.test(e.key)&&!((e.metaKey||e.ctrlKey)&&/^d$/i.test(e.key)))return;e.stopPropagation();E.CM.key({key:e.key,shiftKey:e.shiftKey,metaKey:e.metaKey,ctrlKey:e.ctrlKey,currentTarget:{},preventDefault:()=>e.preventDefault(),stopPropagation(){}})},true);
+ new MutationObserver(()=>none()).observe(B,{attributes:true,attributeFilter:['data-kind']});
+ return{make,at,reg,free,settled:CM=>{const E=reg.find(q=>q.CM===CM);if(E)settle(E)}}})();
 window.UWOBJ=UWOBJ;

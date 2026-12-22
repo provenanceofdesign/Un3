@@ -34,6 +34,8 @@ This is fragile by design history, not by choice: every new patch depends on the
 
 The opening (Un³ = ▏, v120) lives in `tools/src/opening/`: `opening.js` and `opening.css` (the sequence, the artwork strip, the three intentions), `bridge.js` (inserted into the app's main script as `window.__UNO`, so the opening reads the real medium registry, starting points and renderer instead of keeping its own copies), `glyphs.json` (DM Sans letter outlines), `logo.json` (Rin's Un³ mark) and `flubber.min.js`. svb.py inlines them and retires the old "& undefined" splash. `?nosplash` skips the opening; the test page skips it unless the URL has `?opening`. The design prototype it came from is in the project files (`glyph-loom/brand/opening/equation/strip/`).
 
+The workspace (v125) is one layer over the modules, so the renderers and saved pieces are untouched. `tools/src/mobile/ws_sections.js` is the map: which section each setting lives in, its name, and which rows fold. `mobile/ws.js` places and dresses the rows and runs the medium picker, `mobile/ws_view.js` is the pinch and scroll zoom, `mobile/ws.css` the look. `ws_core.js` holds the actions that need the main script (section Randomize, Surprise me), `ws_rp.py` the few patches to the base. A new row must be added to `ws_sections.js` or it lands nowhere; `tests/controls.test.mjs` fails if a row appears twice or a section is empty.
+
 `tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
 
 ## Tests
@@ -43,6 +45,7 @@ The opening (Un³ = ▏, v120) lives in `tools/src/opening/`: `opening.js` and `
 | `tests/boot.test.mjs` | The app starts with no errors at iPhone, iPad and Mac sizes. |
 | `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
 | `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore. |
+| `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
 | `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
