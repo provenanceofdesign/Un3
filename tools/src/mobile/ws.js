@@ -188,7 +188,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    /* the drawer was open and got pulled down: same as Cancel */if(lk==='p'&&picking()){if(B.classList.contains('shOpen'))drawn=1;else if(drawn){drawn=0;setTimeout(()=>pickEnd(false),0)}}else drawn=0
    for(const r of $$('.crow'))if(r.parentElement.offsetParent)dress(r);
    /* pictures sit in even rows: as many columns as leave the fewest gaps */
-   for(const c of $$('.crows .chips')){if(!c.offsetParent||!c.matches('.pvs,.wsPics'))continue;const n=[...c.children].filter(x=>x.matches('.chip')&&!x.hidden).length,long=[...c.children].some(x=>!x.hidden&&(x.textContent||'').trim().length>11),k={1:2,2:2,3:3,5:long?3:5,6:3,9:3,10:5}[n]||4;if(c._n!==k){c._n=k;c.style.setProperty('--hy-n',k)}}
+   for(const c of $$('.crows .chips')){if(!c.offsetParent||!c.matches('.pvs,.wsPics'))continue;const n=[...c.children].filter(x=>x.matches('.chip')&&!x.hidden).length,long=[...c.children].some(x=>!x.hidden&&(x.textContent||'').trim().length>11),k={1:2,2:2,3:3,5:long?3:5,6:3,9:3,10:5}[n]||4;if(c._n!==k){c._n=k;c.style.setProperty('--hy-n',k);/* Compose's words: no option left alone on a row */c.style.setProperty('--cp-n',n%4===0?(long?2:4):n===7?4:n===2?2:3)}}
    /* a small heading goes when nothing under it applies */
    for(const h of $$('.crows>.crH')){let any=false;for(let e=h.nextElementSibling;e&&!e.matches('.crH');e=e.nextElementSibling)if(!e.hidden&&!e.classList.contains('wsEmpty'))any=true;h.classList.toggle('wsNone',!any)}}finally{busy=0}}
  /* what you see while dragging is the art; it doesn't need a caption */

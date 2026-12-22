@@ -219,7 +219,7 @@ html body.ws.loC .crows:not(#_):not(#_) .wsStep:not(#_){grid-column:3!important;
 html body.ws.loC .crows:not(#_):not(#_) .wsStep:not(#_)>:is(b,.uwTy):not([hidden]){width:100%!important;min-width:0!important;border:1px solid var(--df-dis)!important;text-align:right!important;padding:6px!important;border-radius:0!important}
 html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_)>:is(canvas,svg){display:none!important}
 html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_):not([hidden]){padding:9px 6px!important;justify-content:center}
-html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important}
+html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){grid-template-columns:repeat(var(--cp-n,3),minmax(0,1fr))!important}
 
 /* ---------- Settings > Accessibility ---------- */
 .hyAcc{margin:22px 0 0}.hyAcc h3{margin:0 0 8px;font:600 20px/1.2 var(--df-font);color:var(--df-pri)}.hyAccL{margin:0 0 6px;font:500 15px/1.2 var(--df-font);color:var(--df-pri)}
