@@ -16,7 +16,7 @@ RP("if(revealed){applyFav({settings:revealed});openSecret(false);","if(revealed)
 MODULE('aurora/draw.js','let AOC=null;\nfunction auroraBegin(','\nfunction townCity(x,W,H,r,C,o){const n=vnz(r),sid=o.sid,p=PAL[S.palette],light=C.light;')  # v131: how an aurora is drawn (sky, stars, curtains, horizon)
 MODULE('piece/piece.js','function applyFav(f){const st=f.settings||{};',"\n$('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav')")  # v133: what a piece is: collecting one, and opening one
 MODULE('export/picture.js','const CRC=(()=>{',"\n$('copyTxt').onclick=async")  # v132: what an exported picture or text is made of, and how a message is read back
-MODULE('export/save.js piece/recipe.js','let dl=null;\n(async()=>{try{if(window.claude&&claude.use)',"\n\n$('exploreClose').onclick=()=>openExplore(false);")  # v132: how a file reaches the person
+MODULE('export/save.js piece/recipe.js piece/keep.js','let dl=null;\n(async()=>{try{if(window.claude&&claude.use)',"\n\n$('exploreClose').onclick=()=>openExplore(false);")  # v132: how a file reaches the person
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 # history labels: name nested settings by their visible control, hide bookkeeping keys (Rin 12-12)

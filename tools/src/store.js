@@ -339,23 +339,39 @@
 
   /* ================= public: backup, restore, recovery ================= */
   const BACKUP_FORMAT = 'un3-backup';
-  const PREF_KEYS = ['glyphloom', 'glyphloom-typemem', 'uwStudioKit', 'uwAppear', 'uwHand'];
+  /* Preferences the person chose. Restore applies them only when asked (applyPrefs). Open panels, tabs, hints and the splash are session state and stay out. */
+  const PREFS = ['uwAppear', 'uwHand', 'uwLayout', 'uwComfort', 'glyphloom-fresh', 'uwMvQ', 'uwMvSpeed'];
+  const PREF_KEYS = ['glyphloom', 'glyphloom-typemem', 'uwStudioKit', 'glyphloom-dex', ...PREFS];
   /* Work kept outside this database (Studio has its own) joins backups by registering here:
      all() every record, valid(r), same(a, b) for the same work, put(r) which throws when it was not saved, done() after a restore. */
   const SOURCES = {};
   const source = (name, src) => { SOURCES[name] = src; };
+  /* Pieces that are not in the Collection but would be missed: starred steps and what is on the canvas (piece/keep.js). They travel as pieces, so every version can restore them.
+     all() them as pieces, has(r) true when this device still has that one. */
+  let LOOSE = { all: () => [], has: () => false };
+  const loose = o => { LOOSE = o; };
   async function exportData(opts) {
     await ready; await chain;
     const data = { pieces: clone(S.pieces), palettes: clone(S.palettes), colourways: clone(S.colourways) };
     if (opts && opts.history) data.history = clone(S.history);
-    const counts = { pieces: data.pieces.length, palettes: data.palettes.length, colourways: data.colourways.length }, missing = [];
+    const extra = clone(LOOSE.all()).filter(r => VALID.pieces(r) && !data.pieces.some(p => p.id === r.id)); data.pieces.push(...extra);
+    const counts = { pieces: data.pieces.length - extra.length, palettes: data.palettes.length, colourways: data.colourways.length }, missing = [];
     for (const name in SOURCES) { try { data[name] = clone(await SOURCES[name].all()); counts[name] = data[name].length; } catch (e) { missing.push(name); console.warn('UWStore backup', name, e); } }
     const local = {}; for (const k of PREF_KEYS) { const v = LS.get(k); if (v != null) local[k] = v; }
     const body = { format: BACKUP_FORMAT, schema: SCHEMA, app: (window.UW_BUILD || ''), exportedAt: new Date().toISOString(), counts, data, local };
     if (missing.length) body.missing = missing; /* could not be read just now: the person is told */
-    body.sum = fnv(stable(body.data));
+    if (extra.length) body.loose = extra.length;
+    const bad = await damaged(), n = bad.quarantine.length + Object.keys(bad.legacy).length; if (n) body.unreadable = { n, quarantine: bad.quarantine, legacy: bad.legacy }; /* kept as found, never lost silently */
+    body.sum = fnv(stable(body.data)); body.localSum = fnv(stable(local));
     return body;
   }
+  /** The text of a backup, read back and compared before it is handed over. */
+  async function backupText(body) {
+    const text = JSON.stringify(body), b = JSON.parse(text);
+    if (b.sum !== fnv(stable(b.data)) || COLL.some(n => b.data[n].some(r => !VALID[n](r)))) throw new StoreError('failed', 'The backup did not match your work when it was checked, so no file was saved. Try again.');
+    return text;
+  }
+  const copyId = r => r.id + '-r' + sumOf(r); /* the same difference always gets the same id, so restoring again, or after an interruption, never adds it twice */
   /** Check a backup without changing anything. Returns what importing it would do. */
   async function inspectBackup(text) {
     await ready;
@@ -363,27 +379,37 @@
     if (!isObj(b) || b.format !== BACKUP_FORMAT || !isObj(b.data)) throw new StoreError('failed', 'This file is not a Un3 backup.');
     if (typeof b.schema !== 'number' || b.schema > SCHEMA) throw new StoreError('newer', 'This backup was made by a newer version of Un3. Update the app, then restore it.');
     const damaged = b.sum && b.sum !== fnv(stable(b.data));
-    const plan = { damaged: !!damaged, exportedAt: b.exportedAt || '', stores: {}, total: 0, fresh: 0, same: 0, conflict: 0, invalid: 0 };
+    const plan = { damaged: !!damaged, exportedAt: b.exportedAt || '', stores: {}, total: 0, fresh: 0, same: 0, conflict: 0, invalid: 0, blocked: 0, unreadable: isObj(b.unreadable) ? +b.unreadable.n || 0 : 0, prefs: b.localSum && b.localSum !== fnv(stable(b.local)) ? {} : prefsOf(b.local) };
     for (const name of [...COLL, ...Object.keys(SOURCES)]) {
       const src = SOURCES[name], here = src ? await src.all().catch(() => null) : S[name], valid = src ? src.valid : VALID[name], alike = src ? src.same : (h, r) => sumOf(h) === sumOf(r);
       const rows = Array.isArray(b.data[name]) ? b.data[name] : [], have = new Map((here || []).map(r => [r.id, r]));
       const p = { fresh: [], same: 0, conflict: [], invalid: 0 };
-      if (!here) { plan.stores[name] = p; plan.total += rows.length; plan.invalid += rows.length; continue; } /* what is here can't be read: adding could replace it */
-      for (const r of rows) { if (!valid(r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) p.fresh.push(r); else if (alike(h, r)) p.same++; else p.conflict.push(r); }
+      if (!here) { plan.stores[name] = p; plan.total += rows.length; plan.blocked += rows.length; continue; } /* what is here can't be read: adding could replace it */
+      for (const r of rows) { if (!valid(r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) { if (name === 'pieces' && LOOSE.has(r)) p.same++; else p.fresh.push(r); } else if (alike(h, r) || have.has(copyId(r)) || (src && here.some(x => alike(x, r)))) p.same++; else p.conflict.push(r); have.set(r.id, h || r); }
       plan.stores[name] = p; plan.total += rows.length; plan.fresh += p.fresh.length; plan.same += p.same; plan.conflict += p.conflict.length; plan.invalid += p.invalid;
     }
     return plan;
   }
+  /** What the backup's preferences would change here: {key: value}. Remembered settings only fill in mediums this device has none for. */
+  function prefsOf(local) {
+    const o = {}; if (!isObj(local)) return o;
+    for (const k of PREFS) if (typeof local[k] === 'string' && local[k].length < 2000 && local[k] !== LS.get(k)) o[k] = local[k];
+    try { const here = JSON.parse(LS.get('glyphloom-typemem') || '{}') || {}, there = JSON.parse(local['glyphloom-typemem'] || '{}'); if (isObj(there)) { const add = Object.keys(there).filter(k => isObj(there[k]) && !here[k]); if (add.length) o['glyphloom-typemem'] = JSON.stringify({ ...here, ...Object.fromEntries(add.map(k => [k, there[k]])) }); } } catch (_) {}
+    return o;
+  }
+  const applyPrefs = o => Object.keys(o).every(k => (PREFS.includes(k) || k === 'glyphloom-typemem') && lsSet(k, o[k]));
   /** Merge a backup in. Adds what is missing; a piece that exists here with different content is added as a copy. Never deletes or overwrites. */
   async function importData(text) {
     const plan = await inspectBackup(text);
-    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid, failed: 0, errors: [] }; let full = false;
+    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid + plan.blocked, failed: 0, errors: [], names: [], left: 0 }; let full = false;
+    const lost = (r, e) => { const c = wrap(e).code; res.failed++; res.errors.push(c); if (res.names.length < 3) res.names.push(String(r.name || r.t || 'untitled').slice(0, 40)); return c === 'quota'; };
     for (const name in plan.stores) {
       if (full) break;
       const p = plan.stores[name], src = SOURCES[name], add = r => src ? src.put(r) : put(name, r);
-      for (const r of p.fresh) { try { await add(r); res.added++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') { full = true; break; } } }
-      if (!full) for (const r of p.conflict) { const c = clone(r); c.id = r.id + '-r' + Date.now().toString(36); if (name === 'pieces' && c.name) c.name = String(c.name).slice(0, 31) + ' (restored)'; try { await add(c); res.copied++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') { full = true; break; } } }
+      for (const r of p.fresh) { try { await add(r); res.added++; } catch (e) { if (lost(r, e)) { full = true; break; } } }
+      if (!full) for (const r of p.conflict) { const c = clone(r); c.id = copyId(r); if (name === 'pieces') c.name = String(c.name || 'Piece').slice(0, 31) + ' (restored)'; if (name === 'palettes' || name === 'colourways') c.name = String(c.name || 'Colours').slice(0, 19) + ' (restored)'; try { await add(c); res.copied++; } catch (e) { if (lost(c, e)) { full = true; break; } } }
     }
+    res.left = plan.fresh + plan.conflict - res.added - res.copied;
     for (const name in SOURCES) { try { await SOURCES[name].done(); } catch (e) { console.warn('UWStore restore', name, e); } }
     await metaSetSafe('lastRestore', { at: Date.now(), ...res, errors: undefined });
     return res;
@@ -401,5 +427,5 @@
   /** Drop-in for localStorage.getItem that never throws. */
   const lsGet = k => LS.get(k);
 
-  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, source, exportData, inspectBackup, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
+  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, source, loose, exportData, backupText, inspectBackup, applyPrefs, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
 })();

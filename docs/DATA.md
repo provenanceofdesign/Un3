@@ -62,7 +62,23 @@ Because step 5 keeps the old keys, pieces saved by an older build after a rollba
   "sum": "checksum of data" }
 ```
 
-Restore is a merge. It adds what is missing. A record that exists here with different content is added as a copy with a new id and "(restored)" on its name. It never deletes or replaces, and it does not change the artwork on screen. `local` is carried for hand recovery and is not applied by Restore. A backup from a newer schema is refused.
+What a backup holds (v134), and what it leaves out:
+
+| Kept in | What | In the backup | On Restore |
+| --- | --- | --- | --- |
+| `un3` database | Collection, palettes, Colourways | yes | added |
+| `uwStudio` database, `uwStudioKit` | Studio pieces and the words for their posts | yes | added |
+| `un3` history | Steps starred in History, and the piece on the canvas | yes, as pieces named "Starred step" and "From the canvas" (`piece/keep.js`) | added to the Collection |
+| `un3` history | All other undo steps | no: session state | |
+| `quarantine`, `un3-broken-*` | Records that could not be read | yes, as found, under `unreadable` | reported, not applied |
+| localStorage | Light or dark, hand, Hybrid or Compose, accessibility, how Un³ opens, motion quality and speed | yes, under `local` | only when the person presses "Use its preferences too" |
+| `glyphloom-typemem` | Last settings per medium | yes | with the preferences, and only for mediums without any here |
+| localStorage | Open panels and tabs, hints already shown, the opening | no: session state | |
+| Cache | The app itself (`sw.js`) | no: comes back by itself | |
+
+The file is read back and compared before it is saved (`backupText`). A record that differs gets an id made from its content, so restoring twice, or again after an interruption, adds it once. `localSum` guards the preferences; if it doesn't match, they are not offered.
+
+Restore is a merge. It adds what is missing. A record that exists here with different content is added as a copy with a new id and "(restored)" on its name. It never deletes or replaces, and it does not change the artwork on screen. `local` is applied only as described above. A backup from a newer schema is refused.
 
 Studio (v130): Studio keeps its own database and joins backups through `UWStore.source()`. A Studio piece carries its post title, caption and tags as `_kit`. Two copies count as the same work when their settings, palette, size and label match, whether or not they were looked at. The schema number stays 1: versions up to v129 read these files and ignore the Studio part. If Studio cannot be read while a backup is made, the file has `missing: ["studio"]` and the person is told.
 

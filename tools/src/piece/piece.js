@@ -9,7 +9,7 @@
    (as an edited palette, S.pEd, which history, reopening and saving already keep). Nothing on this device is replaced. ===== */
 const palRoot=st=>st.palette==='__w'?st.pwBase:st.palette,palOwn=k=>!!k&&!/^__[wem]$/.test(k)&&(!PAL[k]||!!PAL[k].custom);
 const palCopy=q=>({n:q.n,bg:q.bg,s:q.s.slice(),a:q.a}),palSame=(a,b)=>!!a&&!!b&&a.bg===b.bg&&a.a===b.a&&a.s.join()===b.s.join();
-function pieceNow(){const o={settings:JSON.parse(JSON.stringify(snap())),W,H,speed:+S.speed||1},k=palRoot(S);if(palOwn(k)&&PAL[k])o[S.palette==='__w'?'palBase':'palData']=palCopy(PAL[k]);return o}
+const pieceOf=st=>{const o={settings:JSON.parse(JSON.stringify(st)),W,H,speed:+S.speed||1},k=palRoot(st);if(palOwn(k)&&PAL[k])o[st.palette==='__w'?'palBase':'palData']=palCopy(PAL[k]);return o},pieceNow=()=>pieceOf(snap());
 function palCarry(st,f){const k=palRoot(st),d=st.palette==='__w'?f.palBase:f.palData;if(!palOwn(k)||!palOk(d)||palSame(PAL[k],d))return st;
  return{...st,pEd:{n:String(d.n||'Palette').replace(/[<>&"]/g,'').slice(0,30),bg:d.bg,s:d.s.slice(),a:d.a,cols:palCols(d),from:k,link:'free'},palette:st.palette==='__w'?'__w':'__e',pwBase:'__e'}}
 /* a piece can come from someone else (a picture, a Studio code, a backup). Choices never hold markup, so it is taken out of them; what people write themselves (FREE) is always shown as text. Edited colours must be colours */

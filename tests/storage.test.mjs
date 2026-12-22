@@ -213,15 +213,15 @@ test('backup and restore: a round trip brings everything back and never deletes'
   const ctx2 = await fresh(); page = await app(ctx2); assert.equal((await collect(page, 'ab0001')).ok, true);
   await page.evaluate(b => UWStore.put('pieces', { ...b.data.pieces[0], name: 'Edited here' }), body);
   const plan = await page.evaluate(async t => { const p = await UWStore.inspectBackup(t); return { fresh: p.fresh, same: p.same, conflict: p.conflict, total: p.total, damaged: p.damaged }; }, text);
-  assert.deepEqual(plan, { fresh: 14, same: 0, conflict: 1, total: 15, damaged: false });
+  assert.deepEqual(plan, { fresh: 15, same: 0, conflict: 1, total: 16, damaged: false }, 'with the piece that was on the canvas (v134)');
   const res = await page.evaluate(async t => { const r = await UWStore.importData(t); window.__uwData.refresh(); return r; }, text);
-  assert.equal(res.added, 14); assert.equal(res.copied, 1); assert.equal(res.failed, 0);
-  const s = await shown(page); assert.equal(s.cards, 14, 'own piece + edited piece + 11 new + 1 restored copy');
+  assert.equal(res.added, 15); assert.equal(res.copied, 1); assert.equal(res.failed, 0);
+  const s = await shown(page); assert.equal(s.cards, 15, 'own piece + edited piece + 11 new + 1 restored copy + 1 from the canvas');
   const names = await page.evaluate(() => UWStore.state.pieces.map(p => p.name)); assert.ok(names.includes('Edited here'), 'the local edit was not overwritten'); assert.ok(names.some(n => /\(restored\)$/.test(n)));
   assert.equal((await page.evaluate(async t => (await UWStore.inspectBackup(t)).fresh, text)), 0, 'restoring twice adds nothing');
   for (const bad of ['not json', '{"format":"other"}', JSON.stringify({ ...body, schema: 99 })]) assert.equal(await page.evaluate(async t => { try { await UWStore.inspectBackup(t); return 'accepted'; } catch (e) { return 'refused'; } }, bad), 'refused');
   const tampered = JSON.parse(text); tampered.data.pieces[3].name = 'tampered'; assert.equal(await page.evaluate(async t => (await UWStore.inspectBackup(t)).damaged, JSON.stringify(tampered)), true, 'a changed file is flagged');
-  await page.close(); page = await app(ctx2); assert.equal((await shown(page)).cards, 14, 'restored pieces are there after reopening'); assert.deepEqual(page.errors, []);
+  await page.close(); page = await app(ctx2); assert.equal((await shown(page)).cards, 15, 'restored pieces are there after reopening'); assert.deepEqual(page.errors, []);
   await ctx2.close();
 });
 
@@ -232,7 +232,7 @@ test('Settings shows Your work, and Back up produces a readable file', { timeout
   await page.evaluate(() => document.body.classList.add('sheet-more'));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.querySelector('.uwWork .uwBtn.pri').click())]);
   const file = path.join(BUILD, 'dl-backup.json'); await dl.saveAs(file); const body = JSON.parse(fs.readFileSync(file, 'utf8')); fs.unlinkSync(file);
-  assert.match(dl.suggestedFilename(), /^un3-backup-\d{4}-\d\d-\d\d\.json$/); assert.equal(body.data.pieces.length, 5);
+  assert.match(dl.suggestedFilename(), /^un3-backup-\d{4}-\d\d-\d\d\.json$/); assert.equal(body.counts.pieces, 5); assert.equal(body.data.pieces.length, 6, 'and the piece on the canvas (v134)');
   await page.waitForFunction(() => /Last backup/.test(document.querySelector('#moreSheet .uwWork').textContent)); await ctx.close();
 });
 
@@ -248,8 +248,8 @@ test('Studio pieces are in the backup file and come back, with the words written
   /* another device, with a Studio piece of its own */
   const ctx2 = await br.newContext({ viewport: { width: 402, height: 874 } }); page = await open_(ctx2); await page.evaluate(() => UWST.send()); const own = (await items(page))[0];
   const restore = async () => { await page.setInputFiles('.uwWork input[type=file]', file); await page.waitForFunction(() => /This backup/.test(document.querySelector('.uwWork .uwBox').textContent)); return page.evaluate(() => document.querySelector('.uwWork .uwBox').textContent); };
-  assert.match(await restore(), /2 items will be added/); await page.evaluate(() => [...document.querySelectorAll('.uwWork .uwBox button')].find(b => b.textContent === 'Restore').click());
-  await page.waitForFunction(() => /Restored 2 items/.test(document.querySelector('.uwWork .uwBox').textContent)); await page.close();
+  assert.match(await restore(), /3 items will be added/); await page.evaluate(() => [...document.querySelectorAll('.uwWork .uwBox button')].find(b => b.textContent === 'Restore').click());
+  await page.waitForFunction(() => /Restored 3 items/.test(document.querySelector('.uwWork .uwBox').textContent)); await page.close();
   page = await open_(ctx2); const now = await items(page); assert.equal(now.length, 3); for (const x of [...was, own]) assert.deepEqual(now.find(n => n.id === x.id), x);
   assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem('uwStudioKit'))[id].cap, was[0].id), 'My caption');
   await page.evaluate(() => { const d = indexedDB.open('uwStudio'); return new Promise(r => { d.onsuccess = () => { const s = d.result.transaction('items', 'readwrite').objectStore('items'); s.getAll().onsuccess = e => { for (const i of e.target.result) s.put({ ...i, seen: true }); }; s.transaction.oncomplete = () => { d.result.close(); r(); }; }; }); });

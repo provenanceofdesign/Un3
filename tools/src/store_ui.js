@@ -78,7 +78,7 @@
     const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
     bk.onclick = async () => {
       bk.disabled = true;
-      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const text = await U.backupText(body), how = await sendFile(text, name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + (body.loose ? ', and ' + body.loose + ' more from History and the canvas' : '') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '') + (body.unreadable ? ' ' + plural(body.unreadable.n, 'item') + ' here could not be read; the file holds them as found.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
     };
@@ -91,17 +91,24 @@
       go.onclick = () => { const how = UWPIC.open(p); box.hidden = true; const x = D.querySelector('#moreSheet [data-close], [data-close]'); if (x) x.click(); dispatchEvent(new CustomEvent('uw:picture', { detail: how })); };
       st.onclick = async () => { st.disabled = true; if (await UWST.addPicture(p)) say('Added to Studio.'); else st.disabled = false; paint(); };
     };
+    /* preferences are a separate choice: work is added, preferences replace what is chosen here */
+    const prefs = plan => {
+      const k = Object.keys(plan.prefs || {}); if (!k.length) return null; const w = mk('div', 'uwRow'), b = mk('button', 'uwBtn', 'Use its preferences too'); b.type = 'button';
+      const N = { uwAppear: 'light or dark', uwHand: 'left or right hand', uwLayout: 'Hybrid or Compose', uwComfort: 'accessibility', 'glyphloom-fresh': 'how Un³ opens', uwMvQ: 'motion quality', uwMvSpeed: 'motion speed', 'glyphloom-typemem': 'last settings for mediums you haven’t used here' };
+      w.append(mk('p', '', 'It also holds preferences that differ from the ones here: ' + k.map(x => N[x]).join(', ') + '. Un³ reopens to use them.'), b);
+      b.onclick = () => { if (U.applyPrefs(plan.prefs)) location.reload(); else say('The preferences could not be saved.'); }; return w;
+    };
     rs.onclick = () => { inp.value = ''; inp.click(); };
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       let text, plan; try { text = await f.text(); plan = await U.inspectBackup(text); } catch (e) { say((e && e.message) || 'This file could not be read.'); return; }
-      const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
-      if (!plan.fresh && !plan.conflict) { say(lines + ' There is nothing to add.'); return; }
+      const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.blocked ? plural(plan.blocked, 'item') + ' can’t be added, because Studio here could not be read. ' : '') + (plan.unreadable ? plan.unreadable + ' were already unreadable when it was made. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
+      if (!plan.fresh && !plan.conflict) { say(lines + ' There is nothing to add.', prefs(plan)); return; }
       const r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Restore'), no = mk('button', 'uwBtn', 'Cancel'); go.type = no.type = 'button'; r2.append(go, no); say(lines, r2);
       no.onclick = () => { box.hidden = true; };
       go.onclick = async () => {
         go.disabled = no.disabled = true;
-        try { const r = await U.importData(text); try { window.__uwData && window.__uwData.refresh(); } catch (_) {} say((r.added + r.copied) ? 'Restored ' + plural(r.added + r.copied, 'item') + '.' + (r.failed ? ' ' + plural(r.failed, 'item') + ' could not be saved' + (r.errors.includes('quota') ? ' because storage is full.' : '.') : '') : 'Nothing could be restored' + (r.errors.includes('quota') ? ' because storage is full.' : '.')); }
+        try { const r = await U.importData(text); try { window.__uwData && window.__uwData.refresh(); } catch (_) {} say(((r.added + r.copied) ? 'Restored ' + plural(r.added + r.copied, 'item') + '.' + (r.failed ? ' ' + plural(r.failed, 'item') + ' could not be saved' + (r.errors.includes('quota') ? ' because storage is full.' : '.') : '') : 'Nothing could be restored' + (r.errors.includes('quota') ? ' because storage is full.' : '.')) + (r.failed ? ' Not restored: ' + r.names.join(', ') + (r.left > r.names.length ? ' and ' + (r.left - r.names.length) + ' more' : '') + '. Keep the backup file; restoring it again adds only what is missing.' : ''), prefs(plan)); }
         catch (e) { say('The restore did not finish. ' + ((e && e.message) || '') + ' Nothing here was deleted.'); }
         paint();
       };
