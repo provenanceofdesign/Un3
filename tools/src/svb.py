@@ -4,6 +4,13 @@ def RP(a,b):
     global src
     assert src.count(a)==1,a
     src=src.replace(a,b)
+# A part of the base that has become a module of its own: the old text is taken out here and the module is put back in its place after every patch below.
+MODULES={}
+def MODULE(path,start,end):
+    global src
+    i=src.index(start);j=src.index(end,i);assert src.count(start)==1,start
+    MODULES['/*@'+path+'*/']=path;src=src[:i]+'/*@'+path+'*/'+src[j:]
+MODULE('aurora/draw.js','let AOC=null;\nfunction auroraBegin(','\nfunction townCity(x,W,H,r,C,o){const n=vnz(r),sid=o.sid,p=PAL[S.palette],light=C.light;')  # v131: how an aurora is drawn (sky, stars, curtains, horizon)
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 # history labels: name nested settings by their visible control, hide bookkeeping keys (Rin 12-12)
@@ -169,8 +176,11 @@ ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) el
 # UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
 LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'
 # fl_src.js comes before everything that draws Flow (kr_draw, kr_ui): the panel asks for the field's centre while it is being built (v129)
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('au_obj.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
+for _m,_p in MODULES.items():
+    assert src.count(_m)==1,_m
+    src=src.replace(_m,open(_p).read().rstrip('\n'))
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
 out=DGSIZE(out)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v130';
+<script>window.UW_BUILD='v131';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -5208,14 +5208,22 @@ function smallMark(x,m,s,col,P,h,h2){x.fillStyle=col;x.strokeStyle=col;x.lineCap
  case'ring':x.lineWidth=s*.22;B();x.arc(0,0,s*.45,0,6.283185);S();break;
  case'half':B();x.arc(0,s*.15,s*.55,Math.PI,0);x.closePath();F();break;
  default:B();x.arc(0,0,s*.3,0,6.283185);F()}}
+/* ===== How an aurora is drawn (v131: gathered from the base file and 35 patches; draws exactly what v130 drew).
+   auroraDraw      the whole piece, in order: sky and stars, moon and symbols, curtains, land, glow, clouds in front
+   auroraBegin     the sky, and an empty glow layer (AOC) for the light. Flow with the aurora look uses this and auroraEnd too
+   auCurtain       one curtain of light, placed by auCurtainAt
+   auroraEnd       puts the glow layer on the sky, blurred
+   Moon, clouds, symbols and star shapes are in sky.js. Where things sit, for the handles and for this file, is in objects.js. ===== */
+/* true when Sky tone is Palette background and that background is light: ink instead of glow */
+function auLight(){return S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4}
 let AOC=null;
 function auroraBegin(x,W,H,o){const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),bgc=p.bg,lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),t=o.t||0,ph=o.ph||0;
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,bgc);g.addColorStop(.55,bgc);g.addColorStop(1,S.auSkyT==='palette'&&relL(hex(bgc))>.4?mixH0(bgc,byL[Math.floor(byL.length/2)]||bgc,.12):byL[0]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,bgc);g.addColorStop(.55,bgc);g.addColorStop(1,auLight()?mixH0(bgc,byL[Math.floor(byL.length/2)]||bgc,.12):byL[0]);x.fillStyle=g;x.fillRect(0,0,W,H);
  auStarsDraw(x,W,H,o,byL);if(window.__auPost)try{window.__auPost(x,W,H,o,'behind')}catch(e){console.warn(e)}
- const cw=x.canvas.width,ch=x.canvas.height;if(!AOC)AOC=document.createElement('canvas');if(AOC.width!==cw||AOC.height!==ch){AOC.width=cw;AOC.height=ch}const a=AOC.getContext('2d');a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,cw,ch);const LTb=S.auSkyT==='palette'&&relL(hex(bgc))>.4;a.setTransform(x.getTransform());a.globalCompositeOperation=LTb?'source-over':'lighter';
+ const cw=x.canvas.width,ch=x.canvas.height;if(!AOC)AOC=document.createElement('canvas');if(AOC.width!==cw||AOC.height!==ch){AOC.width=cw;AOC.height=ch}const a=AOC.getContext('2d');a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,cw,ch);const LTb=auLight();a.setTransform(x.getTransform());a.globalCompositeOperation=LTb?'source-over':'lighter';
  return{a,glow:LTb?[p.a||byL[0],byL[Math.floor(byL.length/2)]||p.a,p.a||byL[0]].filter(Boolean):(byL.length>1?byL.slice(1):byL),rgba:(h,al)=>{const [R,G,B]=hex(h);return `rgba(${R},${G},${B},${al})`}}}
 function mixH0(a,b,k){const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
-function auStarsDraw(x,W,H,o,byL){const LT=S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4,CO=LT?'source-over':'lighter',W0=LT?30:255,sid=o.sid,t=o.t||0,AS=S.auStars==null?.5:+S.auStars,EX=Array.isArray(S.auSky)?S.auSky:['glints'],has=k=>EX.includes(k),top=LT?byL[0]:byL[byL.length-1],u=Math.max(.7,W/1400),rgb=h=>hex(h),mixW=(h,k)=>{const [R,G,B]=rgb(h);return `rgb(${Math.round(W0+(R-W0)*k)},${Math.round(W0+(G-W0)*k)},${Math.round(W0+(B-W0)*k)})`},tint=i=>{const q=hr(sid,i,15);return q<.6?top:mixW(byL[Math.min(byL.length-1,1+((hr(sid,i,16)*(byL.length-1))|0))]||top,.35)};
+function auStarsDraw(x,W,H,o,byL){const LT=auLight(),CO=LT?'source-over':'lighter',W0=LT?30:255,sid=o.sid,t=o.t||0,AS=S.auStars==null?.5:+S.auStars,EX=Array.isArray(S.auSky)?S.auSky:['glints'],has=k=>EX.includes(k),top=LT?byL[0]:byL[byL.length-1],u=Math.max(.7,W/1400),rgb=h=>hex(h),mixW=(h,k)=>{const [R,G,B]=rgb(h);return `rgb(${Math.round(W0+(R-W0)*k)},${Math.round(W0+(G-W0)*k)},${Math.round(W0+(B-W0)*k)})`},tint=i=>{const q=hr(sid,i,15);return q<.6?top:mixW(byL[Math.min(byL.length-1,1+((hr(sid,i,16)*(byL.length-1))|0))]||top,.35)};
  const ns=Math.round(AUO.stars(o.d)*(EX.includes('trails')?.45:1)),pole=[W*(.35+.3*hr(sid,1,91)),-H*(.15+.25*hr(sid,2,91))],ST=[];const SDI=S.auStDist||'even',SYD=SDI==='zenith'?v=>v*v:SDI==='horizon'?v=>1-(1-v)*(1-v):SDI==='band'?v=>.35+(v-.5)*.36:v=>v,SSZ=+S.auStSz||0,SSA=S.auStShape==='mixed'?['dot','dot','cross','diamond','sparkle','star']:Array.isArray(S.auStShape)&&S.auStShape.length?S.auStShape:[S.auStShape||'dot'],SSH=SSA.length===1?SSA[0]:'multi';
  if(has('milky')){const ang=-.5+hr(sid,3,91)*1,cx=W*(.3+.4*hr(sid,4,91)),cy=H*(.25+.2*hr(sid,5,91)),dx=Math.cos(ang),dy=Math.sin(ang),bw=Math.min(W,H)*.14;x.save();x.globalCompositeOperation=CO;
   const g=x.createLinearGradient(cx-dy*bw*1.6,cy+dx*bw*1.6,cx+dy*bw*1.6,cy-dx*bw*1.6);const [R,G,B]=rgb(top);g.addColorStop(0,`rgba(${R},${G},${B},0)`);g.addColorStop(.5,`rgba(${R},${G},${B},${.07+.06*AS})`);g.addColorStop(1,`rgba(${R},${G},${B},0)`);x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3);
@@ -5232,23 +5240,35 @@ function auStarsDraw(x,W,H,o,byL){const LT=S.auSkyT==='palette'&&relL(hex(PALE()
    if(pts.length<3)continue;x.globalAlpha=.32;x.setLineDash([u*3,u*2.5]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([]);x.globalAlpha=.6;for(const p of pts){x.beginPath();x.arc(p[0],p[1],u*3.2,0,6.283185);x.stroke()}}x.restore();x.globalAlpha=1}
  if(has('shoot')){const nm=S.auMet!=null?Math.max(0,Math.min(40,Math.round(+S.auMet))):1+Math.round(AS*3);x.save();x.globalCompositeOperation=CO;x.lineCap='round';for(let i=0;i<nm;i++){const cyc=6+hr(sid,i,71)*5,ph=((t*.25/cyc)+hr(sid,i,72))%1,live=o.t>0,pr=live?ph*3:hr(sid,i,73)*.8+.2;if(pr>1)continue;const a=S.auMetDir==='one'?.55+(hr(sid,i,74)-.5)*.08:.35+hr(sid,i,74)*.5+(hr(sid,i,75)<.5?Math.PI-.7-.35*2:0),len=W*(.12+.12*hr(sid,i,76)),x0=W*(.1+.8*hr(sid,i,77)),y0=H*(.05+.35*hr(sid,i,78)),hx=x0+Math.cos(a)*len*pr,hy=y0+Math.sin(a)*len*pr,tl=len*.55*Math.min(1,pr*2),fade=live?Math.sin(Math.PI*pr):1;
   const gr=x.createLinearGradient(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl,hx,hy),[R,G,B]=rgb(top);gr.addColorStop(0,`rgba(${R},${G},${B},0)`);gr.addColorStop(1,`rgba(${R},${G},${B},${.9*fade})`);x.strokeStyle=gr;x.lineWidth=1.6*u;x.beginPath();x.moveTo(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl);x.lineTo(hx,hy);x.stroke();x.fillStyle=`rgba(${R},${G},${B},${fade})`;x.beginPath();x.arc(hx,hy,1.6*u,0,6.283185);x.fill()}x.restore()}}
-function auroraDraw(x,W,H,r,C,o){const AX=auroraBegin(x,W,H,o),a=AX.a,G=AX.glow,sid=o.sid,n=vnz(r),t=o.t||0,drift=t*.035;
- const AR=S.auRay==null?1:+S.auRay,AG=S.auGap==null?.5:+S.auGap,AT=S.auStr==null?.5:+S.auStr,NC=+S.auCur?Math.max(1,Math.min(3,Math.round(+S.auCur))):1+Math.round(o.d*4),HZc=Math.max(0,Math.min(.6,+S.auHz||0)),CWd=S.auW?Math.max(.2,+S.auW):1,step=Math.max(1,W/650),rw=step*2.2,fq=.5+o.sc*.35,amp=H*(.05+.07*Math.min(2,o.w));
- for(let c=0;c<NC;c++){const R=q=>hr(sid,c*97+5,q),cP=AUO.placed(c),cX=cP?+cP[0]:0,cK=cP&&cP[2]!=null?+cP[2]:1,base=(1-HZc)*H*(cP&&cP[1]!=null?+cP[1]:AUO.seedBase(sid,c,NC)),hi=o.hl&&R(9)<.12*o.hk,gl=G.length,ci=+S.auCur&&c>0?Math.max(0,gl-2-Math.min(gl-2,c*2)):Math.max(0,gl-2-(c%2&&gl>2?1:0)),c0=hi&&hexOk(PALE().a)?PALE().a:G[ci],c1=G[(ci+1)%gl],c2=G[0];
-  const gr=a.createLinearGradient(0,.1,0,-1);gr.addColorStop(0,AX.rgba(c0,0));gr.addColorStop(.06,AX.rgba(c0,.35));gr.addColorStop(.09,AX.rgba(c0,.95));gr.addColorStop(.22,AX.rgba(c0,.5));gr.addColorStop(.55,AX.rgba(c1,.2));gr.addColorStop(1,AX.rgba(c2,0));
-  const hb=H*(.1+.08*(S.auFH!=null?+S.auFH:o.sc))*AR*(.7+.6*R(2))*cK,lo=.36+AG*.3;a.fillStyle=gr;
-  for(let px=-40;px<W+40;px+=step){const u=px/W-cX,e=(+S.auCur?(q=>.3+.7*q):(q=>q))(sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c)));if(e<.01)continue;
-   const py=base+amp*((fbm2(n,u*fq+c*3.3+drift,c*1.7)-.5)*2.4+.35*Math.sin(u*fq*7+c*2+(o.sw?o.sw*1.5*Math.sin(o.ph+u*5):0))),
-    hh=hb*(.55+fbm2(n,u*2.2+c*2.2+drift*1.3,4+c)*.9)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+c):1)*(.25+.75*e),
-    str=Math.pow(fbm2(n,u*55+c*11+drift*4,c*.7+t*.02),.6+AT*3)*(1+AT*1.3),al=Math.min(1,(.04+str*.55)*e*(step/rw)*1.6);
-   if(al<.02)continue;a.globalAlpha=al;a.save();a.translate(px,py);a.scale(1,hh);a.fillRect(-rw/2,-1,rw,1.1);a.restore()}}
- a.globalAlpha=1;if(HZc>0)try{auHorizon(x,a,W,H,HZc)}catch(_){}auroraEnd(x,o);if(window.__auPost)try{window.__auPost(x,W,H,o,'front')}catch(e){console.warn(e)}}
+/* One curtain of light. a = the glow layer, F = what every curtain in the frame shares, K = this curtain:
+   c = its seed, x = sideways shift in frame widths, base = where its foot is, tall = its ray height, col = [foot, middle, tip] */
+function auCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba}=F,{c,x,base,tall,col}=K;
+ const gr=a.createLinearGradient(0,.1,0,-1);gr.addColorStop(0,rgba(col[0],0));gr.addColorStop(.06,rgba(col[0],.35));gr.addColorStop(.09,rgba(col[0],.95));gr.addColorStop(.22,rgba(col[0],.5));gr.addColorStop(.55,rgba(col[1],.2));gr.addColorStop(1,rgba(col[2],0));a.fillStyle=gr;
+ for(let px=-40;px<W+40;px+=step){const u=px/W-x;
+  /* how strongly it glows here */
+  let e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(few)e=.3+.7*e;if(e<.01)continue;
+  const py=base+amp*((fbm2(n,u*fq+c*3.3+drift,c*1.7)-.5)*2.4+.35*Math.sin(u*fq*7+c*2+(o.sw?o.sw*1.5*Math.sin(o.ph+u*5):0))),
+   hh=tall*(.55+fbm2(n,u*2.2+c*2.2+drift*1.3,4+c)*.9)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+c):1)*(.25+.75*e),
+   str=Math.pow(fbm2(n,u*55+c*11+drift*4,c*.7+t*.02),.6+AT*3)*(1+AT*1.3),al=Math.min(1,(.04+str*.55)*e*(step/rw)*1.6);
+  if(al<.02)continue;a.globalAlpha=al;a.save();a.translate(px,py);a.scale(1,hh);a.fillRect(-rw/2,-1,rw,1.1);a.restore()}}
+/* Where curtain c of NC stands and which colours it takes: placed by hand (auCurP) or by the seed */
+function auCurtainAt(c,NC,F,G,HZ){const {H,o,few}=F,R=q=>hr(o.sid,c*97+5,q),P=AUO.placed(c),AR=S.auRay==null?1:+S.auRay,gl=G.length,
+  ci=few&&c>0?Math.max(0,gl-2-Math.min(gl-2,c*2)):Math.max(0,gl-2-(c%2&&gl>2?1:0)),hi=o.hl&&R(9)<.12*o.hk;
+ return{c,x:P?+P[0]:0,base:(1-HZ)*H*(P&&P[1]!=null?+P[1]:AUO.seedBase(o.sid,c,NC)),
+  tall:H*(.1+.08*(S.auFH!=null?+S.auFH:o.sc))*AR*(.7+.6*R(2))*(P&&P[2]!=null?+P[2]:1),
+  col:[hi&&hexOk(PALE().a)?PALE().a:G[ci],G[(ci+1)%gl],G[0]]}}
+function auroraDraw(x,W,H,r,C,o){const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
+ const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba:AX.rgba};
+ for(let c=0;c<NC;c++)auCurtain(a,F,auCurtainAt(c,NC,F,AX.glow,HZ));
+ a.globalAlpha=1;if(HZ>0)try{auHorizon(x,a,W,H,HZ)}catch(_){}auroraEnd(x,o);if(window.__auPost)try{window.__auPost(x,W,H,o,'front')}catch(e){console.warn(e)}}
+/* The land in front, and the light reflected in it when Reflection is on */
 function auHorizon(x,a,W,H,HZ){const p=PALE(),Hy=H*(1-HZ),k=a.getTransform().a||1,cw=a.canvas.width,ch=a.canvas.height,hp=Math.round(Hy*k);
  x.save();const gg=x.createLinearGradient(0,Hy,0,H);const lo0=[...p.s.filter(Boolean)].sort((q,w)=>relL(hex(q))-relL(hex(w)))[0]||p.bg;gg.addColorStop(0,shadeC(lo0,.7));gg.addColorStop(1,shadeC(lo0,.4));x.fillStyle=gg;x.fillRect(0,Hy,W,H-Hy);x.restore();
  a.save();a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';let tmp=null;if(S.auRef==='on'){tmp=document.createElement('canvas');tmp.width=cw;tmp.height=ch;tmp.getContext('2d').drawImage(a.canvas,0,0)}a.clearRect(0,hp,cw,ch-hp);
  if(tmp){a.globalCompositeOperation='lighter';const sh=Math.max(2,Math.round(3*k));const sq=hp/Math.max(1,ch-hp);for(let y=hp;y<ch;y+=sh){const d=y-hp,sy=Math.round(hp-(d+sh)*sq);if(sy<0)break;const f=1-d/Math.max(1,ch-hp);a.globalAlpha=Math.min(1,.95*f+.15);const off=Math.sin(d*.09/k)*Math.min(6*k,d*.05);a.drawImage(tmp,0,sy,cw,Math.max(1,Math.round(sh*sq)),off,y,cw,sh)}}
  a.restore();x.save();x.globalAlpha=.35;x.strokeStyle=shadeC(p.bg,1.6);x.lineWidth=Math.max(1,W/900);x.beginPath();x.moveTo(0,Hy);x.lineTo(W,Hy);x.stroke();x.restore()}
-function auroraEnd(x,o){if(uwDif()){const sc=x.getTransform().a||1,rl=UWB.rel(x.canvas.width/sc,x.canvas.height/sc),L=S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation=L?'source-over':'lighter';x.globalAlpha=L?.75:.9;UWB.img(x,AOC,14*sc*rl);x.globalAlpha=L?.5:.6;UWB.img(x,AOC,3*sc*rl);x.globalAlpha=.35;x.drawImage(AOC,0,0);if(L){x.globalAlpha=.6;x.drawImage(AOC,0,0);x.globalAlpha=.5;UWB.img(x,AOC,2*sc*rl)}x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over';return}const sc=x.getTransform().a||1;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation=S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4?'source-over':'lighter';x.filter=`blur(${Math.round(14*sc)}px)`;x.globalAlpha=S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4?.75:.9;x.drawImage(AOC,0,0);x.filter=`blur(${Math.round(3*sc)}px)`;x.globalAlpha=S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4?.5:.6;x.drawImage(AOC,0,0);x.filter='none';x.globalAlpha=.35;x.drawImage(AOC,0,0);if(S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4){x.globalAlpha=.6;x.drawImage(AOC,0,0);x.filter=`blur(${Math.round(2*sc)}px)`;x.globalAlpha=.5;x.drawImage(AOC,0,0);x.filter='none'}x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+/* The glow layer onto the sky: a wide blur, a tight blur, then the light itself */
+function auroraEnd(x,o){const L=auLight();if(uwDif()){const sc=x.getTransform().a||1,rl=UWB.rel(x.canvas.width/sc,x.canvas.height/sc);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation=L?'source-over':'lighter';x.globalAlpha=L?.75:.9;UWB.img(x,AOC,14*sc*rl);x.globalAlpha=L?.5:.6;UWB.img(x,AOC,3*sc*rl);x.globalAlpha=.35;x.drawImage(AOC,0,0);if(L){x.globalAlpha=.6;x.drawImage(AOC,0,0);x.globalAlpha=.5;UWB.img(x,AOC,2*sc*rl)}x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over';return}const sc=x.getTransform().a||1;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation=L?'source-over':'lighter';x.filter=`blur(${Math.round(14*sc)}px)`;x.globalAlpha=L?.75:.9;x.drawImage(AOC,0,0);x.filter=`blur(${Math.round(3*sc)}px)`;x.globalAlpha=L?.5:.6;x.drawImage(AOC,0,0);x.filter='none';x.globalAlpha=.35;x.drawImage(AOC,0,0);if(L){x.globalAlpha=.6;x.drawImage(AOC,0,0);x.filter=`blur(${Math.round(2*sc)}px)`;x.globalAlpha=.5;x.drawImage(AOC,0,0);x.filter='none'}x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 /* City World: Miniature (H3, Rin approved 12-13 8:52 PM MT). A small world on a plinth inside City.
    Behaviour follows city-audit/r2/harness/xp2.js; rewritten for townCity. Placement is deterministic from the seed.
    Every road, river, lake, bridge, field and lamp spot is kept on UWW.state for future Motion. */
@@ -8830,7 +8850,7 @@ window.__dgLanes=function(x,W,H,r,C,o,E){if(rverAtLeast('2026-12-14.lanes2'))ret
  const sp=bx+bw*(.3+r()*.3);if(DM==='split'||DM==='both'){dim(bx,sp,by+bh+H*.1,BL[0]);dim(sp,bx+bw,by+bh+H*.1,BL[1])}if(DM==='total'||DM==='both')dim(bx,bx+bw,by+bh+H*(DM==='both'?.18:.1),BL[2])};
 
 /* ===== Aurora objects (v124, Rin 12-21: "Aurora: object manipulation and information architecture").
-   One description of where every movable thing in the sky is, read by the renderer (kr_sky.js, auroraDraw) and by the handles on the art (kr_ui.js).
+   One description of where every movable thing in the sky is, read by the renderer (draw.js, sky.js) and by the handles on the art (kr_ui.js).
    auCurP  [[across, base, tall] | null, ...]  one entry per curtain: across = shift in frame widths, base = fraction of the sky, tall = multiplier. null = where the seed puts it
    auSymP  [[kind, x, y, size, variant], ...]  symbols placed by hand, used when auSymMode is 'placed'. x, y = fractions of the frame, size = fraction of the short side
    auCldX  sideways shift of the clouds in frame widths
@@ -8842,7 +8862,7 @@ const AUO=(()=>{let ns='',nf=null;
  const count=d=>+S.auCur?Math.max(1,Math.min(3,Math.round(+S.auCur))):1+Math.round(d*4);
  const placed=c=>{const L=S.auCurP;return Array.isArray(L)&&Array.isArray(L[c])?L[c]:null};
  const seedBase=(id,c,NC)=>{const r1=hr(id,c*97+5,1);return .32+.42*(NC>1?(+S.auCur?.04+c/(NC-1)*.62+r1*.06:c/(NC-1)*.8+r1*.2):r1)};
- /* how strongly curtain c glows at u (0 to 1 across the frame) when nothing has moved it: the same envelope auroraDraw uses, without time */
+ /* how strongly curtain c glows at u (0 to 1 across the frame) when nothing has moved it: the same envelope auCurtain uses, without time */
  const env=(c,u)=>{const n=noise(),AG=S.auGap==null?.5:+S.auGap,lo=.36+AG*.3,w=S.auW?Math.max(.2,+S.auW):1;return sstep(lo-.22,lo+.3,n(u/w*1.7+c*5.1,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/w*.7+c*2.3+40,3.1+c))};
  const rayFold=()=>S.auFH!=null?+S.auFH:(+S.scale||2.4);
  /* curtains as things you can hold: x = where the light is strongest, y = its base, h = its height, all fractions of the frame */

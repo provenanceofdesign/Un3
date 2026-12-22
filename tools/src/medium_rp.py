@@ -8,11 +8,6 @@ _old=_re.search(r"const RVER='([^']+)';",src).group(1)
 MD_("const RVER='%s';"%_old,"const RVER='2026-12-21.sems';")
 MD_("'%s'];"%_old,"'%s','2026-12-21.sems'];"%_old)
 # ---- Aurora: curtains can be placed one by one; the star count is its own setting; Ray height no longer follows Fold once Fold is touched ----
-MD_("base=(1-HZc)*H*(.32+.42*(NC>1?(+S.auCur?.04+c/(NC-1)*.62+R(1)*.06:c/(NC-1)*.8+R(1)*.2):R(1))),hi=",
-    "cP=AUO.placed(c),cX=cP?+cP[0]:0,cK=cP&&cP[2]!=null?+cP[2]:1,base=(1-HZc)*H*(cP&&cP[1]!=null?+cP[1]:AUO.seedBase(sid,c,NC)),hi=")
-MD_("const hb=H*(.1+.08*o.sc)*AR*(.7+.6*R(2)),","const hb=H*(.1+.08*(S.auFH!=null?+S.auFH:o.sc))*AR*(.7+.6*R(2))*cK,")
-MD_("for(let px=-40;px<W+40;px+=step){const u=px/W,e=","for(let px=-40;px<W+40;px+=step){const u=px/W-cX,e=")
-MD_("const ns=Math.round((140+o.d*220)*AS*2*(EX.includes('trails')?.45:1))","const ns=Math.round(AUO.stars(o.d)*(EX.includes('trails')?.45:1))")
 # ---- Chart: a colour field that is off, or drawn as bands, no longer lends its hidden clouds to the markers; Trend only counts for a trend ----
 MD_("TR=S.chRel==='scatter'?'scatter':(S.chTrend||'down'),FS=S.chField||'clouds'","SEM=rverAtLeast('2026-12-21.sems'),TR=S.chRel==='scatter'?'scatter':SEM&&S.chRel&&S.chRel!=='trend'?'down':(S.chTrend||'down'),FS=S.chField||'clouds'")
 MD_("near=(px,py)=>{let bb=blobs[0];","near=(px,py)=>{if(SEM&&(FS==='none'||FS==='bands')){const f=Math.max(0,Math.min(.999,(px-X0)/PW));return P[Math.floor((TR==='up'?.999-f:f)*P.length)]}let bb=blobs[0];")

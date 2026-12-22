@@ -33,6 +33,10 @@ A release is: edit sources in `tools/src`, bump `tools/src/VERSION` and the cach
 
 This is fragile by design history, not by choice: every new patch depends on the exact text left by earlier ones. New work should go into modules (`*.js`) and touch the base through as few patches as possible. Do not edit `index.html` by hand; it is an output.
 
+From v131 a part of the base can become a module of its own. `MODULE(path, start, end)` in `svb.py` takes the old text out before any patch runs and puts the module in its place after the last one, so its patches are folded in and deleted. Do it in two steps: first move the code and check that the built page is identical byte for byte, then tidy it and compare drawings, still and moving, against the build before.
+
+Aurora is the first (`tools/src/aurora/`): `draw.js` draws the piece (`auroraDraw`, and `auCurtain` for one curtain placed by `auCurtainAt`), `sky.js` has the moon, clouds, symbols and star shapes, and `objects.js` (`AUO`) says where every movable thing is, for the drawing and for the handles alike. Its settings, presets and panel are still in `kr_ui.js` and `kr_presets.js`, shared with the other mediums. Flow with the aurora look uses `auroraBegin` and `auroraEnd`.
+
 The opening (Un³ = ▏, v120) lives in `tools/src/opening/`: `opening.js` and `opening.css` (the sequence, the artwork strip, the three intentions), `bridge.js` (inserted into the app's main script as `window.__UNO`, so the opening reads the real medium registry, starting points and renderer instead of keeping its own copies), `glyphs.json` (DM Sans letter outlines), `logo.json` (Rin's Un³ mark) and `flubber.min.js`. svb.py inlines them and retires the old "& undefined" splash. `?nosplash` skips the opening; the test page skips it unless the URL has `?opening`. The design prototype it came from is in the project files (`glyph-loom/brand/opening/equation/strip/`).
 
 The workspace (v125) is one layer over the modules, so the renderers and saved pieces are untouched. `tools/src/mobile/ws_sections.js` is the map: which section each setting lives in, its name, and which rows fold. `mobile/ws.js` places and dresses the rows and runs the medium picker, `mobile/ws_view.js` is the pinch and scroll zoom, `mobile/ws.css` the look. `ws_core.js` holds the actions that need the main script (section Randomize, Surprise me), `ws_rp.py` the few patches to the base. A new row must be added to `ws_sections.js` or it lands nowhere; `tests/controls.test.mjs` fails if a row appears twice or a section is empty.
@@ -79,7 +83,7 @@ The storage-full test mounts a 48 MB temporary disk and needs root or passwordle
 
 ### On a Mac
 
-Checked on 2026-12-22 with v128 to v130.
+Checked on 2026-12-22 with v128 to v131.
 
 - **Browser.** Google Chrome 159 in headless mode quits by itself partway through a test file, and every later test in that file then fails with "browser has been closed". The tests therefore prefer a Chrome for Testing in Playwright's cache (`~/Library/Caches/ms-playwright`) when there is one. `UW_CHROME=/path/to/browser` overrides the choice.
 - **Fonts check.** Homebrew's Python does not accept packages, so use a local environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`, then `.venv/bin/python tools/check_fonts.py index.html`.

@@ -1,5 +1,5 @@
 /* ===== Aurora objects (v124, Rin 12-21: "Aurora: object manipulation and information architecture").
-   One description of where every movable thing in the sky is, read by the renderer (kr_sky.js, auroraDraw) and by the handles on the art (kr_ui.js).
+   One description of where every movable thing in the sky is, read by the renderer (draw.js, sky.js) and by the handles on the art (kr_ui.js).
    auCurP  [[across, base, tall] | null, ...]  one entry per curtain: across = shift in frame widths, base = fraction of the sky, tall = multiplier. null = where the seed puts it
    auSymP  [[kind, x, y, size, variant], ...]  symbols placed by hand, used when auSymMode is 'placed'. x, y = fractions of the frame, size = fraction of the short side
    auCldX  sideways shift of the clouds in frame widths
@@ -11,7 +11,7 @@ const AUO=(()=>{let ns='',nf=null;
  const count=d=>+S.auCur?Math.max(1,Math.min(3,Math.round(+S.auCur))):1+Math.round(d*4);
  const placed=c=>{const L=S.auCurP;return Array.isArray(L)&&Array.isArray(L[c])?L[c]:null};
  const seedBase=(id,c,NC)=>{const r1=hr(id,c*97+5,1);return .32+.42*(NC>1?(+S.auCur?.04+c/(NC-1)*.62+r1*.06:c/(NC-1)*.8+r1*.2):r1)};
- /* how strongly curtain c glows at u (0 to 1 across the frame) when nothing has moved it: the same envelope auroraDraw uses, without time */
+ /* how strongly curtain c glows at u (0 to 1 across the frame) when nothing has moved it: the same envelope auCurtain uses, without time */
  const env=(c,u)=>{const n=noise(),AG=S.auGap==null?.5:+S.auGap,lo=.36+AG*.3,w=S.auW?Math.max(.2,+S.auW):1;return sstep(lo-.22,lo+.3,n(u/w*1.7+c*5.1,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/w*.7+c*2.3+40,3.1+c))};
  const rayFold=()=>S.auFH!=null?+S.auFH:(+S.scale||2.4);
  /* curtains as things you can hold: x = where the light is strongest, y = its base, h = its height, all fractions of the frame */
