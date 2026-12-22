@@ -21,7 +21,16 @@
 #eq .eqStrip.lay-c .eqTrack{padding:0 var(--pad,24px)}
 #eq .eqStrip.lay-c .eqT{scroll-snap-align:center}
 /* soft edge so partially visible artwork reads as "more this way" */
-#eq .eqStrip:not(.fits){-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+#eq .eqStrip{--fl:0px;--fr:0px}#eq .eqStrip.more-l{--fl:72px}#eq .eqStrip.more-r{--fr:72px}
+#eq .eqStrip:is(.more-l,.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+/* arrows, how many, and which part is in view: only when the artworks don't all fit */
+#eq .eqNav{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin:0 16px 6px}#eq .eqNav[hidden]{display:none}
+#eq .eqNav button{width:48px;height:44px;padding:0;border:1px solid #4a4a4a;background:transparent;color:#f4f2ee;display:grid;place-items:center;cursor:pointer}
+#eq .eqNav button:hover:not(:disabled){background:#f1f1f1;color:#111}#eq .eqNav button:disabled{opacity:.3;cursor:default}
+#eq .eqNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#eq .eqPos{display:flex;flex-direction:column;align-items:center;gap:8px;width:150px}#eq .eqPos b{font-weight:500;font-size:15px;line-height:1;color:#f4f2ee}
+#eq .eqPos i{position:relative;width:100%;height:1px;background:#4a4a4a}#eq .eqPos u{position:absolute;top:-1px;height:3px;background:#f4f2ee}
+#eq.recede .eqNav{opacity:0}
 #eq .eqT{flex:none;width:var(--tw);aspect-ratio:4/5;border:0;padding:0;background:none;cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1);outline:none;position:relative;-webkit-tap-highlight-color:transparent}
 #eq .eqT.in{opacity:1;transform:none}
 #eq .eqT .art{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:#1c1c1c;transform-origin:50% 55%;will-change:transform;box-shadow:0 0 0 0 transparent;transition:box-shadow .2s}
@@ -74,3 +83,5 @@
 #eq .eqSug button,#eq .eqSkip,#eq .eqBack,#eq .eqQ button,#eq .eqBtns button,#eq .eqBig,#eq .eqT .art{border-radius:0}
 #eq .eqQ button[aria-pressed=true]{background:#f1f1f1;color:#111}#eq .eqQ button[aria-pressed=true] i{color:#444}
 #eq .eqQ b{font-size:17px;font-weight:600}#eq .eqQ i{font-size:14px}
+/* a phone on its side: everything stays in view */
+@media(max-height:520px){#eq svg.eqS{max-height:20vh;margin:0}#eq .eqStrip{margin:0}#eq .eqHint,#eq .eqQ i{display:none}#eq .eqQ{margin-top:4px;flex-wrap:nowrap}#eq .eqQ button{padding:8px 14px;min-width:0;min-height:44px;justify-content:center}}

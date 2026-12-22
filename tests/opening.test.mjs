@@ -36,6 +36,23 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     await ctx.close();
   });
 
+  await t.test('when the mediums do not all fit, arrows and a position line show there are more', async () => {
+    const ctx = await br.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+    const page = await go(ctx, srv.origin, '', { reduced: true });
+    await stripReady(page);
+    const at = () => page.evaluate(() => { const s = document.querySelector('#eq .eqStrip'), n = document.querySelector('#eq .eqNav'), [l, r] = n.querySelectorAll('button'); return { shown: !n.hidden, words: n.innerText.trim(), l: !l.disabled, r: !r.disabled, x: s.scrollLeft }; });
+    const first = await at();
+    assert.deepEqual({ ...first, x: 0 }, { shown: true, words: '10 mediums', l: false, r: true, x: 0 });
+    assert.equal(first.x, 0, 'starts at the first medium');
+    for (let i = 0; i < 12 && (await at()).r; i++) { await page.tap('#eq .eqNav button:last-child'); await page.waitForTimeout(150); }
+    const end = await at();
+    assert.ok(end.l && !end.r && end.x > first.x, 'the arrows reach the last artwork');
+    await page.setViewportSize(MAC);
+    await page.waitForFunction(() => document.querySelector('#eq .eqNav').hidden, null, { timeout: 5000 });
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   await t.test('picking opens exactly the artwork shown, as one history step', async () => {
     const ctx = await br.newContext({ viewport: MAC });
     const page = await go(ctx, srv.origin);

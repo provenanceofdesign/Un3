@@ -27,7 +27,7 @@ function build(){
  narrow=innerWidth<600;VW=narrow?1000:1600;VH=narrow?560:300;CX=VW/2;
  if(root)root.remove();timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(raf);cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];skipped=false;full=CFG.anim==='full';
  root=D.createElement('div');root.id='eq';root.setAttribute('role','dialog');root.setAttribute('aria-label','Un³ equals: pick an artwork to begin');
- root.innerHTML=`<svg class="eqS" viewBox="0 0 ${VW} ${VH}" fill="currentColor" aria-hidden="true"></svg><p class="eqId" aria-live="polite"></p><div class="eqSug"></div><div class="eqStrip lay-${CFG.lay}"><div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div></div><p class="eqHint" aria-live="polite"></p><div class="eqStage" hidden></div><div class="eqQ" hidden role="group" aria-label="Where are you starting from?"></div><button class="eqBack" type="button" hidden>Back</button><button class="eqSkip" type="button">Skip</button>`;
+ root.innerHTML=`<svg class="eqS" viewBox="0 0 ${VW} ${VH}" fill="currentColor" aria-hidden="true"></svg><p class="eqId" aria-live="polite"></p><div class="eqSug"></div><div class="eqStrip lay-${CFG.lay}"><div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div></div><div class="eqNav" hidden></div><p class="eqHint" aria-live="polite"></p><div class="eqStage" hidden></div><div class="eqQ" hidden role="group" aria-label="Where are you starting from?"></div><button class="eqBack" type="button" hidden>Back</button><button class="eqSkip" type="button">Skip</button>`;
  D.body.appendChild(root);svg=root.querySelector('svg');root.classList.toggle('narrow',narrow);
  const words=['Unwritten','Undefined','Unfinished'];
  const lineU=adv(words.join(''))+2*(2*SP+X), s0=narrow?820/adv('× Unfinished'):1440/lineU;
@@ -95,7 +95,7 @@ function build(){
    const a=G.g[e.ch].adv;e.node.setAttribute('transform',`translate(${(cx-a*s/2).toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(5)} ${(-s).toFixed(5)})`);e.node.style.opacity=Math.max(0,Math.min(1,o)).toFixed(3)}
   lgAt(t);caret.style.opacity=t>=T.eq1?'':0;}
  const t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const skipB=root.querySelector('.eqSkip'),skip=()=>{skipped=true};skipB.onclick=skip;root.addEventListener('pointerdown',e=>{if(!e.target.closest('.eqStrip,.eqSug'))skip()},{once:true});
+ const skipB=root.querySelector('.eqSkip'),skip=()=>{skipped=true};skipB.onclick=skip;root.addEventListener('pointerdown',e=>{if(!e.target.closest('.eqStrip,.eqNav,.eqSug'))skip()},{once:true});
  const skK=e=>{if(e.key==='Escape'||e.key===' ')skip()};addEventListener('keydown',skK,true);offs.push(()=>removeEventListener('keydown',skK,true));
  const tick=now=>{const t=reduce||skipped?99:(now-t0)/1000;render(Math.min(t,T.eq1+.01));if(t<T.eq1)raf=requestAnimationFrame(tick);else{caret.classList.add('cur');skipB.remove();removeEventListener('keydown',skK,true);gallery()}};
  raf=requestAnimationFrame(tick);
@@ -140,7 +140,7 @@ function build(){
   let tw=0,gap=0;
   function size(){const W=root.clientWidth,H=root.clientHeight,n=tiles.length,ph=W<600,low=H<520;
    if(lay==='c'){tw=Math.round(ph?W*.62:Math.min(340,Math.max(220,W*.24)));if(low)tw=Math.min(tw,Math.round(H*.42));gap=ph?14:22}
-   else{gap=lay==='a'?Math.round(Math.max(18,Math.min(28,W*.016))):10;const fitW=(W-48-(n-1)*gap)/n;tw=Math.round(Math.max(ph?128:(lay==='a'?110:112),Math.min(lay==='a'?168:160,fitW)));if(low)tw=Math.min(tw,Math.round(H*.34))}
+   else{gap=lay==='a'?Math.round(Math.max(18,Math.min(28,W*.016))):10;const fitW=(W-48-(n-1)*gap)/n;tw=Math.round(Math.max(ph?128:(lay==='a'?110:112),Math.min(lay==='a'?168:160,fitW)));if(low)tw=Math.min(tw,Math.round(H*.25))}
    strip.style.setProperty('--tw',tw+'px');strip.style.setProperty('--gap',gap+'px');
    const total=n*tw+(n-1)*gap;strip.classList.toggle('fits',lay!=='c'&&total<=W-24);
    if(lay==='c')strip.style.setProperty('--pad',Math.max(16,(W-tw)/2)+'px');
@@ -154,7 +154,14 @@ function build(){
   const paintNow=()=>tiles.forEach(t=>{if(t.sp==='rand'||t.sp==='more')return;const c=t.querySelector('canvas:not(.off)');enq(()=>{if(!t.isConnected)return;if(t.sp==='cont')OB().cur(c);else OB().thumb(t._k,c,t._seed)})});
   const paintAll=()=>order().forEach((t,i)=>{if(t.sp==='rand'||t.sp==='more')return;const c=t.querySelector('canvas.a');enq(()=>{if(!t.isConnected)return;if(t.sp==='cont')OB().cur(c);else OB().thumb(t._k,c,t._seed);t.classList.add('drawn')})});
   tiles.forEach((t,i)=>timers.push(setTimeout(()=>t.classList.add('in'),reduce?0:60*i)));
-  requestAnimationFrame(()=>{paintAll();if(RET){strip.scrollLeft=0}else if(lay==='c'){const m=tiles[Math.floor(tiles.length/2)-1];strip.scrollLeft=m.offsetLeft-(strip.clientWidth-tw)/2}else strip.scrollLeft=(strip.scrollWidth-strip.clientWidth)/2});
+  requestAnimationFrame(()=>{paintAll();if(RET){strip.scrollLeft=0}else if(lay==='c'){const m=tiles[Math.floor(tiles.length/2)-1];strip.scrollLeft=m.offsetLeft-(strip.clientWidth-tw)/2}else strip.scrollLeft=0/* from the first medium, so there is one way to go (Rin 12-22) */;nav()});
+  /* --- more this way (Rin 12-22: "Not instantly recognizable that user can scroll to find more mediums."): when the artworks don't all fit, arrows, how many there are, and a line showing which part is in view --- */
+  const navEl=root.querySelector('.eqNav'),AR=d=>`<button type="button" tabindex="-1" data-d="${d}" aria-label="${d<0?'Earlier':'More'} artworks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M19 12H5M12 19l-7-7 7-7':'M5 12h14M12 5l7 7-7 7'}"/></svg></button>`;
+  navEl.innerHTML=AR(-1)+`<span class="eqPos"><b>${mode==='open'?ORDER.length+' mediums':(tiles.length-1)+' ways to begin'}</b><i aria-hidden="true"><u></u></i></span>`+AR(1);
+  function nav(){const w=strip.clientWidth,sw=strip.scrollWidth,x=strip.scrollLeft,more=!strip.classList.contains('fits')&&sw>w+2,l=more&&x>4,r=more&&x<sw-w-4;navEl.hidden=!more;strip.classList.toggle('more-l',l);strip.classList.toggle('more-r',r);if(!more)return;
+   navEl.firstChild.disabled=!l;navEl.lastChild.disabled=!r;const u=navEl.querySelector('u');u.style.width=w/sw*100+'%';u.style.left=x/sw*100+'%'}
+  navEl.onmousedown=e=>e.preventDefault();/* typing keeps working */
+  navEl.onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;const st=tw+gap,n=Math.max(1,Math.floor(strip.clientWidth/st)-1);strip.scrollTo({left:(Math.round(strip.scrollLeft/st)+b.dataset.d*n)*st,behavior:reduce?'auto':'smooth'})};
   /* --- focus model: one focused artwork at a time; the equation names it --- */
   let focus=-1,last=0,pointerIn=false,scrolling=0,armed=-1;
   const busyNow=()=>pointerIn||focus>=0||scrolling||Date.now()-last<3000||typed;
@@ -195,7 +202,7 @@ function build(){
    if(armed===i){choose(t);return}                                   // touch: first tap focuses, second tap opens
    if(focus===i){armed=i;hint.textContent='Tap again to open';return}setFocus(i,'tap');if(lay==='c')centreOn(i)});
   /* --- touch scrolling: swipes never select; C snaps to centre and the centred artwork takes focus once the strip settles --- */
-  let st=0;strip.addEventListener('scroll',()=>{scrolling=1;last=Date.now();clearTimeout(st);st=setTimeout(()=>{scrolling=0;if(lay==='c'&&touch){const mid=strip.scrollLeft+strip.clientWidth/2-parseFloat(getComputedStyle(track).paddingLeft||0);const i=slotAt(mid);if(i>=0&&i!==focus){setFocus(i,'snap');armed=i;hint.textContent='Tap it to open'}}else target()},140)},{passive:true});
+  let st=0;strip.addEventListener('scroll',()=>{nav();scrolling=1;last=Date.now();clearTimeout(st);st=setTimeout(()=>{scrolling=0;if(lay==='c'&&touch){const mid=strip.scrollLeft+strip.clientWidth/2-parseFloat(getComputedStyle(track).paddingLeft||0);const i=slotAt(mid);if(i>=0&&i!==focus){setFocus(i,'snap');armed=i;hint.textContent='Tap it to open'}}else target()},140)},{passive:true});
   /* vertical wheel scrolls the strip sideways when it overflows */
   strip.addEventListener('wheel',e=>{if(strip.scrollWidth<=strip.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();strip.scrollLeft+=e.deltaY},{passive:false});
   function centreOn(i){const t=tiles[i];const left=t.offsetLeft-(strip.clientWidth-tw)/2;strip.scrollTo({left,behavior:reduce?'auto':'smooth'})}
@@ -247,7 +254,7 @@ function build(){
   keyH=key;addEventListener('keydown',keyH,true);
   inp.addEventListener('input',()=>{if(mode!=='open'){const v=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);if(v)toStrip('open',{typed0:v});return}typed=inp.value.replace(/[^a-zA-Z ?]/g,'').slice(0,24);inp.value=typed;renderTyped()});
   svg.addEventListener('click',()=>inp.focus({preventScroll:true}));
-  const rz=()=>{size();paintNow();target()};addEventListener('resize',rz);offs.push(()=>removeEventListener('resize',rz));
+  const rz=()=>{size();nav();paintNow();target()};addEventListener('resize',rz);offs.push(()=>removeEventListener('resize',rz));
   if(!touch)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},50);
   if(opt.typed0){typed=opt.typed0;inp.value=typed;renderTyped()}
   intents(mode);
@@ -265,7 +272,7 @@ function build(){
    const h=root.querySelector('.eqHint');h.textContent=want==='vague'?'Pick a medium to see variations of it':want==='exact'?'Pick a medium to open its settings':''}}
  function resetStrip(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];
   const old=root.querySelector('.eqStrip'),nu=D.createElement('div');nu.className=old.className.replace(/\s*typing/,'');nu.innerHTML='<div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div>';old.replaceWith(nu);
-  const inp=root.querySelector('.eqIn');if(inp)inp.remove();root.querySelector('.eqSug').innerHTML='';root.querySelector('.eqHint').textContent='';clearRHS();
+  const inp=root.querySelector('.eqIn');if(inp)inp.remove();root.querySelector('.eqSug').innerHTML='';root.querySelector('.eqNav').hidden=true;root.querySelector('.eqHint').textContent='';clearRHS();
   const sg=root.querySelector('.eqStage');sg.hidden=true;sg.innerHTML='';root.classList.remove('st')}
  function toStrip(mode,opt){resetStrip();gallery(mode,opt)}
  function back(){if(stage==='open')return;toStrip('open',{})}
