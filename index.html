@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v135';
+<script>window.UW_BUILD='v136';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -9311,6 +9311,7 @@ window.UWOBJ=UWOBJ;
  const commit=(k,ms,soft)=>{S.preset='';if(S.kind==='diagram'&&STRUCT.has(k))S.rver=RVER;if(S.kind==='city'&&FORM.has(k))S.rver=RVER;if(S.kind==='contours'&&(k==='marks'||k==='ctLand'||k==='ctSea'||k==='ctRiv'||k==='ctLake'||k==='ctCarve'))S.rver=RVER/* sources, Background land, Edge detail and Sea height are not renderer-gated: editing them never restamps an older piece (its terrain stays) */;if(S.kind==='chart'&&(k==='chRel'||k==='chClu'||k==='chDot'||k==='chField'&&rverAtLeast('2026-12-12.refine')))S.rver=RVER;try{save()}catch(_){}req();try{recordSoon(ms==null?400:ms)}catch(_){}if(!soft)refresh();else if(!commit._r)commit._r=requestAnimationFrame(()=>{commit._r=0;refresh()})};
  /* control specs: C chips, T ruler, G multi-select (array key), O on/off of one item in an array key */
  const X=(k,l,b,x)=>({t:'x',k,l,b,...(x||{})}),C=(k,l,o,x)=>({t:'c',k,l,o,...(x||{})}),T=(k,l,mn,mx,st,f,x)=>({t:'t',k,l,mn,mx,st,f,...(x||{})}),G=(k,l,o,x)=>({t:'g',k,l,o,...(x||{})}),O=(k,item,l,x)=>({t:'o',k,item,l,...(x||{})});
+ /* dis: a reason (text) while the control cannot act but is worth seeing. It stays in place, dimmed, with the reason under it, keeps its value, and Randomize leaves it alone. hide is for what does not belong to the piece at all. */
  const ONOFF={on:'On',off:'Off'},num=v=>String(Math.round(v));
  const getv=c=>c.get?c.get():val(c.k),setv=(c,v)=>{if(c.set)c.set(v);else S[c.k]=v};
  const tagOf=c=>{if(c.tag)return c.tag();const v=getv(c);if(c.t==='c'){const o=opts(c);return o[v]!=null?o[v]:String(v)}if(c.t==='t')return c.f(+v);if(c.t==='g'){const oo=opts(c),L=(Array.isArray(v)?v:[]).map(q=>oo[q]).filter(Boolean);return L.length?L.join(', '):'None'}if(c.t==='o')return(Array.isArray(v)?v:[]).includes(c.item)?c.l+' on':c.l+' off';return''};
@@ -9355,7 +9356,7 @@ window.UWOBJ=UWOBJ;
   {id:'dgLanes',n:'Lanes',q:'How many lanes are there?',hide:()=>!lanes(),ctl:[T('dgLanes','Lanes',1,6,1,num,{get:()=>S.dgLanes==null?3:+S.dgLanes})]},
   {id:'dgNodes',n:'Node count',q:'How many things are related?',hide:lanes,ctl:[T('dgNodes','Nodes',3,24,1,num)]},
   {id:'dgN',n:'Connections',q:'How many connections are there?',hide:()=>S.dgLay==='tree',ctl:[T('dgN','Connections',0,40,1,v=>v?num(v):'None')]},
-  {id:'dgDir',n:'Direction',q:'Which way do connections point?',hide:lanes,ctl:[C('dgDir',null,{forward:'Forward',up:'Upward',mixed:'Mixed',cycles:'Cycles'})]},
+  {id:'dgDir',n:'Direction',q:'Which way do connections point?',hide:lanes,ctl:[C('dgDir',null,{forward:'Forward',up:'Upward',mixed:'Mixed',cycles:'Cycles'},{dis:()=>S.dgHead==='none'&&S.dgArr==='straight'&&S.dgLay!=='radial'?'Straight lines without arrowheads have no direction. Pick an arrowhead or another line to use this.':''})]},
   {id:'dgBend',n:'Bend',q:'How much do connections curve?',hide:()=>S.dgArr==='straight',ctl:[T('warp','Bend',0,2,.02,v=>Math.round(v*50)+'%')]}];
  MARKS.diagram=[
   {id:'dgArr',n:'Connection style',q:'How is each connection drawn?',ctl:[C('dgArr',null,()=>DGARR,{get:()=>S.dgArr||(S.marks==='loops'?'loop':'curve')}),C('dgHead','Arrowheads',()=>DGHEAD)]},
@@ -9370,12 +9371,12 @@ window.UWOBJ=UWOBJ;
  /* v124: a control only shows when what it changes is there. Field amount, Field size and Field texture belong to the colour field and to nothing else:
     with the field off, or as bands, markers no longer read the clouds that are not drawn (renderer 2026-12-21.sems). */
  const fld=()=>S.chField||'clouds',blobF=()=>['clouds','bubbles'].includes(fld()),shown=()=>(S.chDot||'tone')!=='none'||(+S.chSer||1)>1||(S.chCon||'none')!=='none'||S.chCol==='on'||(S.chLab||'names')!=='none',nPts=()=>Math.round(S.chN==null?14:+S.chN);
- const loose=(l,k)=>T('warp',l,0,2,.02,v=>Math.round(v*50)+'%',{hide:()=>rel()!==k}),noShow=()=>!nPts()?'There are no points.':!shown()?'Nothing draws the points right now. Pick a marker, a line, columns or labels to see them.':'';
+ const loose=(l,k)=>T('warp',l,0,2,.02,v=>Math.round(v*50)+'%',{hide:()=>rel()!==k,dis:()=>k!=='trend'&&!blobF()&&!(+S.chBand&&k==='cycle')?noShow():''}),noShow=()=>!nPts()?'There are no points.':!shown()?'Nothing draws the points right now. Pick a marker, a line, columns or labels to see them.':'';
  LAYOUT.chart=[
-  {id:'chRel',n:'Relationship',q:'How do the points relate?',ctl:[C('chRel',null,{trend:'Trend',clusters:'Clusters',scatter:'Scatter',cycle:'Cycle'},{get:rel,set:k=>{S.chRel=k;if(k==='scatter')S.chTrend='scatter';else if(S.chTrend==='scatter')S.chTrend='down'}}),
+  {id:'chRel',n:'Relationship',q:'How do the points relate?',ctl:[C('chRel',null,{trend:'Trend',clusters:'Clusters',scatter:'Scatter',cycle:'Cycle'},{get:rel,set:k=>{S.chRel=k;/* the renderer reads chRel, so the chosen trend stays for when Trend is picked again. Only the old way of saying scatter is replaced */if(k!=='scatter'&&S.chTrend==='scatter')S.chTrend='down'}}),
    C('chTrend','Trend',{down:'Falling',up:'Rising',arc:'Hill'},{hide:()=>rel()!=='trend'}),T('chClu','Clusters',1,6,1,num,{hide:()=>rel()!=='clusters'})]},
   {id:'chCorr',n:'Correlation',q:'How far do points stray from it?',ctl:[loose('Looseness','trend'),loose('Cluster spread','clusters'),loose('Jitter','scatter'),loose('Looseness','cycle')],why:()=>noShow()||(blobF()?'The colour field follows the same data, so it loosens too.':'')},
-  {id:'chN',n:'Points',q:'How many points?',ctl:[T('chN','Points',0,30,1,v=>v?num(v):'None'),T('chSer','Series',1,4,1,num,{hide:()=>!nPts()})],why:noShow},
+  {id:'chN',n:'Points',q:'How many points?',ctl:[T('chN','Points',0,30,1,v=>v?num(v):'None',{dis:()=>nPts()&&noShow()?'Needs a marker, a line, columns or labels.':''}),T('chSer','Series',1,4,1,num,{hide:()=>!nPts()})],why:noShow},
   {id:'chBand',n:'Distribution bands',q:'How widely do points spread around the line?',hide:()=>!['trend','cycle'].includes(rel()),ctl:[C('chBand',null,{0:'Off',1:'One band',2:'Two bands'},{get:()=>String(+S.chBand||0)})]},
   {id:'chAxes',n:'Axes',q:'How is the chart measured?',ctl:[C('chAxes',null,{log:'Logarithmic',linear:'Linear',hidden:'Hidden'},{hide:()=>S.chCoord==='polar'}),C('chGrid','Grid',ONOFF),C('chCoord','Coordinates',{cart:'Cartesian',polar:'Polar'})]}];
  const anyDot=()=>nPts()>0&&((S.chDot||'tone')!=='none'||(+S.chSer||1)>1);
@@ -9586,20 +9587,22 @@ const ELM=[[0,'Street'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elName=v=>
       if(c.t==='o'){if(k==='on'&&i<0)L.push(item);if(k==='off'&&i>=0)L.splice(i,1)}else{if(i>=0){if(c.min1&&L.length<2)return;L.splice(i,1)}else L.push(item)}S[c.k]=L;commit(c.k,0)};box.appendChild(bt);btn[k]=bt}
     api={box,refresh(){const L=Array.isArray(val(c.k))?val(c.k):[];if(c.fm)box.dataset.val=JSON.stringify(L);for(const k in btn)btn[k].setAttribute('aria-pressed',c.t==='o'?(k==='on')===L.includes(c.item):L.includes(k))}}}
    ctrls.push([c,api,Gx])}row._c=ctrls;if(row.words){row._wb=b}}}
- function up(row){return()=>{for(const [c,api,Gx] of row._c){const hid=!!(c.hide&&c.hide());if(c.t==='t'){api.L.hidden=hid;api.inp.hidden=hid;if(c.lim){const m=c.lim();if(+api.inp.min!==m[0]||+api.inp.max!==m[1]){api.inp.min=m[0];api.inp.max=m[1]}}const tn=api.inp.nextElementSibling;if(tn&&tn.classList.contains('tuner'))tn.style.display=hid?'none':'';if(c.auto){if(S[c.k]==null)delete api.inp.dataset.key;else api.inp.dataset.key=c.k}if(!hid)api.refresh()}else{if(api.box){api.box.hidden=hid;if(hid)api.box.style.setProperty('display','none','important');else api.box.style.display='';const lb=api.box.previousElementSibling;if(lb&&lb.classList.contains('lbl')&&lb.tagName==='DIV')lb.style.display=hid?'none':''}if(!hid)api.refresh()}const w=Gx.querySelector('.why');if(w)w.textContent=row.why?row.why():''}
+ function up(row){return()=>{for(const [c,api,Gx] of row._c){const hid=!!(c.hide&&c.hide());if(c.t==='t'){api.L.hidden=hid;api.inp.hidden=hid;if(c.lim){const m=c.lim();if(+api.inp.min!==m[0]||+api.inp.max!==m[1]){api.inp.min=m[0];api.inp.max=m[1]}}const tn=api.inp.nextElementSibling;if(tn&&tn.classList.contains('tuner'))tn.style.display=hid?'none':'';if(c.auto){if(S[c.k]==null)delete api.inp.dataset.key;else api.inp.dataset.key=c.k}if(!hid)api.refresh()}else{if(api.box){api.box.hidden=hid;if(hid)api.box.style.setProperty('display','none','important');else api.box.style.display='';const lb=api.box.previousElementSibling;if(lb&&lb.classList.contains('lbl')&&lb.tagName==='DIV')lb.style.display=hid?'none':''}if(!hid)api.refresh()}const why=!hid&&c.dis?c.dis():'',w=Gx.querySelector('.why');if(c.dis){Gx.classList.toggle('gated',!!why);if(w)w.classList.toggle('dep',!!why);for(const e of Gx.querySelectorAll(':scope>:not(.lbl):not(.why),:scope>.lbl>b'))e.inert=!!why;if(c.t==='t')api.inp.disabled=!!why}if(w)w.textContent=why||(row.why?row.why():'')}
   if(row.words&&row._wb){for(const id of row.words){const e=document.getElementById(id),g=e&&e.closest('.grp');if(g&&g.parentNode!==row._wb)row._wb.appendChild(g)}}}}
  const open=new Set(JSON.parse(UWStore.lsGet('glyphloom-krrows')||'[]')),ctx={open,saveOpen:()=>{try{UWStore.lsSet('glyphloom-krrows',JSON.stringify([...open]))}catch(_){}},refresh:()=>refresh()};
  const pL=document.querySelector('.panel[data-panel="layout"]'),pM=document.querySelector('.panel[data-panel="marks"]'),MT={};
  const rowify=list=>list.map(r=>r.h?{h:r.h}:({id:'kr_'+r.id,n:r.n,q:r.q,hide:r.hide?(()=>r.hide()):null,tags:()=>r.words?['Word pack and your own words']:[...r.ctl.filter(c=>!(c.hide&&c.hide())).map(tagOf).filter(t=>t!==''),...(r.tagx?r.tagx():[])],build:null,up:null,_r:r})).map(o=>{if(o.h)return o;o.build=build(o._r);o.up=up(o._r);return o});
  for(const k of K6){MT[k]={L:mount(pL,'krWrap kr-'+k,rowify(LAYOUT[k]),ctx),M:mount(pM,'krWrap kr-'+k,rowify(MARKS[k]),ctx)}}
  function refresh(){if(!on6())return;const m=MT[S.kind];refreshRows(m.L.rows,S,open);refreshRows(m.M.rows,S,open)}
+ /* the settings that cannot act right now: Randomize asks before it rolls, because the roll itself changes what they depend on */
+ window.__krOff=()=>{if(!on6())return[];const off=new Set(),live=new Set();for(const r of [...LAYOUT[S.kind],...MARKS[S.kind]]){if(r.h||r.hide&&r.hide())continue;for(const c of r.ctl)if(!(c.hide&&c.hide()))(c.dis&&c.dis()?off:live).add(c.k)}return[...off].filter(q=>!live.has(q))};
  window.__krRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.krWrap'))soon()});
  [pL,pM].forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
  /* Shuffle this tab: randomise this medium's own visible controls (same scope as the rows) */
  try{const _d=diceMod;diceMod=function(k,quiet){if(!on6()||(k!=='marks'&&k!=='layout'))return _d.apply(this,arguments);const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],list=(k==='marks'?MARKS:LAYOUT)[S.kind];
-   for(const r of list){if(r.h||r.hide&&r.hide())continue;for(const c of r.ctl){if(c.hide&&c.hide())continue;if(c.k==='cell'||c.nodice)continue;
+   for(const r of list){if(r.h||r.hide&&r.hide())continue;for(const c of r.ctl){if(c.hide&&c.hide()||c.dis&&c.dis())continue;if(c.k==='cell'||c.nodice)continue;
     if(c.t==='c'){const ks=Object.keys(opts(c)).filter(q=>!(c.off&&c.off(q))&&!(c.hidek&&c.hidek(q)));if(ks.length)setv(c,pick(ks))}
     else if(c.t==='t'){let v=c.mn+R()*(c.mx-c.mn);v=Math.round((v-c.mn)/c.st)*c.st+c.mn;setv(c,+v.toFixed(4))}
     else if(c.t==='g'){const all=Object.keys(opts(c)),keep=(Array.isArray(val(c.k))?val(c.k):[]).filter(q=>!all.includes(q)),pickd=all.filter(()=>R()<.45);S[c.k]=[...keep,...pickd]}
@@ -11342,7 +11345,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
-  section(keys,roll,also){const K=new Set(keys),b=copy(S);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
+  section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
     for(const k of new Set([...Object.keys(b),...Object.keys(S)]))if(!K.has(k)){if(k in b)S[k]=copy(b[k]);else delete S[k]}
     if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){if(also)also();S.preset='';S.rver=RVER;return}}
     if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}})},

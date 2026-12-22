@@ -9,7 +9,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
-  section(keys,roll,also){const K=new Set(keys),b=copy(S);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
+  section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
     for(const k of new Set([...Object.keys(b),...Object.keys(S)]))if(!K.has(k)){if(k in b)S[k]=copy(b[k]);else delete S[k]}
     if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){if(also)also();S.preset='';S.rver=RVER;return}}
     if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}})},

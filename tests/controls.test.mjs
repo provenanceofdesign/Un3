@@ -245,3 +245,24 @@ test('Navigation: every section and shared category is one step away on every si
     } finally { await c.close(); }
   }
 });
+
+test('A control that cannot act is dimmed with its reason, keeps its value, is out of reach and is left alone by Randomize', async () => {
+  const r = await page.evaluate(async () => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)), out = {}, grp = q => [...document.querySelectorAll(`.crow[data-row="${q}"] .grp`)].find(g => g.offsetHeight > 30);
+    const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]')).length }; };
+    const show = async (k, ch, sec) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind; Object.assign(T.S, ch); T.sync(); T.req(); await wait(500); UWWS.go(sec, true); await wait(450); };
+    await show('chart3', {}, 'data'); out.points = look('kr_chN'); out.stray = look('kr_chCorr'); const before = [T.S.chN, T.S.warp];
+    const rand = [...document.querySelectorAll('button.wsRand')].find(e => e.offsetParent), was = JSON.stringify(T.S); out.rolled = 0; for (let i = 0; i < 8; i++) { rand.click(); await wait(120); if (JSON.stringify(T.S) !== was) out.rolled++; if (T.S.chN !== before[0] || T.S.warp !== before[1]) { out.moved = [T.S.chN, T.S.warp]; break; } Object.assign(T.S, JSON.parse(was)); T.sync(); await wait(60); }
+    T.S.chDot = 'tone'; T.sync(); await wait(500); out.pointsBack = look('kr_chN'); out.kept = JSON.stringify(before) === JSON.stringify([T.S.chN, T.S.warp]);
+    await show('chart3', { chField: 'clouds' }, 'data'); out.strayField = look('kr_chCorr');
+    await show('dia7', {}, 'struct'); out.dir = look('kr_dgDir'); await show('dia7', { dgHead: 'open' }, 'struct'); out.dirBack = look('kr_dgDir'); return out; });
+  for (const k of ['points', 'stray', 'dir']) { assert.ok(r[k].off && r[k].why.length > 20, `${k} says why`); assert.equal(r[k].reach, 0, `${k} cannot be reached`); }
+  for (const k of ['pointsBack', 'strayField', 'dirBack']) { assert.ok(!r[k].off && !r[k].why, `${k} is available again`); assert.ok(r[k].reach > 0); }
+  assert.ok(r.kept); assert.equal(r.moved, undefined, 'Randomize changed a dimmed control'); assert.ok(r.rolled >= 6, 'Randomize still changes the rest');
+});
+
+test('Chart: Hill is still Hill after a visit to Scatter, and Scatter draws the same', async () => {
+  const r = await page.evaluate(async () => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)); T.presetApply('chart0'); Object.assign(T.S, { kind: 'chart', chRel: 'trend', chTrend: 'arc' }); T.sync(); await wait(400); UWWS.go('data', true); await wait(400);
+    const pick = async k => { document.querySelector(`.crow[data-row="kr_chRel"] .chip[data-k="${k}"]`).click(); await wait(200); }, pic = s => { const c = UWST.renderTo(s, null, 300, 400, 1); return c.toDataURL(); };
+    await pick('scatter'); const s = JSON.parse(JSON.stringify(T.S)), same = pic(s) === pic({ ...s, chTrend: 'scatter' }); await pick('trend'); return { same, rel: T.S.chRel, trend: T.S.chTrend }; });
+  assert.deepEqual(r, { same: true, rel: 'trend', trend: 'arc' });
+});
