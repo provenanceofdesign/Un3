@@ -37,9 +37,8 @@ enum ArtWeb {
         web.setValue(false, forKey: "drawsBackground")
         #endif
         if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") {
-            var comps = URLComponents(url: url, resolvingAgainstBaseURL: false)!
-            comps.query = "nosplash"
-            web.loadFileURL(comps.url ?? url, allowingReadAccessTo: url.deletingLastPathComponent())
+            // Opens like the web version, with the Un³ opening (Rin 12-22).
+            web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
         return web
     }

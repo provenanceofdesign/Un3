@@ -78,6 +78,18 @@ Measured in headless Chrome on the 4-core build container, 1470x900, medians of 
 
 Switching control layout takes 9 to 17 ms and draws no art. Burst's densest starting point is the slow case left: its cell count does not fall with picture size.
 
+**Idle work (v129, 12-22).** From v125 the panel rewrote itself on every frame with nobody touching it. Main-thread share over 6 s idle, headless Chrome for Testing 151 on a 10-core Mac, five pages measured at once:
+
+| Piece | v119 (live) | v128 | v129 |
+|---|---|---|---|
+| Glyphs, wide | 1.0% | 11.6% | 3.2% |
+| Glyphs, phone size | 1.1% | 9.0% | 3.8% |
+| Aurora, wide | 1.0% | 10.2% | 3.3% |
+| City, phone size | 1.1% | 9.3% | 3.6% |
+| Flow, wide, source handles showing | 1.0% | 10.9% | 7.4% |
+
+Left: about 17 polling timers, and the handles on the art, which are placed again on every frame while they show.
+
 ## Investigated, not changed
 
 **Rendering in a Worker.** `worker-probe.mjs` draws a test scene (400 anti-aliased gradient strokes, a blended

@@ -83,6 +83,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   row(I.send,'Send to Studio','Keep it to remix and post later',send);row(I.photo,'Save to Photos','Share sheet or Photos',photos);row(I.file,'Export file','PNG with its recipe inside',()=>{const e=D.getElementById('savePng');if(e)e.click()});
   const r=anchor.getBoundingClientRect();sd.style.top=Math.round(r.bottom+8)+'px';sd.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';sd.hidden=false;scr.hidden=false;requestAnimationFrame(()=>sd.classList.add('on'))}
  function closeDrop(){sd.classList.remove('on');sd.hidden=true;scr.hidden=true}
+ /* Export file says how it ended (saveFile, export_rp.py) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
  scr.onclick=closeDrop;addEventListener('keydown',e=>{if(e.key==='Escape'&&!sd.hidden)closeDrop()});
  /* ---------- Collection | Studio switch ---------- */
  let mode='collection',filter='all';const alb=()=>D.getElementById('album');

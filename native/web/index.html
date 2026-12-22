@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v128';
+<script>window.UW_BUILD='v129';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -399,8 +399,8 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Unwritten.</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">
+<title>Un³</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Un³"><meta name="theme-color" content="#000000">
 <meta name="claude:search" content="Unwritten. is a generative text-art tool that weaves letters and symbols from many writing systems (Latin, Greek, Cyrillic, CJK, kana, Hangul, Arabic, Hebrew, Devanagari, runes, braille, box drawing, math) into seeded compositions. You pick scripts, a field such as flow, ridges, rings or cells, a mask, contour lines and a palette, then copy the text or export a PNG. It looks like a dark minimal creative-coding tool, similar to an ASCII art generator.">
 
 
@@ -4514,8 +4514,8 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
    <div class="mrow"><button class="pill dark" id="secretSeal">Seal into this piece</button><button class="pill" id="secretClear">Remove</button></div>
   </div>
   <div class="mpane" data-mp="reveal" hidden>
-   <label class="drop" id="drop"><input type="file" id="revealFile" accept="image/*"><b>Drop an image here or tap to choose one</b><span>An Unwritten. PNG, or a photo or screenshot that shows its whole code strip</span></label>
-   <textarea id="revealTxt" rows="3" placeholder="…or paste copied Unwritten. text here"></textarea>
+   <label class="drop" id="drop"><input type="file" id="revealFile" accept="image/*"><b>Drop an image here or tap to choose one</b><span>A PNG from Un³, or a photo or screenshot that shows its whole code strip</span></label>
+   <textarea id="revealTxt" rows="3" placeholder="…or paste copied Un³ text here"></textarea>
    <div class="result" id="revealOut" hidden><span class="lbl">The message says</span><p id="revealMsg"></p><button class="pill" id="revealOpen" hidden>Open this piece in the studio</button></div>
    <p class="hint1" id="revealErr"></p>
   </div>
@@ -6701,7 +6701,7 @@ let favs=[],favCol=null,favLocal=true;
 /* ---------- history ---------- */
 let hist=[],hi=-1,restoring=false,recT=0;const HK='glyphloom-hist';
 let HQ=[],hReady=false;/* HQ[i] = storage key of step i. History arrives from UWStore after startup (uwHydrate) */
-const hSame=(a,b)=>{if(!a||!b)return false;const n=(o,k,p)=>o[k]!==undefined?o[k]:k in DV?DV[k]:p[k]===''||p[k]===false||p[k]===0||p[k]===null?p[k]:undefined;return KEEP.every(k=>a[k]===b[k]||JSON.stringify(n(a,k,b))===JSON.stringify(n(b,k,a)))};
+const hSame=(a,b)=>{if(!a||!b)return false;const n=(o,k,p)=>o[k]!==undefined?o[k]:k in DV?DV[k]:p[k]===''||p[k]===false||p[k]===0||p[k]===null?p[k]:undefined;return KEEP.every(k=>a[k]===b[k]||k==='palCur'&&(a[k]===undefined||b[k]===undefined)||JSON.stringify(n(a,k,b))===JSON.stringify(n(b,k,a)))};
 const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));
 let HM=[];
 if(!Array.isArray(HM)||HM.length!==hist.length)HM=hist.map((_,i)=>({t:0,p:i-1}));
@@ -6772,8 +6772,9 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelect
 try{const tb=UWStore.lsGet('glyphloom-tab');const el=tb&&document.querySelector(`.tab[data-tab="${tb}"]`);if(el)el.click()}catch(e){}
 let dl=null;
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');if(dl){$('saveRow').hidden=false;document.querySelectorAll('.dlOnly').forEach(b=>b.hidden=false)}}}catch(e){}})();
-async function saveFile(name,data){try{await dl.save({filename:name,data});toast('Saved')}catch(e){toast(e&&e.code==='declined'?'Save cancelled':'Saving is unavailable here')}}
-$('savePng').onclick=async()=>{saveFile(fname('png'),await pngBlob())};
+const saveSaid=ok=>dispatchEvent(new CustomEvent('uw:exported',{detail:{ok}}));
+async function saveFile(name,data){try{if(dl)await dl.save({filename:name,data});else{const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}saveSaid(true)}catch(e){if(!(e&&e.code==='declined')){console.warn('export',e);saveSaid(false)}}}
+$('savePng').onclick=async()=>{let b;try{b=await pngBlob()}catch(e){console.warn('export',e);return saveSaid(false)}await saveFile(fname('png'),b)};
 $('saveTxt').onclick=()=>saveFile(fname('txt'),exportText());
 
 $('exploreClose').onclick=()=>openExplore(false);$('exploreMore').onclick=shuffleExplore;
@@ -6781,7 +6782,7 @@ $('exploreModal').addEventListener('click',e=>{if(e.target.id==='exploreModal')o
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('exploreModal').hidden)openExplore(false)});
 const freshOn=()=>{try{return UWStore.lsGet('glyphloom-fresh')==='1'}catch(e){return false}};
 const freshUI=()=>document.querySelectorAll('.freshTog').forEach(t=>t.checked=freshOn());
-document.querySelectorAll('.freshTog').forEach(t=>t.addEventListener('change',()=>{try{UWStore.lsSet('glyphloom-fresh',t.checked?'1':'')}catch(e){}freshUI();toast(t.checked?'Every visit will open on a new surprise':'Unwritten. will reopen where you left off')}));
+document.querySelectorAll('.freshTog').forEach(t=>t.addEventListener('change',()=>{try{UWStore.lsSet('glyphloom-fresh',t.checked?'1':'')}catch(e){}freshUI();toast(t.checked?'Every visit will open on a new surprise':'Un³ will reopen where you left off')}));
 freshUI();
 if(freshOn()&&location.hash!=='#masterpieces'){Object.assign(S,randomAny(),{secret:''});T=0}
 
@@ -8582,6 +8583,15 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 (()=>{const MOOD={bx0:'Bold · Poster rays',bx1:'Classic · Halftone',bx2:'Optical · Rings',bx3:'Rhythmic · Overlapping waves',bx4:'Fine · Line weight',bx5:'Graphic · Colour regions',bx6:'Radiant · Multiple sources',bx7:'Atmospheric · Stipple',bx8:'Minimal · Gradient',bx9:'Typographic · Letters',bx10:'Imperfect · Colour plates'};const deco=()=>{const box=document.getElementById('presets');if(!box)return;for(const b of box.querySelectorAll('.chip.sty[data-k]')){const p=PRESETS[b.dataset.k];if(!p||p.kind!=='burst'||!p.bxPat||b.querySelector('.stySub'))continue;const s=document.createElement('small');s.className='stySub';s.textContent=MOOD[b.dataset.k]||(BU.PAT[p.bxPat].n+' · '+BU.SCR[p.bxScr||'staggered']);b.appendChild(s);b.title=p.n+' · '+s.textContent}};
  deco();const box=document.getElementById('presets');if(box)new MutationObserver(deco).observe(box,{childList:true})})();
 
+/* ===== Flow: where the field's centre is, and the sources that bend it (v124, Rin 12-21: "Flow: creative control and intuitive behaviour").
+   flCtr [x, y] or null (the seed picks it). flSrc [[type, x, y, reach, strength, direction], ...], empty = the field alone, drawn exactly as before.
+   A source takes over smoothly inside its reach and has no effect past it, so what you place changes only what is near it. ===== */
+const FLO={centre(){const c=S.flCtr;if(Array.isArray(c))return c;const id=hash(S.seed+'|k');return[.3+.4*hr(id,7,1),.3+.4*hr(id,7,2)]},
+ bend(ang,W,H){const L=(Array.isArray(S.flSrc)?S.flSrc:[]).filter(s=>Array.isArray(s)&&+s[4]>0);if(!L.length)return ang;const M=Math.sqrt(W*H),Q=L.map(s=>({k:s[0],x:s[1]*W,y:s[2]*H,r:Math.max(1,s[3]*M),w:Math.min(1,+s[4]),a:(+s[5]||0)*Math.PI/180}));
+  return(px,py)=>{const a=ang(px,py);let x=Math.cos(a),y=Math.sin(a);for(const s of Q){const dx=px-s.x,dy=py-s.y,d=Math.hypot(dx,dy),t=d/s.r;if(t>=1)continue;const f=1-t*t,w=Math.min(1,s.w*f*f*1.6);let ux,uy;
+   if(s.k==='stream'){ux=Math.cos(s.a);uy=Math.sin(s.a)}else{const q=d||1,rx=dx/q,ry=dy/q;if(s.k==='pull'){ux=-rx;uy=-ry}else if(s.k==='push'){ux=rx;uy=ry}else{const g=s.k==='whirlL'?-1:1;ux=-ry*g-rx*.12;uy=rx*g-ry*.12}}
+   x=x*(1-w)+ux*w;y=y*(1-w)+uy*w}return Math.atan2(y,x)}}};
+
 /* ===== Diagram node arrangements (six mediums pass 12-12). Structure (which nodes exist, where, which connect, which way)
    comes only from its own seed stream (hr on sid, salt 'dgS'); appearance controls (connection style, arrowheads, nodes,
    hatching, bend, type) never change it. Lanes (today's diagram) stays in the base renderer. ===== */
@@ -9512,15 +9522,6 @@ function CY_FORM(f,G,ob){const {box,quad,sh,P,VF,UF,KV,KU,qk}=G,{i,j,u0,v0,u1,v1
   qk(KV,-1,0);quad(p_(u0,vv,zA),p_(u1,vv,zB),p_(u1,vv,0),p_(u0,vv,0),sh(col,KV));qk(KU,1,0);quad(p_(uu,v0,zu),p_(uu,v1,zu),p_(uu,v1,0),p_(uu,v0,0),sh(col,KU));qk(1,-1,1);quad(p_(u0,v0,zA),p_(u1,v0,zB),p_(u1,v1,zB),p_(u0,v1,zA),sh(col,a?1.08:.96));return Math.max(zA,zB)}
  if(f==='spire'){box(i,j,u0,v0,u1,v1,0,h*.55,col);const c=(u0+u1)/2,d=(v0+v1)/2;box(i,j,c-.12,d-.12,c+.12,d+.12,h*.55,h*1.25,col);box(i,j,c-.03,d-.03,c+.03,d+.03,h*1.25,h*1.7,col);return h*1.7}
  box(i,j,u0,v0,u1,v1,0,h,col);return h}
-
-/* ===== Flow: where the field's centre is, and the sources that bend it (v124, Rin 12-21: "Flow: creative control and intuitive behaviour").
-   flCtr [x, y] or null (the seed picks it). flSrc [[type, x, y, reach, strength, direction], ...], empty = the field alone, drawn exactly as before.
-   A source takes over smoothly inside its reach and has no effect past it, so what you place changes only what is near it. ===== */
-const FLO={centre(){const c=S.flCtr;if(Array.isArray(c))return c;const id=hash(S.seed+'|k');return[.3+.4*hr(id,7,1),.3+.4*hr(id,7,2)]},
- bend(ang,W,H){const L=(Array.isArray(S.flSrc)?S.flSrc:[]).filter(s=>Array.isArray(s)&&+s[4]>0);if(!L.length)return ang;const M=Math.sqrt(W*H),Q=L.map(s=>({k:s[0],x:s[1]*W,y:s[2]*H,r:Math.max(1,s[3]*M),w:Math.min(1,+s[4]),a:(+s[5]||0)*Math.PI/180}));
-  return(px,py)=>{const a=ang(px,py);let x=Math.cos(a),y=Math.sin(a);for(const s of Q){const dx=px-s.x,dy=py-s.y,d=Math.hypot(dx,dy),t=d/s.r;if(t>=1)continue;const f=1-t*t,w=Math.min(1,s.w*f*f*1.6);let ux,uy;
-   if(s.k==='stream'){ux=Math.cos(s.a);uy=Math.sin(s.a)}else{const q=d||1,rx=dx/q,ry=dy/q;if(s.k==='pull'){ux=-rx;uy=-ry}else if(s.k==='push'){ux=rx;uy=ry}else{const g=s.k==='whirlL'?-1:1;ux=-ry*g-rx*.12;uy=rx*g-ry*.12}}
-   x=x*(1-w)+ux*w;y=y*(1-w)+uy*w}return Math.atan2(y,x)}}};
 
 /* ===== Flow anchored paths (Rin 12-17). Each path has a fixed id from its anchor cell, counted from the centre of the
    artwork in spacing units, so changing density, length or the frame moves paths instead of reshuffling them.
@@ -10510,6 +10511,7 @@ const STUDIO_GATE = {
   row(I.send,'Send to Studio','Keep it to remix and post later',send);row(I.photo,'Save to Photos','Share sheet or Photos',photos);row(I.file,'Export file','PNG with its recipe inside',()=>{const e=D.getElementById('savePng');if(e)e.click()});
   const r=anchor.getBoundingClientRect();sd.style.top=Math.round(r.bottom+8)+'px';sd.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';sd.hidden=false;scr.hidden=false;requestAnimationFrame(()=>sd.classList.add('on'))}
  function closeDrop(){sd.classList.remove('on');sd.hidden=true;scr.hidden=true}
+ /* Export file says how it ended (saveFile, export_rp.py) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
  scr.onclick=closeDrop;addEventListener('keydown',e=>{if(e.key==='Escape'&&!sd.hidden)closeDrop()});
  /* ---------- Collection | Studio switch ---------- */
  let mode='collection',filter='all';const alb=()=>D.getElementById('album');
@@ -12003,6 +12005,8 @@ const WSP=(()=>{const D=document,mk=(t,c)=>{const e=D.createElement(t);e.classNa
 /* ===== Workspace (v125 redesign, Rin 12-21). One layer over the modules' own controls: it decides where a control lives and how it is shown;
    what a control does stays in its module. Wide: section rail + property lines. Phone and iPad portrait: one bar + drawer, same sections, same order. ===== */
 window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=(s,r)=>[...(r||D).querySelectorAll(s)];
+ /* the panel's own observer watches `hidden`: writing it again, even with the same value, would wake tidy() on every frame */
+ const hideIf=(e,v)=>{v=!!v;if(e.hidden!==v)e.hidden=v};
  const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${WS_ICON[k]||k}</svg>`;
  const mk=(t,c,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
  const btn=(c,h,l)=>{const b=mk('button',c,h);b.type='button';if(l)b.setAttribute('aria-label',l);return b};
@@ -12048,7 +12052,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    g.classList.toggle('wsSay',parts.length===1&&parts[0].matches('.lbl')&&!!$(':scope>.why',g));
    for(const b of $$('.chip',g))if(/^(Snapping|Only selected handles|Preview selected alone)$/.test(b.textContent.trim()))b.classList.add('wsSwC')}
   /* a stepper goes when the slider it drives goes */
-  for(const t of $$('.tuner.wsHide',body)){const w=t.nextElementSibling,i=t.previousElementSibling,lb=i&&i.previousElementSibling;if(w&&w.matches('.wsStep,.wsDial'))w.hidden=t.hidden||t.style.display==='none'||!!(lb&&(lb.hidden||lb.style.display==='none'))}
+  for(const t of $$('.tuner.wsHide',body)){const w=t.nextElementSibling,i=t.previousElementSibling,lb=i&&i.previousElementSibling;if(w&&w.matches('.wsStep,.wsDial'))hideIf(w,t.hidden||t.style.display==='none'||!!(lb&&(lb.hidden||lb.style.display==='none')))}
   for(const g of $$('.svSP .grp',body))for(const t of $$(':scope>.tuner',g))special(t);
   /* a long summary says its first thing */
   if(fold&&id.slice(0,5)!=='kr_au'){const L=$$('.crTags>i',row);if(L.length>1&&L.map(x=>x.textContent).join(', ').length>20)L.slice(1).forEach(x=>{if(!x.hidden)x.hidden=true})}
@@ -12099,7 +12103,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   const sc=scroller();if(sc)sc.scrollTop=0;tidy()}
  const scroller=()=>wide()?$('.bench .panels'):$('.bench .panels');
  const close=()=>{const d=$('.shDone');if(d&&phone())d.click()};
- function show(){const k=kind(),s=secOf();for(const e of $$('.wsSec'))e.hidden=!(e.dataset.k===k&&(e.dataset.s===(s&&s[0])))}
+ function show(){const k=kind(),s=secOf();for(const e of $$('.wsSec'))hideIf(e,!(e.dataset.k===k&&(e.dataset.s===(s&&s[0]))))}
  /* the rail (wide) and the bar (phone) are the same list */
  const SHARED=[['colour','Colour','palette'],['effects','Flair','spark'],['motion','Motion','motion'],['message','Message','message']],items=()=>[...secs().map(s=>[s[0],s[1],s[2]]),...SHARED];
  /* Wide: tabs (this medium, then what every medium shares) and the medium's sections as one list, each closed one saying what it is set to.
@@ -12120,7 +12124,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   {const L=tabs();if(L.length&&!L.some(b=>b.tabIndex===0))L[0].tabIndex=0}
   if(w)secUp(a,own);else if(!mid()){const [L,i]=at(),open=!!a,n=L.length,p0=L[(i-1+n)%n][1],n0=L[(i+1)%n][1],put=(b,h,l)=>{if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',l)}};put(pgP,ic(chL)+`<span>${p0}</span>`,'Previous: '+p0);put(pgN,`<span>${n0}</span>`+ic(chR),'Next: '+n0);put(pgM,`<span>${open?'All settings':L[i][1]}</span>`+ic(chU),open?'All settings':'Open '+L[i][1]);pgM.setAttribute('aria-haspopup','dialog')}}
  /* closed sections above and below the open one, in the order they are read */
- function secUp(a,own){const P=$('.bench .panels');if(!P)return;if(secA.parentNode!==P)P.prepend(secA);if(secB.parentNode!==P||secB.nextElementSibling)P.append(secB);secA.hidden=secB.hidden=!own;if(!own){if(title.parentNode!==P||title.previousElementSibling!==secA)secA.after(title);secK='';return}
+ function secUp(a,own){const P=$('.bench .panels');if(!P)return;if(secA.parentNode!==P)P.prepend(secA);if(secB.parentNode!==P||secB.nextElementSibling)P.append(secB);hideIf(secA,!own);hideIf(secB,!own);if(!own){if(title.parentNode!==P||title.previousElementSibling!==secA)secA.after(title);secK='';return}
   const L=secs(),i=L.findIndex(s=>s[0]===a),k=kind()+a;if(k!==secK){secK=k;const had=D.activeElement&&D.activeElement.matches('.hySec')?D.activeElement.dataset.s:'';secA.textContent=secB.textContent='';L.forEach((s,j)=>{if(j===i)return;const b=btn('hySec',`<b>${s[1]}</b><span></span>`);b.dataset.s=s[0];b.setAttribute('aria-expanded','false');b.onclick=e=>{e.stopPropagation();go(s[0]);const h=tName;h.tabIndex=-1;h.focus({preventScroll:true});title.scrollIntoView({block:'nearest'})};(j<i?secA:secB).append(b)});secA.after(title);if(had){/* focus followed the click */}}
   for(const b of [...secA.children,...secB.children]){const t=UWPROP.sum(kind(),b.dataset.s);if(b.lastChild.textContent!==t)b.lastChild.textContent=t}}
  strip.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;const L=tabs(),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();L[(i+d+L.length)%L.length].focus()});
@@ -12141,7 +12145,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   for(const i of $$('.tunsrc[data-key]',box)){if(!LATE.has(i.dataset.key)||!vis(i.closest('.grp'))||R()>.35)continue;const a=+i.min,b=+i.max,d=+(i.dataset.def||a),v=Math.max(a,Math.min(b,d+(R()*R()*(R()<.35?-1:1))*(b-a)*.5));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}};
  const roll=s=>{const box=$(`.wsSec[data-k="${kind()}"][data-s="${s}"]`),R=Math.random;if(!box)return;for(const g of $$('.crBody>.grp',box)){if(!vis(g)||g.querySelector('.uwObj'))continue;for(const c of $$(':scope>.chips',g)){const L=[...c.children].filter(b=>b.matches('.chip')&&!b.hidden);if(L.length>1&&!isMul(c))L[Math.floor(R()*L.length)].click()}
    for(const i of $$(':scope>.tunsrc',g)){const a=+i.min,b=+i.max,st=+i.step||.01,v=a+(b-a)*(.12+.7*R()*R());i.value=Math.round((v-a)/st)*st+a;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
- function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';tRand.hidden=!can;tRand.setAttribute('aria-label','Randomize '+n)}
+ function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';hideIf(tRand,!can);tRand.setAttribute('aria-label','Randomize '+n)}
  /* ---------- 5. medium button and "Something new" ---------- */
  const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart()};
  const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(newB);
@@ -12166,7 +12170,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  fC.onclick=e=>{e.stopPropagation();pickEnd(false)};fU.onclick=e=>{e.stopPropagation();pickEnd(true)};
  const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}};
  function pickPlace(){const kp=pn('kind');if(!kp||!kinds||!pres)return;if(pk.parentNode!==kp)kp.prepend(pk);const w=wide(),host=w?tray:$('.wsKs',pk);if(kinds.parentNode!==host&&!(w&&kinds.parentNode===$('.wsTrayL',tray))){if(w){let l=$('.wsTrayL',tray);if(!l){l=mk('div','wsTrayL');tray.append(l)}l.append(kinds)}else host.append(kinds)}
-  if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);tray.hidden=!(w&&picking())}
+  if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);hideIf(tray,!(w&&picking()))}
  function pickUp(){if(!picking())return;const h=$('.wsHp',pk),t=kname(kind())+' starting points';if(h.textContent!==t)h.textContent=t}
  /* a wheel moves the strip sideways, arrow keys walk through the cards */
  for(const box of [kinds,pres])if(box){box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;const L=[...box.children].filter(c=>!c.hidden&&vis(c)),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();const n=L[(i+d+L.length)%L.length];n.focus();n.scrollIntoView({inline:'nearest',block:'nearest'})})

@@ -34,7 +34,8 @@ IG("if(!fontOK(S.font)){const was=TYPES[S.font].n;S.font='clean';try{toast(`${wa
 IG("for(const k in TYPES)if(fontOK(k))TT[k]=TYPES[k];","for(const k in TYPES)if(fontOK(k)||k===S.font)TT[k]=TYPES[k];")
 # Undo then reopen: the first automatic step differs from the stored one only in fields nobody had set yet (undefined against their default), so it was
 # stored as a new step and redo was lost. Steps are now compared by what they mean.
-IG("const snap=()=>Object.fromEntries(","const hSame=(a,b)=>{if(!a||!b)return false;const n=(o,k,p)=>o[k]!==undefined?o[k]:k in DV?DV[k]:p[k]===''||p[k]===false||p[k]===0||p[k]===null?p[k]:undefined;return KEEP.every(k=>a[k]===b[k]||JSON.stringify(n(a,k,b))===JSON.stringify(n(b,k,a)))};\nconst snap=()=>Object.fromEntries(")
+# v129: the same for palCur, the last curated palette. The Colour row fills it in from the palette by itself, so not having it yet is no difference.
+IG("const snap=()=>Object.fromEntries(","const hSame=(a,b)=>{if(!a||!b)return false;const n=(o,k,p)=>o[k]!==undefined?o[k]:k in DV?DV[k]:p[k]===''||p[k]===false||p[k]===0||p[k]===null?p[k]:undefined;return KEEP.every(k=>a[k]===b[k]||k==='palCur'&&(a[k]===undefined||b[k]===undefined)||JSON.stringify(n(a,k,b))===JSON.stringify(n(b,k,a)))};\nconst snap=()=>Object.fromEntries(")
 IG("if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();","if(hi>=0&&hSame(hist[hi],cur))return histUI();")
 IG("if(sh.length&&lhi>=0&&JSON.stringify(sh[0])===JSON.stringify(nh[lhi]))skip=1;","if(sh.length&&lhi>=0&&hSame(sh[0],nh[lhi]))skip=1;")
 # A palette of one colour stopped Chart's bands (0/0 along the gradient)

@@ -47,7 +47,8 @@ export async function open(ctx, origin, file = 'test.html', { query = '', viewpo
   const page = await ctx.newPage();
   if (viewport) await page.setViewportSize(viewport);
   page.errors = [];
-  page.on('pageerror', e => page.errors.push(String(e && e.message || e)));
+  // the first lines of the stack, so an error that shows up once in many runs can still be traced
+  page.on('pageerror', e => page.errors.push(String(e && (e.stack || e.message) || e).split('\n').slice(0, 5).join('\n')));
   // The UI font is still fetched from Google Fonts; tests must not depend on the network.
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await page.goto(`${origin}/${file}${query}`, { waitUntil: 'load' });

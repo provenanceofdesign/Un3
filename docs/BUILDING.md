@@ -43,6 +43,14 @@ Hybrid and Compose (v127) are two presentations of the same settings, never two 
 
 Overlays and focus (v128): anything that opens over the app gets one line in `mobile/focus.js` (what it is, how it closes). While it is open the rest is `inert`, Tab stays inside, Escape closes the top one and focus returns to what opened it. Try things (`mobile/hy.js`) keeps a log per scope of what each try changed; Put back restores only those values, and only if nothing else has changed them since. The drawer lays itself out by its own width (container query) and opens beside the art on short landscape screens. Regression tests: `tests/defects.test.mjs`.
 
+The panel watches itself (v129): `tidy()` in `mobile/ws.js` runs whenever `hidden`, `aria-pressed` or a style changes inside the panels. Anything it calls must leave a value alone when it is already right (`hideIf`), because writing the same value again counts as a change and runs `tidy()` on every frame.
+
+Export file (v129): `saveFile` (`export_rp.py`) uses the download service of a Claude artifact when the page runs in one, and an ordinary browser download everywhere else. It announces the result as `uw:exported`.
+
+Load order (v129): a module that others use while the panel is being built must come before them in `svb.py`. `fl_src.js` came after `kr_ui.js` from v124 to v128, and a saved Flow piece stopped the app from starting.
+
+Name and icon (v129): the app is called Un³. The icons come from `brand/un3.svg`. The native project keeps its earlier target name and bundle id, because saved work belongs to the bundle id.
+
 `mobile/hy.js` (`UWTRY`) is the Try things drawer. Its pictures come from `vary.js` (`__VARY`): one queue on the real renderer, drawn at the size shown, nearest first, dropped when no longer needed. `__WS.probe()` asks the controls themselves what the piece would be, then puts everything back in the same task. Ask only through `probe()`; anything else that sets a value counts as an edit. While it runs `__uwQuiet` stops redraws and `__uwMute` stops rulers and option pictures.
 
 A setting that can do nothing right now is hidden by its module (`hide`), not by a layout. The accent settings store a dial on a chance that the renderer fixes per medium; `share()` in `kr_ui.js` turns it into the share people see.
@@ -61,6 +69,7 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 | `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
 | `tests/preview.test.mjs` | Looking at mediums is a transaction: Cancel restores the exact piece, history, Undo and Redo with 2 to 300 steps, after rotation, resizing and reopening; Use this is one step. |
 | `tests/hybrid.test.mjs` | Switching layout keeps the piece, History, section, zoom and canvas on Mac, tablet and phone sizes; both layouts hold the same settings; Try things is reversible and one step; instruments have names and answer the keyboard; the interface calls no outside server. |
+| `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
 | `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
@@ -70,7 +79,7 @@ The storage-full test mounts a 48 MB temporary disk and needs root or passwordle
 
 ### On a Mac
 
-Checked on 2026-12-22 with v128.
+Checked on 2026-12-22 with v128 and v129.
 
 - **Browser.** Google Chrome 159 in headless mode quits by itself partway through a test file, and every later test in that file then fails with "browser has been closed". The tests therefore prefer a Chrome for Testing in Playwright's cache (`~/Library/Caches/ms-playwright`) when there is one. `UW_CHROME=/path/to/browser` overrides the choice.
 - **Fonts check.** Homebrew's Python does not accept packages, so use a local environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`, then `.venv/bin/python tools/check_fonts.py index.html`.

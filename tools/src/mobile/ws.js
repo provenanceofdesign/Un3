@@ -1,6 +1,8 @@
 /* ===== Workspace (v125 redesign, Rin 12-21). One layer over the modules' own controls: it decides where a control lives and how it is shown;
    what a control does stays in its module. Wide: section rail + property lines. Phone and iPad portrait: one bar + drawer, same sections, same order. ===== */
 window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=(s,r)=>[...(r||D).querySelectorAll(s)];
+ /* the panel's own observer watches `hidden`: writing it again, even with the same value, would wake tidy() on every frame */
+ const hideIf=(e,v)=>{v=!!v;if(e.hidden!==v)e.hidden=v};
  const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${WS_ICON[k]||k}</svg>`;
  const mk=(t,c,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
  const btn=(c,h,l)=>{const b=mk('button',c,h);b.type='button';if(l)b.setAttribute('aria-label',l);return b};
@@ -46,7 +48,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    g.classList.toggle('wsSay',parts.length===1&&parts[0].matches('.lbl')&&!!$(':scope>.why',g));
    for(const b of $$('.chip',g))if(/^(Snapping|Only selected handles|Preview selected alone)$/.test(b.textContent.trim()))b.classList.add('wsSwC')}
   /* a stepper goes when the slider it drives goes */
-  for(const t of $$('.tuner.wsHide',body)){const w=t.nextElementSibling,i=t.previousElementSibling,lb=i&&i.previousElementSibling;if(w&&w.matches('.wsStep,.wsDial'))w.hidden=t.hidden||t.style.display==='none'||!!(lb&&(lb.hidden||lb.style.display==='none'))}
+  for(const t of $$('.tuner.wsHide',body)){const w=t.nextElementSibling,i=t.previousElementSibling,lb=i&&i.previousElementSibling;if(w&&w.matches('.wsStep,.wsDial'))hideIf(w,t.hidden||t.style.display==='none'||!!(lb&&(lb.hidden||lb.style.display==='none')))}
   for(const g of $$('.svSP .grp',body))for(const t of $$(':scope>.tuner',g))special(t);
   /* a long summary says its first thing */
   if(fold&&id.slice(0,5)!=='kr_au'){const L=$$('.crTags>i',row);if(L.length>1&&L.map(x=>x.textContent).join(', ').length>20)L.slice(1).forEach(x=>{if(!x.hidden)x.hidden=true})}
@@ -97,7 +99,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   const sc=scroller();if(sc)sc.scrollTop=0;tidy()}
  const scroller=()=>wide()?$('.bench .panels'):$('.bench .panels');
  const close=()=>{const d=$('.shDone');if(d&&phone())d.click()};
- function show(){const k=kind(),s=secOf();for(const e of $$('.wsSec'))e.hidden=!(e.dataset.k===k&&(e.dataset.s===(s&&s[0])))}
+ function show(){const k=kind(),s=secOf();for(const e of $$('.wsSec'))hideIf(e,!(e.dataset.k===k&&(e.dataset.s===(s&&s[0]))))}
  /* the rail (wide) and the bar (phone) are the same list */
  const SHARED=[['colour','Colour','palette'],['effects','Flair','spark'],['motion','Motion','motion'],['message','Message','message']],items=()=>[...secs().map(s=>[s[0],s[1],s[2]]),...SHARED];
  /* Wide: tabs (this medium, then what every medium shares) and the medium's sections as one list, each closed one saying what it is set to.
@@ -118,7 +120,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   {const L=tabs();if(L.length&&!L.some(b=>b.tabIndex===0))L[0].tabIndex=0}
   if(w)secUp(a,own);else if(!mid()){const [L,i]=at(),open=!!a,n=L.length,p0=L[(i-1+n)%n][1],n0=L[(i+1)%n][1],put=(b,h,l)=>{if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',l)}};put(pgP,ic(chL)+`<span>${p0}</span>`,'Previous: '+p0);put(pgN,`<span>${n0}</span>`+ic(chR),'Next: '+n0);put(pgM,`<span>${open?'All settings':L[i][1]}</span>`+ic(chU),open?'All settings':'Open '+L[i][1]);pgM.setAttribute('aria-haspopup','dialog')}}
  /* closed sections above and below the open one, in the order they are read */
- function secUp(a,own){const P=$('.bench .panels');if(!P)return;if(secA.parentNode!==P)P.prepend(secA);if(secB.parentNode!==P||secB.nextElementSibling)P.append(secB);secA.hidden=secB.hidden=!own;if(!own){if(title.parentNode!==P||title.previousElementSibling!==secA)secA.after(title);secK='';return}
+ function secUp(a,own){const P=$('.bench .panels');if(!P)return;if(secA.parentNode!==P)P.prepend(secA);if(secB.parentNode!==P||secB.nextElementSibling)P.append(secB);hideIf(secA,!own);hideIf(secB,!own);if(!own){if(title.parentNode!==P||title.previousElementSibling!==secA)secA.after(title);secK='';return}
   const L=secs(),i=L.findIndex(s=>s[0]===a),k=kind()+a;if(k!==secK){secK=k;const had=D.activeElement&&D.activeElement.matches('.hySec')?D.activeElement.dataset.s:'';secA.textContent=secB.textContent='';L.forEach((s,j)=>{if(j===i)return;const b=btn('hySec',`<b>${s[1]}</b><span></span>`);b.dataset.s=s[0];b.setAttribute('aria-expanded','false');b.onclick=e=>{e.stopPropagation();go(s[0]);const h=tName;h.tabIndex=-1;h.focus({preventScroll:true});title.scrollIntoView({block:'nearest'})};(j<i?secA:secB).append(b)});secA.after(title);if(had){/* focus followed the click */}}
   for(const b of [...secA.children,...secB.children]){const t=UWPROP.sum(kind(),b.dataset.s);if(b.lastChild.textContent!==t)b.lastChild.textContent=t}}
  strip.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;const L=tabs(),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();L[(i+d+L.length)%L.length].focus()});
@@ -139,7 +141,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   for(const i of $$('.tunsrc[data-key]',box)){if(!LATE.has(i.dataset.key)||!vis(i.closest('.grp'))||R()>.35)continue;const a=+i.min,b=+i.max,d=+(i.dataset.def||a),v=Math.max(a,Math.min(b,d+(R()*R()*(R()<.35?-1:1))*(b-a)*.5));i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}};
  const roll=s=>{const box=$(`.wsSec[data-k="${kind()}"][data-s="${s}"]`),R=Math.random;if(!box)return;for(const g of $$('.crBody>.grp',box)){if(!vis(g)||g.querySelector('.uwObj'))continue;for(const c of $$(':scope>.chips',g)){const L=[...c.children].filter(b=>b.matches('.chip')&&!b.hidden);if(L.length>1&&!isMul(c))L[Math.floor(R()*L.length)].click()}
    for(const i of $$(':scope>.tunsrc',g)){const a=+i.min,b=+i.max,st=+i.step||.01,v=a+(b-a)*(.12+.7*R()*R());i.value=Math.round((v-a)/st)*st+a;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
- function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';tRand.hidden=!can;tRand.setAttribute('aria-label','Randomize '+n)}
+ function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';hideIf(tRand,!can);tRand.setAttribute('aria-label','Randomize '+n)}
  /* ---------- 5. medium button and "Something new" ---------- */
  const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart()};
  const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(newB);
@@ -164,7 +166,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  fC.onclick=e=>{e.stopPropagation();pickEnd(false)};fU.onclick=e=>{e.stopPropagation();pickEnd(true)};
  const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}};
  function pickPlace(){const kp=pn('kind');if(!kp||!kinds||!pres)return;if(pk.parentNode!==kp)kp.prepend(pk);const w=wide(),host=w?tray:$('.wsKs',pk);if(kinds.parentNode!==host&&!(w&&kinds.parentNode===$('.wsTrayL',tray))){if(w){let l=$('.wsTrayL',tray);if(!l){l=mk('div','wsTrayL');tray.append(l)}l.append(kinds)}else host.append(kinds)}
-  if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);tray.hidden=!(w&&picking())}
+  if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);hideIf(tray,!(w&&picking()))}
  function pickUp(){if(!picking())return;const h=$('.wsHp',pk),t=kname(kind())+' starting points';if(h.textContent!==t)h.textContent=t}
  /* a wheel moves the strip sideways, arrow keys walk through the cards */
  for(const box of [kinds,pres])if(box){box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;const L=[...box.children].filter(c=>!c.hidden&&vis(c)),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();const n=L[(i+d+L.length)%L.length];n.focus();n.scrollIntoView({inline:'nearest',block:'nearest'})})
