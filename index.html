@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v131';
+<script>window.UW_BUILD='v132';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -6694,6 +6694,11 @@ function drawStrip(x,W2,y,msg){const pad=Math.round(W2*0.05),cw=(W2-pad*2)/SC.C,
  x.font=`500 ${Math.round(W2*0.016)}px Inter`;x.textBaseline='top';x.fillStyle='#6b665e';
  x.fillText(`Unwritten. · seed ${S.seed} · guess what it do`,pad,top+SC.R*cw+Math.round(W2*0.014))}
 const stripH=W2=>Math.round(W2*0.035)+Math.ceil((W2-Math.round(W2*0.05)*2)/SC.C*SC.R)+Math.round(W2*0.05);
+/* ===== What an exported picture or text is made of, and how a message is read back from one (gathered from the base in v132).
+   pngBlob       the piece at export size, with the message strip under it when there is a message
+   addText       writes the message and the piece's settings into the PNG itself. The key stays 'GlyphLoom' so older files still open
+   exportText    the art as text, with the message in invisible characters
+   fromPngChunk, fromText, fromPixels   the three ways back: from the file, from the text, from a photo of the strip ===== */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 async function addText(blob,key,val){const a=new Uint8Array(await blob.arrayBuffer()),body=new Uint8Array([...new TextEncoder().encode(key),0,...new TextEncoder().encode(val)]);
@@ -6802,10 +6807,22 @@ window.__uwData={refresh(){const st=UWStore.state;favs=st.pieces.slice();renderF
 document.body.classList.remove('simple');
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab);previewsSoon();try{UWStore.lsSet('glyphloom-tab',t.dataset.tab)}catch(e){}});
 try{const tb=UWStore.lsGet('glyphloom-tab');const el=tb&&document.querySelector(`.tab[data-tab="${tb}"]`);if(el)el.click()}catch(e){}
+/* ===== How a file reaches the person: the only place that decides (v132).
+   UWSAVE.send(name, data, {share})  data = Blob or text. share: offer the device's share sheet first (Photos, Files, AirDrop)
+     -> 'shared' | 'saved' | 'cancelled' | 'failed'. It never throws, so every caller can say what happened.
+   Inside a Claude artifact only the page's download service (dl) can save. Everywhere else the browser downloads the file.
+   saveFile is Export file: it announces the result (uw:exported) and st_studio.js tells the person. ===== */
 let dl=null;
-(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');if(dl){$('saveRow').hidden=false;document.querySelectorAll('.dlOnly').forEach(b=>b.hidden=false)}}}catch(e){}})();
+const dlAsk=(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');if(dl){$('saveRow').hidden=false;document.querySelectorAll('.dlOnly').forEach(b=>b.hidden=false)}}}catch(e){}})();
+window.UWSAVE={async send(name,data,{share=false}={}){const blob=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),said=e=>e&&(e.name==='AbortError'||e.code==='declined');
+ try{
+  if(share)try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return'shared'}}catch(e){if(said(e))return'cancelled'}
+  if(!dl&&window.claude&&claude.use)await Promise.race([dlAsk,new Promise(r=>setTimeout(r,3000))]);
+  if(dl){await dl.save({filename:name,data});return'saved'}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return'saved'
+ }catch(e){if(said(e))return'cancelled';console.warn('save',e);return'failed'}}};
 const saveSaid=ok=>dispatchEvent(new CustomEvent('uw:exported',{detail:{ok}}));
-async function saveFile(name,data){try{if(dl)await dl.save({filename:name,data});else{const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}saveSaid(true)}catch(e){if(!(e&&e.code==='declined')){console.warn('export',e);saveSaid(false)}}}
+async function saveFile(name,data){const r=await UWSAVE.send(name,data);if(r!=='cancelled')saveSaid(r==='saved')}
 $('savePng').onclick=async()=>{let b;try{b=await pngBlob()}catch(e){console.warn('export',e);return saveSaid(false)}await saveFile(fname('png'),b)};
 $('saveTxt').onclick=()=>saveFile(fname('txt'),exportText());
 
@@ -10545,7 +10562,7 @@ const STUDIO_GATE = {
   row(I.send,'Send to Studio','Keep it to remix and post later',send);row(I.photo,'Save to Photos','Share sheet or Photos',photos);row(I.file,'Export file','PNG with its recipe inside',()=>{const e=D.getElementById('savePng');if(e)e.click()});
   const r=anchor.getBoundingClientRect();sd.style.top=Math.round(r.bottom+8)+'px';sd.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';sd.hidden=false;scr.hidden=false;requestAnimationFrame(()=>sd.classList.add('on'))}
  function closeDrop(){sd.classList.remove('on');sd.hidden=true;scr.hidden=true}
- /* Export file says how it ended (saveFile, export_rp.py) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
+ /* Export file says how it ended (saveFile, export/save.js) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
  scr.onclick=closeDrop;addEventListener('keydown',e=>{if(e.key==='Escape'&&!sd.hidden)closeDrop()});
  /* ---------- Collection | Studio switch ---------- */
  let mode='collection',filter='all';const alb=()=>D.getElementById('album');
@@ -10593,7 +10610,7 @@ const STUDIO_GATE = {
  /* ---------- full size: press and hold to save, or Save to Photos ---------- */
  function fullSize(it,s,f){const p=panel('stFull');const st=s||it.s,[w,h]=f?fmtWH(it,f):fmtWH(it);p.append(head('Full size',()=>p.remove()));const im=mk('img','stImg');im.alt=it.t||MN(it.m);p.append(im);const cap=mk('p','stTxt','Rendering…');p.append(cap);
   setTimeout(async()=>{const k=Math.min(4,2400/Math.max(w,h));const c=renderTo(st,it.palData,w,h,k);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const u=URL.createObjectURL(blob);im.src=u;cap.textContent='Press and hold the picture to save it.';
-   const sv=bt('stBtn pri','Save to Photos');sv.onclick=async()=>{const name='un3-'+(st.seed||'piece')+'.png',file=new File([blob],name,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}try{saveFile(name,blob)}catch(_){const a=mk('a');a.href=u;a.download=name;a.click()}};p.append(sv)},40)}
+   const sv=bt('stBtn pri','Save to Photos');sv.onclick=async()=>{const how=blob?await UWSAVE.send('un3-'+(st.seed||'piece')+'.png',blob,{share:true}):'failed';if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};p.append(sv)},40)}
  /* ---------- remix ---------- */
  function openRemix(it){const p=panel('stRemix');const R={f:'o',d:{},pal:null,seed:it.s.seed,hist:[]};const m=it.m;
   const pv=mk('div','stRxP'),im=mk('img','stImg');im.src=it.preview;const sub=mk('span','stRxS','');pv.append(im,sub);const c=mk('div','stRxC');p.append(head('Remix',()=>p.remove()),pv,c);
@@ -11477,9 +11494,8 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   const hd=mk('div','dfwHead');const mb=btn('dfBtn dfwMenu',I.menu,'Menu');const g=mk('div','dfGrp');const cb=btn('dfSeg dfCollect dfwCollect',I.star+'<span>Collect</span>','Collect'),sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');g.append(cb,sb);hd.append(mb,mk('span','dfSp'),g);top.appendChild(hd);
   el.nt=mk('div','dfNote dfwNote');el.nt.setAttribute('role','status');B.appendChild(el.nt);
   cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
-  const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
-   const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
+  const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png',how=blob?await UWSAVE.send(name,blob,{share:true}):'failed';
+   if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};
   sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
   el.cb=cb;
   /* undo / redo pill, bottom-left of the canvas */
@@ -11562,9 +11578,8 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const nt=mk('div','dfNote');nt.setAttribute('role','status');B.appendChild(nt);let nT=0;
  const note=(m,u)=>{clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(u){const b=btn('dfNoteU','Undo');b.onclick=()=>{u();nt.classList.remove('on')};nt.append(b)}nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),u?3200:1800)};
  cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
- const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
-   const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
+ const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png',how=blob?await UWSAVE.send(name,blob,{share:true}):'failed';
+   if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};
  sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
  /* ---------- footer: medium row above the tab row ---------- */
  const bench=$('.bench'),stabs=bench&&bench.querySelector('.stabs');
@@ -12478,12 +12493,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
   /* ---------- 2. Settings > Your work ---------- */
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const day = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
-  const sendFile = async (text, name) => {
-    const blob = new Blob([text], { type: 'application/json' });
-    try { const f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [f] }); return 'shared'; } }
-    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
-    const a = mk('a'); a.href = URL.createObjectURL(blob); a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'downloaded';
-  };
+  const sendFile = (text, name) => UWSAVE.send(name, new Blob([text], { type: 'application/json' }), { share: matchMedia('(pointer:coarse)').matches });
   let sec = null, stat = null, sub = null, box = null, dmg = null;
   async function paint() {
     if (!sec) return;
@@ -12497,7 +12507,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
     if (U.health.persisted === false && location.protocol !== 'file:') parts.push('A browser can clear a website’s saved work if it is not opened for a while. A backup file is the safe copy.');
     sub.textContent = parts.filter(Boolean).join(' ');
     const bad = await U.damaged(), n = bad.quarantine.length + Object.keys(bad.legacy).length;
-    dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); }; dmg.append(b); }
+    dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { const how = await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); if (how === 'failed') say('The file could not be saved. Try again.'); }; dmg.append(b); }
   }
   function build() {
     const ms = D.getElementById('moreSheet'); if (!ms || ms.querySelector('.uwWork')) return;
@@ -12509,7 +12519,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
     const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
     bk.onclick = async () => {
       bk.disabled = true;
-      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
     };

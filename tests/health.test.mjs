@@ -33,7 +33,7 @@ test('Redo survives closing the app after undoing to the very first step', async
   await ctx.close();
 });
 
-const said = p => p.evaluate(() => [...document.querySelectorAll('.stNote.on')].map(e => e.textContent).join());
+const said = p => p.evaluate(() => [...document.querySelectorAll('.stNote.on,.dfNote.on')].map(e => e.textContent).join());
 for (const [width, height] of [[1470, 900], [390, 844]]) test(`Export file saves the picture and says so, or says that it did not (${width})`, async () => {
   const ctx = await br.newContext({ viewport: { width, height }, acceptDownloads: true }), p = await open(ctx, srv.origin);
   const press = async () => { await p.locator('.dfSave').locator('visible=true').first().click(); await p.waitForTimeout(400); await p.locator('.stDrop :text("Export file")').first().click(); };
@@ -46,6 +46,23 @@ for (const [width, height] of [[1470, 900], [390, 844]]) test(`Export file saves
   await p.waitForTimeout(200); assert.equal(await said(p), 'File exported');
   await p.waitForTimeout(2200); await p.evaluate(() => { HTMLCanvasElement.prototype.toBlob = f => f(null); });
   await press(); await p.waitForTimeout(700); assert.match(await said(p), /^Couldn’t save the file/);
+  assert.deepEqual(p.errors, []); await ctx.close();
+});
+
+// Up to v131 only Export file used the page's own download service. Save to Photos and Back up said they had worked inside a Claude artifact and saved nothing.
+for (const [width, height] of [[1470, 900], [390, 844]]) test(`Inside a Claude artifact, every way to save goes through its download service (${width})`, async () => {
+  const ctx = await br.newContext({ viewport: { width, height } });
+  await ctx.addInitScript(() => { window.saves = []; window.how = 'ok'; window.claude = { use: async n => n === 'downloads' ? { save: async ({ filename, data }) => { saves.push([filename, data.size || data.length]); if (how !== 'ok') throw Object.assign(new Error(how), { code: how }); } } : null }; Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  const p = await open(ctx, srv.origin), press = async t => { await p.waitForTimeout(2300); await p.locator('.dfSave').locator('visible=true').first().click(); await p.waitForTimeout(400); await p.locator(`.stDrop :text("${t}")`).first().click(); await p.waitForTimeout(900); };
+  for (const [t, name] of [['Export file', /^unwritten-.*png$/], ['Save to Photos', /^un3-.*png$/]]) {
+    const n = await p.evaluate(() => { how = 'ok'; return saves.length; }); await press(t);
+    const s = await p.evaluate(() => saves); assert.equal(s.length, n + 1, t + ' reached the service'); assert.match(s[n][0], name); assert.ok(s[n][1] > 1000, 'the file has a picture in it'); assert.equal(await said(p), 'File exported');
+    await p.evaluate(() => { how = 'declined'; }); await press(t); assert.equal(await said(p), '', t + ': saying no is not an error');
+    await p.evaluate(() => { how = 'broken'; }); await press(t); assert.match(await said(p), /^Couldn’t save/);
+  }
+  const back = async h => { await p.evaluate(h => { how = h; __uwStoreUI.build(); document.querySelector('.uwWork .uwBtn.pri').click(); }, h); await p.waitForTimeout(900); return p.evaluate(() => { const b = document.querySelector('.uwWork .uwBox'); return b.hidden ? '' : b.textContent; }); };
+  assert.match(await back('broken'), /could not be saved/); assert.equal(await p.evaluate(() => UWStore.metaGet('lastBackup')) || null, null, 'a failed backup is not remembered as one');
+  assert.equal(await back('declined'), ''); assert.match(await back('ok'), /^Backup made/); assert.match((await p.evaluate(() => saves)).pop()[0], /^un3-backup-/);
   assert.deepEqual(p.errors, []); await ctx.close();
 });
 

@@ -85,7 +85,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   row(I.send,'Send to Studio','Keep it to remix and post later',send);row(I.photo,'Save to Photos','Share sheet or Photos',photos);row(I.file,'Export file','PNG with its recipe inside',()=>{const e=D.getElementById('savePng');if(e)e.click()});
   const r=anchor.getBoundingClientRect();sd.style.top=Math.round(r.bottom+8)+'px';sd.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';sd.hidden=false;scr.hidden=false;requestAnimationFrame(()=>sd.classList.add('on'))}
  function closeDrop(){sd.classList.remove('on');sd.hidden=true;scr.hidden=true}
- /* Export file says how it ended (saveFile, export_rp.py) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
+ /* Export file says how it ended (saveFile, export/save.js) */addEventListener('uw:exported',e=>note(e.detail.ok?'File exported':'Couldn’t save the file. Try again.'));
  scr.onclick=closeDrop;addEventListener('keydown',e=>{if(e.key==='Escape'&&!sd.hidden)closeDrop()});
  /* ---------- Collection | Studio switch ---------- */
  let mode='collection',filter='all';const alb=()=>D.getElementById('album');
@@ -133,7 +133,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  /* ---------- full size: press and hold to save, or Save to Photos ---------- */
  function fullSize(it,s,f){const p=panel('stFull');const st=s||it.s,[w,h]=f?fmtWH(it,f):fmtWH(it);p.append(head('Full size',()=>p.remove()));const im=mk('img','stImg');im.alt=it.t||MN(it.m);p.append(im);const cap=mk('p','stTxt','Rendering…');p.append(cap);
   setTimeout(async()=>{const k=Math.min(4,2400/Math.max(w,h));const c=renderTo(st,it.palData,w,h,k);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const u=URL.createObjectURL(blob);im.src=u;cap.textContent='Press and hold the picture to save it.';
-   const sv=bt('stBtn pri','Save to Photos');sv.onclick=async()=>{const name='un3-'+(st.seed||'piece')+'.png',file=new File([blob],name,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}try{saveFile(name,blob)}catch(_){const a=mk('a');a.href=u;a.download=name;a.click()}};p.append(sv)},40)}
+   const sv=bt('stBtn pri','Save to Photos');sv.onclick=async()=>{const how=blob?await UWSAVE.send('un3-'+(st.seed||'piece')+'.png',blob,{share:true}):'failed';if(how==='saved')note('File exported');else if(how==='failed')note('Couldn’t save the image. Try again.')};p.append(sv)},40)}
  /* ---------- remix ---------- */
  function openRemix(it){const p=panel('stRemix');const R={f:'o',d:{},pal:null,seed:it.s.seed,hist:[]};const m=it.m;
   const pv=mk('div','stRxP'),im=mk('img','stImg');im.src=it.preview;const sub=mk('span','stRxS','');pv.append(im,sub);const c=mk('div','stRxC');p.append(head('Remix',()=>p.remove()),pv,c);

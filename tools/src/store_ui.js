@@ -52,12 +52,7 @@
   /* ---------- 2. Settings > Your work ---------- */
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const day = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
-  const sendFile = async (text, name) => {
-    const blob = new Blob([text], { type: 'application/json' });
-    try { const f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [f] }); return 'shared'; } }
-    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
-    const a = mk('a'); a.href = URL.createObjectURL(blob); a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'downloaded';
-  };
+  const sendFile = (text, name) => UWSAVE.send(name, new Blob([text], { type: 'application/json' }), { share: matchMedia('(pointer:coarse)').matches });
   let sec = null, stat = null, sub = null, box = null, dmg = null;
   async function paint() {
     if (!sec) return;
@@ -71,7 +66,7 @@
     if (U.health.persisted === false && location.protocol !== 'file:') parts.push('A browser can clear a website’s saved work if it is not opened for a while. A backup file is the safe copy.');
     sub.textContent = parts.filter(Boolean).join(' ');
     const bad = await U.damaged(), n = bad.quarantine.length + Object.keys(bad.legacy).length;
-    dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); }; dmg.append(b); }
+    dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { const how = await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); if (how === 'failed') say('The file could not be saved. Try again.'); }; dmg.append(b); }
   }
   function build() {
     const ms = D.getElementById('moreSheet'); if (!ms || ms.querySelector('.uwWork')) return;
@@ -83,7 +78,7 @@
     const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
     bk.onclick = async () => {
       bk.disabled = true;
-      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
     };

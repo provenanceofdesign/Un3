@@ -11,6 +11,8 @@ def MODULE(path,start,end):
     i=src.index(start);j=src.index(end,i);assert src.count(start)==1,start
     MODULES['/*@'+path+'*/']=path;src=src[:i]+'/*@'+path+'*/'+src[j:]
 MODULE('aurora/draw.js','let AOC=null;\nfunction auroraBegin(','\nfunction townCity(x,W,H,r,C,o){const n=vnz(r),sid=o.sid,p=PAL[S.palette],light=C.light;')  # v131: how an aurora is drawn (sky, stars, curtains, horizon)
+MODULE('export/picture.js','const CRC=(()=>{',"\n$('copyTxt').onclick=async")  # v132: what an exported picture or text is made of, and how a message is read back
+MODULE('export/save.js','let dl=null;\n(async()=>{try{if(window.claude&&claude.use)',"\n\n$('exploreClose').onclick=()=>openExplore(false);")  # v132: how a file reaches the person
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 # history labels: name nested settings by their visible control, hide bookkeeping keys (Rin 12-12)
@@ -162,7 +164,6 @@ exec(open('boot_rp.py').read())  # stabilization 12-16 phase 3: measured startup
 exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize wording and scope
 exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
-exec(open('export_rp.py').read())  # v129: Export file saves outside Claude too
 exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1

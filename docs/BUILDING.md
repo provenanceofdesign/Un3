@@ -49,7 +49,7 @@ Overlays and focus (v128): anything that opens over the app gets one line in `mo
 
 The panel watches itself (v129): `tidy()` in `mobile/ws.js` runs whenever `hidden`, `aria-pressed` or a style changes inside the panels. Anything it calls must leave a value alone when it is already right (`hideIf`), because writing the same value again counts as a change and runs `tidy()` on every frame.
 
-Export file (v129): `saveFile` (`export_rp.py`) uses the download service of a Claude artifact when the page runs in one, and an ordinary browser download everywhere else. It announces the result as `uw:exported`.
+Saving a file (v132): `tools/src/export/save.js` is the only place that decides how a file reaches the person. `UWSAVE.send(name, data, {share})` offers the share sheet when asked, uses the download service when the page runs in a Claude artifact, and an ordinary browser download everywhere else. It returns `shared`, `saved`, `cancelled` or `failed` and never throws, so the caller says what happened. Export file, Save to Photos and Back up all use it. `export/picture.js` makes the picture itself and reads a message back out of one.
 
 Load order (v129): a module that others use while the panel is being built must come before them in `svb.py`. `fl_src.js` came after `kr_ui.js` from v124 to v128, and a saved Flow piece stopped the app from starting.
 
@@ -83,7 +83,7 @@ The storage-full test mounts a 48 MB temporary disk and needs root or passwordle
 
 ### On a Mac
 
-Checked on 2026-12-22 with v128 to v131.
+Checked on 2026-12-22 with v128 to v132.
 
 - **Browser.** Google Chrome 159 in headless mode quits by itself partway through a test file, and every later test in that file then fails with "browser has been closed". The tests therefore prefer a Chrome for Testing in Playwright's cache (`~/Library/Caches/ms-playwright`) when there is one. `UW_CHROME=/path/to/browser` overrides the choice.
 - **Fonts check.** Homebrew's Python does not accept packages, so use a local environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`, then `.venv/bin/python tools/check_fonts.py index.html`.
