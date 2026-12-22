@@ -207,20 +207,20 @@ test('a database from a newer version is left alone', { timeout: 120000 }, async
 
 test('backup and restore: a round trip brings everything back and never deletes', { timeout: 120000 }, async () => {
   const ctx = await fresh(); await seedLS(ctx, legacy(12, 4)); let page = await app(ctx);
-  const body = await page.evaluate(() => UWStore.exportData()); assert.equal(body.format, 'un3-backup'); assert.equal(body.schema, 1); assert.deepEqual(body.counts, { pieces: 12, palettes: 2, colourways: 1 });
+  const body = await page.evaluate(() => UWStore.exportData()); assert.equal(body.format, 'un3-backup'); assert.equal(body.schema, 1); assert.deepEqual(body.counts, { pieces: 12, palettes: 2, colourways: 1, studio: 0 });
   const text = JSON.stringify(body); await ctx.close();
   /* a different device: one piece of its own, one that conflicts with the backup */
   const ctx2 = await fresh(); page = await app(ctx2); assert.equal((await collect(page, 'ab0001')).ok, true);
   await page.evaluate(b => UWStore.put('pieces', { ...b.data.pieces[0], name: 'Edited here' }), body);
-  const plan = await page.evaluate(t => { const p = UWStore.inspectBackup(t); return { fresh: p.fresh, same: p.same, conflict: p.conflict, total: p.total, damaged: p.damaged }; }, text);
+  const plan = await page.evaluate(async t => { const p = await UWStore.inspectBackup(t); return { fresh: p.fresh, same: p.same, conflict: p.conflict, total: p.total, damaged: p.damaged }; }, text);
   assert.deepEqual(plan, { fresh: 14, same: 0, conflict: 1, total: 15, damaged: false });
   const res = await page.evaluate(async t => { const r = await UWStore.importData(t); window.__uwData.refresh(); return r; }, text);
   assert.equal(res.added, 14); assert.equal(res.copied, 1); assert.equal(res.failed, 0);
   const s = await shown(page); assert.equal(s.cards, 14, 'own piece + edited piece + 11 new + 1 restored copy');
   const names = await page.evaluate(() => UWStore.state.pieces.map(p => p.name)); assert.ok(names.includes('Edited here'), 'the local edit was not overwritten'); assert.ok(names.some(n => /\(restored\)$/.test(n)));
-  assert.equal((await page.evaluate(t => UWStore.inspectBackup(t).fresh, text)), 0, 'restoring twice adds nothing');
-  for (const bad of ['not json', '{"format":"other"}', JSON.stringify({ ...body, schema: 99 })]) assert.equal(await page.evaluate(t => { try { UWStore.inspectBackup(t); return 'accepted'; } catch (e) { return 'refused'; } }, bad), 'refused');
-  const tampered = JSON.parse(text); tampered.data.pieces[3].name = 'tampered'; assert.equal(await page.evaluate(t => UWStore.inspectBackup(t).damaged, JSON.stringify(tampered)), true, 'a changed file is flagged');
+  assert.equal((await page.evaluate(async t => (await UWStore.inspectBackup(t)).fresh, text)), 0, 'restoring twice adds nothing');
+  for (const bad of ['not json', '{"format":"other"}', JSON.stringify({ ...body, schema: 99 })]) assert.equal(await page.evaluate(async t => { try { await UWStore.inspectBackup(t); return 'accepted'; } catch (e) { return 'refused'; } }, bad), 'refused');
+  const tampered = JSON.parse(text); tampered.data.pieces[3].name = 'tampered'; assert.equal(await page.evaluate(async t => (await UWStore.inspectBackup(t)).damaged, JSON.stringify(tampered)), true, 'a changed file is flagged');
   await page.close(); page = await app(ctx2); assert.equal((await shown(page)).cards, 14, 'restored pieces are there after reopening'); assert.deepEqual(page.errors, []);
   await ctx2.close();
 });
@@ -234,6 +234,30 @@ test('Settings shows Your work, and Back up produces a readable file', { timeout
   const file = path.join(BUILD, 'dl-backup.json'); await dl.saveAs(file); const body = JSON.parse(fs.readFileSync(file, 'utf8')); fs.unlinkSync(file);
   assert.match(dl.suggestedFilename(), /^un3-backup-\d{4}-\d\d-\d\d\.json$/); assert.equal(body.data.pieces.length, 5);
   await page.waitForFunction(() => /Last backup/.test(document.querySelector('#moreSheet .uwWork').textContent)); await ctx.close();
+});
+
+test('Studio pieces are in the backup file and come back, with the words written for their posts', { timeout: 120000 }, async () => {
+  const open_ = async ctx => { const p = await app(ctx); await p.evaluate(() => window.__uwStoreUI.build()); return p; }, items = p => p.evaluate(() => UWST.items().map(i => ({ id: i.id, m: i.m, s: i.s })));
+  const ctx = await br.newContext({ viewport: { width: 402, height: 874 }, acceptDownloads: true }); let page = await open_(ctx);
+  for (const k of ['aur1', 'flow3']) { await page.evaluate(k => document.querySelector(`#presets .chip[data-k="${k}"]`).click(), k); await page.waitForTimeout(700); await page.evaluate(() => UWST.send()); }
+  const was = await items(page); assert.equal(was.length, 2);
+  await page.evaluate(id => localStorage.setItem('uwStudioKit', JSON.stringify({ [id]: { n: 0, cn: 0, title: 'My title', cap: 'My caption', tags: '#mine' } })), was[0].id);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.querySelector('.uwWork .uwBtn.pri').click())]);
+  const file = path.join(BUILD, 'dl-studio.json'); await dl.saveAs(file); assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).data.studio.length, 2);
+  await page.waitForFunction(() => /2 Studio pieces/.test(document.querySelector('.uwWork .uwBox').textContent)); await ctx.close();
+  /* another device, with a Studio piece of its own */
+  const ctx2 = await br.newContext({ viewport: { width: 402, height: 874 } }); page = await open_(ctx2); await page.evaluate(() => UWST.send()); const own = (await items(page))[0];
+  const restore = async () => { await page.setInputFiles('.uwWork input[type=file]', file); await page.waitForFunction(() => /This backup/.test(document.querySelector('.uwWork .uwBox').textContent)); return page.evaluate(() => document.querySelector('.uwWork .uwBox').textContent); };
+  assert.match(await restore(), /2 items will be added/); await page.evaluate(() => [...document.querySelectorAll('.uwWork .uwBox button')].find(b => b.textContent === 'Restore').click());
+  await page.waitForFunction(() => /Restored 2 items/.test(document.querySelector('.uwWork .uwBox').textContent)); await page.close();
+  page = await open_(ctx2); const now = await items(page); assert.equal(now.length, 3); for (const x of [...was, own]) assert.deepEqual(now.find(n => n.id === x.id), x);
+  assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem('uwStudioKit'))[id].cap, was[0].id), 'My caption');
+  await page.evaluate(() => { const d = indexedDB.open('uwStudio'); return new Promise(r => { d.onsuccess = () => { const s = d.result.transaction('items', 'readwrite').objectStore('items'); s.getAll().onsuccess = e => { for (const i of e.target.result) s.put({ ...i, seen: true }); }; s.transaction.oncomplete = () => { d.result.close(); r(); }; }; }); });
+  assert.match(await restore(), /There is nothing to add/, 'restoring twice adds nothing, also after a piece was looked at');
+  /* Studio cannot save: say so, and do not list the piece */
+  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); }; return UWST.send(); });
+  assert.equal((await items(page)).length, 3); assert.match(await page.evaluate(() => document.getElementById('uwAlert').textContent), /Not saved to Studio/);
+  assert.deepEqual(page.errors, []); fs.unlinkSync(file); await ctx2.close();
 });
 
 test('wide layout: Collect goes through the naming step and is still confirmed', { timeout: 120000 }, async () => {

@@ -340,39 +340,51 @@
   /* ================= public: backup, restore, recovery ================= */
   const BACKUP_FORMAT = 'un3-backup';
   const PREF_KEYS = ['glyphloom', 'glyphloom-typemem', 'uwStudioKit', 'uwAppear', 'uwHand'];
+  /* Work kept outside this database (Studio has its own) joins backups by registering here:
+     all() every record, valid(r), same(a, b) for the same work, put(r) which throws when it was not saved, done() after a restore. */
+  const SOURCES = {};
+  const source = (name, src) => { SOURCES[name] = src; };
   async function exportData(opts) {
     await ready; await chain;
     const data = { pieces: clone(S.pieces), palettes: clone(S.palettes), colourways: clone(S.colourways) };
     if (opts && opts.history) data.history = clone(S.history);
+    const counts = { pieces: data.pieces.length, palettes: data.palettes.length, colourways: data.colourways.length }, missing = [];
+    for (const name in SOURCES) { try { data[name] = clone(await SOURCES[name].all()); counts[name] = data[name].length; } catch (e) { missing.push(name); console.warn('UWStore backup', name, e); } }
     const local = {}; for (const k of PREF_KEYS) { const v = LS.get(k); if (v != null) local[k] = v; }
-    const body = { format: BACKUP_FORMAT, schema: SCHEMA, app: (window.UW_BUILD || ''), exportedAt: new Date().toISOString(), counts: { pieces: data.pieces.length, palettes: data.palettes.length, colourways: data.colourways.length }, data, local };
+    const body = { format: BACKUP_FORMAT, schema: SCHEMA, app: (window.UW_BUILD || ''), exportedAt: new Date().toISOString(), counts, data, local };
+    if (missing.length) body.missing = missing; /* could not be read just now: the person is told */
     body.sum = fnv(stable(body.data));
     return body;
   }
   /** Check a backup without changing anything. Returns what importing it would do. */
-  function inspectBackup(text) {
+  async function inspectBackup(text) {
+    await ready;
     let b; try { b = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { throw new StoreError('failed', 'This file is not a Un3 backup (it could not be read).'); }
     if (!isObj(b) || b.format !== BACKUP_FORMAT || !isObj(b.data)) throw new StoreError('failed', 'This file is not a Un3 backup.');
     if (typeof b.schema !== 'number' || b.schema > SCHEMA) throw new StoreError('newer', 'This backup was made by a newer version of Un3. Update the app, then restore it.');
     const damaged = b.sum && b.sum !== fnv(stable(b.data));
     const plan = { damaged: !!damaged, exportedAt: b.exportedAt || '', stores: {}, total: 0, fresh: 0, same: 0, conflict: 0, invalid: 0 };
-    for (const name of COLL) {
-      const rows = Array.isArray(b.data[name]) ? b.data[name] : [], have = new Map(S[name].map(r => [r.id, r]));
+    for (const name of [...COLL, ...Object.keys(SOURCES)]) {
+      const src = SOURCES[name], here = src ? await src.all().catch(() => null) : S[name], valid = src ? src.valid : VALID[name], alike = src ? src.same : (h, r) => sumOf(h) === sumOf(r);
+      const rows = Array.isArray(b.data[name]) ? b.data[name] : [], have = new Map((here || []).map(r => [r.id, r]));
       const p = { fresh: [], same: 0, conflict: [], invalid: 0 };
-      for (const r of rows) { if (!VALID[name](r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) p.fresh.push(r); else if (sumOf(h) === sumOf(r)) p.same++; else p.conflict.push(r); }
+      if (!here) { plan.stores[name] = p; plan.total += rows.length; plan.invalid += rows.length; continue; } /* what is here can't be read: adding could replace it */
+      for (const r of rows) { if (!valid(r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) p.fresh.push(r); else if (alike(h, r)) p.same++; else p.conflict.push(r); }
       plan.stores[name] = p; plan.total += rows.length; plan.fresh += p.fresh.length; plan.same += p.same; plan.conflict += p.conflict.length; plan.invalid += p.invalid;
     }
     return plan;
   }
   /** Merge a backup in. Adds what is missing; a piece that exists here with different content is added as a copy. Never deletes or overwrites. */
   async function importData(text) {
-    await ready; const plan = inspectBackup(text);
-    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid, failed: 0, errors: [] };
-    for (const name of COLL) {
-      const p = plan.stores[name];
-      for (const r of p.fresh) { try { await put(name, r); res.added++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') return res; } }
-      for (const r of p.conflict) { const c = clone(r); c.id = r.id + '-r' + Date.now().toString(36); if (name === 'pieces' && c.name) c.name = String(c.name).slice(0, 31) + ' (restored)'; try { await put(name, c); res.copied++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') return res; } }
+    const plan = await inspectBackup(text);
+    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid, failed: 0, errors: [] }; let full = false;
+    for (const name in plan.stores) {
+      if (full) break;
+      const p = plan.stores[name], src = SOURCES[name], add = r => src ? src.put(r) : put(name, r);
+      for (const r of p.fresh) { try { await add(r); res.added++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') { full = true; break; } } }
+      if (!full) for (const r of p.conflict) { const c = clone(r); c.id = r.id + '-r' + Date.now().toString(36); if (name === 'pieces' && c.name) c.name = String(c.name).slice(0, 31) + ' (restored)'; try { await add(c); res.copied++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') { full = true; break; } } }
     }
+    for (const name in SOURCES) { try { await SOURCES[name].done(); } catch (e) { console.warn('UWStore restore', name, e); } }
     await metaSetSafe('lastRestore', { at: Date.now(), ...res, errors: undefined });
     return res;
   }
@@ -389,5 +401,5 @@
   /** Drop-in for localStorage.getItem that never throws. */
   const lsGet = k => LS.get(k);
 
-  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, exportData, inspectBackup, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
+  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, source, exportData, inspectBackup, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
 })();

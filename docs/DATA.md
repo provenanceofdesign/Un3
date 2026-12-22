@@ -15,7 +15,7 @@ Schema 1, introduced in v118 (16 Dec 2026). The code is `tools/src/store.js` (th
 | Current settings | localStorage `glyphloom` | JSON object | Read at startup. Includes `rver`, the renderer version the piece was made with. |
 | Per-medium working state | localStorage `glyphloom-typemem` | JSON object | |
 | Open rows, tab, mode, preferences | localStorage `glyphloom-*`, `uwAppear`, `uwHand`, `uwMv*` | small strings | |
-| Studio items | IndexedDB `uwStudio`, store `items` | unchanged by this work | Not migrated, not in backups. |
+| Studio items | IndexedDB `uwStudio`, store `items` | unchanged by this work | Not migrated. In backups since v130. |
 | Opening | localStorage `un3-opening` (through UWStore), sessionStorage `uw-opening`, `un3-opening-seeds` | `{n, t}` launch count and last time | First launch plays the full sequence, later launches the short one. Session keys stop it repeating on reload. Nothing about artwork is stored here. |
 | Damaged small settings | localStorage `un3-broken-<key>` | the raw value | Moved aside at startup so one bad value cannot stop the app. |
 
@@ -56,13 +56,15 @@ Because step 5 keeps the old keys, pieces saved by an older build after a rollba
 
 ```
 { "format": "un3-backup", "schema": 1, "app": "v118", "exportedAt": "...",
-  "counts": { "pieces": 0, "palettes": 0, "colourways": 0 },
-  "data": { "pieces": [...], "palettes": [...], "colourways": [...] },
+  "counts": { "pieces": 0, "palettes": 0, "colourways": 0, "studio": 0 },
+  "data": { "pieces": [...], "palettes": [...], "colourways": [...], "studio": [...] },
   "local": { "glyphloom": "...", "glyphloom-typemem": "..." },
   "sum": "checksum of data" }
 ```
 
 Restore is a merge. It adds what is missing. A record that exists here with different content is added as a copy with a new id and "(restored)" on its name. It never deletes or replaces, and it does not change the artwork on screen. `local` is carried for hand recovery and is not applied by Restore. A backup from a newer schema is refused.
+
+Studio (v130): Studio keeps its own database and joins backups through `UWStore.source()`. A Studio piece carries its post title, caption and tags as `_kit`. Two copies count as the same work when their settings, palette, size and label match, whether or not they were looked at. The schema number stays 1: versions up to v129 read these files and ignore the Studio part. If Studio cannot be read while a backup is made, the file has `missing: ["studio"]` and the person is told.
 
 ## Recovery
 

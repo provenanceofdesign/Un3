@@ -19,8 +19,10 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const FMTS={o:['Original',0,0],p:['4:5 Post',540,675],s:['1:1 Square',540,540],t:['9:16 Story',540,960]};
  /* ---------- storage ---------- */
  let dbP=null;const db=()=>dbP||(dbP=new Promise((res,rej)=>{const r=indexedDB.open('uwStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
- const tx=async(mode,f)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('items',mode),s=t.objectStore('items');const r=f(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+ const tx=async(mode,f)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('items',mode),s=t.objectStore('items');const r=f(s);t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error||new Error('aborted'))})};
  let ITEMS=[];const load=async()=>{try{ITEMS=(await tx('readonly',s=>s.getAll()))||[]}catch(_){ITEMS=[]}ITEMS.sort((a,b)=>b.sentAt-a.sentAt);return ITEMS};
+ /* a new piece: it stays in the list only if it was really saved, and a failure is said */
+ const keep=async it=>{ITEMS.unshift(it);try{await tx('readwrite',s=>s.put(it));return true}catch(e){ITEMS=ITEMS.filter(x=>x!==it);dispatchEvent(new CustomEvent('uw:savefail',{detail:{what:'studio',code:e&&e.name==='QuotaExceededError'?'quota':'failed'}}));return false}};
  const putI=it=>tx('readwrite',s=>s.put(it)).catch(()=>{}),delI=id=>tx('readwrite',s=>s.delete(id)).catch(()=>{});
  /* ---------- recipe render: swap in the piece's settings, draw with the app's own renderers, restore ---------- */
  function withSettings(st,palData,f){const keep={},had={};for(const k of KEEP){had[k]=Object.prototype.hasOwnProperty.call(S,k);keep[k]=S[k]}const cmk=Object.keys(S).filter(k=>/^cm[A-Z]/.test(k)&&!KEEP.includes(k)),cmv={};cmk.forEach(k=>cmv[k]=S[k]);
@@ -75,7 +77,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  /* ---------- Send to Studio ---------- */
  async function send(){const c=D.getElementById('cv');if(!c)return;const sc=Math.min(1,540/Math.max(c.width,c.height)),t=D.createElement('canvas');t.width=Math.round(c.width*sc);t.height=Math.round(c.height*sc);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
   const s=snap();const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:S.kind||'glyphs',s:JSON.parse(JSON.stringify(s)),palData:PAL[S.palette]?JSON.parse(JSON.stringify(PAL[S.palette])):null,W,H,preview:t.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false};
-  ITEMS.unshift(it);await putI(it);badge();if(studioOn())paint();note('Sent to Studio',['Open',()=>openStudio()],async()=>{ITEMS=ITEMS.filter(x=>x.id!==it.id);await delI(it.id);badge();if(studioOn())paint()})}
+  if(!await keep(it))return;badge();if(studioOn())paint();note('Sent to Studio',['Open',()=>openStudio()],async()=>{ITEMS=ITEMS.filter(x=>x.id!==it.id);await delI(it.id);badge();if(studioOn())paint()})}
  /* ---------- Save drawer: drops from the top header ---------- */
  const sd=mk('div','stDrop');sd.hidden=true;sd.setAttribute('role','menu');const scr=mk('div','stScrim');scr.hidden=true;
  function saveMenu(anchor,photos){if(!sd.parentNode){B.append(scr,sd)}if(!sd.hidden){closeDrop();return}sd.innerHTML='';
@@ -118,7 +120,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    const acts=mk('div','stActs');
    acts.append(gateBtn('remix','stBtn pri','Remix',()=>openRemix(it),it),gateBtn('postKit','stBtn','Post kit',()=>openKit(it,im.src),it),gateBtn('startFromHere','stBtn','Start from here',()=>grow(it),it),gateBtn('openInCreate','stBtn','Open in Create',()=>openCreate(it),it),gateBtn('fullSize','stBtn','Full size',()=>fullSize(it),it));
    if(marked('postKit',it)){const cc=bt('stBtn','Copy recipe code');cc.onclick=()=>copy(code(it),'Recipe code copied');acts.append(cc)}
-   if(opts.keep)acts.append(bt('stBtn','Keep in Studio')),acts.lastChild.onclick=async()=>{const n=keepNew(it);note('Kept in Studio');};
+   if(opts.keep)acts.append(bt('stBtn','Keep in Studio')),acts.lastChild.onclick=async()=>{if(await keepNew(it))note('Kept in Studio')};
    else{const del=bt('stBtn stDel','Delete');del.onclick=async()=>{const k=ITEMS.findIndex(x=>x.id===it.id);ITEMS.splice(k,1);await delI(it.id);p.remove();paint();note('Deleted from Studio',null,async()=>{ITEMS.splice(k,0,it);await putI(it);paint()})};acts.append(del)}
    p.append(acts);
    if(!it.seen&&!opts.keep){it.seen=true;putI(it);badge()}
@@ -126,7 +128,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    /* sharper picture from the recipe, after the preview is up */
    setTimeout(()=>{try{const r=fr.getBoundingClientRect(),[w,h]=fmtWH(it),k=Math.min(3,Math.max(1,(devicePixelRatio||1)*Math.min(r.width/w,r.height/h)));const c=renderTo(it.s,it.palData,w,h,k);if(L[i]===it)im.src=c.toDataURL('image/png')}catch(_){}},60)};
   show();addEventListener('keydown',function kd(e){if(!p.isConnected){removeEventListener('keydown',kd);return}if(e.key==='Escape')p.remove()})}
- function keepNew(it){const n={...JSON.parse(JSON.stringify(it)),id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sentAt:Date.now(),seen:true};ITEMS.unshift(n);putI(n);return n}
+ async function keepNew(it){const n={...JSON.parse(JSON.stringify(it)),id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sentAt:Date.now(),seen:true};return await keep(n)?n:null}
  function openCreate(it){closeAll();try{applyFav({settings:JSON.parse(JSON.stringify(it.s)),palData:it.palData});record()}catch(_){}try{openAlbum(false)}catch(_){}note('Opened in Create',null,()=>{const b=D.getElementById('back');if(b)b.click()})}
  /* ---------- full size: press and hold to save, or Save to Photos ---------- */
  function fullSize(it,s,f){const p=panel('stFull');const st=s||it.s,[w,h]=f?fmtWH(it,f):fmtWH(it);p.append(head('Full size',()=>p.remove()));const im=mk('img','stImg');im.alt=it.t||MN(it.m);p.append(im);const cap=mk('p','stTxt','Rendering…');p.append(cap);
@@ -148,7 +150,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    for(const k of Object.keys(PAL)){const q=PAL[k];if(!q||!q.s||/^__/.test(k)||q.custom)continue;const b=bt('stPal','<i style="background:'+q.bg+'">'+q.s.slice(0,4).concat(q.a||[]).slice(0,5).map(x=>'<b style="background:'+x+'"></b>').join('')+'</i>',q.n||k);b.setAttribute('aria-pressed',String(R.pal===k));b.onclick=()=>{push();R.pal=k;sync();go()};pl.append(b)}g3.append(pl);c.append(g3);
    const r1=mk('div','stRow2');const ns=bt('stBtn','New seed'),un=bt('stBtn','Undo'),rs=bt('stBtn','Reset');un.disabled=!R.hist.length;
    ns.onclick=()=>{push();R.seed=String(Math.floor(Math.random()*1e6)).padStart(6,'0');sync();go()};un.onclick=()=>{const h=R.hist.pop();if(!h)return;Object.assign(R,JSON.parse(h));sync();go()};rs.onclick=()=>{push();Object.assign(R,{f:'o',d:{},pal:null,seed:it.s.seed,extra:null});sync();go()};r1.append(ns,un,rs);c.append(r1);
-   const r2=mk('div','stRow2');const kp=bt('stBtn pri','Keep in Studio');kp.onclick=()=>{const s=remixSettings(it,R),[w,h]=fmtWH(it,R.f);const sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(s,it.palData,w,h,sc*1);const n={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s,palData:R.pal?null:it.palData,W:w,H:h,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:true,lab:'Remix · '+FMTS[R.f][0]};ITEMS.unshift(n);putI(n);paint();note('Kept in Studio')};
+   const r2=mk('div','stRow2');const kp=bt('stBtn pri','Keep in Studio');kp.onclick=async()=>{const s=remixSettings(it,R),[w,h]=fmtWH(it,R.f);const sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(s,it.palData,w,h,sc*1);const n={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s,palData:R.pal?null:it.palData,W:w,H:h,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:true,lab:'Remix · '+FMTS[R.f][0]};if(!await keep(n))return;paint();note('Kept in Studio')};
    r2.append(kp,gateBtn('fullSize','stBtn','Full size',()=>fullSize(it,remixSettings(it,R),R.f),it));c.append(r2)};
   sync();go()}
  /* ---------- start from here: 6 new seeds + nudges, grown in a band at the top of the Studio ---------- */
@@ -172,7 +174,7 @@ const UWST=(()=>{const D=document,B=D.body,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  async function copy(t,msg){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}if(!ok){const ta=mk('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';B.append(ta);ta.select();try{ok=D.execCommand('copy')}catch(_){}ta.remove()}note(ok?msg:'Copy is blocked here. Select the text and copy it.')}
  /* ---------- paste a code ---------- */
  function pasteUI(){const p=panel('stPaste');p.append(head('Paste a code',()=>p.remove()));const ta=mk('textarea','stCode');ta.rows=4;ta.placeholder='UN3:…';const er=mk('p','stTxt stErr','');const go=bt('stBtn pri','Add to Studio');
-  go.onclick=async()=>{try{const o=uncode(ta.value);const [w,h]=[o.W,o.H],sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(o.s,o.palData,w,h,sc);const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:o.m,s:o.s,palData:o.palData,W:w,H:h,t:o.t,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From code'};ITEMS.unshift(it);await putI(it);p.remove();paint();badge();note('Added to Studio')}
+  go.onclick=async()=>{try{const o=uncode(ta.value);const [w,h]=[o.W,o.H],sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(o.s,o.palData,w,h,sc);const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:o.m,s:o.s,palData:o.palData,W:w,H:h,t:o.t,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From code'};if(!await keep(it))return;p.remove();paint();badge();note('Added to Studio')}
    catch(e){er.textContent='That code couldn’t be read. Check it starts with UN3: and was copied whole.'}};p.append(ta,er,go);setTimeout(()=>ta.focus(),60)}
  /* ---------- styles ---------- */
  const st=mk('style');st.textContent=`
@@ -229,5 +231,11 @@ body.dfW .stRemix{flex-direction:row;flex-wrap:wrap;align-content:flex-start}bod
 .stSF{background:var(--df-surf,#f4f4f5);border-radius:16px;padding:12px;margin:6px 0 16px;display:flex;flex-direction:column;gap:10px}.stSFH{display:flex;align-items:center;gap:10px}.stSFH b{font:600 17px/1.2 var(--df-font,system-ui)}.stSFH .stIco{margin-left:auto;background:var(--df-bg,#fff)}
 `;D.head.appendChild(st);
  load().then(()=>badge());
+ /* Backups (store.js): a piece carries what was written for its post (title, caption, tags) as _kit. Seen or not, and the small picture, don't make it different work. */
+ const work=it=>JSON.stringify(['m','W','H','t','lab'].map(k=>it[k]??'').concat([Object.entries(it.s).sort(([a],[b])=>a<b?-1:1),it.palData??null]));
+ UWStore.source('studio',{all:async()=>{const K=kits();return((await tx('readonly',s=>s.getAll()))||[]).map(it=>K[it.id]?{...it,_kit:K[it.id]}:it)},
+  valid:r=>!!r&&typeof r.id==='string'&&!!r.id&&!!r.s&&typeof r.s==='object'&&r.W>0&&r.H>0,same:(a,b)=>work(a)===work(b),
+  put:async({_kit,...it})=>{await tx('readwrite',s=>s.put(it));if(_kit){const K=kits();if(!K[it.id])UWStore.lsSet(KK,JSON.stringify({...K,[it.id]:_kit}))}},
+  done:async()=>{await load();badge();if(studioOn())paint()}});
  return{send,saveMenu,openStudio,setMode,items:()=>ITEMS,gate:STUDIO_GATE,price:typeof STUDIO_PRICE_USD!=='undefined'?STUDIO_PRICE_USD:null,allowed,renderTo,remixSettings,code,uncode,DIALS,reload:load}})();
 window.UWST=UWST;

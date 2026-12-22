@@ -65,7 +65,7 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 | --- | --- |
 | `tests/boot.test.mjs` | The app starts with no errors at iPhone, iPad and Mac sizes. |
 | `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
-| `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore. |
+| `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore, Studio pieces included. |
 | `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
 | `tests/preview.test.mjs` | Looking at mediums is a transaction: Cancel restores the exact piece, history, Undo and Redo with 2 to 300 steps, after rotation, resizing and reopening; Use this is one step. |
 | `tests/hybrid.test.mjs` | Switching layout keeps the piece, History, section, zoom and canvas on Mac, tablet and phone sizes; both layouts hold the same settings; Try things is reversible and one step; instruments have names and answer the keyboard; the interface calls no outside server. |
@@ -79,7 +79,7 @@ The storage-full test mounts a 48 MB temporary disk and needs root or passwordle
 
 ### On a Mac
 
-Checked on 2026-12-22 with v128 and v129.
+Checked on 2026-12-22 with v128 to v130.
 
 - **Browser.** Google Chrome 159 in headless mode quits by itself partway through a test file, and every later test in that file then fails with "browser has been closed". The tests therefore prefer a Chrome for Testing in Playwright's cache (`~/Library/Caches/ms-playwright`) when there is one. `UW_CHROME=/path/to/browser` overrides the choice.
 - **Fonts check.** Homebrew's Python does not accept packages, so use a local environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`, then `.venv/bin/python tools/check_fonts.py index.html`.

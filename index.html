@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v129';
+<script>window.UW_BUILD='v130';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -344,39 +344,51 @@
   /* ================= public: backup, restore, recovery ================= */
   const BACKUP_FORMAT = 'un3-backup';
   const PREF_KEYS = ['glyphloom', 'glyphloom-typemem', 'uwStudioKit', 'uwAppear', 'uwHand'];
+  /* Work kept outside this database (Studio has its own) joins backups by registering here:
+     all() every record, valid(r), same(a, b) for the same work, put(r) which throws when it was not saved, done() after a restore. */
+  const SOURCES = {};
+  const source = (name, src) => { SOURCES[name] = src; };
   async function exportData(opts) {
     await ready; await chain;
     const data = { pieces: clone(S.pieces), palettes: clone(S.palettes), colourways: clone(S.colourways) };
     if (opts && opts.history) data.history = clone(S.history);
+    const counts = { pieces: data.pieces.length, palettes: data.palettes.length, colourways: data.colourways.length }, missing = [];
+    for (const name in SOURCES) { try { data[name] = clone(await SOURCES[name].all()); counts[name] = data[name].length; } catch (e) { missing.push(name); console.warn('UWStore backup', name, e); } }
     const local = {}; for (const k of PREF_KEYS) { const v = LS.get(k); if (v != null) local[k] = v; }
-    const body = { format: BACKUP_FORMAT, schema: SCHEMA, app: (window.UW_BUILD || ''), exportedAt: new Date().toISOString(), counts: { pieces: data.pieces.length, palettes: data.palettes.length, colourways: data.colourways.length }, data, local };
+    const body = { format: BACKUP_FORMAT, schema: SCHEMA, app: (window.UW_BUILD || ''), exportedAt: new Date().toISOString(), counts, data, local };
+    if (missing.length) body.missing = missing; /* could not be read just now: the person is told */
     body.sum = fnv(stable(body.data));
     return body;
   }
   /** Check a backup without changing anything. Returns what importing it would do. */
-  function inspectBackup(text) {
+  async function inspectBackup(text) {
+    await ready;
     let b; try { b = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { throw new StoreError('failed', 'This file is not a Un3 backup (it could not be read).'); }
     if (!isObj(b) || b.format !== BACKUP_FORMAT || !isObj(b.data)) throw new StoreError('failed', 'This file is not a Un3 backup.');
     if (typeof b.schema !== 'number' || b.schema > SCHEMA) throw new StoreError('newer', 'This backup was made by a newer version of Un3. Update the app, then restore it.');
     const damaged = b.sum && b.sum !== fnv(stable(b.data));
     const plan = { damaged: !!damaged, exportedAt: b.exportedAt || '', stores: {}, total: 0, fresh: 0, same: 0, conflict: 0, invalid: 0 };
-    for (const name of COLL) {
-      const rows = Array.isArray(b.data[name]) ? b.data[name] : [], have = new Map(S[name].map(r => [r.id, r]));
+    for (const name of [...COLL, ...Object.keys(SOURCES)]) {
+      const src = SOURCES[name], here = src ? await src.all().catch(() => null) : S[name], valid = src ? src.valid : VALID[name], alike = src ? src.same : (h, r) => sumOf(h) === sumOf(r);
+      const rows = Array.isArray(b.data[name]) ? b.data[name] : [], have = new Map((here || []).map(r => [r.id, r]));
       const p = { fresh: [], same: 0, conflict: [], invalid: 0 };
-      for (const r of rows) { if (!VALID[name](r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) p.fresh.push(r); else if (sumOf(h) === sumOf(r)) p.same++; else p.conflict.push(r); }
+      if (!here) { plan.stores[name] = p; plan.total += rows.length; plan.invalid += rows.length; continue; } /* what is here can't be read: adding could replace it */
+      for (const r of rows) { if (!valid(r)) { p.invalid++; continue; } const h = have.get(r.id); if (!h) p.fresh.push(r); else if (alike(h, r)) p.same++; else p.conflict.push(r); }
       plan.stores[name] = p; plan.total += rows.length; plan.fresh += p.fresh.length; plan.same += p.same; plan.conflict += p.conflict.length; plan.invalid += p.invalid;
     }
     return plan;
   }
   /** Merge a backup in. Adds what is missing; a piece that exists here with different content is added as a copy. Never deletes or overwrites. */
   async function importData(text) {
-    await ready; const plan = inspectBackup(text);
-    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid, failed: 0, errors: [] };
-    for (const name of COLL) {
-      const p = plan.stores[name];
-      for (const r of p.fresh) { try { await put(name, r); res.added++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') return res; } }
-      for (const r of p.conflict) { const c = clone(r); c.id = r.id + '-r' + Date.now().toString(36); if (name === 'pieces' && c.name) c.name = String(c.name).slice(0, 31) + ' (restored)'; try { await put(name, c); res.copied++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') return res; } }
+    const plan = await inspectBackup(text);
+    const res = { added: 0, copied: 0, same: plan.same, invalid: plan.invalid, failed: 0, errors: [] }; let full = false;
+    for (const name in plan.stores) {
+      if (full) break;
+      const p = plan.stores[name], src = SOURCES[name], add = r => src ? src.put(r) : put(name, r);
+      for (const r of p.fresh) { try { await add(r); res.added++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') { full = true; break; } } }
+      if (!full) for (const r of p.conflict) { const c = clone(r); c.id = r.id + '-r' + Date.now().toString(36); if (name === 'pieces' && c.name) c.name = String(c.name).slice(0, 31) + ' (restored)'; try { await add(c); res.copied++; } catch (e) { res.failed++; res.errors.push(wrap(e).code); if (wrap(e).code === 'quota') { full = true; break; } } }
     }
+    for (const name in SOURCES) { try { await SOURCES[name].done(); } catch (e) { console.warn('UWStore restore', name, e); } }
     await metaSetSafe('lastRestore', { at: Date.now(), ...res, errors: undefined });
     return res;
   }
@@ -393,7 +405,7 @@
   /** Drop-in for localStorage.getItem that never throws. */
   const lsGet = k => LS.get(k);
 
-  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, exportData, inspectBackup, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
+  window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, source, exportData, inspectBackup, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
 })();
 
 </script>
@@ -9032,7 +9044,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
    else if(drag.mode==='end'){let a=Math.atan2(e.clientY-Y,e.clientX-X)*180/Math.PI;const n=Math.round(a/15)*15;if(cfg.snap()&&!fast&&!e.altKey&&!(drag.free>0)&&Math.abs(a-n)<4*(drag.touch?1.6:1)){a=n;drag.snapA=true}const ln=+Math.max(0,Math.min(1.4,2*Math.hypot(e.clientX-X,e.clientY-Y)/Mpx)).toFixed(4);items[drag.i]=cfg.apply(items[drag.i],{ang:Math.round(a*10)/10,len:ln})}}
   window.UW_SCRUB=1;cfg.write(items,true);draw()}
  /* Rin 12-21: a second finger during a drag cancels it, puts everything back as it was, and both fingers move the view instead */
- let fr=new Set(),frT=0;const frDown=e=>{if(!drag||e.pointerId===drag.id||e.pointerType==='mouse')return;const d=drag;cancel();const c=document.getElementById('cv');if(c){window.__uwPass=1;try{c.dispatchEvent(new PointerEvent('pointerdown',{pointerId:d.id,clientX:d.lx,clientY:d.ly,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true,button:0,buttons:1}))}finally{window.__uwPass=0}}},frUp=e=>{if(!fr.has(e.pointerId))return;e.stopImmediatePropagation();fr.delete(e.pointerId);if(drag)drag.free=fr.size;frT=performance.now()},frClick=e=>{if(performance.now()-frT<500){e.stopImmediatePropagation();e.preventDefault()}};
+ let fr=new Set(),frT=-1e9/* no gesture yet: 0 swallowed every click in the first half second */;const frDown=e=>{if(!drag||e.pointerId===drag.id||e.pointerType==='mouse')return;const d=drag;cancel();const c=document.getElementById('cv');if(c){window.__uwPass=1;try{c.dispatchEvent(new PointerEvent('pointerdown',{pointerId:d.id,clientX:d.lx,clientY:d.ly,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true,button:0,buttons:1}))}finally{window.__uwPass=0}}},frUp=e=>{if(!fr.has(e.pointerId))return;e.stopImmediatePropagation();fr.delete(e.pointerId);if(drag)drag.free=fr.size;frT=performance.now()},frClick=e=>{if(performance.now()-frT<500){e.stopImmediatePropagation();e.preventDefault()}};
  addEventListener('pointerdown',frDown,true);addEventListener('pointerup',frUp,true);addEventListener('pointercancel',frUp,true);addEventListener('click',frClick,true);
  function cancel(){clearTimeout(lp);const d=drag;if(!d)return;drag=null;try{d.tgt.releasePointerCapture(d.id)}catch(_){}lay.classList.remove('drag');B.classList.remove('bu-drag');if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_DRAFT=0;window.UW_SCRUB=0;if(d.moved)cfg.write(d.items,false);draw()}
  function end(e){clearTimeout(lp);fr.clear();if(!drag)return;const d=drag;drag=null;lay.classList.remove('drag');B.classList.remove('bu-drag');if(window.UW_DRAFT&&window.uwGest)uwGest('');window.UW_DRAFT=0;window.UW_SCRUB=0;window.UWOBJ&&setTimeout(()=>UWOBJ.settled(api),0);if(d.moved)cfg.write(L(),false);else if(d.solo){setSel([d.i],d.i);return}else if(d.cyc){/* overlapping handles: tapping the selected one again selects the next source under it, round and round */const r=frame(),it=L();if(r&&it[d.i]){const a=scr(r,it[d.i]),near=it.map((x,j)=>j).filter(j=>{if(j===d.i||hs[j]&&hs[j].hidden)return false;const b=scr(r,it[j]);return Math.hypot(a.X-b.X,a.Y-b.Y)<(d.touch?22:16)});if(near.length){const all=[d.i,...near].sort((p,q)=>p-q),n=all[(all.indexOf(d.i)+1)%all.length];setSel([n],n);return}}}draw()}/* a tap (no drag) on one of several selected sources selects it alone; a drag moves the group */
@@ -10447,8 +10459,10 @@ const STUDIO_GATE = {
  const FMTS={o:['Original',0,0],p:['4:5 Post',540,675],s:['1:1 Square',540,540],t:['9:16 Story',540,960]};
  /* ---------- storage ---------- */
  let dbP=null;const db=()=>dbP||(dbP=new Promise((res,rej)=>{const r=indexedDB.open('uwStudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
- const tx=async(mode,f)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('items',mode),s=t.objectStore('items');const r=f(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+ const tx=async(mode,f)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('items',mode),s=t.objectStore('items');const r=f(s);t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error||new Error('aborted'))})};
  let ITEMS=[];const load=async()=>{try{ITEMS=(await tx('readonly',s=>s.getAll()))||[]}catch(_){ITEMS=[]}ITEMS.sort((a,b)=>b.sentAt-a.sentAt);return ITEMS};
+ /* a new piece: it stays in the list only if it was really saved, and a failure is said */
+ const keep=async it=>{ITEMS.unshift(it);try{await tx('readwrite',s=>s.put(it));return true}catch(e){ITEMS=ITEMS.filter(x=>x!==it);dispatchEvent(new CustomEvent('uw:savefail',{detail:{what:'studio',code:e&&e.name==='QuotaExceededError'?'quota':'failed'}}));return false}};
  const putI=it=>tx('readwrite',s=>s.put(it)).catch(()=>{}),delI=id=>tx('readwrite',s=>s.delete(id)).catch(()=>{});
  /* ---------- recipe render: swap in the piece's settings, draw with the app's own renderers, restore ---------- */
  function withSettings(st,palData,f){const keep={},had={};for(const k of KEEP){had[k]=Object.prototype.hasOwnProperty.call(S,k);keep[k]=S[k]}const cmk=Object.keys(S).filter(k=>/^cm[A-Z]/.test(k)&&!KEEP.includes(k)),cmv={};cmk.forEach(k=>cmv[k]=S[k]);
@@ -10503,7 +10517,7 @@ const STUDIO_GATE = {
  /* ---------- Send to Studio ---------- */
  async function send(){const c=D.getElementById('cv');if(!c)return;const sc=Math.min(1,540/Math.max(c.width,c.height)),t=D.createElement('canvas');t.width=Math.round(c.width*sc);t.height=Math.round(c.height*sc);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
   const s=snap();const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:S.kind||'glyphs',s:JSON.parse(JSON.stringify(s)),palData:PAL[S.palette]?JSON.parse(JSON.stringify(PAL[S.palette])):null,W,H,preview:t.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false};
-  ITEMS.unshift(it);await putI(it);badge();if(studioOn())paint();note('Sent to Studio',['Open',()=>openStudio()],async()=>{ITEMS=ITEMS.filter(x=>x.id!==it.id);await delI(it.id);badge();if(studioOn())paint()})}
+  if(!await keep(it))return;badge();if(studioOn())paint();note('Sent to Studio',['Open',()=>openStudio()],async()=>{ITEMS=ITEMS.filter(x=>x.id!==it.id);await delI(it.id);badge();if(studioOn())paint()})}
  /* ---------- Save drawer: drops from the top header ---------- */
  const sd=mk('div','stDrop');sd.hidden=true;sd.setAttribute('role','menu');const scr=mk('div','stScrim');scr.hidden=true;
  function saveMenu(anchor,photos){if(!sd.parentNode){B.append(scr,sd)}if(!sd.hidden){closeDrop();return}sd.innerHTML='';
@@ -10546,7 +10560,7 @@ const STUDIO_GATE = {
    const acts=mk('div','stActs');
    acts.append(gateBtn('remix','stBtn pri','Remix',()=>openRemix(it),it),gateBtn('postKit','stBtn','Post kit',()=>openKit(it,im.src),it),gateBtn('startFromHere','stBtn','Start from here',()=>grow(it),it),gateBtn('openInCreate','stBtn','Open in Create',()=>openCreate(it),it),gateBtn('fullSize','stBtn','Full size',()=>fullSize(it),it));
    if(marked('postKit',it)){const cc=bt('stBtn','Copy recipe code');cc.onclick=()=>copy(code(it),'Recipe code copied');acts.append(cc)}
-   if(opts.keep)acts.append(bt('stBtn','Keep in Studio')),acts.lastChild.onclick=async()=>{const n=keepNew(it);note('Kept in Studio');};
+   if(opts.keep)acts.append(bt('stBtn','Keep in Studio')),acts.lastChild.onclick=async()=>{if(await keepNew(it))note('Kept in Studio')};
    else{const del=bt('stBtn stDel','Delete');del.onclick=async()=>{const k=ITEMS.findIndex(x=>x.id===it.id);ITEMS.splice(k,1);await delI(it.id);p.remove();paint();note('Deleted from Studio',null,async()=>{ITEMS.splice(k,0,it);await putI(it);paint()})};acts.append(del)}
    p.append(acts);
    if(!it.seen&&!opts.keep){it.seen=true;putI(it);badge()}
@@ -10554,7 +10568,7 @@ const STUDIO_GATE = {
    /* sharper picture from the recipe, after the preview is up */
    setTimeout(()=>{try{const r=fr.getBoundingClientRect(),[w,h]=fmtWH(it),k=Math.min(3,Math.max(1,(devicePixelRatio||1)*Math.min(r.width/w,r.height/h)));const c=renderTo(it.s,it.palData,w,h,k);if(L[i]===it)im.src=c.toDataURL('image/png')}catch(_){}},60)};
   show();addEventListener('keydown',function kd(e){if(!p.isConnected){removeEventListener('keydown',kd);return}if(e.key==='Escape')p.remove()})}
- function keepNew(it){const n={...JSON.parse(JSON.stringify(it)),id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sentAt:Date.now(),seen:true};ITEMS.unshift(n);putI(n);return n}
+ async function keepNew(it){const n={...JSON.parse(JSON.stringify(it)),id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sentAt:Date.now(),seen:true};return await keep(n)?n:null}
  function openCreate(it){closeAll();try{applyFav({settings:JSON.parse(JSON.stringify(it.s)),palData:it.palData});record()}catch(_){}try{openAlbum(false)}catch(_){}note('Opened in Create',null,()=>{const b=D.getElementById('back');if(b)b.click()})}
  /* ---------- full size: press and hold to save, or Save to Photos ---------- */
  function fullSize(it,s,f){const p=panel('stFull');const st=s||it.s,[w,h]=f?fmtWH(it,f):fmtWH(it);p.append(head('Full size',()=>p.remove()));const im=mk('img','stImg');im.alt=it.t||MN(it.m);p.append(im);const cap=mk('p','stTxt','Rendering…');p.append(cap);
@@ -10576,7 +10590,7 @@ const STUDIO_GATE = {
    for(const k of Object.keys(PAL)){const q=PAL[k];if(!q||!q.s||/^__/.test(k)||q.custom)continue;const b=bt('stPal','<i style="background:'+q.bg+'">'+q.s.slice(0,4).concat(q.a||[]).slice(0,5).map(x=>'<b style="background:'+x+'"></b>').join('')+'</i>',q.n||k);b.setAttribute('aria-pressed',String(R.pal===k));b.onclick=()=>{push();R.pal=k;sync();go()};pl.append(b)}g3.append(pl);c.append(g3);
    const r1=mk('div','stRow2');const ns=bt('stBtn','New seed'),un=bt('stBtn','Undo'),rs=bt('stBtn','Reset');un.disabled=!R.hist.length;
    ns.onclick=()=>{push();R.seed=String(Math.floor(Math.random()*1e6)).padStart(6,'0');sync();go()};un.onclick=()=>{const h=R.hist.pop();if(!h)return;Object.assign(R,JSON.parse(h));sync();go()};rs.onclick=()=>{push();Object.assign(R,{f:'o',d:{},pal:null,seed:it.s.seed,extra:null});sync();go()};r1.append(ns,un,rs);c.append(r1);
-   const r2=mk('div','stRow2');const kp=bt('stBtn pri','Keep in Studio');kp.onclick=()=>{const s=remixSettings(it,R),[w,h]=fmtWH(it,R.f);const sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(s,it.palData,w,h,sc*1);const n={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s,palData:R.pal?null:it.palData,W:w,H:h,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:true,lab:'Remix · '+FMTS[R.f][0]};ITEMS.unshift(n);putI(n);paint();note('Kept in Studio')};
+   const r2=mk('div','stRow2');const kp=bt('stBtn pri','Keep in Studio');kp.onclick=async()=>{const s=remixSettings(it,R),[w,h]=fmtWH(it,R.f);const sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(s,it.palData,w,h,sc*1);const n={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m,s,palData:R.pal?null:it.palData,W:w,H:h,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:true,lab:'Remix · '+FMTS[R.f][0]};if(!await keep(n))return;paint();note('Kept in Studio')};
    r2.append(kp,gateBtn('fullSize','stBtn','Full size',()=>fullSize(it,remixSettings(it,R),R.f),it));c.append(r2)};
   sync();go()}
  /* ---------- start from here: 6 new seeds + nudges, grown in a band at the top of the Studio ---------- */
@@ -10600,7 +10614,7 @@ const STUDIO_GATE = {
  async function copy(t,msg){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}if(!ok){const ta=mk('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';B.append(ta);ta.select();try{ok=D.execCommand('copy')}catch(_){}ta.remove()}note(ok?msg:'Copy is blocked here. Select the text and copy it.')}
  /* ---------- paste a code ---------- */
  function pasteUI(){const p=panel('stPaste');p.append(head('Paste a code',()=>p.remove()));const ta=mk('textarea','stCode');ta.rows=4;ta.placeholder='UN3:…';const er=mk('p','stTxt stErr','');const go=bt('stBtn pri','Add to Studio');
-  go.onclick=async()=>{try{const o=uncode(ta.value);const [w,h]=[o.W,o.H],sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(o.s,o.palData,w,h,sc);const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:o.m,s:o.s,palData:o.palData,W:w,H:h,t:o.t,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From code'};ITEMS.unshift(it);await putI(it);p.remove();paint();badge();note('Added to Studio')}
+  go.onclick=async()=>{try{const o=uncode(ta.value);const [w,h]=[o.W,o.H],sc=Math.min(1,540/Math.max(w,h));const cv=renderTo(o.s,o.palData,w,h,sc);const it={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:1,m:o.m,s:o.s,palData:o.palData,W:w,H:h,t:o.t,preview:cv.toDataURL('image/jpeg',.86),sentAt:Date.now(),seen:false,lab:'From code'};if(!await keep(it))return;p.remove();paint();badge();note('Added to Studio')}
    catch(e){er.textContent='That code couldn’t be read. Check it starts with UN3: and was copied whole.'}};p.append(ta,er,go);setTimeout(()=>ta.focus(),60)}
  /* ---------- styles ---------- */
  const st=mk('style');st.textContent=`
@@ -10657,6 +10671,12 @@ body.dfW .stRemix{flex-direction:row;flex-wrap:wrap;align-content:flex-start}bod
 .stSF{background:var(--df-surf,#f4f4f5);border-radius:16px;padding:12px;margin:6px 0 16px;display:flex;flex-direction:column;gap:10px}.stSFH{display:flex;align-items:center;gap:10px}.stSFH b{font:600 17px/1.2 var(--df-font,system-ui)}.stSFH .stIco{margin-left:auto;background:var(--df-bg,#fff)}
 `;D.head.appendChild(st);
  load().then(()=>badge());
+ /* Backups (store.js): a piece carries what was written for its post (title, caption, tags) as _kit. Seen or not, and the small picture, don't make it different work. */
+ const work=it=>JSON.stringify(['m','W','H','t','lab'].map(k=>it[k]??'').concat([Object.entries(it.s).sort(([a],[b])=>a<b?-1:1),it.palData??null]));
+ UWStore.source('studio',{all:async()=>{const K=kits();return((await tx('readonly',s=>s.getAll()))||[]).map(it=>K[it.id]?{...it,_kit:K[it.id]}:it)},
+  valid:r=>!!r&&typeof r.id==='string'&&!!r.id&&!!r.s&&typeof r.s==='object'&&r.W>0&&r.H>0,same:(a,b)=>work(a)===work(b),
+  put:async({_kit,...it})=>{await tx('readwrite',s=>s.put(it));if(_kit){const K=kits();if(!K[it.id])UWStore.lsSet(KK,JSON.stringify({...K,[it.id]:_kit}))}},
+  done:async()=>{await load();badge();if(studioOn())paint()}});
  return{send,saveMenu,openStudio,setMode,items:()=>ITEMS,gate:STUDIO_GATE,price:typeof STUDIO_PRICE_USD!=='undefined'?STUDIO_PRICE_USD:null,allowed,renderTo,remixSettings,code,uncode,DIALS,reload:load}})();
 window.UWST=UWST;
 
@@ -12424,7 +12444,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
     requestAnimationFrame(() => al.classList.add('on')); clearTimeout(alT); if (ms) alT = setTimeout(() => al.classList.remove('on'), ms);
   };
   const WHY = { quota: 'Storage on this device is full.', newer: 'It was saved by a newer version of Un³. Update the app first.', unavailable: 'This browser is not letting Un³ store anything right now.', blocked: 'Another Un³ window is in the way. Close it and try again.', failed: 'Storage did not accept it. Try again.' };
-  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colourway not saved', ''], remove: ['Not removed', ' It is still there.'] };
+  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colourway not saved', ''], remove: ['Not removed', ' It is still there.'], studio: ['Not saved to Studio', ' Your artwork is still on screen, so you can try again or export it.'] };
   addEventListener('uw:savefail', e => { const d = e.detail || {}, w = WHAT[d.what] || ['Not saved', '']; alert_(w[0] + '.', (WHY[d.code] || WHY.failed) + w[1]); });
   U.on('problem', p => {
     if (!p.first) return;
@@ -12447,11 +12467,11 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
   let sec = null, stat = null, sub = null, box = null, dmg = null;
   async function paint() {
     if (!sec) return;
-    const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length };
-    const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'Colourway']].filter(x => x[0]).map(x => plural(x[0], x[1]));
+    const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length, st: window.UWST ? UWST.items().length : 0 };
+    const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'Colourway'], [c.st, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1]));
     stat.textContent = list.length ? list.join(', ') + ' saved on this device.' : 'Nothing collected yet.';
     const last = await U.metaGet('lastBackup'), parts = [];
-    parts.push(last && last.at ? 'Last backup: ' + day(last.at) + '.' : (c.p ? 'Never backed up.' : ''));
+    parts.push(last && last.at ? 'Last backup: ' + day(last.at) + '.' : (c.p || c.st ? 'Never backed up.' : ''));
     if (st.mode === 'ls') parts.push('Using this device’s basic storage (about 5 MB).');
     if (st.mode === 'none') parts.push('This browser is not letting Un³ store anything.');
     if (U.health.persisted === false && location.protocol !== 'file:') parts.push('A browser can clear a website’s saved work if it is not opened for a while. A backup file is the safe copy.');
@@ -12469,14 +12489,14 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
     const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
     bk.onclick = async () => {
       bk.disabled = true;
-      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.'); }
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const how = await sendFile(JSON.stringify(body), name); if (how === 'cancelled') { box.hidden = true; return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
     };
     rs.onclick = () => { inp.value = ''; inp.click(); };
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
-      let text, plan; try { text = await f.text(); plan = U.inspectBackup(text); } catch (e) { say((e && e.message) || 'This file could not be read.'); return; }
+      let text, plan; try { text = await f.text(); plan = await U.inspectBackup(text); } catch (e) { say((e && e.message) || 'This file could not be read.'); return; }
       const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
       if (!plan.fresh && !plan.conflict) { say(lines + ' There is nothing to add.'); return; }
       const r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Restore'), no = mk('button', 'uwBtn', 'Cancel'); go.type = no.type = 'button'; r2.append(go, no); say(lines, r2);
