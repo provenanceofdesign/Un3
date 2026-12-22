@@ -80,3 +80,18 @@ test('A piece from every medium is the same after closing and reopening', async 
   }
   assert.deepEqual(bad, []); await ctx.close();
 });
+
+test('Left alone, the app rests completely, and wakes for every kind of change', { timeout: 120000 }, async () => {
+  for (const [width, height] of [[1470, 900], [390, 844]]) {
+    const ctx = await br.newContext({ viewport: { width, height } }), p = await open(ctx, srv.origin); await p.evaluate(() => { __T.presetApply('flow3'); __T.S.kind = 'flow'; __T.sync(); __T.record(); __T.req(); });
+    const rests = () => p.waitForFunction(() => uwBeat.resting, null, { timeout: 40000 }), awake = () => p.waitForFunction(() => !uwBeat.resting, null, { timeout: 3000 }); await rests();
+    const n = await p.evaluate(async () => { let n = 0; const ra = requestAnimationFrame; window.requestAnimationFrame = f => { n++; return ra(f); }; await new Promise(r => setTimeout(r, 1500)); window.requestAnimationFrame = ra; return n; }); assert.ok(n < 5, `${width}: ${n} frames asked for while resting`);
+    /* a change from outside any touch: the medium, the artwork, the window */
+    await p.evaluate(() => { __T.presetApply('city0'); __T.S.kind = 'city'; __T.sync(); __T.req(); }); await awake(); await p.waitForTimeout(1700); assert.match(await p.evaluate(() => (document.querySelector('.phTN') || {}).textContent || ''), /City/i); await rests();
+    await p.evaluate(() => __T.record()); await awake(); await rests(); await p.setViewportSize({ width: width - 40, height }); await awake(); await rests();
+    await p.keyboard.press('Tab'); await awake(); await rests(); await p.mouse.click(width / 2, 200); await awake();
+    /* the motion clock runs only while the art moves */
+    await p.evaluate(() => document.getElementById('drift').click()); await p.waitForTimeout(1300); const t = () => p.evaluate(() => document.getElementById('pTime').textContent); const a = await t(); await p.waitForTimeout(1600); assert.notEqual(await t(), a, 'the clock runs'); await p.evaluate(() => document.getElementById('drift').click());
+    assert.deepEqual(p.errors, []); await ctx.close();
+  }
+});

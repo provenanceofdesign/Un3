@@ -48,7 +48,7 @@ const UWCM=(()=>{const NS='http://www.w3.org/2000/svg',all={};
    const k=el.querySelector('.knob');k.setAttribute('cx',ox);k.setAttribute('cy',oy);const hit=el.querySelector('.hit');hit.setAttribute('cx',ox);hit.setAttribute('cy',oy);hit.setAttribute('aria-valuenow',Math.round(v));hit.setAttribute('aria-valuetext',Math.round(v)+' degrees');
    el.querySelector('.ar').classList.toggle('snap',drag?!!drag.snap:Math.abs(v/snapStep-Math.round(v/snapStep))<1e-6);
    const ro=el.querySelector('.ro');if(!ro.querySelector('input'))ro.textContent=Math.round(v)+'°';ro.style.left=(cx+sx*(R+26))+'px';ro.style.top=(cy+sy*(R+26))+'px'};
-  const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();raf=requestAnimationFrame(tick)};
+  const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();if(!uwBeat.resting)raf=requestAnimationFrame(tick)};uwBeat.onwake(()=>{if(on&&!raf)raf=requestAnimationFrame(tick)});
   function show(){if(!el&&!build())return;el.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}else draw()}
   function hide(){on=false;drag=null;if(raf)cancelAnimationFrame(raf);raf=0;if(el){el.hidden=true;el.classList.remove('drag','hov')}}
   const api={show,hide,draw,get el(){return el}};all[cfg.id]=api;return api}
@@ -148,7 +148,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
   else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();cfg.remove&&cfg.remove([...sel])}else if((e.metaKey||e.ctrlKey)&&(e.key==='d'||e.key==='D')){e.preventDefault();cfg.duplicate&&cfg.duplicate([...sel])}}
  let wT=0;function wheel(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i)||!L()[i]||!hasR(cfg.shape(L()[i])))return;e.preventDefault();const items=L().map(it=>JSON.parse(JSON.stringify(it))),k=Math.exp(-e.deltaY*.0015);for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(RMIN,Math.min(RMAX,s.r*k)).toFixed(4)})}window.UW_SCRUB=1;cfg.write(items,true);draw();clearTimeout(wT);wT=setTimeout(()=>{window.UW_SCRUB=0;cfg.write(L(),false)},350)}
  for(const ev of ['click','mousedown','mouseup','touchstart','touchend'])lay.addEventListener(ev,e=>{if(e.target.closest('.uwsH,.uwsK'))e.stopPropagation()});
- const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();raf=requestAnimationFrame(tick)};
+ const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();if(!uwBeat.resting)raf=requestAnimationFrame(tick)};uwBeat.onwake(()=>{if(on&&!raf)raf=requestAnimationFrame(tick)});
  function show(){lay.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}}
  function hide(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;lay.hidden=true;iso.hidden=true;isoKey='';if(drag)end({})}
  /* press on the object itself (Mac): select it and start the same drag its handle would */

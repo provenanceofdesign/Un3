@@ -202,7 +202,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind','data-sh','data-dfw-mode','data-df-mode']});
  new MutationObserver(ms=>{if(ms.some(m=>m.attributeName==='hidden'||m.attributeName==='aria-pressed'||m.attributeName==='style'&&m.target.matches('.tuner,.chips,.lbl,.grp')||m.type==='childList'&&m.target.matches('.crBody,.chips,.grp,.oList')))soon()}).observe($('.bench .panels'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed','style']});
  ['#back','#fwd'].forEach(s=>{const e=$(s);e&&new MutationObserver(soon).observe(e,{attributes:true})});
- D.addEventListener('click',()=>setTimeout(soon,70),true);addEventListener('resize',()=>setTimeout(soon,90));setInterval(medUp,1500);
+ D.addEventListener('click',()=>setTimeout(soon,70),true);addEventListener('resize',()=>setTimeout(soon,90));uwBeat(medUp,1500);
  setTimeout(tidy,0);setTimeout(tidy,400);setTimeout(tidy,1700);
  /* open the section that holds a row (used when something is selected on the art) */
  const reveal=(id,peek)=>{const r=rowsOf[id];if(!r||r.k!==kind())return null;const now=active();if(phone()&&peek&&!B.classList.contains('shOpen')){B.classList.add('wsPeek');opening=1;setTimeout(()=>{opening=0},400)}if(now!==r.s)go(r.s,true);const e=$(`.crow[data-row="${id}"]`);return e};

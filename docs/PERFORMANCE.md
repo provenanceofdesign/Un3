@@ -116,3 +116,23 @@ These are suggestions to judge against once real devices are measured. None is c
 - No main-thread block longer than 200 ms during launch on that phone.
 - A full-quality render under 250 ms for every starting point on that phone, or a visible "rendering" state when it takes longer.
 - Canvases holding pixels under 150 MB after a long session.
+
+## Resting (v135, 2026-12-22)
+
+Measured on a MacBook Air in headless Chrome 151, app settled, nobody touching it. Not iPhone or iPad numbers. "Slow" is a sixth of this Mac's speed.
+
+| Still piece | live v119 | v134 | v135 |
+|---|---|---|---|
+| Glyphs, wide | 1.0% busy, 64 frames/s | 1.4%, 67 | 0.0%, 0 |
+| Glyphs, phone, slow | 3.2%, 68 | 5.1%, 68 | 0.0%, 0 |
+| Aurora, wide | 1.1%, 64 | 1.3%, 66 | 0.0%, 0 |
+| Flow with its handles, wide | 0.9%, 64 | 3.4%, 154 | 0.0%, 0 |
+
+What it was: the Motion clock asked for every frame even when nothing moved, 18 checks repeated forever, and the handles on the art redrew every frame. What it is: `tools/src/beat.js`. Use `uwBeat(fn, ms)` for any repeating check and `beat.onwake` for a frame loop. `tests/health.test.mjs` fails if anything asks for frames at rest.
+
+Memory: 100 edits over all mediums 10.2 MB, 400 edits 11.9 MB, elements (about 15,980) and listeners (5,457) unchanged. The growth is undo history, which stops at 300 steps.
+
+Dragging, phone size at 3 pixels per point, slow: 9 to 53 pictures a second, Formula 4 to 5, the same as v119 within the noise, Aurora faster (22 against 16). The preview already draws at a lower size under the hand and at full quality on release. No change made. Exports never use the preview path (`pngBlob` switches it off).
+
+    node tests/perf/rest.mjs [builds...]     # idle work and memory
+    node tests/perf/drag.mjs [builds...]     # dragging, per medium

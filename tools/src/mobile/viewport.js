@@ -20,7 +20,7 @@
   formula:'<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>'};
  let last='';const up=()=>{const n=((document.querySelector('.phTN')||document.querySelector('.typeRow .trN')||{}).textContent||'').trim().toLowerCase(),k=n;if(k===last)return;last=k;const h=I[k]||T;document.querySelectorAll('button[data-st=marks]>svg,button.tab[data-tab=marks]>svg').forEach(s=>{s.innerHTML=h;s.classList.toggle('mkDots',k==='burst')})};
  const st=document.createElement('style');st.textContent='svg.mkDots circle{fill:currentColor;stroke:none}[aria-selected=true] svg.mkDots circle{fill:currentColor}';document.head.appendChild(st);
- document.addEventListener('click',()=>setTimeout(up,60),true);setInterval(up,300);up();const tn=document.querySelector('.phTN');if(tn)new MutationObserver(up).observe(tn,{childList:true,characterData:true,subtree:true})})();
+ document.addEventListener('click',()=>setTimeout(up,60),true);uwBeat(up,300);up();const tn=document.querySelector('.phTN');if(tn)new MutationObserver(up).observe(tn,{childList:true,characterData:true,subtree:true})})();
 /* Editing viewport (Rin 12-12 2:04 PM, all mediums). Three separate things: the artwork frame (saved), the medium's own
    coordinates (e.g. Formula fmFrame) and this editing viewport, which is only how you look while configuring:
    never saved, never a history entry. Sheet open: fit the drawn content's bounds above the sheet (full-bleed art fills the
@@ -67,7 +67,7 @@
  window.__uwVP={get state(){return{usr,full,base,geo,key}},refit(){key='';fit()}};
  new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class','data-sh','data-kind']});
  if(window.ResizeObserver){const go=()=>{const bn=document.querySelector('.bench');if(bn)new ResizeObserver(fit).observe(bn);else setTimeout(go,500)};go()}
- addEventListener('resize',fit);setInterval(fit,400);fit();
+ addEventListener('resize',fit);uwBeat(fit,400);fit();
  /* reopening the sheet from a tab (after closing it by tapping the art) can finish its slide after the first fits: refit as it settles */
  const burst=()=>{key='';[60,200,450,800,1300,2000].forEach(t=>setTimeout(fit,t))};let wasOpen=B.classList.contains('shOpen');
  new MutationObserver(()=>{const o=B.classList.contains('shOpen');if(o&&!wasOpen)burst();wasOpen=o}).observe(B,{attributes:true,attributeFilter:['class']});
@@ -103,7 +103,7 @@
   else{if(e&&exHome&&e.parentNode!==exHome){e.classList.remove('exTab');exHome.appendChild(e)}if(d&&diceHome&&d.parentNode!==diceHome){d.classList.remove('actDice');diceHome.appendChild(d)}}
   const L=document.querySelector('.label .player');B.classList.toggle('uwLabPlayer',!!L&&L.offsetHeight>8)};
  const oL=window.layoutInsp;if(typeof oL==='function')window.layoutInsp=function(){const r=oL.apply(this,arguments);try{place()}catch(_){}return r};
- setInterval(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
+ uwBeat(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
  /* save view */
  const sv=document.getElementById('saveFav');if(!sv)return;
  const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';

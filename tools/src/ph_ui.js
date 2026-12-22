@@ -6,7 +6,7 @@
  function deco(){if(!kp)return;kp.querySelectorAll('.chip.pv[data-k]').forEach(b=>{const k=b.dataset.k;if(!b.querySelector('.kId')){const s=document.createElement('small');s.className='kId';s.textContent=((KD[k]||{}).d||'').replace(/\.$/,'');b.appendChild(s);const c=document.createElement('i');c.className='kChk';c.innerHTML=CHK;b.appendChild(c)}});
   const sp=[...kp.querySelectorAll('.grp')].find(g=>g.querySelector('.chip.sty'));if(sp){const l=sp.querySelector('.lbl');if(l){const n=(KD[S.kind]||{}).n||'';let t=l.querySelector('.kSpT');if(!t){t=document.createElement('span');t.className='kSpT';l.insertBefore(t,l.firstChild);[...l.childNodes].forEach(nd=>{if(nd.nodeType===3&&nd.textContent.trim())nd.textContent=''})}t.textContent='Starting points for '+n}}}
  let lastSel=null;function mode(){const pz=document.querySelector('.bench .panels');const on=ph()&&B.classList.contains('shOpen')&&pz&&pz.dataset.st==='kind';B.classList.toggle('m-sel',!!on);if(on)deco();if(on!==lastSel){lastSel=on;dispatchEvent(new Event('resize'))}}
- setInterval(mode,200);document.addEventListener('click',()=>setTimeout(mode,30),true);
+ uwBeat(mode,200);document.addEventListener('click',()=>setTimeout(mode,30),true);
  /* gesture chip: shows only while a gesture on the art is under way */
  const gc=document.createElement('div');gc.className='uwGest';gc.setAttribute('aria-live','polite');B.appendChild(gc);let gT=0;
  window.uwGest=m=>{clearTimeout(gT);if(!m){gT=setTimeout(()=>gc.classList.remove('on'),150);return}gc.textContent=m;gc.classList.add('on')};

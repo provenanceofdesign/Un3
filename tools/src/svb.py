@@ -13,6 +13,9 @@ def MODULE(path,start,end):
 RP("const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));","const copyVal=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v;\nconst snap=()=>Object.fromEntries(KEEP.map(k=>[k,copyVal(S[k])]));")
 RP("if(j&&j.m){showReveal(j.m,j.s);return}","if(j&&j.m){showReveal(j.m,j.s&&j.s.seed!=null?recipeClean(j):null);return}")
 RP("if(revealed){applyFav({settings:revealed});openSecret(false);","if(revealed){UWPIC.open(revealed);openSecret(false);")
+RP("(function tick(ts){if(S.drift){","let playId=0;/* the clock runs only while the art moves */function playClock(ts){playId=0;if(S.drift){")
+RP("}else playLast=0;requestAnimationFrame(tick)})(0);",";playId=requestAnimationFrame(playClock)}else playLast=0}playClock(0);")
+RP("if(on&&!anim)anim=requestAnimationFrame(loop);if(typeof dockSync","if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync")
 MODULE('aurora/draw.js','let AOC=null;\nfunction auroraBegin(','\nfunction townCity(x,W,H,r,C,o){const n=vnz(r),sid=o.sid,p=PAL[S.palette],light=C.light;')  # v131: how an aurora is drawn (sky, stars, curtains, horizon)
 MODULE('piece/piece.js','function applyFav(f){const st=f.settings||{};',"\n$('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav')")  # v133: what a piece is: collecting one, and opening one
 MODULE('export/picture.js','const CRC=(()=>{',"\n$('copyTxt').onclick=async")  # v132: what an exported picture or text is made of, and how a message is read back
@@ -179,6 +182,7 @@ LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.
 # fl_src.js comes before everything that draws Flow (kr_draw, kr_ui): the panel asks for the field's centre while it is being built (v129)
 ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
+RP("function record(){","function record(){uwBeat.wake();")  # a change to the artwork wakes the interface checks (beat.js)
 for _m,_p in MODULES.items():
     assert src.count(_m)==1,_m
     src=src.replace(_m,'\n'.join(open(f).read().rstrip('\n') for f in _p.split()))
@@ -238,7 +242,7 @@ assert '/*GLYPHS*/' not in _oj and '/*RINLOGO*/' not in _oj
 i=out.rfind('</style>');out=out[:i]+'\n/* Un³ = opening */\n'+open('opening/opening.css').read()+'\n'+out[i:]
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('opening/flubber.min.js').read()+'\n;</script>\n<script>\n'+_oj+'\n;</script>\n'+out[i:]
 assert out.count('<head>')==1
-out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n</script>',1)
+out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n</script>',1)
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')

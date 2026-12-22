@@ -35,14 +35,14 @@
   const b=bench();if(b&&B.dataset.sh)Hc[B.dataset.sh]=b.getBoundingClientRect().height;requestAnimationFrame(follow)}
  const measureClosed=()=>{const b=bench();if(b&&!B.dataset.sh&&!anim){const r=b.getBoundingClientRect();if(r.height>20)closeT=r.top}};
  const cT=()=>closeT||innerHeight-136;
- setTimeout(measureClosed,800);setInterval(measureClosed,1000);addEventListener('resize',()=>{for(const k in Hc)delete Hc[k];setTimeout(measureClosed,300)});
+ setTimeout(measureClosed,800);uwBeat(measureClosed,1000);addEventListener('resize',()=>{for(const k in Hc)delete Hc[k];setTimeout(measureClosed,300)});
  /* the drawer's height can also change with its content (tab switch, rows): glide the edge instead of jumping */
  const roHook=()=>{const b=bench();if(!b||b._mvRO)return;b._mvRO=1;new ResizeObserver(()=>{if(!PH())return;const r=b.getBoundingClientRect();
    if(anim||g||!B.dataset.sh||RM()){if(!anim&&!g)lastTop=B.dataset.sh?r.top:null;return}
    const old=lastTop;lastTop=r.top;if(old==null||Math.abs(r.top-old)<2)return;anim=true;
    if(r.top<old){setClip(old-r.top);sp=spring({x:old-r.top,v:0,to:0,resp:.42,damp:.92,on:setClip,done:settle})}
    else{const oh=r.bottom-old;b.style.setProperty('height',oh+'px','important');forcedH=oh;const r2=b.getBoundingClientRect();setClip(0);sp=spring({x:0,v:0,to:r.top-r2.top,resp:.42,damp:.95,on:setClip,done:settle})}}).observe(b)};
- roHook();setInterval(roHook,1500);
+ roHook();uwBeat(roHook,1500);
  let orig=null;
  function go(d,v0){d=d||'';const b=bench();
   if(!PH()||!b||RM()){if(sp){sp.stop();settle()}orig(d);if(!d)setTimeout(measureClosed,60);return}
@@ -58,7 +58,7 @@
    b.style.setProperty('height',oldH+'px','important');forcedH=oldH;const r2=b.getBoundingClientRect();setClip(vis-r2.top);
    sp=spring({x:vis-r2.top,v:v0||0,to:r1.top-r2.top,resp:.42,damp:.95,on:setClip,done:settle})}}
  const hook=()=>{if(typeof window.shSet!=='function'||window.shSet._mv){return}orig=window.shSet;const w=d=>go(d,0);w._mv=1;window.shSet=w};
- hook();setInterval(hook,1500);
+ hook();uwBeat(hook,1500);
  /* drag the drawer by its top bar */
  let g=null;
  D.addEventListener('pointerdown',e=>{const bar=e.target.closest&&e.target.closest('.shbar');if(!bar||!PH()||e.target.closest('button')||!B.dataset.sh||!orig)return;
@@ -148,5 +148,5 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
   window.__uwCollectBtn=cb},true);
  /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
  window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
- setInterval(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
+ uwBeat(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
 })();

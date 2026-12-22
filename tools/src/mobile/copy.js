@@ -8,7 +8,7 @@
   const setT=(g,t)=>{if(!g)return;const l=g.parentNode.querySelector(':scope>.lbl');if(!l)return;const lt=l.querySelector('.lt')||l;const tn=[...lt.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(tn){if(tn.nodeValue.trim()!==t)tn.nodeValue=t}else if(lt.textContent.trim()!==t)lt.prepend(t)};
   setT(kg,'Mediums');const on=kg&&kg.querySelector('.chip[aria-pressed=true] span');setT(pr,(on?on.textContent.trim()+' ':'')+'starting points');
 };
- setInterval(pk,700);pk()})();/* 12-13 interaction feel: (1) a tapped row header stays where the finger is while rows above collapse and content loads
+ uwBeat(pk,700);pk()})();/* 12-13 interaction feel: (1) a tapped row header stays where the finger is while rows above collapse and content loads
    (manual scroll anchoring, Safari has no overflow-anchor), then the opened row is revealed with a short smooth scroll;
    (2) :active works on iOS (needs a touchstart listener). */
 (()=>{const D=document;D.addEventListener('touchstart',()=>{},{passive:true});
@@ -26,7 +26,7 @@
  const hook=()=>{const b=D.querySelector('body.dfUI.ph2 .bench');if(!b||b===be)return;be=b;last=b.getBoundingClientRect().top;
   new ResizeObserver(()=>{if(!D.body.classList.contains('dfUI')||!D.body.classList.contains('ph2')||D.body.classList.contains('mvOn'))return;/* 12-14 motion.js owns the drawer */const t=be.getBoundingClientRect().top;if(anim){try{anim.cancel()}catch(_){}anim=null}const d=last-t;last=be.getBoundingClientRect().top;
    if(Math.abs(d)>30&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!window.UW_SCRUB){anim=be.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});anim.onfinish=()=>{anim=null}}}).observe(be)};
- hook();setInterval(hook,1500)})();
+ hook();uwBeat(hook,1500)})();
 /* 12-13 components v2: segmented thumb slides between options (160 ms); tile opens with a 180 ms height ease (content fades in via CSS) */
 (()=>{const D=document,RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const sync=(seg,instant)=>{if(!seg.isConnected)return;let t=seg.querySelector(':scope>.dfThumb');const fresh=!t;if(!t){t=D.createElement('i');t.className='dfThumb';t.setAttribute('aria-hidden','true');seg.insertBefore(t,seg.firstChild)}
@@ -36,7 +36,7 @@
  const all=instant=>{if(!D.body.matches('.dfUI,.dfW'))return;D.querySelectorAll('.crow.open .chips.seg').forEach(s=>{if(s.offsetParent)sync(s,instant)})};
  let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all(false)})};
  new MutationObserver(ms=>{for(const m of ms){if(m.attributeName==='aria-pressed'||m.type==='childList'){soon();return}}}).observe(D.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
- addEventListener('resize',()=>all(true));setInterval(()=>all(true),1200);
+ addEventListener('resize',()=>all(true));uwBeat(()=>all(true),1200);
  D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const was=row&&row.classList.contains('open');
   requestAnimationFrame(()=>{all(true);if(!row||was||!row.classList.contains('open')||RM()||D.body.classList.contains('mvOn'))return;/* 12-14 motion.js animates rows */const b=row.querySelector(':scope>.crBody');if(!b)return;const hgt=b.getBoundingClientRect().height;if(hgt<8)return;
    b.style.overflow='hidden';const a=b.animate([{height:'0px'},{height:hgt+'px'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=a.oncancel=()=>{b.style.overflow=''}})},true);

@@ -72,4 +72,4 @@
   {const mv=mode==='motion'&&window.UWMV&&UWMV.supports();el.play.hidden=!!mv;el.an.hidden=!!mv;if(mv&&!el.mv.dataset.on){el.mv.dataset.on='1';el.mv.hidden=false;UWMV.mountWide(el.mv)}else if(!mv&&el.mv.dataset.on){delete el.mv.dataset.on;el.mv.hidden=true;el.mv.innerHTML='';UWMV.unmountWide()}}
   try{const on2=!!(s&&s.inColl&&s.inColl());el.cb.classList.toggle('on',on2)}catch(_){}
   try{const fr=$('#frame'),bg=s&&s.PALE().bg;if(fr&&bg&&fr.dataset.dfwbg!==bg){fr.dataset.dfwbg=bg;fr.style.setProperty('background',bg,'important')}}catch(_){}}
- addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);setInterval(sync,800);setTimeout(sync,50);sync()})();
+ addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);uwBeat(sync,800);setTimeout(sync,50);sync()})();

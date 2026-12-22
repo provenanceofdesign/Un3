@@ -104,5 +104,5 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind']});
  ['#back','#fwd'].forEach(s=>{const e=$(s);if(e)new MutationObserver(soon).observe(e,{attributes:true})});
  const tn=$('.phTN');if(tn)new MutationObserver(()=>setTimeout(soon,80)).observe(tn,{childList:true,characterData:true,subtree:true});
- if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);setInterval(()=>{heavy();place()},1000);heavy();place();
+ if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);uwBeat(()=>{heavy();place()},1000);heavy();place();
  window.__dfShell={place,openTop,setMode,note}}})();

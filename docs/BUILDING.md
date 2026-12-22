@@ -55,6 +55,8 @@ What a piece is (v133): `tools/src/piece/piece.js`. `pieceNow()` describes the p
 
 Exported pictures (v133): `tools/src/piece/recipe.js` writes and reads the recipe, `export/picture.js` puts it in the PNG. `pngBlob({recipe, message})`: both parts are independent and on by default. The format has a version (`v`, now 2). Pictures from before v133 hold `{m, s}` and only when there was a message; they still open. Older versions of Un³ can still find the message in new pictures. A newer format is refused with a reason rather than guessed at.
 
+Repeating checks (v135): `uwBeat(fn, ms)` from `tools/src/beat.js` instead of `setInterval`. It rests when nothing happens and while the app is hidden. `make.py` now also refuses to build a page whose scripts have a syntax error.
+
 Load order (v129): a module that others use while the panel is being built must come before them in `svb.py`. `fl_src.js` came after `kr_ui.js` from v124 to v128, and a saved Flow piece stopped the app from starting.
 
 Name and icon (v129): the app is called Un³. The icons come from `brand/un3.svg`. The native project keeps its earlier target name and bundle id, because saved work belongs to the bundle id.

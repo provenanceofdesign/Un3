@@ -208,7 +208,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
  const _sync=sync;sync=function(){const r=_sync.apply(this,arguments);try{tick()}catch(_){}return r};
  function tick(){const k=S.kind,ms=JSON.stringify(S.mvs&&S.mvs[k]||null);if(k!==lastK){lastK=k;P.playing=false;P.held=false;P.t=0;close();try{dispatchEvent(new Event('uwmv-kind'))}catch(_){}}
   if(ms!==lastM){lastM=ms;chk.dirty=1;if(!active()&&P.playing){P.playing=false}if(B.classList.contains('mvOpen')||ui.view)ui.redraw();schedChk()}pill.sync()}
- setInterval(()=>{try{tick();if(B.dataset.dfMode!=='motion'&&B.classList.contains('mvOpen'))close()}catch(_){}},700);
+ uwBeat(()=>{try{tick();if(B.dataset.dfMode!=='motion'&&B.classList.contains('mvOpen'))close()}catch(_){}},700);
  /* styles */
  const st=mk('style');st.textContent=`
 .mvPanel{max-height:min(46svh,440px);overflow:auto;padding:4px 16px 8px;font-family:var(--df-font,system-ui);color:var(--df-pri);-webkit-overflow-scrolling:touch}

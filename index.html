@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v134';
+<script>window.UW_BUILD='v135';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -432,6 +432,26 @@
   const lsGet = k => LS.get(k);
 
   window.UWStore = { schema: SCHEMA, ready, lsGet, state: S, health, on, put, del, hist, lsSet, source, loose, exportData, backupText, inspectBackup, applyPrefs, importData, persist, estimate, damaged, legacyCopy, StoreError, flush: () => chain, metaGet: metaGetSafe, metaSet: metaSetSafe, _sumOf: sumOf };
+})();
+
+/* ===== Resting (v135). Some parts of the interface look now and then whether something changed that nobody told them about.
+   uwBeat(fn, ms) is setInterval for those. The checks run while something happens and for a few seconds after, then stop completely.
+   They start again with any touch, key, scroll, resize, change of mode or medium, change to the artwork, or when the app comes back to the front.
+   While the app is hidden nothing runs. Use it for every repeating check; plain setInterval is only for things with an end of their own. */
+window.uwBeat = (() => {
+  const L = [], W = [], REST = 5000; let until = performance.now() + 15000/* the start of the app is still settling */, on = false, t = 0;
+  const go = () => { if (!on) { on = true; for (const b of L) b.id = setInterval(b.fn, b.ms); for (const f of W) f(); } }, stop = () => { on = false; for (const b of L) clearInterval(b.id); };
+  const look = () => { t = 0; const left = until - performance.now(); if (document.hidden || left <= 0) stop(); else t = setTimeout(look, left + 20); };
+  const wake = () => { if (document.hidden) return; until = Math.max(until, performance.now() + REST); go(); if (!t) t = setTimeout(look, REST + 20); };
+  for (const e of ['pointerdown', 'pointerup', 'keydown', 'input', 'change', 'wheel', 'touchstart', 'focusin']) addEventListener(e, wake, { capture: true, passive: true });
+  addEventListener('scroll', wake, { capture: true, passive: true }); addEventListener('resize', wake); addEventListener('focus', wake); addEventListener('pageshow', wake);
+  addEventListener('pointermove', e => { if (e.buttons) wake(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else wake(); });
+  /* writing the same value again is not a change */
+  const watch = () => new MutationObserver(ms => { if (ms.some(m => m.oldValue !== document.body.getAttribute(m.attributeName))) wake(); }).observe(document.body, { attributes: true, attributeOldValue: true }); document.body ? watch() : addEventListener('DOMContentLoaded', watch);
+  const beat = (fn, ms) => { const b = { fn, ms }; L.push(b); if (on) b.id = setInterval(fn, ms); else wake(); return b; };
+  beat.wake = wake; beat.onwake = f => W.push(f); /* for a frame loop: stop it when beat.resting, start it again here */ Object.defineProperty(beat, 'resting', { get: () => !on });
+  return beat;
 })();
 
 </script>
@@ -6069,7 +6089,7 @@ let _rd=0,_re=0;function req(){if(window.__uwQuiet||pending)return;pending=true;
 const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
 function loop(ts){if(!S.drift){anim=0;return}if(ts-lastT>45){const sp=S.speed||1;SCLK+=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>'};
-function setDrift(on){S.drift=on;const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
+function setDrift(on){S.drift=on;const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
 const SPEEDS=[0.5,1,2,4];
 const MOVES={drift:'Drift',breathe:'Breathe',swirl:'Swirl'};const MOVEL={glyphs:['Flow','Pulse','Twist'],smear:['Glide','Swell','Bob'],ink:['Ripple','Grow','Swing'],poster:['Slide','Pulse','Rock'],burst:['Spin','Ripple','Twist'],contours:['Slide','Rise','Warp'],city:['Traffic','Rise','Wave'],flow:['Gusts','Pulse','Sway'],aurora:['Drift','Flare','Ripple'],chart:['Wander','Pulse','Orbit'],diagram:['Flow','Arch','Sway']};const MOVET={Flow:'Everything flows along slowly',Pulse:'Grows and shrinks in a steady beat',Twist:'Twists back and forth',Glide:'Smears glide sideways',Swell:'Smears swell thicker and thinner',Bob:'Smears bob up and down',Ripple:'A ripple runs through it',Grow:'Shapes grow and shrink',Swing:'Shapes swing on their spot',Slide:'Slides slowly across',Rock:'Shapes rock side to side',Spin:'The rays turn around the centre',Rise:'Rises and falls in a wave',Warp:'The lines bend and warp',Traffic:'Cars drive and windows flicker',Wave:'A wave rolls across the rooftops',Gusts:'Gusts of wind run along the lines',Sway:'Lines sway side to side',Drift:'The lights drift across the sky',Flare:'The curtains flare taller and shorter',Wander:'The colour clouds wander',Orbit:'The colour clouds circle around',Arch:'The arrows arch higher and lower'};const moveName=k=>{const L=MOVEL[S.kind==='score'?(S.scStyle||'smear'):S.kind]||['Drift','Breathe','Swirl'];return L[['drift','breathe','swirl'].indexOf(k)]||MOVES[k]};
 function moveIcon(x,v){const p=PALE()||PAL.ember,lu=lut(p);x.setTransform(2,0,0,2,0,0);x.fillStyle=p.bg;x.fillRect(0,0,76,48);x.lineCap='round';x.lineWidth=1.6;
@@ -6780,7 +6800,7 @@ const hHi=()=>{if(hReady)UWStore.hist.hi(hi>=0&&HQ[hi]!==undefined?HQ[hi]:-1)};
 const hPar=i=>i>=0&&HM[i]&&typeof HM[i].p==='number'?HM[i].p:i-1;
 const hKid=i=>{for(let j=hist.length-1;j>i;j--)if(hPar(j)===i)return j;return -1};
 function histUI(){dockSync();$('back').disabled=hPar(hi)<0;$('fwd').disabled=hKid(hi)<0;try{window.__hpRender&&window.__hpRender()}catch(_){}}
-function record(){if(window.__noRec||window.__uwHold)return;save();const cur=snap();if(hi>=0&&hSame(hist[hi],cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});HQ.push(UWStore.hist.nextQ());window.__sur=0;let cut=false;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HQ=HQ.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));cut=true}hi=hist.length-1;if(hReady){UWStore.hist.put([hEnt(hi)],HQ[hi]);if(cut)UWStore.hist.trim(HQ[0],null)}
+function record(){uwBeat.wake();if(window.__noRec||window.__uwHold)return;save();const cur=snap();if(hi>=0&&hSame(hist[hi],cur))return histUI();const par=hi;hist.push(cur);HM.push({t:Date.now(),p:par,pr:S.preset||'',sur:window.__sur?1:0});HQ.push(UWStore.hist.nextQ());window.__sur=0;let cut=false;if(hist.length>300){const k=hist.length-300;hist=hist.slice(k);HQ=HQ.slice(k);HM=HM.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));cut=true}hi=hist.length-1;if(hReady){UWStore.hist.put([hEnt(hi)],HQ[hi]);if(cut)UWStore.hist.trim(HQ[0],null)}
  {const idx=hi,ref=hist[hi];let _th=0;const _go=()=>{if(_th||hist[idx]!==ref)return;_th=1;try{const c=$('cv'),t=document.createElement('canvas');t.width=t.height=72;const g=t.getContext('2d'),m=Math.min(c.width,c.height);g.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,72,72);HM[idx].th=t.toDataURL('image/jpeg',.6);{const lost=[];for(let i=0;i<HM.length-80;i++)if(HM[i].th){delete HM[i].th;lost.push(i)}hmSave(idx,...lost)}window.__hpRender&&window.__hpRender()}catch(_){}};window.__thNow=_go;setTimeout(_go,700)}histUI()}
 function recordSoon(ms){if(window.__noRec||window.__uwHold)return;clearTimeout(recT);if(window.UW_SCRUB){recT=0;window.uwRecPend=1;return}window.uwRecPend=0;if(ms)recT=setTimeout(record,ms);else record()}
 function histGo(d){if(window.__uwHold){if(window.UWWS)UWWS.pickEnd(false);return}clearTimeout(recT);if(recT)record();recT=0;const n=d<0?hPar(hi):d>0?hKid(hi):hi;if(n<0||n>=hist.length)return;hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();hHi();histUI()}
@@ -6997,7 +7017,7 @@ function playerSync(){const pm=$('pMove'),ps=$('pSpeed');if(!pm)return;
  const pn=$('pNote');if(pn){$('pNotes').hidden=S.kind!=='score';pn.innerHTML=Object.keys(SCNOTE).map(k=>`<button role="radio" data-k="${k}" aria-checked="${(S.scNote||'still')===k}">${SCNOTE[k]}</button>`).join('')}
  $('player').classList.toggle('on',!!S.drift)}
 function fmtT(ms){const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-(function tick(ts){if(S.drift){if(playLast)playMs+=Math.min(200,ts-playLast);playLast=ts;const el=$('pTime');if(el)el.textContent=fmtT(playMs)}else playLast=0;requestAnimationFrame(tick)})(0);
+let playId=0;/* the clock runs only while the art moves */function playClock(ts){playId=0;if(S.drift){if(playLast)playMs+=Math.min(200,ts-playLast);playLast=ts;const el=$('pTime');if(el)el.textContent=fmtT(playMs);playId=requestAnimationFrame(playClock)}else playLast=0}playClock(0);
 $('pMove').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.move=b.dataset.k;PH=0;if(!S.drift)setDrift(true);sync();req()};
 $('pAmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.amt=+b.dataset.v;if(!S.drift)setDrift(true);sync();req()};
 $('pSpeed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.v)};
@@ -9083,7 +9103,7 @@ const UWCM=(()=>{const NS='http://www.w3.org/2000/svg',all={};
    const k=el.querySelector('.knob');k.setAttribute('cx',ox);k.setAttribute('cy',oy);const hit=el.querySelector('.hit');hit.setAttribute('cx',ox);hit.setAttribute('cy',oy);hit.setAttribute('aria-valuenow',Math.round(v));hit.setAttribute('aria-valuetext',Math.round(v)+' degrees');
    el.querySelector('.ar').classList.toggle('snap',drag?!!drag.snap:Math.abs(v/snapStep-Math.round(v/snapStep))<1e-6);
    const ro=el.querySelector('.ro');if(!ro.querySelector('input'))ro.textContent=Math.round(v)+'°';ro.style.left=(cx+sx*(R+26))+'px';ro.style.top=(cy+sy*(R+26))+'px'};
-  const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();raf=requestAnimationFrame(tick)};
+  const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();if(!uwBeat.resting)raf=requestAnimationFrame(tick)};uwBeat.onwake(()=>{if(on&&!raf)raf=requestAnimationFrame(tick)});
   function show(){if(!el&&!build())return;el.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}else draw()}
   function hide(){on=false;drag=null;if(raf)cancelAnimationFrame(raf);raf=0;if(el){el.hidden=true;el.classList.remove('drag','hov')}}
   const api={show,hide,draw,get el(){return el}};all[cfg.id]=api;return api}
@@ -9183,7 +9203,7 @@ UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
   else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();cfg.remove&&cfg.remove([...sel])}else if((e.metaKey||e.ctrlKey)&&(e.key==='d'||e.key==='D')){e.preventDefault();cfg.duplicate&&cfg.duplicate([...sel])}}
  let wT=0;function wheel(e){const i=+e.currentTarget.dataset.i;if(!sel.has(i)||!L()[i]||!hasR(cfg.shape(L()[i])))return;e.preventDefault();const items=L().map(it=>JSON.parse(JSON.stringify(it))),k=Math.exp(-e.deltaY*.0015);for(const j of sel){const s=cfg.shape(items[j]);items[j]=cfg.apply(items[j],{r:+Math.max(RMIN,Math.min(RMAX,s.r*k)).toFixed(4)})}window.UW_SCRUB=1;cfg.write(items,true);draw();clearTimeout(wT);wT=setTimeout(()=>{window.UW_SCRUB=0;cfg.write(L(),false)},350)}
  for(const ev of ['click','mousedown','mouseup','touchstart','touchend'])lay.addEventListener(ev,e=>{if(e.target.closest('.uwsH,.uwsK'))e.stopPropagation()});
- const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();raf=requestAnimationFrame(tick)};
+ const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();if(!uwBeat.resting)raf=requestAnimationFrame(tick)};uwBeat.onwake(()=>{if(on&&!raf)raf=requestAnimationFrame(tick)});
  function show(){lay.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}}
  function hide(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;lay.hidden=true;iso.hidden=true;isoKey='';if(drag)end({})}
  /* press on the object itself (Mac): select it and start the same drag its handle would */
@@ -9962,7 +9982,7 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
  function deco(){if(!kp)return;kp.querySelectorAll('.chip.pv[data-k]').forEach(b=>{const k=b.dataset.k;if(!b.querySelector('.kId')){const s=document.createElement('small');s.className='kId';s.textContent=((KD[k]||{}).d||'').replace(/\.$/,'');b.appendChild(s);const c=document.createElement('i');c.className='kChk';c.innerHTML=CHK;b.appendChild(c)}});
   const sp=[...kp.querySelectorAll('.grp')].find(g=>g.querySelector('.chip.sty'));if(sp){const l=sp.querySelector('.lbl');if(l){const n=(KD[S.kind]||{}).n||'';let t=l.querySelector('.kSpT');if(!t){t=document.createElement('span');t.className='kSpT';l.insertBefore(t,l.firstChild);[...l.childNodes].forEach(nd=>{if(nd.nodeType===3&&nd.textContent.trim())nd.textContent=''})}t.textContent='Starting points for '+n}}}
  let lastSel=null;function mode(){const pz=document.querySelector('.bench .panels');const on=ph()&&B.classList.contains('shOpen')&&pz&&pz.dataset.st==='kind';B.classList.toggle('m-sel',!!on);if(on)deco();if(on!==lastSel){lastSel=on;dispatchEvent(new Event('resize'))}}
- setInterval(mode,200);document.addEventListener('click',()=>setTimeout(mode,30),true);
+ uwBeat(mode,200);document.addEventListener('click',()=>setTimeout(mode,30),true);
  /* gesture chip: shows only while a gesture on the art is under way */
  const gc=document.createElement('div');gc.className='uwGest';gc.setAttribute('aria-live','polite');B.appendChild(gc);let gT=0;
  window.uwGest=m=>{clearTimeout(gT);if(!m){gT=setTimeout(()=>gc.classList.remove('on'),150);return}gc.textContent=m;gc.classList.add('on')};
@@ -10477,7 +10497,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
  const _sync=sync;sync=function(){const r=_sync.apply(this,arguments);try{tick()}catch(_){}return r};
  function tick(){const k=S.kind,ms=JSON.stringify(S.mvs&&S.mvs[k]||null);if(k!==lastK){lastK=k;P.playing=false;P.held=false;P.t=0;close();try{dispatchEvent(new Event('uwmv-kind'))}catch(_){}}
   if(ms!==lastM){lastM=ms;chk.dirty=1;if(!active()&&P.playing){P.playing=false}if(B.classList.contains('mvOpen')||ui.view)ui.redraw();schedChk()}pill.sync()}
- setInterval(()=>{try{tick();if(B.dataset.dfMode!=='motion'&&B.classList.contains('mvOpen'))close()}catch(_){}},700);
+ uwBeat(()=>{try{tick();if(B.dataset.dfMode!=='motion'&&B.classList.contains('mvOpen'))close()}catch(_){}},700);
  /* styles */
  const st=mk('style');st.textContent=`
 .mvPanel{max-height:min(46svh,440px);overflow:auto;padding:4px 16px 8px;font-family:var(--df-font,system-ui);color:var(--df-pri);-webkit-overflow-scrolling:touch}
@@ -11402,7 +11422,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
   formula:'<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>'};
  let last='';const up=()=>{const n=((document.querySelector('.phTN')||document.querySelector('.typeRow .trN')||{}).textContent||'').trim().toLowerCase(),k=n;if(k===last)return;last=k;const h=I[k]||T;document.querySelectorAll('button[data-st=marks]>svg,button.tab[data-tab=marks]>svg').forEach(s=>{s.innerHTML=h;s.classList.toggle('mkDots',k==='burst')})};
  const st=document.createElement('style');st.textContent='svg.mkDots circle{fill:currentColor;stroke:none}[aria-selected=true] svg.mkDots circle{fill:currentColor}';document.head.appendChild(st);
- document.addEventListener('click',()=>setTimeout(up,60),true);setInterval(up,300);up();const tn=document.querySelector('.phTN');if(tn)new MutationObserver(up).observe(tn,{childList:true,characterData:true,subtree:true})})();
+ document.addEventListener('click',()=>setTimeout(up,60),true);uwBeat(up,300);up();const tn=document.querySelector('.phTN');if(tn)new MutationObserver(up).observe(tn,{childList:true,characterData:true,subtree:true})})();
 /* Editing viewport (Rin 12-12 2:04 PM, all mediums). Three separate things: the artwork frame (saved), the medium's own
    coordinates (e.g. Formula fmFrame) and this editing viewport, which is only how you look while configuring:
    never saved, never a history entry. Sheet open: fit the drawn content's bounds above the sheet (full-bleed art fills the
@@ -11449,7 +11469,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  window.__uwVP={get state(){return{usr,full,base,geo,key}},refit(){key='';fit()}};
  new MutationObserver(fit).observe(B,{attributes:true,attributeFilter:['class','data-sh','data-kind']});
  if(window.ResizeObserver){const go=()=>{const bn=document.querySelector('.bench');if(bn)new ResizeObserver(fit).observe(bn);else setTimeout(go,500)};go()}
- addEventListener('resize',fit);setInterval(fit,400);fit();
+ addEventListener('resize',fit);uwBeat(fit,400);fit();
  /* reopening the sheet from a tab (after closing it by tapping the art) can finish its slide after the first fits: refit as it settles */
  const burst=()=>{key='';[60,200,450,800,1300,2000].forEach(t=>setTimeout(fit,t))};let wasOpen=B.classList.contains('shOpen');
  new MutationObserver(()=>{const o=B.classList.contains('shOpen');if(o&&!wasOpen)burst();wasOpen=o}).observe(B,{attributes:true,attributeFilter:['class']});
@@ -11485,7 +11505,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
   else{if(e&&exHome&&e.parentNode!==exHome){e.classList.remove('exTab');exHome.appendChild(e)}if(d&&diceHome&&d.parentNode!==diceHome){d.classList.remove('actDice');diceHome.appendChild(d)}}
   const L=document.querySelector('.label .player');B.classList.toggle('uwLabPlayer',!!L&&L.offsetHeight>8)};
  const oL=window.layoutInsp;if(typeof oL==='function')window.layoutInsp=function(){const r=oL.apply(this,arguments);try{place()}catch(_){}return r};
- setInterval(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
+ uwBeat(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
  /* save view */
  const sv=document.getElementById('saveFav');if(!sv)return;
  const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';
@@ -11522,7 +11542,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   const setT=(g,t)=>{if(!g)return;const l=g.parentNode.querySelector(':scope>.lbl');if(!l)return;const lt=l.querySelector('.lt')||l;const tn=[...lt.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(tn){if(tn.nodeValue.trim()!==t)tn.nodeValue=t}else if(lt.textContent.trim()!==t)lt.prepend(t)};
   setT(kg,'Mediums');const on=kg&&kg.querySelector('.chip[aria-pressed=true] span');setT(pr,(on?on.textContent.trim()+' ':'')+'starting points');
 };
- setInterval(pk,700);pk()})();/* 12-13 interaction feel: (1) a tapped row header stays where the finger is while rows above collapse and content loads
+ uwBeat(pk,700);pk()})();/* 12-13 interaction feel: (1) a tapped row header stays where the finger is while rows above collapse and content loads
    (manual scroll anchoring, Safari has no overflow-anchor), then the opened row is revealed with a short smooth scroll;
    (2) :active works on iOS (needs a touchstart listener). */
 (()=>{const D=document;D.addEventListener('touchstart',()=>{},{passive:true});
@@ -11540,7 +11560,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
  const hook=()=>{const b=D.querySelector('body.dfUI.ph2 .bench');if(!b||b===be)return;be=b;last=b.getBoundingClientRect().top;
   new ResizeObserver(()=>{if(!D.body.classList.contains('dfUI')||!D.body.classList.contains('ph2')||D.body.classList.contains('mvOn'))return;/* 12-14 motion.js owns the drawer */const t=be.getBoundingClientRect().top;if(anim){try{anim.cancel()}catch(_){}anim=null}const d=last-t;last=be.getBoundingClientRect().top;
    if(Math.abs(d)>30&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!window.UW_SCRUB){anim=be.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});anim.onfinish=()=>{anim=null}}}).observe(be)};
- hook();setInterval(hook,1500)})();
+ hook();uwBeat(hook,1500)})();
 /* 12-13 components v2: segmented thumb slides between options (160 ms); tile opens with a 180 ms height ease (content fades in via CSS) */
 (()=>{const D=document,RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const sync=(seg,instant)=>{if(!seg.isConnected)return;let t=seg.querySelector(':scope>.dfThumb');const fresh=!t;if(!t){t=D.createElement('i');t.className='dfThumb';t.setAttribute('aria-hidden','true');seg.insertBefore(t,seg.firstChild)}
@@ -11550,7 +11570,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
  const all=instant=>{if(!D.body.matches('.dfUI,.dfW'))return;D.querySelectorAll('.crow.open .chips.seg').forEach(s=>{if(s.offsetParent)sync(s,instant)})};
  let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;all(false)})};
  new MutationObserver(ms=>{for(const m of ms){if(m.attributeName==='aria-pressed'||m.type==='childList'){soon();return}}}).observe(D.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
- addEventListener('resize',()=>all(true));setInterval(()=>all(true),1200);
+ addEventListener('resize',()=>all(true));uwBeat(()=>all(true),1200);
  D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const was=row&&row.classList.contains('open');
   requestAnimationFrame(()=>{all(true);if(!row||was||!row.classList.contains('open')||RM()||D.body.classList.contains('mvOn'))return;/* 12-14 motion.js animates rows */const b=row.querySelector(':scope>.crBody');if(!b)return;const hgt=b.getBoundingClientRect().height;if(hgt<8)return;
    b.style.overflow='hidden';const a=b.animate([{height:'0px'},{height:hgt+'px'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=a.oncancel=()=>{b.style.overflow=''}})},true);
@@ -11633,7 +11653,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   {const mv=mode==='motion'&&window.UWMV&&UWMV.supports();el.play.hidden=!!mv;el.an.hidden=!!mv;if(mv&&!el.mv.dataset.on){el.mv.dataset.on='1';el.mv.hidden=false;UWMV.mountWide(el.mv)}else if(!mv&&el.mv.dataset.on){delete el.mv.dataset.on;el.mv.hidden=true;el.mv.innerHTML='';UWMV.unmountWide()}}
   try{const on2=!!(s&&s.inColl&&s.inColl());el.cb.classList.toggle('on',on2)}catch(_){}
   try{const fr=$('#frame'),bg=s&&s.PALE().bg;if(fr&&bg&&fr.dataset.dfwbg!==bg){fr.dataset.dfwbg=bg;fr.style.setProperty('background',bg,'important')}}catch(_){}}
- addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);setInterval(sync,800);setTimeout(sync,50);sync()})();
+ addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);uwBeat(sync,800);setTimeout(sync,50);sync()})();
 
 </script>
 <script>
@@ -11743,7 +11763,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind']});
  ['#back','#fwd'].forEach(s=>{const e=$(s);if(e)new MutationObserver(soon).observe(e,{attributes:true})});
  const tn=$('.phTN');if(tn)new MutationObserver(()=>setTimeout(soon,80)).observe(tn,{childList:true,characterData:true,subtree:true});
- if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);setInterval(()=>{heavy();place()},1000);heavy();place();
+ if(bench&&window.ResizeObserver)new ResizeObserver(soon).observe(bench);addEventListener('resize',soon);D.addEventListener('click',()=>setTimeout(()=>{heavy();soon()},60),true);uwBeat(()=>{heavy();place()},1000);heavy();place();
  window.__dfShell={place,openTop,setMode,note}}})();
 
 </script>
@@ -11785,14 +11805,14 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
   const b=bench();if(b&&B.dataset.sh)Hc[B.dataset.sh]=b.getBoundingClientRect().height;requestAnimationFrame(follow)}
  const measureClosed=()=>{const b=bench();if(b&&!B.dataset.sh&&!anim){const r=b.getBoundingClientRect();if(r.height>20)closeT=r.top}};
  const cT=()=>closeT||innerHeight-136;
- setTimeout(measureClosed,800);setInterval(measureClosed,1000);addEventListener('resize',()=>{for(const k in Hc)delete Hc[k];setTimeout(measureClosed,300)});
+ setTimeout(measureClosed,800);uwBeat(measureClosed,1000);addEventListener('resize',()=>{for(const k in Hc)delete Hc[k];setTimeout(measureClosed,300)});
  /* the drawer's height can also change with its content (tab switch, rows): glide the edge instead of jumping */
  const roHook=()=>{const b=bench();if(!b||b._mvRO)return;b._mvRO=1;new ResizeObserver(()=>{if(!PH())return;const r=b.getBoundingClientRect();
    if(anim||g||!B.dataset.sh||RM()){if(!anim&&!g)lastTop=B.dataset.sh?r.top:null;return}
    const old=lastTop;lastTop=r.top;if(old==null||Math.abs(r.top-old)<2)return;anim=true;
    if(r.top<old){setClip(old-r.top);sp=spring({x:old-r.top,v:0,to:0,resp:.42,damp:.92,on:setClip,done:settle})}
    else{const oh=r.bottom-old;b.style.setProperty('height',oh+'px','important');forcedH=oh;const r2=b.getBoundingClientRect();setClip(0);sp=spring({x:0,v:0,to:r.top-r2.top,resp:.42,damp:.95,on:setClip,done:settle})}}).observe(b)};
- roHook();setInterval(roHook,1500);
+ roHook();uwBeat(roHook,1500);
  let orig=null;
  function go(d,v0){d=d||'';const b=bench();
   if(!PH()||!b||RM()){if(sp){sp.stop();settle()}orig(d);if(!d)setTimeout(measureClosed,60);return}
@@ -11808,7 +11828,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
    b.style.setProperty('height',oldH+'px','important');forcedH=oldH;const r2=b.getBoundingClientRect();setClip(vis-r2.top);
    sp=spring({x:vis-r2.top,v:v0||0,to:r1.top-r2.top,resp:.42,damp:.95,on:setClip,done:settle})}}
  const hook=()=>{if(typeof window.shSet!=='function'||window.shSet._mv){return}orig=window.shSet;const w=d=>go(d,0);w._mv=1;window.shSet=w};
- hook();setInterval(hook,1500);
+ hook();uwBeat(hook,1500);
  /* drag the drawer by its top bar */
  let g=null;
  D.addEventListener('pointerdown',e=>{const bar=e.target.closest&&e.target.closest('.shbar');if(!bar||!PH()||e.target.closest('button')||!B.dataset.sh||!orig)return;
@@ -11898,7 +11918,7 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
   window.__uwCollectBtn=cb},true);
  /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
  window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
- setInterval(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
+ uwBeat(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
 })();
 
 </script>
@@ -12356,7 +12376,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind','data-sh','data-dfw-mode','data-df-mode']});
  new MutationObserver(ms=>{if(ms.some(m=>m.attributeName==='hidden'||m.attributeName==='aria-pressed'||m.attributeName==='style'&&m.target.matches('.tuner,.chips,.lbl,.grp')||m.type==='childList'&&m.target.matches('.crBody,.chips,.grp,.oList')))soon()}).observe($('.bench .panels'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed','style']});
  ['#back','#fwd'].forEach(s=>{const e=$(s);e&&new MutationObserver(soon).observe(e,{attributes:true})});
- D.addEventListener('click',()=>setTimeout(soon,70),true);addEventListener('resize',()=>setTimeout(soon,90));setInterval(medUp,1500);
+ D.addEventListener('click',()=>setTimeout(soon,70),true);addEventListener('resize',()=>setTimeout(soon,90));uwBeat(medUp,1500);
  setTimeout(tidy,0);setTimeout(tidy,400);setTimeout(tidy,1700);
  /* open the section that holds a row (used when something is selected on the art) */
  const reveal=(id,peek)=>{const r=rowsOf[id];if(!r||r.k!==kind())return null;const now=active();if(phone()&&peek&&!B.classList.contains('shOpen')){B.classList.add('wsPeek');opening=1;setTimeout(()=>{opening=0},400)}if(now!==r.s)go(r.s,true);const e=$(`.crow[data-row="${id}"]`);return e};
@@ -12462,7 +12482,7 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  for(const t of ['pointerdown','focusin','input'])D.addEventListener(t,e=>{if(!window.__uwQuiet)touch(e)},true);
  const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(window.UW_SCRUB)return later();fill()},220)};
  /* the piece changed some other way (a control, Undo, Randomize): the drawer follows, once the hand rests */
- let last='',seen='';setInterval(()=>{if(!on||D.hidden||window.UW_SCRUB||UWWS.picking()||window.__uwHold)return;/* another section came up: the setting in hand may not be the one you see */const a=(UWWS.active()||'')+(cur()?1:0);if(scope==='set'&&a!==seen){seen=a;return fill()}const k=clean(__WS.S);if(k===last)return;const first=!last;last=k;if(first)return;if(items.some(q=>clean(q.state)===k))mark();else{mix=null;fill()}},300);
+ let last='',seen='';uwBeat(()=>{if(!on||D.hidden||window.UW_SCRUB||UWWS.picking()||window.__uwHold)return;/* another section came up: the setting in hand may not be the one you see */const a=(UWWS.active()||'')+(cur()?1:0);if(scope==='set'&&a!==seen){seen=a;return fill()}const k=clean(__WS.S);if(k===last)return;const first=!last;last=k;if(first)return;if(items.some(q=>clean(q.state)===k))mark();else{mix=null;fill()}},300);
  /* from a setting's own row: see it at several values */
  const q=btn('hyQ',ic('<rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/>'),'Try other values');q.title='Try other values';q.hidden=true;let qp=null;q.onclick=e=>{e.preventDefault();e.stopPropagation();if(!qp)return;prop=qp;prop.medium=kind();{const s=qp.el.closest('.wsSec');if(s)prop.section=s.dataset.s}page=0;scope='set';show(true)};
  const place=e=>{if(!wide())return;const g=e.target.closest&&e.target.closest('.wsSec .grp');if(!g){if(!(e.target.closest&&e.target.closest('.hyQ')))q.hidden=true;return}/* the property under the pointer: the control on or after this line */
@@ -12493,7 +12513,7 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  function zoomSay(){const z=UWVIEW.z||1,p=Math.round(z*sc*100)+'%',whole=z<=1.001,t=whole?'Fit '+p:p;if(zT.textContent!==t){zT.textContent=t;rulers()}const l=whole?sc<.995?'The whole piece, at '+p+' while Try things is open':'The whole piece, as large as it fits':'Shown at '+p+'. Show the whole piece';if(zT.title!==l){zT.title=l;zT.setAttribute('aria-label',l)}zO.disabled=whole}
  let lk='';function home(){const w=wide(),k=w?'w':B.classList.contains('dfUI')?'p':'';if(!k)return;const wall=$('main.wall'),b=$('.wsBar');if(w&&wall){if(dock.parentNode!==wall)wall.append(rx,ry,dock);if(stat.parentNode!==bar)bar.append(stat)}else if(b&&dock.parentNode!==b){b.prepend(dock);if(stat.parentNode)stat.remove()}if(k!==lk){lk=k;if(on)setTimeout(fill,60);fit()}
   if(D.activeElement!==seedI&&seedI.value!==String(__WS.S.seed))seedI.value=__WS.S.seed;zoomSay();const wa=UWWS.picking()||!w&&!!UWWS.active()&&UWWS.active()!=='motion';if(!wa)leaving=0;if(on&&wa&&!(leaving&&performance.now()-leaving<1500&&!UWWS.picking()))show(false);if(dock._p!==UWWS.picking()){dock._p=UWWS.picking();fit()}}
- setInterval(home,250);setTimeout(home,30);new MutationObserver(()=>setTimeout(home,0)).observe(B,{attributes:true,attributeFilter:['class','data-kind']});addEventListener('resize',()=>setTimeout(()=>{fit();if(on)later()},120));
+ uwBeat(home,250);setTimeout(home,30);new MutationObserver(()=>setTimeout(home,0)).observe(B,{attributes:true,attributeFilter:['class','data-kind']});addEventListener('resize',()=>setTimeout(()=>{fit();if(on)later()},120));
  D.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.dfSetR'))e.target.closest('.dfTop').querySelector('.dfwGear,.dfTopSet').click()});
  /* the menu's way back to the three questions */
  D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dfAgain');if(!b)return;const x=[...D.querySelectorAll('.dfTop .dfBtn')].find(q=>/close/i.test(q.getAttribute('aria-label')||''));if(x)x.click();window.UN3_OPENING&&UN3_OPENING.show()});
@@ -12525,7 +12545,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
   else if(!t&&gone.length&&(!a||a===B||!a.isConnected||gone.some(o=>o.el.contains(a)))){const f=gone[0].from;if(f&&f.isConnected&&f.offsetParent)f.focus({preventScroll:true})}}
  const soon=()=>{for(const t of [0,60,240,500])setTimeout(check,t)};
  D.addEventListener('focusin',e=>{if(e.target!==B)note(e.target);if(topE)check()},true);
- for(const t of ['click','pointerup','keyup'])addEventListener(t,e=>{if(t==='click'&&e.isTrusted&&e.target.closest){const b=e.target.closest(FOC);/* Safari doesn't focus a button you press */if(b)note(b)}soon()},true);setInterval(check,400);
+ for(const t of ['click','pointerup','keyup'])addEventListener(t,e=>{if(t==='click'&&e.isTrusted&&e.target.closest){const b=e.target.closest(FOC);/* Safari doesn't focus a button you press */if(b)note(b)}soon()},true);uwBeat(check,400);
  addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.key!=='Escape')return;check();const t=stack[stack.length-1];if(!t||$('#eq:not(.out)'))return;
   if(e.key==='Escape'){if(e.isComposing)return;e.preventDefault();e.stopImmediatePropagation();t.close(t.el);soon();return}
   const L=inside(t.el);if(!L.length){e.preventDefault();return}const i=L.indexOf(D.activeElement);if(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===L.length-1){e.preventDefault();L[e.shiftKey?(i<0?0:L.length-1):0].focus()}},true);

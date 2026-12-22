@@ -23,7 +23,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
   else if(!t&&gone.length&&(!a||a===B||!a.isConnected||gone.some(o=>o.el.contains(a)))){const f=gone[0].from;if(f&&f.isConnected&&f.offsetParent)f.focus({preventScroll:true})}}
  const soon=()=>{for(const t of [0,60,240,500])setTimeout(check,t)};
  D.addEventListener('focusin',e=>{if(e.target!==B)note(e.target);if(topE)check()},true);
- for(const t of ['click','pointerup','keyup'])addEventListener(t,e=>{if(t==='click'&&e.isTrusted&&e.target.closest){const b=e.target.closest(FOC);/* Safari doesn't focus a button you press */if(b)note(b)}soon()},true);setInterval(check,400);
+ for(const t of ['click','pointerup','keyup'])addEventListener(t,e=>{if(t==='click'&&e.isTrusted&&e.target.closest){const b=e.target.closest(FOC);/* Safari doesn't focus a button you press */if(b)note(b)}soon()},true);uwBeat(check,400);
  addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.key!=='Escape')return;check();const t=stack[stack.length-1];if(!t||$('#eq:not(.out)'))return;
   if(e.key==='Escape'){if(e.isComposing)return;e.preventDefault();e.stopImmediatePropagation();t.close(t.el);soon();return}
   const L=inside(t.el);if(!L.length){e.preventDefault();return}const i=L.indexOf(D.activeElement);if(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===L.length-1){e.preventDefault();L[e.shiftKey?(i<0?0:L.length-1):0].focus()}},true);
