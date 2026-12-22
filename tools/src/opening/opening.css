@@ -23,11 +23,8 @@
 /* soft edge so partially visible artwork reads as "more this way" */
 #eq .eqStrip{--fl:0px;--fr:0px}#eq .eqStrip.more-l{--fl:72px}#eq .eqStrip.more-r{--fr:72px}
 #eq .eqStrip:is(.more-l,.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
-/* arrows, how many, and which part is in view: only when the artworks don't all fit */
-#eq .eqNav{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin:0 16px 6px}#eq .eqNav[hidden]{display:none}
-#eq .eqNav button{width:48px;height:44px;padding:0;border:1px solid #4a4a4a;background:transparent;color:#f4f2ee;display:grid;place-items:center;cursor:pointer}
-#eq .eqNav button:hover:not(:disabled){background:#f1f1f1;color:#111}#eq .eqNav button:disabled{opacity:.3;cursor:default}
-#eq .eqNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* how many, and which part is in view: only when the artworks don't all fit */
+#eq .eqNav{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin:8px 16px 12px}#eq .eqNav[hidden]{display:none}
 #eq .eqPos{display:flex;flex-direction:column;align-items:center;gap:8px;width:150px}#eq .eqPos b{font-weight:500;font-size:15px;line-height:1;color:#f4f2ee}
 #eq .eqPos i{position:relative;width:100%;height:1px;background:#4a4a4a}#eq .eqPos u{position:absolute;top:-1px;height:3px;background:#f4f2ee}
 #eq.recede .eqNav{opacity:0}

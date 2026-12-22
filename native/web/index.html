@@ -4199,11 +4199,8 @@ html body.ws .crows input:is([type=number],[type=text],[inputmode]):not(.tunsrc)
 /* soft edge so partially visible artwork reads as "more this way" */
 #eq .eqStrip{--fl:0px;--fr:0px}#eq .eqStrip.more-l{--fl:72px}#eq .eqStrip.more-r{--fr:72px}
 #eq .eqStrip:is(.more-l,.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
-/* arrows, how many, and which part is in view: only when the artworks don't all fit */
-#eq .eqNav{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin:0 16px 6px}#eq .eqNav[hidden]{display:none}
-#eq .eqNav button{width:48px;height:44px;padding:0;border:1px solid #4a4a4a;background:transparent;color:#f4f2ee;display:grid;place-items:center;cursor:pointer}
-#eq .eqNav button:hover:not(:disabled){background:#f1f1f1;color:#111}#eq .eqNav button:disabled{opacity:.3;cursor:default}
-#eq .eqNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* how many, and which part is in view: only when the artworks don't all fit */
+#eq .eqNav{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin:8px 16px 12px}#eq .eqNav[hidden]{display:none}
 #eq .eqPos{display:flex;flex-direction:column;align-items:center;gap:8px;width:150px}#eq .eqPos b{font-weight:500;font-size:15px;line-height:1;color:#f4f2ee}
 #eq .eqPos i{position:relative;width:100%;height:1px;background:#4a4a4a}#eq .eqPos u{position:absolute;top:-1px;height:3px;background:#f4f2ee}
 #eq.recede .eqNav{opacity:0}
@@ -12512,7 +12509,7 @@ function build(){
    const a=G.g[e.ch].adv;e.node.setAttribute('transform',`translate(${(cx-a*s/2).toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(5)} ${(-s).toFixed(5)})`);e.node.style.opacity=Math.max(0,Math.min(1,o)).toFixed(3)}
   lgAt(t);caret.style.opacity=t>=T.eq1?'':0;}
  const t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const skipB=root.querySelector('.eqSkip'),skip=()=>{skipped=true};skipB.onclick=skip;root.addEventListener('pointerdown',e=>{if(!e.target.closest('.eqStrip,.eqNav,.eqSug'))skip()},{once:true});
+ const skipB=root.querySelector('.eqSkip'),skip=()=>{skipped=true};skipB.onclick=skip;root.addEventListener('pointerdown',e=>{if(!e.target.closest('.eqStrip,.eqSug'))skip()},{once:true});
  const skK=e=>{if(e.key==='Escape'||e.key===' ')skip()};addEventListener('keydown',skK,true);offs.push(()=>removeEventListener('keydown',skK,true));
  const tick=now=>{const t=reduce||skipped?99:(now-t0)/1000;render(Math.min(t,T.eq1+.01));if(t<T.eq1)raf=requestAnimationFrame(tick);else{caret.classList.add('cur');skipB.remove();removeEventListener('keydown',skK,true);gallery()}};
  raf=requestAnimationFrame(tick);
@@ -12572,13 +12569,11 @@ function build(){
   const paintAll=()=>order().forEach((t,i)=>{if(t.sp==='rand'||t.sp==='more')return;const c=t.querySelector('canvas.a');enq(()=>{if(!t.isConnected)return;if(t.sp==='cont')OB().cur(c);else OB().thumb(t._k,c,t._seed);t.classList.add('drawn')})});
   tiles.forEach((t,i)=>timers.push(setTimeout(()=>t.classList.add('in'),reduce?0:60*i)));
   requestAnimationFrame(()=>{paintAll();if(RET){strip.scrollLeft=0}else if(lay==='c'){const m=tiles[Math.floor(tiles.length/2)-1];strip.scrollLeft=m.offsetLeft-(strip.clientWidth-tw)/2}else strip.scrollLeft=0/* from the first medium, so there is one way to go (Rin 12-22) */;nav()});
-  /* --- more this way (Rin 12-22: "Not instantly recognizable that user can scroll to find more mediums."): when the artworks don't all fit, arrows, how many there are, and a line showing which part is in view --- */
-  const navEl=root.querySelector('.eqNav'),AR=d=>`<button type="button" tabindex="-1" data-d="${d}" aria-label="${d<0?'Earlier':'More'} artworks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M19 12H5M12 19l-7-7 7-7':'M5 12h14M12 5l7 7-7 7'}"/></svg></button>`;
-  navEl.innerHTML=AR(-1)+`<span class="eqPos"><b>${mode==='open'?ORDER.length+' mediums':(tiles.length-1)+' ways to begin'}</b><i aria-hidden="true"><u></u></i></span>`+AR(1);
+  /* --- more this way (Rin 12-22: "Not instantly recognizable that user can scroll to find more mediums."): when the artworks don't all fit, how many there are and a line showing which part is in view. No arrows: "Take away the arrows." --- */
+  const navEl=root.querySelector('.eqNav');
+  navEl.innerHTML=`<span class="eqPos"><b>${mode==='open'?ORDER.length+' mediums':(tiles.length-1)+' ways to begin'}</b><i aria-hidden="true"><u></u></i></span>`;
   function nav(){const w=strip.clientWidth,sw=strip.scrollWidth,x=strip.scrollLeft,more=!strip.classList.contains('fits')&&sw>w+2,l=more&&x>4,r=more&&x<sw-w-4;navEl.hidden=!more;strip.classList.toggle('more-l',l);strip.classList.toggle('more-r',r);if(!more)return;
-   navEl.firstChild.disabled=!l;navEl.lastChild.disabled=!r;const u=navEl.querySelector('u');u.style.width=w/sw*100+'%';u.style.left=x/sw*100+'%'}
-  navEl.onmousedown=e=>e.preventDefault();/* typing keeps working */
-  navEl.onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;const st=tw+gap,n=Math.max(1,Math.floor(strip.clientWidth/st)-1);strip.scrollTo({left:(Math.round(strip.scrollLeft/st)+b.dataset.d*n)*st,behavior:reduce?'auto':'smooth'})};
+   const u=navEl.querySelector('u');u.style.width=w/sw*100+'%';u.style.left=x/sw*100+'%'}
   /* --- focus model: one focused artwork at a time; the equation names it --- */
   let focus=-1,last=0,pointerIn=false,scrolling=0,armed=-1;
   const busyNow=()=>pointerIn||focus>=0||scrolling||Date.now()-last<3000||typed;
