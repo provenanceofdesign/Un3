@@ -34,8 +34,10 @@ export async function serve() {
   return { origin: `http://127.0.0.1:${srv.address().port}`, close: () => new Promise(r => srv.close(r)) };
 }
 
+/** Chrome for Testing from Playwright's cache, newest first. Google Chrome 159 on a Mac quits by itself partway through a headless run. */
+const macTesting = () => { const d = path.join(process.env.HOME || '', 'Library/Caches/ms-playwright'); try { return fs.readdirSync(d).filter(n => /^chromium-\d+$/.test(n)).sort((a, b) => b.slice(9) - a.slice(9)).map(n => path.join(d, n, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing')); } catch { return []; } };
 export function launchOpts() {
-  const exe = process.env.UW_CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
+  const exe = process.env.UW_CHROME || [...macTesting(), '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
   return exe ? { executablePath: exe, args: ['--no-sandbox'] } : { channel: 'chrome' };
 }
 export const launch = () => chromium.launch(launchOpts());

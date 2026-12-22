@@ -14,6 +14,7 @@ Everything the build reads is in this repository. A clean checkout builds the ap
 
 | Command | What it does |
 | --- | --- |
+| `python3 tools/preview.py` | Serves the app at http://localhost:8133/ and rebuilds it on reload when a source changed. Writes to `build/` only. `--lan` also opens it to devices on the same Wi-Fi. |
 | `python3 tools/make.py` | Builds `index.html`, copies it to `native/web/index.html`, and writes `build/test.html` (the same app with a test hook). |
 | `python3 tools/make.py --check` | Builds into `build/` only and fails if the committed `index.html` is not what the sources build. |
 | `python3 tools/make.py --dist` | Also writes `dist/`: only the files a release serves. |
@@ -66,6 +67,16 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.
 
 The storage-full test mounts a 48 MB temporary disk and needs root or passwordless `sudo`. Without it the test is skipped and says so.
+
+### On a Mac
+
+Checked on 2026-12-22 with v128.
+
+- **Browser.** Google Chrome 159 in headless mode quits by itself partway through a test file, and every later test in that file then fails with "browser has been closed". The tests therefore prefer a Chrome for Testing in Playwright's cache (`~/Library/Caches/ms-playwright`) when there is one. `UW_CHROME=/path/to/browser` overrides the choice.
+- **Fonts check.** Homebrew's Python does not accept packages, so use a local environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`, then `.venv/bin/python tools/check_fonts.py index.html`.
+- **Expected failure.** `render.test.mjs` reports babel, rain, neon, seoul, fs0 and fs3 as moved (2.6 to 7 out of 255). The references were written on Linux. On the same Mac, v119 and v128 draw identical pixels.
+- **Expected skip.** The storage-full test needs a Linux temporary disk.
+- `npm run test:webkit` needs Linux.
 
 ## Lab tools
 
