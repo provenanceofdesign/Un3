@@ -216,7 +216,7 @@ assert _n>=20 and 'localStorage.setItem(' not in out
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n'+out[i:]
 # 12-21 Un³ = ▏ opening (Rin approved 12-21, thread "Core creative UX/UI"): replaces the "& undefined" splash.
 # bridge into the app's main scope (same place the test hook goes), then data + flubber (MIT) + the opening module at the end of <body>
-_i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+open('ws_core.js').read()+'\n'+out[_i:]
+_i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+open('ws_core.js').read()+'\n'+open('vary.js').read()+'\n'+out[_i:]
 _sp="(()=>{const sp=$('splash');let seen=false;";assert out.count(_sp)==1
 out=out.replace(_sp,"(()=>{$('splash')&&$('splash').remove();return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;")
 _oj=open('opening/opening.js').read().replace('/*GLYPHS*/',open('opening/glyphs.json').read().strip()).replace('/*RINLOGO*/',open('opening/logo.json').read().strip())
