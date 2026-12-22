@@ -36,23 +36,23 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
  const picked=()=>mine().find(E=>E.CM.sel.length);
  /* what is under the pointer. Things you can see (a moon, a tower) can always be held. Things you can't see (a pull, the centre of a current)
     can be held once they are shown: their section is on screen, the mouse is over them, or they were just pointed out */
- function at(X,Y,touch){const r=frame();if(!r||X<r.left||X>r.right||Y<r.top||Y>r.bottom)return null;let best=null;const x=(X-r.left)/r.width,y=(Y-r.top)/r.height,pad=touch?14:6;
-  for(const E of mine()){const solid=E.cfg.ghost||E.cfg.solid,shown=E.open()||E.CM.cueing||!touch;E.L().forEach((it,i)=>{let d=null;if(solid||shown||E.CM.sel.includes(i)){if(E.cfg.hit)d=E.cfg.hit(it,x,y,r.width,r.height,pad);if(d==null&&(shown||E.CM.sel.includes(i))){const p=E.CM.at(i);if(p){const q=Math.hypot(X-p[0],Y-p[1]);if(q<=(touch?24:16))d=q}}}
+ function at(X,Y,touch,all){const r=frame();if(!r||X<r.left||X>r.right||Y<r.top||Y>r.bottom)return null;let best=null;const x=(X-r.left)/r.width,y=(Y-r.top)/r.height,pad=touch?14:6;
+  for(const E of mine()){const solid=E.cfg.ghost||E.cfg.solid,shown=E.open()||E.CM.cueing||!touch||all;E.L().forEach((it,i)=>{let d=null;if(solid||shown||E.CM.sel.includes(i)){if(E.cfg.hit)d=E.cfg.hit(it,x,y,r.width,r.height,pad);if(d==null&&(shown||E.CM.sel.includes(i))){const p=E.CM.at(i);if(p){const q=Math.hypot(X-p[0],Y-p[1]);if(q<=(touch?24:16))d=q}}}
    if(d!=null&&(!best||d<best.d))best={E,i,d}})}return best}
  const settle=E=>{const s=E.CM.sel;if(s.length)reveal(E)};
  const reveal=E=>{let row=window.UWWS?UWWS.reveal(E.cfg.row,true):null;if(!row)return;if(row.classList.contains('wsFold')&&!row.classList.contains('open'))row.querySelector('.crHead').click();setTimeout(()=>{try{row.scrollIntoView({block:'nearest'})}catch(_){}},80)};
  const onArt=e=>{const st=document.getElementById('cv');return st&&(e.target===st||e.target.contains&&e.target.contains(st)||e.target.closest&&e.target.closest('.stage'))};
  const none=()=>{for(const E of reg)if(E.CM&&E.CM.sel.length)E.CM.select([],-1)};
  let dn=null,skip=0,held=null,touches=0;
- addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches++;if(window.__uwPass)return;if(!e.isPrimary||e.button>0||busy()||!onArt(e)){dn=null;return}const h=at(e.clientX,e.clientY,e.pointerType!=='mouse');
-  if(!h){dn={x:e.clientX,y:e.clientY,t:performance.now(),touch:e.pointerType!=='mouse'};return}
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches++;if(window.__uwPass)return;if(!e.isPrimary||e.button>0||busy()||!onArt(e)){dn=null;return}const tc=e.pointerType!=='mouse',h=at(e.clientX,e.clientY,tc);
+  if(!h){dn={x:e.clientX,y:e.clientY,t:performance.now(),touch:tc,h:tc?at(e.clientX,e.clientY,true,true):null};return}
   dn=null;for(const E of reg)if(E!==h.E&&E.CM&&E.CM.sel.length)E.CM.select([],-1);
   /* the art's own pan and zoom never see this finger */e.stopImmediatePropagation();held=h.E;h.E.CM.grab(h.i,e);skip=performance.now()+6e5},true);
  const up=e=>{if(e.pointerType==='touch')touches=Math.max(0,touches-1);
   if(held){held=null;skip=performance.now();return}
   if(!dn)return;const d=dn;dn=null;if(e.type==='pointercancel'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>6||performance.now()-d.t>500)return;
   /* a tap on empty art lets go of what was selected; on a touch screen, with nothing selected, it points out what can be held */
-  if(picked()){none();skip=performance.now()}else if(d.touch){const M=mine().filter(E=>E.L().length&&!E.CM.cueing);if(M.length){for(const E of M)E.CM.cue();skip=performance.now()}}};
+  if(!(d.touch&&d.h)&&picked()){none();skip=performance.now()}else if(d.touch&&d.h){/* a tap picks what a mouse would have found there; a drag that starts on something you can't see still moves the view */none();d.h.E.CM.select([d.h.i],d.h.i);settle(d.h.E);skip=performance.now()}else if(d.touch){const M=mine().filter(E=>E.L().length&&!E.CM.cueing);if(M.length){for(const E of M)E.CM.cue();skip=performance.now()}}};
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
  for(const ev of ['touchstart','touchmove'])addEventListener(ev,e=>{if(held&&e.touches.length<2){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
  addEventListener('click',e=>{if(skip&&performance.now()-skip<600&&onArt(e)){skip=0;e.stopPropagation();e.preventDefault()}},true);

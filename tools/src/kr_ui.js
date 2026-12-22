@@ -180,8 +180,9 @@ const ELM=[[0,'Street'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elName=v=>
  const near=(x,y,W,H,px,py,r,pad)=>{const d=Math.hypot((x-px)*W,(y-py)*H);return d<=r+pad?d:null};
  /* the count is pinned before a setting that used to change it as well (Fullness, Milky Way strength), so only the setting you touch changes */
  const pinStars=()=>{if(S.auStN==null)S.auStN=Math.round(AUO.starsOld(1-S.sparsity))},pinMet=()=>{if(S.auMet==null)S.auMet=1+Math.round((S.auStars==null?.5:+S.auStars)*3)};
- const auCurEd=(G,a)=>UWOBJ.make(G,a,{id:'auCur',kind:'aurora',row:'kr_auCur',label:'Curtains',fixed:1,max:5,items:()=>AUO.curtains(),name:(i)=>'Curtain '+(i+1),
+ const auCurEd=(G,a)=>UWOBJ.make(G,a,{id:'auCur',kind:'aurora',solid:1,row:'kr_auCur',label:'Curtains',fixed:1,max:5,items:()=>AUO.curtains(),name:(i)=>'Curtain '+(i+1),
   shape:c=>({x:c.x,y:c.y,up:c.h}),apply:(c,q)=>{c={...c};if(q.x!=null)c.x=cl(q.x,-.5,1.5);if(q.y!=null)c.y=cl(q.y,.05,1);if(q.up!=null)c.h=cl(q.up,c.unit*.1,c.unit*4);c.moved=1;return c},
+  /* a curtain is held along its height, not only at the dot on its base */hit:(c,x,y,W,H,p)=>{const d=Math.hypot((x-c.x)*W,(y-Math.min(c.y,Math.max(c.y-c.h,y)))*H);return d<=p+8?d+4:null},
   write:oWrite('auCurP',I=>{const HZ=AUO.hz(),now=AUO.curtains(),P=Array.isArray(S.auCurP)?S.auCurP.slice():[];I.forEach((c,i)=>{const o=now[i];if(!o||Math.abs(o.x-c.x)+Math.abs(o.y-c.y)+Math.abs(o.h-c.h)<1e-5)return;while(P.length<=c.c)P.push(null);P[c.c]=[+(c.x-c.u0).toFixed(4),+(c.y/(1-HZ)).toFixed(4),+(c.h/c.unit).toFixed(3)]});S.auCurP=P.some(Boolean)?P:null}),
   tuners:[{id:'x',l:'Across',mn:-.5,mx:1.5,st:.01,f:pct,get:c=>c.x,set:(c,v)=>({...c,x:v})},{id:'y',l:'Base height',mn:0,mx:.95,st:.01,f:pct,get:c=>1-c.y,set:(c,v)=>({...c,y:1-v})},{id:'h',l:'Height of this curtain',mn:.1,mx:4,st:.05,f:v=>v.toFixed(2)+'×',get:c=>c.h/c.unit,set:(c,v)=>({...c,h:c.unit*v})}],
   acts:[{n:'Put back',show:()=>Array.isArray(S.auCurP),run:()=>{S.auCurP=null;commit('auCurP',0)}}]});

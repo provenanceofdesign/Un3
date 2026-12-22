@@ -287,18 +287,18 @@ function build(){
  function pick(t){if(!t)return;let k=t._k,seed=t._seed;
   if(t.sp==='rand'){const ks=Object.keys(OB().PRESETS);k=ks[Math.floor(Math.random()*ks.length)];seed=OB().randSeed()}
   go(k,seed,t.querySelector('canvas:not(.off)'),t.firstChild,t.sp==='cont')}
- function go(k,seed,c,box,cont){if(!root||root.classList.contains('out'))return;timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];if(keyH)removeEventListener('keydown',keyH,true);keyH=null;
+ function go(k,seed,c,box,cont){if(!root||root.classList.contains('out'))return;timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];if(keyH)removeEventListener('keydown',keyH,true);keyH=null;/* nothing the opening listened to outlives it: a resize after it closed used to measure a strip that was gone */offs.forEach(f=>f());offs=[];const el=root,gone=()=>{el.remove();if(root===el)root=null};
   const how=cont?'':stage==='none'?'none':want,h0=OB().histLen(),art=$('#cv')||$('.studio'),st=art.getBoundingClientRect();
   if(!cont)OB().startFrom(k,seed);
   window.__uwOpened={k:cont?'':k,seed:cont?'':seed,steps:OB().histLen()-h0,how:how||''};
   /* what the intention opens once the piece is in place */
   setTimeout(()=>{try{if(how==='none')UWTRY.show(true,'all');else if(how==='exact')UWWS.go(UWWS.secs()[0][0],true)}catch(e){console.warn(e)}},reduce?80:1150);
-  if(reduce||!c){root.classList.add('out');setTimeout(()=>{root.remove();root=null},reduce?0:350);return}
+  if(reduce||!c){root.classList.add('out');setTimeout(gone,reduce?0:350);return}
   const r=box.getBoundingClientRect(),cl=D.createElement('canvas');cl.width=c.width;cl.height=c.height;cl.getContext('2d').drawImage(c,0,0);
   Object.assign(cl.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',objectFit:'cover',borderRadius:'12px',zIndex:310,transition:'left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1),border-radius .6s'});D.body.appendChild(cl);
   root.classList.add('recede');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{Object.assign(cl.style,{left:st.left+'px',top:st.top+'px',width:st.width+'px',height:st.height+'px',borderRadius:'0px'});root.classList.add('out')}));
-  setTimeout(()=>{cl.style.transition='opacity .3s';cl.style.opacity=0},720);setTimeout(()=>{cl.remove();if(root){root.remove();root=null}},1080)}
+  setTimeout(()=>{cl.style.transition='opacity .3s';cl.style.opacity=0},720);setTimeout(()=>{cl.remove();gone()},1080)}
 }
 /* ================= launch rules =================
    First launch: the full sequence. Later launches: the short one. Once per app session (a reload in the same session goes straight to work).

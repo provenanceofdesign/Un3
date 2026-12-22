@@ -160,7 +160,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  function pickStart(){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp()},60)}
  function pickEnd(keep){if(!pick0)return;const p=pick0;pick0=null;B.classList.remove('wsPicking');tray.hidden=true;
   __WS.lookEnd(keep);
-  if(phone())close();else{const s=secOf();openTab(p.back==='colour'||p.back==='effects'?p.back:s[3])}show();tidy();if(!phone())med.focus({preventScroll:true})}
+  if(phone())close();else{const s=secOf();openTab(p.back==='colour'||p.back==='effects'?p.back:s[3])}show();tidy();med.focus({preventScroll:true})}
  fC.onclick=e=>{e.stopPropagation();pickEnd(false)};fU.onclick=e=>{e.stopPropagation();pickEnd(true)};
  const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}};
  function pickPlace(){const kp=pn('kind');if(!kp||!kinds||!pres)return;if(pk.parentNode!==kp)kp.prepend(pk);const w=wide(),host=w?tray:$('.wsKs',pk);if(kinds.parentNode!==host&&!(w&&kinds.parentNode===$('.wsTrayL',tray))){if(w){let l=$('.wsTrayL',tray);if(!l){l=mk('div','wsTrayL');tray.append(l)}l.append(kinds)}else host.append(kinds)}
@@ -171,6 +171,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   box.addEventListener('wheel',e=>{const p=box.parentElement;if(p.scrollWidth>p.clientWidth+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){p.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
  kinds&&kinds.addEventListener('click',()=>{setTimeout(()=>{pickUp();const p=$('.wsPs',pk);p.scrollLeft=0;pres.scrollLeft=0;if(!phone())scroller().scrollTop=0},80)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&picking()&&menu.hidden){e.preventDefault();e.stopPropagation();pickEnd(false)}},true);
+ /* Escape puts the phone's panel away, and the bar button that opens it gets the focus back. In a field it only ends typing */
+ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!phone()||picking()||!B.classList.contains('shOpen'))return;const t=e.target;if(t.matches&&t.matches('input:not([type=range]),textarea')){t.blur();return}close();setTimeout(()=>{const f=mid()?tabs().find(b=>b.tabIndex===0):pgM;f&&f.focus({preventScroll:true})},60)});
  /* ---------- 7. shells ---------- */
  const hu=mk('div','wsUR');const uB=btn('wsIb',ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),'Undo'),rB=btn('wsIb',ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>'),'Redo'),hB=btn('wsIb wsHist',ic('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'),'History');
  uB.title='Undo';rB.title='Redo';hB.title='History';uB.onclick=()=>$('#back').click();rB.onclick=()=>$('#fwd').click();hB.onclick=()=>$('#histBtn').click();

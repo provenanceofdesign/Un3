@@ -1,0 +1,115 @@
+// The defects found in v127 (12-22): one test per finding. Each one fails on v127.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, open, serve } from './helpers.mjs';
+
+let srv, br;
+test.before(async () => { srv = await serve(); br = await launch(); });
+test.after(async () => { await br.close(); await srv.close(); });
+const page = async (width, height, touch = width < 1200) => { const ctx = await br.newContext({ viewport: { width, height }, hasTouch: touch }); const p = await open(ctx, srv.origin); await wait(p, 500); return p; };
+const preset = (p, k) => p.evaluate(async k => { __T.presetApply(k); __T.S.kind = __T.PRESETS[k].kind || 'glyphs'; __T.sync(); __T.record(); __T.req(); await new Promise(r => setTimeout(r, 900)); }, k);
+const wait = (p, ms) => p.waitForTimeout(ms);
+const S = (p, ...k) => p.evaluate(k => Object.fromEntries(k.map(q => [q, __T.S[q]])), k);
+/* open a section and take hold of one of its settings, the way a press does */
+const hold = (p, sec, key) => p.evaluate(async ([sec, key]) => { UWWS.go(sec, true); await new Promise(r => setTimeout(r, 500)); const q = UWPROP.list(null, sec).find(q => q.key === key); (q.tuner || q.el.firstElementChild).dispatchEvent(new FocusEvent('focusin', { bubbles: true })); return q.name; }, [sec, key]);
+const useCell = async (p, i) => { await p.locator('.hyCells .hyCell').nth(i).click(); await wait(p, 500); };
+const putBack = async p => { await p.locator('.hyBack').click(); await wait(p, 500); };
+
+test('Put back undoes only what was tried in that scope; other work stays', async () => {
+  const p = await page(1470, 900); await preset(p, 'score0');
+  const pal0 = await p.evaluate(() => __WS.palNow()), seed0 = (await S(p, 'seed')).seed;
+  await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 600);
+  await p.evaluate(() => { __T.S.secret = 'hello'; __T.S.sparsity = .77; __T.sync(); __T.record(); }); await wait(p, 600);
+  await useCell(p, 2); await useCell(p, 3); assert.notEqual(await p.evaluate(() => __WS.palNow()), pal0);
+  await p.evaluate(() => UWTRY.show(true, 'seed')); await wait(p, 600); await useCell(p, 3); const seed1 = (await S(p, 'seed')).seed; assert.notEqual(seed1, seed0);
+  await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 600); await putBack(p);
+  assert.equal(await p.evaluate(() => __WS.palNow()), pal0, 'the palette is back');
+  assert.deepEqual(await S(p, 'secret', 'sparsity', 'seed'), { secret: 'hello', sparsity: .77, seed: seed1 }, 'message, setting and seed are untouched');
+  assert.equal(await p.locator('.hyBack').isDisabled(), true, 'nothing left to put back');
+  await p.evaluate(() => UWTRY.show(true, 'seed')); await wait(p, 600); await putBack(p); assert.equal((await S(p, 'seed')).seed, seed0);
+  await p.context().close();
+});
+
+test('A mix is put back without touching what you changed yourself afterwards', async () => {
+  const p = await page(1470, 900); await preset(p, 'city0'); const was = await p.evaluate(() => __WS.now());
+  await p.evaluate(() => UWTRY.show(true, 'all')); await wait(p, 900);
+  assert.match(await p.locator('.hyCell span').nth(1).textContent(), /\+ \d more/, 'the picture says how many settings change');
+  assert.match(await p.locator('.hyCell').nth(1).getAttribute('aria-label'), /, .+, /, 'and names them all');
+  await useCell(p, 2); await p.evaluate(() => { __T.S.secret = 'mine'; __T.sync(); __T.record(); }); await wait(p, 900);
+  assert.equal(await p.locator('.hyBack').getAttribute('aria-label'), 'Put back what the mixes changed');
+  await putBack(p); const now = await p.evaluate(() => __WS.now()); assert.equal(now.secret, 'mine');
+  for (const k in was) if (!['secret', 'preset'].includes(k)) assert.deepEqual(now[k], was[k], k);
+  await p.context().close();
+});
+
+test('This setting is the one you touched, or none: never a guess', async () => {
+  const p = await page(1470, 900); await preset(p, 'score0');
+  await p.evaluate(() => { UWWS.go('colour', true); UWTRY.show(true, 'set'); }); await wait(p, 700);
+  assert.equal(await p.evaluate(() => UWTRY.items.length), 0); assert.equal(await p.locator('.hyHint').isVisible(), true); assert.equal(await p.evaluate(() => UWTRY.prop()), null);
+  await preset(p, 'city0'); const sec = await p.evaluate(() => UWWS.secs()[1][0]), key = await p.evaluate(s => UWPROP.list(null, s).find(q => q.kind === 'amount').key, sec), name = await hold(p, sec, key); await wait(p, 700);
+  assert.equal(await p.locator('.hySay').textContent(), name); assert.ok(await p.evaluate(() => UWTRY.items.length) > 3);
+  await p.evaluate(() => UWWS.go('colour', true)); await wait(p, 900); assert.equal(await p.locator('.hyHint').isVisible(), true, 'another panel: it lets go');
+  await p.context().close();
+});
+
+for (const [w, h] of [[390, 844], [820, 1180]]) test(`Try things opens with one tap while a panel is open (${w})`, async () => {
+  const p = await page(w, h, true); await preset(p, 'city0'); await p.evaluate(() => UWWS.go(UWWS.secs()[1][0], true)); await wait(p, 900);
+  await p.tap('.hyOpen'); await wait(p, 1800); assert.equal(await p.evaluate(() => UWTRY.on), true); assert.equal(await p.locator('.hyCell').first().isVisible(), true);
+  await p.context().close();
+});
+
+for (const [w, h] of [[1470, 900], [1180, 820], [1024, 768], [932, 430], [844, 390], [667, 375], [820, 1180], [390, 844]]) test(`The drawer fits its own space and leaves the art the larger part (${w}×${h})`, async () => {
+  const p = await page(w, h); await preset(p, 'city0');
+  for (const sc of ['all', 'set', 'pal']) {
+    if (sc === 'set') { await p.evaluate(() => UWTRY.show(false)); await hold(p, 'scene', await p.evaluate(() => UWPROP.list(null, 'scene').find(q => q.options && q.options.length === 2).key)); await wait(p, 300); }
+    await p.evaluate(s => UWTRY.show(true, s), sc); await wait(p, 1500);
+    const r = await p.evaluate(() => { const bad = [], L = [...document.querySelectorAll('.hyBar button,.hyBar .hySay')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden'), q = L.map(e => e.getBoundingClientRect()), name = e => (e.textContent || e.getAttribute('aria-label')).trim();
+      L.forEach((e, i) => { const a = q[i]; if (a.left < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) bad.push(name(e) + ' is off screen'); if (e.scrollWidth > e.clientWidth + 1) bad.push(name(e) + ' is cut'); const t = document.elementFromPoint((a.left + a.right) / 2, (a.top + a.bottom) / 2); if (!(e === t || e.contains(t))) bad.push(name(e) + ' is covered');
+        q.slice(i + 1).forEach((b, j) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) bad.push(name(e) + ' over ' + name(L[i + 1 + j])); }); });
+      const f = document.getElementById('frame').getBoundingClientRect(), c = document.querySelector('.hyCell canvas').getBoundingClientRect(), d = document.querySelector('.hyDock').getBoundingClientRect(); return { bad, art: [f.width, f.height], cell: [c.width, c.height], under: Math.min(f.right, d.right) - Math.max(f.left, d.left) > 2 && Math.min(f.bottom, d.bottom) - Math.max(f.top, d.top) > 2 }; });
+    assert.deepEqual(r.bad, [], sc); assert.equal(r.under, false, sc + ': the art is not under the drawer');
+    assert.ok(r.cell[1] <= 124 && r.cell[0] < r.art[0] / 2 && r.cell[1] < r.art[1] / 2 && r.cell[1] >= 28, `${sc}: preview ${r.cell} of art ${r.art}`);
+  }
+  await p.context().close();
+});
+
+test('Compose shows whole values, with and without Larger controls', async () => {
+  for (const [w, h] of [[1470, 900], [390, 844]]) { const p = await page(w, h);
+    for (const k of ['score0', 'city0', 'babel', 'cont1', 'aur1']) { await preset(p, k);
+      const cut = await p.evaluate(async () => { const o = []; UWLAY.set('compose'); for (const b of [1, 0]) { UWLAY.setPref('big', b); for (const [s] of UWWS.secs()) { UWWS.go(s, true); await new Promise(r => setTimeout(r, 260)); for (const e of document.querySelectorAll('.crows .lbl b,.crows .wsStep b,.crows .chip span')) if (e.offsetWidth && e.textContent.trim() && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1) o.push(b + s + ': ' + e.textContent.trim()); } } UWLAY.set('hybrid'); return o; });
+      assert.deepEqual(cut, [], `${k} at ${w}`); }
+    await p.context().close(); }
+});
+
+for (const [w, h] of [[1470, 900], [390, 844]]) test(`Everything that opens over the app keeps the keyboard, closes on Escape and gives focus back (${w})`, async () => {
+  const p = await page(w, h, false), wide = w > 999, M = wide ? '.dfwMenu' : '.dfMenu', item = t => `.dfTop :text("${t}")`;
+  for (const [name, ...path] of [['.dfTop', M], ['#moreSheet', M, item('Settings')], ['.stDrop', '.dfSave'], ['.wsMenu', '.wsNew'], ['#album', M, item('Collection')], ...(wide ? [] : [['.hp', M, item('History')]])]) {
+    for (const s of path) { await p.locator(s).locator('visible=true').first().click(); await wait(p, 450); }
+    for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', ...Array(22).fill('Tab')]) { await p.keyboard.press(key); assert.equal(await p.evaluate(n => !!document.activeElement.closest(n), name), true, name + ' ' + key); }
+    await p.keyboard.press('Escape'); await wait(p, 900);
+    assert.deepEqual(await p.evaluate(s => [UWFOCUS.top, document.querySelectorAll('[inert]').length, document.activeElement.matches(s)], path[0]), [null, 0, true], name + ': closed, app awake, focus back');
+  }
+  await p.context().close();
+});
+
+test('Nothing of the opening is left listening after it closes', async () => {
+  const p = await page(390, 844, true), q = await p.context().newPage(), errors = []; q.on('pageerror', e => errors.push(e.message));
+  await q.addInitScript(() => sessionStorage.clear()); await q.goto(srv.origin + '/index.html'); await q.waitForSelector('.eqSkip'); await wait(q, 3500); await q.evaluate(() => document.querySelector('.eqSkip').click()); await wait(q, 2500);
+  for (let i = 0; i < 3 && await q.evaluate(() => !!document.querySelector('#eq:not(.out):not(.recede)')); i++) { const b = await q.locator('.eqTrack>*').nth(1).boundingBox(); await q.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await wait(q, 700); }
+  await q.waitForSelector('#eq', { state: 'detached' }); await q.setViewportSize({ width: 844, height: 390 }); await wait(q, 400); await q.setViewportSize({ width: 390, height: 844 }); await wait(q, 400);
+  assert.deepEqual(errors, []); await p.context().close();
+});
+
+test('A finger picks a curtain with every panel closed; empty sky lets go again', async () => {
+  const p = await page(390, 844, true); await preset(p, 'aur1');
+  const at = await p.evaluate(() => { const E = UWOBJ.reg.find(E => E.cfg.id === 'auCur'), r = document.getElementById('cv').getBoundingClientRect(), s = E.cfg.shape(E.L()[2]); return [r.left + s.x * r.width, r.top + (s.y - s.up * .4) * r.height]; });
+  const was = await p.evaluate(() => JSON.stringify(__WS.now())); await p.touchscreen.tap(...at); await wait(p, 700);
+  assert.equal(await p.evaluate(() => UWOBJ.reg.find(E => E.cfg.id === 'auCur').CM.sel.length), 1); assert.equal(await p.evaluate(() => JSON.stringify(__WS.now())), was, 'picking changes nothing');
+  await p.context().close();
+});
+
+test('The zoom number is the size you see', async () => {
+  const p = await page(1470, 900); await preset(p, 'city0'); const T = () => p.locator('.hyZt').textContent(), W = () => p.evaluate(() => document.getElementById('cv').getBoundingClientRect().width), full = await W();
+  assert.equal(await T(), 'Fit 100%'); await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 1000); assert.equal(await T(), `Fit ${Math.round(await W() / full * 100)}%`);
+  await p.evaluate(() => UWVIEW.by(2)); await wait(p, 500); assert.ok(Math.abs(parseInt(await T()) - await W() / full * 100) <= 1); await p.context().close();
+});

@@ -55,9 +55,10 @@ test('An exact number can be typed for every number in Hybrid', async () => {
   assert.deepEqual(bad, []); await p.context().close();
 });
 
-test('Try things: closed until asked, looking is free, using one is one step, Start goes back', async () => {
+test('Try things: closed until asked, looking is free, using one is one step', async () => {
   const p = await page(); await preset(p, 'bx0');
   assert.equal(await p.evaluate(() => document.body.classList.contains('hyTry')), false);
+  await p.evaluate(() => UWWS.go(UWWS.secs()[0][0], true)); await wait(p, 400); await p.evaluate(() => { const c = UWPROP.list(null, UWWS.active()).find(p => p.kind !== 'onoff' && p.kind !== 'several' && (p.options === undefined || p.options.length > 2)); (c.tuner || c.el.firstElementChild).dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
   const was = await state(p), n = await p.evaluate(() => __T.hist.length);
   for (const scope of ['set', 'seed', 'pal', 'all']) {
     await p.evaluate(s => UWTRY.show(true, s), scope); await p.waitForFunction(() => __VARY.idle(), null, { timeout: 20000 });
