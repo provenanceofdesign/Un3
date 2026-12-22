@@ -133,6 +133,15 @@ test('IndexedDB unavailable: falls back to localStorage, still honest when that 
   await ctx.close();
 });
 
+test('a mild notice never takes the place of "not saved"', async () => {
+  const ctx = await fresh(); await ctx.addInitScript(() => { let U; window.__on = {}; Object.defineProperty(window, 'UWStore', { configurable: true, get: () => U, set(v) { const on = v.on; U = { ...v, get state() { return v.state; }, get health() { return v.health; }, on(e, f) { (window.__on[e] = window.__on[e] || []).push(f); return on(e, f); } }; } }); });
+  const page = await app(ctx), say = () => page.evaluate(() => (document.querySelector('#uwAlert.on') || {}).textContent || ''), shed = () => page.evaluate(async () => { for (const f of window.__on['history-shed']) f(); await new Promise(r => setTimeout(r, 100)); });
+  await page.evaluate(async () => { dispatchEvent(new CustomEvent('uw:savefail', { detail: { what: 'piece', code: 'quota' } })); await new Promise(r => setTimeout(r, 100)); });
+  await shed(); assert.match(await say(), /Not added to your Collection/);
+  await page.click('#uwAlert button'); await shed(); assert.match(await say(), /Older undo steps/, 'once read, the next notice can show');
+  await ctx.close();
+});
+
 test('corrupted records: the app starts, shows what is readable and keeps the rest aside', { timeout: 120000 }, async () => {
   const ctx = await fresh(), data = legacy(4, 6);
   data['glyphloom-rows'] = '{not json'; data['glyphloom-svrows'] = '{"a":1}'; data.glyphloom = '{"seed":"abc",,,'; data['glyphloom-typemem'] = 'nope';

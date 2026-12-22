@@ -29,9 +29,11 @@
   D.head.appendChild(css);
 
   /* ---------- 1. the banner ---------- */
-  let al = null, alT = 0;
+  let al = null, alT = 0, stays = false;
+  /* A notice with a time limit is good to know. One without says something was not saved, and stays until you press OK: a milder one never takes its place. */
   const alert_ = (title, body, ms) => {
-    if (!al) { al = mk('div'); al.id = 'uwAlert'; al.setAttribute('role', 'alert'); al.append(mk('div', 'uwAm'), mk('button', 'uwAx', 'OK')); al.lastChild.type = 'button'; al.lastChild.onclick = () => al.classList.remove('on'); D.body.appendChild(al); }
+    if (ms && stays) return; stays = !ms;
+    if (!al) { al = mk('div'); al.id = 'uwAlert'; al.setAttribute('role', 'alert'); al.append(mk('div', 'uwAm'), mk('button', 'uwAx', 'OK')); al.lastChild.type = 'button'; al.lastChild.onclick = () => { stays = false; al.classList.remove('on'); }; D.body.appendChild(al); }
     const m = al.firstChild; m.textContent = ''; m.append(mk('b', '', title), D.createTextNode(body));
     requestAnimationFrame(() => al.classList.add('on')); clearTimeout(alT); if (ms) alT = setTimeout(() => al.classList.remove('on'), ms);
   };

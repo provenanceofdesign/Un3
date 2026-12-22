@@ -7,7 +7,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
   ['.dfTop',press('.dfwX,.dfTopX'),{s:'.dfScrim'}],['#moreSheet',press('[data-close]'),{s:'#scrim'}],['.stDrop',()=>$('.stScrim')&&$('.stScrim').click(),{s:'.stScrim'}],['.stPanel',e=>{const b=[...e.querySelectorAll('button')].find(b=>/^(close|cancel|done|not now)$/i.test((b.getAttribute('aria-label')||b.textContent).trim()));b?b.click():e.remove()}],
   ['.wsMenu',()=>{const b=$('.wsNew');b&&b.click()}],['.hyIx',()=>{const b=$('.hyPgM');b&&b.click()}],['.hp',press('.hpX'),{o:phone}],['#album',press('#albumClose')],['.fmSheet',press('.fmDone')],
   ['.modal',press('[data-close],.mclose,.round')]];
- const KEEP='script,style,link,#toast,.phToast,.uwNote,[aria-live]:not(.hySay)',FOC='button,input,select,textarea,a[href],[tabindex]';
+ const KEEP='script,style,link,#toast,.phToast,.uwNote,[aria-live]:not(.hySay),[role=alert]',FOC='button,input,select,textarea,a[href],[tabindex]';
  const vis=e=>{if(!e||!e.isConnected||e.hidden)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'&&r.bottom>0&&r.top<innerHeight&&c.pointerEvents!=='none'};
  const inside=e=>[...e.querySelectorAll(FOC)].filter(b=>!b.disabled&&b.tabIndex>=0&&b.offsetParent&&getComputedStyle(b).visibility!=='hidden');
  /* the last thing used in the app itself, not in an overlay: that is where focus goes back to */
