@@ -1,0 +1,336 @@
+/* ===== Hybrid (v127, Rin 12-22): ink on paper, hairlines, one condensed face, selection by inversion. Last layer.
+   The shell is the same in both control layouts, so changing layout never changes the size of the art.
+   body.loH = Hybrid's instruments. body.loC = Compose's straight lines and number boxes. ===== */
+html body.ws.ws.ws{--df-font:'Un3 UI','Helvetica Neue',Arial,sans-serif;--df-bg:#fff;--df-surf:#f0f0f0;--df-ctrl:#e2e2e2;--df-pri:#111;--df-sec:#646464;--df-dis:#8c8c8c;--df-bord:#d4d4d4;--df-line:#d4d4d4;--df-sel:#111;--df-onsel:#fff;--df-thumb:#111;--hy-tick:#8c8c8c;--hy-cv:#ebebeb;--hy-dk:#111;--hy-dkI:#f1f1f1;--hy-dkL:#3a3a3a;--ws-r:0px;--ws-f:14px;--ws-pad:16px;--hy-gap:14px;font-variant-numeric:tabular-nums lining-nums}
+html[data-df-mode=dark] body.ws.ws.ws{--df-bg:#141414;--df-surf:#242424;--df-ctrl:#343434;--df-pri:#f1f1f1;--df-sec:#a2a2a2;--df-dis:#757575;--df-bord:#343434;--df-line:#343434;--df-sel:#f1f1f1;--df-onsel:#141414;--df-thumb:#f1f1f1;--hy-tick:#757575;--hy-cv:#0b0b0b;--hy-dk:#000;--hy-dkL:#3a3a3a}
+html body.ws.ws.ws.dfUI.ph2{--ws-r:0px;--ws-f:16px;--ws-h:44px;--hy-gap:16px}
+.ws :is(.wsNav,.wsTitle,.wsTop,.wsMenu,.wsFoot,.wsUR,.wsStep,.hyDock,.hyIx) svg{stroke-width:1.5}
+.ws :is(.hyDock,.hyIx,.hyAcc){font-family:var(--df-font);color:var(--df-pri);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.hyDock button,.hyIx button,.hySec,.hyPg,.hyQ,.hyLayB,.hyPref{border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer;text-align:left;border-radius:0;-webkit-tap-highlight-color:transparent}
+.hyDock svg,.hyIx svg,.hyQ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.ws :is(.hyDock,.hyIx,.hyAcc,.panels,.wsBar) :is(button,input,[tabindex]):focus-visible{outline:2px solid var(--df-pri)!important;outline-offset:-2px!important}
+.hyDock [hidden],.hyIx[hidden],.hyQ[hidden],.hyPeek[hidden],.hySecs[hidden]{display:none!important}
+
+/* ---------- header ---------- */
+:root body.ws.dfW header.top.top{height:48px!important;padding:0!important;border-bottom:1px solid var(--df-pri)!important;background:var(--df-bg)!important;box-sizing:border-box}
+:root body.ws.dfW .dfwHead.dfwHead{display:flex;align-items:center;gap:0;height:47px;width:100%;padding:0 8px 0 0;box-sizing:border-box}
+:root body.ws.dfW .dfwHead .dfwMenu.dfwMenu{width:48px;height:47px;border-radius:0;border-right:1px solid var(--df-line)}
+:root body.ws.dfW .dfwHead .dfGrp{height:47px;gap:0;border-left:1px solid var(--df-line);margin-left:0!important}
+:root body.ws.dfW .dfwHead .dfSeg{height:47px;padding:0 14px 0 12px;border-radius:0;font:500 15px/1 var(--df-font);gap:7px}
+:root body.ws.dfW .dfwHead .dfSave.dfSave,body.ws.dfUI .dfHead .dfSave.dfSave{background:var(--df-pri)!important;color:var(--df-bg)!important}
+:root body.ws.dfW .dfwHead .dfSave.dfSave{height:34px;margin:6px 0 6px 2px;padding:0 16px 0 13px}
+@media (hover:hover){:root body.ws.dfW .dfwHead .dfSave.dfSave:hover{background:var(--df-sec)!important}}
+.dfwHead .wsUR{margin-left:auto;border-left:1px solid var(--df-line);padding:0 6px;height:47px;align-items:center;gap:0}
+.dfwHead .wsNew{height:47px;padding:0 16px 0 13px;border-left:1px solid var(--df-line);background:none;font:500 15px/1 var(--df-font);border-radius:0;gap:8px}.dfwHead .wsNew svg{width:18px!important;height:18px!important}
+.wsMed{border-radius:0;gap:8px;align-items:baseline}
+.dfwHead .wsMed{height:47px;padding:0 12px 0 14px;align-items:center}
+.wsMedN{font:600 22px/1 var(--df-font);letter-spacing:-.01em}.wsMedS{font:400 14px/1 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;margin-top:4px}
+.wsMedS:empty{display:none}
+.wsMed svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+@media (max-width:1080px){.dfwHead .wsNew i{display:none}.wsMedS{max-width:120px}:root body.ws.dfW .dfwHead .dfSeg{padding:0 10px}}
+
+/* ---------- wide: the panel ---------- */
+:root body.ws.dfW .studio.studio{grid-template-columns:minmax(0,1fr) 356px!important}
+@media (max-width:1199px){:root body.ws.dfW .studio.studio{grid-template-columns:minmax(0,1fr) 332px!important}}
+:root body.ws.dfW aside.insp.insp{border-left:1px solid var(--df-pri)!important;background:var(--df-bg)!important}
+:root body.ws.dfW aside.insp .bench.bench{grid-template-columns:minmax(0,1fr);grid-template-rows:42px minmax(0,1fr) auto}
+:root body.ws.dfW .bench>.wsNav.wsNav{grid-area:1/1;overflow:hidden;padding:0;border-bottom:1px solid var(--df-line)}
+:root body.ws.dfW .bench>.panels.panels{grid-area:2/1;padding:0 0 40px!important}
+:root body.ws.dfW[data-dfw-mode=motion] .bench>.dfwAlt.dfwAlt{grid-area:2/1;padding:14px 16px 32px!important}
+:root body.ws.dfW[data-dfw-mode=motion] .bench>.wsTitle{display:none!important}
+:root body.ws.dfW.wsPicking .bench>.panels.panels{grid-area:1/1/3/2;padding:0 16px 16px!important}
+:root body.ws.dfW.wsPicking .bench>.wsFoot.wsFoot{grid-area:3/1}
+.wsNav .hyPg{display:none}
+.wsNav[data-m=w] .wsNavL{flex-direction:row;align-items:stretch;justify-content:space-between;gap:0;height:41px;padding:0 8px}
+.wsNav[data-m=w] :is(.wsOwn,.wsAll){flex-direction:row;gap:0;margin:0;align-items:stretch}
+.wsNav:is([data-m=w],[data-m=t]) .wsTab.wsTab{width:auto;min-height:0;height:auto;padding:0 8px;font:500 14px/1 var(--df-font);color:var(--df-sec);background:none;border-radius:0;position:relative;display:flex;align-items:center;gap:0}
+.wsNav .wsTab.wsTab[aria-selected=true]{color:var(--df-pri);font-weight:600;background:none}
+.wsNav .wsTab[aria-selected=true]::before{content:'';position:absolute;left:8px;right:8px;bottom:0;height:3px;background:var(--df-pri)}
+@media (hover:hover){.wsNav .wsTab.wsTab:not([aria-selected=true]):hover{background:none;color:var(--df-pri)}}
+/* sections: one list, the open one is large */
+body.ws.dfW .panels>.panel.panel{padding:0 16px!important;margin:0!important}
+.hySec{display:flex!important;align-items:baseline;gap:12px;width:100%;padding:12px 16px!important;border-bottom:1px solid var(--df-line)!important;box-sizing:border-box}
+.hySecs:last-child .hySec:first-child{border-top:1px solid var(--df-line)!important}
+.hySec b{font:500 16px/1.25 var(--df-font);flex:none}.hySec span{margin-left:auto;font:400 13px/1.25 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (hover:hover){.hySec:hover{background:var(--df-surf)}}
+.hySec:active{background:var(--df-ctrl)}
+.hySecs:last-child{margin-top:18px}
+body.ws.dfW .panels>.wsTitle{display:flex!important;padding:16px 6px 6px 16px;min-height:0;align-items:center}
+body.ws.dfW.wsPicking .panels>:is(.wsTitle,.hySecs){display:none!important}
+.wsTitle .wsName.wsName{font:600 25px/1.1 var(--df-font)!important;letter-spacing:-.015em}
+.wsTitle .wsName:focus{outline:0}
+.wsRand,.wsNew{border-radius:0}.wsRand{font:500 14px/1 var(--df-font)}
+.wsMenu,.wsMi{border-radius:0!important}.wsMenu{box-shadow:0 0 0 1px var(--df-pri)!important}.wsMi b{font-size:15px}.wsMi em{font-size:13px}
+.wsFoot button,.wsFit,.wsIb{border-radius:0!important}
+html body.ws :is(#kindk,#presets):not(#_)>.chip:not(#_) canvas{border-radius:0!important}
+.wsH{font-size:16px}
+.wsTray{border-top:1px solid var(--df-pri)}
+
+/* ---------- the art and its rulers ---------- */
+:root body.ws.dfW main.wall.wall{background:var(--hy-cv)!important;padding:18px 0 41px 18px!important;box-sizing:border-box;position:relative}
+.hyRx,.hyRy{position:absolute;z-index:6;background:var(--df-bg);pointer-events:none}.hyRx{left:18px;right:0;top:0;height:18px;width:calc(100% - 18px)}.hyRy{left:0;top:18px;bottom:41px;width:18px;height:calc(100% - 59px)}
+body:not(.dfW) :is(.hyRx,.hyRy){display:none}
+body.dfW main.wall::before{content:'';position:absolute;left:0;top:0;width:18px;height:18px;background:var(--df-bg);z-index:6}
+:root body.ws.ws.dfW main.wall #frame{inset:18px 0 41px 18px!important;width:auto!important;height:auto!important;transform-origin:50% 0;transform:scale(var(--hy-s,1))!important}
+body.dfW:not(.co-still) #frame{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.hyPeek{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;transform-origin:0 0}
+body.dfW .wsFit{display:none}
+
+/* ---------- Try things ---------- */
+.hyDock{background:var(--df-bg)}
+body.dfW .hyDock{position:absolute;left:0;right:0;bottom:0;z-index:9;border-top:1px solid var(--df-pri)}
+.hyBar{display:flex;align-items:center;height:40px;gap:4px;padding:0 6px 0 4px;min-width:0}
+.hyOpen{display:flex!important;align-items:center;gap:6px;height:40px;padding:0 12px 0 14px!important;flex:none}.hyOpen b{font:600 16px/1 var(--df-font)}.hyOpen svg{transition:transform .16s}.hyOpen[aria-expanded=true] svg{transform:rotate(180deg)}
+:is(.hyScs,.hyAm){display:none;align-items:center}body.hyTry .hyScs,body.hyTry .hyAm:not([hidden]){display:flex}
+.hySc{height:28px;padding:0 10px!important;font:500 14px/28px var(--df-font)!important;color:var(--df-sec)!important;white-space:nowrap}.hySc[aria-pressed=true]{background:var(--df-sel)!important;color:var(--df-onsel)!important}
+.hyAm{margin-left:8px;border-left:1px solid var(--df-line);padding-left:8px}
+.hyAm .hySc[aria-pressed=true]{background:none!important;color:var(--df-pri)!important;box-shadow:inset 0 -2px 0 var(--df-pri)}
+.hySay{display:none;font:400 13px/1.2 var(--df-font);color:var(--df-sec);margin:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}body.hyTry .hySay{display:block}
+.hyBt{display:flex!important;align-items:center;gap:6px;height:32px;padding:0 9px!important;font:500 14px/1 var(--df-font)!important;white-space:nowrap;flex:none}
+.hyBt:disabled{color:var(--df-dis)!important;cursor:default}
+@media (hover:hover){.hyBt:not(:disabled):hover,.hyOpen:hover,.hySc:not([aria-pressed=true]):hover{background:var(--df-surf)}}
+body:not(.hyTry) :is(.hyMore,.hyBack){display:none!important}
+.hyStat{display:flex;align-items:center;margin-left:auto;gap:2px}body.hyTry .hyStat :is(.hySeed,.hySeed+.hyBt){display:none!important}body.hyTry .hyStat{margin-left:0}
+.hySeed{display:flex;align-items:center;gap:6px;font:400 14px/1 var(--df-font);color:var(--df-sec)}.hySeed input{width:86px;height:28px;border:0;border-radius:0;background:none;color:var(--df-pri);font:500 14px/1 var(--df-font);padding:0 4px;-webkit-user-select:text;user-select:text}
+.hySeed input:hover{background:var(--df-surf)}
+.hyZoom{display:flex;align-items:center;margin-left:10px;border-left:1px solid var(--df-line);padding-left:8px}.hyZt{min-width:52px;justify-content:center}
+.hyCells{display:none;gap:1px;background:var(--df-bg);overflow:hidden;border-top:1px solid var(--df-line)}body.hyTry .hyCells:not([hidden]){display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,calc(var(--hy-ph,120px)*var(--hy-ar,1.5) + 40px)))}
+.hyCell{position:relative;box-shadow:0 0 0 1px var(--df-line);display:flex!important;flex-direction:column;min-width:0;background:var(--df-bg)!important;padding:8px 8px 7px!important;gap:6px;-webkit-touch-callout:none;touch-action:manipulation}
+.hyCell canvas{display:block;width:min(100%,calc(var(--hy-ph,120px)*var(--ar,1.5)));margin:0 auto;height:auto;aspect-ratio:var(--ar,1.5);background:var(--df-surf)}.hyCell.wait canvas{opacity:.35}
+.hyCell span{font:500 13px/1.15 var(--df-font);color:var(--df-sec);white-space:pre;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hyCell[aria-pressed=true]{background:var(--df-sel)!important}.hyCell[aria-pressed=true] span{color:var(--df-onsel)}
+@media (hover:hover){.hyCell:not([aria-pressed=true]):hover{background:var(--df-ctrl)!important}.hyCell:hover span{color:var(--df-pri)}.hyCell[aria-pressed=true]:hover span{color:var(--df-onsel)}}
+/* the drawer answers to its own width, not the window's. One row when everything fits; otherwise what changes and the view on the first row, how far, what it means and the buttons on the second */
+.hyBar>*{flex:none}.hyBar>.hySay{flex:1 1 0}
+body.dfW .hyDock{container:hydock/inline-size}
+@container hydock (max-width:1239px){body.dfW.hyTry .hyBar{flex-wrap:wrap;height:auto}body.dfW.hyTry .hyStat{margin-left:auto}body.dfW.hyTry .hyBar::after{content:'';order:2;flex:0 0 100%;height:0}
+body.dfW.hyTry .hyBar>:is(.hyAm,.hySay,.hyMore,.hyBack){order:3}body.dfW.hyTry .hyAm{margin-left:0;border-left:0;padding-left:8px}body.dfW.hyTry .hySay{margin-left:18px;min-height:36px;line-height:36px}body.dfW.hyTry .hyAm:not([hidden])+.hySay{margin-left:10px}body.dfW.hyTry .hyZoom{border-left:0}}
+@container hydock (max-width:619px){.hySc{padding:0 7px!important}.hyOpen{padding:0 8px 0 10px!important}}
+.hyHint{margin:0;padding:18px 16px 20px;font:400 15px/1.35 var(--df-font);color:var(--df-pri);border-top:1px solid var(--df-line);text-align:center}
+.hyQ{width:24px;height:20px;display:inline-grid!important;place-items:center;margin:-3px 0 -3px 6px!important;color:var(--df-sec);vertical-align:middle;flex:none}.hyQ svg{width:14px;height:14px}.hyQ:hover{background:var(--df-pri);color:var(--df-bg)}
+
+/* ---------- short screens (a phone on its side): the drawer opens beside the art, so the art keeps its size ---------- */
+@media (max-height:520px) and (orientation:landscape){
+html body.ws.ws.ws.hyTry .hyDock.hyDock{position:fixed;left:auto;right:0;top:calc(45px + env(safe-area-inset-top));bottom:0;width:min(46vw,356px);z-index:72;overflow-y:auto;overscroll-behavior:contain;border-top:0;border-left:1px solid var(--df-pri);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;box-sizing:border-box}
+html body.ws.ws.ws.dfW.hyTry .hyDock.hyDock{top:48px;width:332px}html body.ws.ws.ws.hyTry .hyBar{height:auto;flex-wrap:wrap;gap:0;padding:0}html body.ws.ws.ws.hyTry .hyBar::after{content:none}
+html body.ws.ws.ws.hyTry .hyBar>.hyOpen{order:0;flex:1;height:44px}html body.ws.ws.ws.hyTry .hyBar>.hyMore{order:1;height:44px}html body.ws.ws.ws.hyTry .hyBar>.hyBack{order:1;height:44px}
+html body.ws.ws.ws.hyTry .hyBar>.hyScs{order:2;flex:0 0 100%;border-top:1px solid var(--df-line)}html body.ws.ws.ws.hyTry .hyScs .hySc{flex:1;height:44px;line-height:44px!important;padding:0 2px!important;text-align:center}
+html body.ws.ws.ws.hyTry .hyBar>.hyAm:not([hidden]){order:3;margin:0;border:0;padding:0 4px}html body.ws.ws.ws.hyTry .hyAm .hySc{height:44px;line-height:44px!important;padding:0 8px!important}
+html body.ws.ws.ws.hyTry .hyBar>.hySay{order:4;flex:1 0 100%;margin:0;padding:6px 12px 8px;box-sizing:border-box;line-height:1.3;min-height:0;white-space:normal}
+html body.ws.ws.ws.hyTry .hyStat{display:none}
+html body.ws.ws.ws.hyTry .hyCells:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;overflow:visible}html body.ws.ws.ws.hyTry .hyDock .hyCell canvas{aspect-ratio:var(--ar,1.5);object-fit:contain}
+}
+
+/* ---------- phone and iPad portrait ---------- */
+@media (max-width:820px){
+body.ws.dfUI .dfHead.dfHead{gap:0;border-bottom:1px solid var(--df-pri);background:var(--df-bg);padding-left:2px;padding-right:6px;padding-bottom:0;padding-top:env(safe-area-inset-top)}
+body.ws.dfUI .dfHead .wsUR{margin-left:auto;gap:0}
+.dfHead .wsMed{height:44px;padding:0 4px;gap:5px;align-items:center;min-width:0;flex:0 1 auto}.dfHead .wsMedN{font-size:20px}.dfHead .wsMedS{display:none}.dfHead .wsMed svg{width:14px!important}
+body.ws.dfUI .dfHead .dfSeg.dfSeg{border-radius:0;width:44px;height:44px;padding:0;justify-content:center;gap:0}body.ws.dfUI .dfHead .dfSeg.dfSeg span{display:none}body.ws.dfUI .dfHead .dfSeg.dfSeg svg{display:block!important;width:20px;height:20px}
+body.ws.dfUI .dfHead .dfSave.dfSave{width:38px;height:34px;margin:5px 0 5px 4px}
+.wsBar.wsBar{flex-direction:column;align-items:stretch;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--df-pri)}
+.wsBar .wsNav{order:1;flex:none}
+.wsBar .hyDock{order:2;border-top:1px solid var(--df-line)}
+.wsBar .wsTop{position:absolute;right:0;bottom:env(safe-area-inset-bottom);width:auto!important;margin:0!important;height:48px;flex-direction:row}
+.wsBar .wsNew{height:48px;width:auto;padding:0 16px 0 12px;background:none;font:500 16px/1 var(--df-font)}.wsBar .wsNew i{display:inline}
+.wsBar .wsNew svg{width:18px!important;height:18px!important}
+.wsNav[data-m=p] .wsNavL{flex-direction:row;gap:0;height:48px;align-items:stretch}.wsNav[data-m=p] :is(.wsOwn,.wsAll){display:none}
+.wsNav[data-m=p] .hyPg{display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:0;font:400 15px/1 var(--df-font);color:var(--df-sec);padding:0 8px}
+.hyPg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsNav[data-m=p] .hyPgN{justify-content:flex-end}.wsNav[data-m=p] .hyPgM{flex:0 1 auto;justify-content:center;color:var(--df-pri);font:600 17px/1 var(--df-font);gap:6px;padding:0 10px}
+.hyPg:active{background:var(--df-surf)}.hyPg svg{width:18px;height:18px}
+.wsNav[data-m=t] .wsNavL{flex-direction:row;height:48px;justify-content:space-between;gap:16px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.wsNav[data-m=t] :is(.wsOwn,.wsAll){flex:none!important;flex-direction:row;gap:0;align-items:stretch}.wsNav[data-m=t] .wsTab.wsTab.wsTab{flex:none;height:48px;font-size:15px;padding:0 8px}.wsNav .wsTab::after{content:none!important}
+.hyBar{height:48px;padding:0}.hyOpen{height:48px;padding:0 16px!important}.hyOpen b{font-size:16px}
+body.hyTry .hyBar{height:auto;flex-wrap:wrap}body.hyTry .hyOpen{flex:1}body.hyTry .wsBar .wsTop{display:none}
+body.hyTry .hyBt{height:44px;font-size:15px!important}
+body.hyTry .hyScs{order:5;flex:1 0 100%;border-top:1px solid var(--df-line)}.hyScs .hySc{flex:1;height:44px;font-size:15px!important;line-height:44px!important;text-align:center;padding:0 4px!important}
+body.hyTry .hyAm:not([hidden]){order:6;margin:0;border:0;padding:0 8px;flex:none}.hyAm .hySc{height:40px;line-height:40px!important;font-size:14px!important}
+body.hyTry .hySay{order:7;flex:1 1 0;font-size:14px;margin:0 16px;line-height:36px}
+body.hyTry .hyCells:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}.hyCell{padding:5px 5px 6px!important;gap:4px}.hyCell span{font-size:13px}
+body.hyTry .wsBar .wsNav{visibility:hidden}body.hyTry .wsBar .hyDock{position:absolute;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--df-pri);z-index:4}body.hyTry .wsBar.wsBar{min-height:98px;box-sizing:border-box;border-color:transparent}html body.ws.dfUI.ph2.hyTry .bench:not(#_):not(#_){overflow:visible!important}body.hyTry main.wall{background:var(--hy-cv)!important}
+.hyCells{max-height:52svh;overflow-y:auto}
+body:not(.shOpen) .wsBar.wsBar{border-top:0}html body.ws.dfUI.ph2:not(.shOpen) section.bench:not(#_):not(#_){border-top:1px solid var(--df-pri)!important}html body.ws.dfUI .grab:not(#_)::before,html body.ws.dfUI .shGrab:not(#_)::before{background:var(--df-dis)!important}
+}
+@media (max-width:820px) and (min-width:600px){body.hyTry .hyCells:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:360px){.wsBar .wsNew i{display:none}}
+body.wsPicking .wsBar .hyDock{display:none}
+.hyIx{position:fixed;left:0;right:0;bottom:calc(97px + env(safe-area-inset-bottom));z-index:71;background:var(--df-bg);border-top:1px solid var(--df-pri);max-height:62svh;overflow-y:auto;padding:4px 0 8px;overscroll-behavior:contain}
+.hyIx h4{margin:0;padding:12px 16px 4px;font:400 14px/1.2 var(--df-font);color:var(--df-sec)}
+.hyIxB{display:flex!important;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 16px!important}.hyIxB b{font:500 17px/1.2 var(--df-font)}.hyIxB span{margin-left:auto;font:400 14px/1.2 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hyIxB[aria-current=true]{background:var(--df-sel);color:var(--df-onsel)}.hyIxB[aria-current=true] span{color:inherit}
+html body.ws.dfUI.ph2 .shbar:not(#_){border-radius:0!important;border-top:1px solid var(--df-pri)!important;padding:12px 4px 0 16px!important}
+html body.ws.dfUI.ph2 .shbar:not(#_)::before{border-radius:0;height:3px;top:5px}
+html body.ws.dfUI.ph2 .bench:not(#_){border-radius:0!important;box-shadow:none!important}
+.shbar .wsDone{border-radius:0;font-size:16px}.shbar .wsRand{font-size:16px}
+
+/* ---------- a property: its name and its value, and under them the instrument ---------- */
+html body.ws .crows:not(#_):not(#_) .crTx>b:not(#_){font-weight:500!important}
+html body.ws .crows:not(#_):not(#_) .crH:not(#_){font:600 15px/1.2 var(--df-font)!important}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):not(#_):not(.wsLine){grid-template-columns:minmax(0,1fr) auto;row-gap:0;grid-auto-flow:row}
+html body.ws.loH .crows:not(#_):not(#_) .crow:not(#_):not(.wsFold)+.crow:not(#_):not(.wsFold){margin-top:var(--hy-gap)!important}
+html body.ws.loH .crows:not(#_):not(#_) .crow.wsLive>.crHead:not(#_){min-height:26px!important}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):not(#_)>label.lbl:has(.lt)>.lt{grid-column:1;min-height:24px;padding:2px 0}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):not(#_)>label.lbl>:is(b,.uwTy):not([hidden]){grid-column:2;color:var(--df-pri)!important;font:500 16px/1.15 var(--df-font)!important;padding:3px 0;min-width:44px}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):not(#_)>label.lbl>.uwTy{width:84px;padding:3px 6px;outline-offset:-1px}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>label.lbl>b.uwTyB:hover{background:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+html body.ws.loH .crows:not(#_):not(#_) .tuner:not(#_):not(#_){grid-column:1/-1;width:calc(100% + 12px)!important;margin-left:-6px!important;margin-right:-6px!important;height:30px!important;border-radius:0;cursor:ew-resize;margin-top:0!important;margin-bottom:var(--hy-gap)!important}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.tuner:last-child{margin-bottom:0!important}
+html body.ws.loH.ph2 .crows:not(#_):not(#_) .tuner:not(#_):not(#_){height:42px!important}
+/* a turn: the dial, and its ruler beside it */
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.wsDial:not([hidden]){grid-column:1/-1!important;justify-self:start;width:64px;height:64px;background:none;box-shadow:none;margin:4px 0 10px;grid-row:auto}
+html body.ws.loH .wsDial::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -.7deg,var(--hy-tick) 0 1.4deg,transparent 1.4deg 15deg);-webkit-mask:radial-gradient(circle,transparent 27px,#000 27.5px);mask:radial-gradient(circle,transparent 27px,#000 27.5px)}
+html body.ws.loH .wsDial::after{inset:9px;border-radius:50%;background:var(--hy-dk);box-shadow:0 0 0 1px var(--hy-dkL);z-index:0}
+html body.ws.loH .wsDial i{z-index:1;height:20px;margin-top:-20px;width:2.5px;background:linear-gradient(var(--hy-dkI) 11px,transparent 11px)}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.tuner.wsHide:has(+.wsDial:not([hidden])):not(#_):not(#_):not([style*=none]){display:block!important;margin-left:76px!important;width:calc(100% - 70px)!important;margin-top:16px!important;margin-bottom:0!important}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.wsDial:not([hidden]):not(#_){margin-top:-46px;margin-bottom:var(--hy-gap)}
+/* the camera: around the city, and above it */
+.cvCam{display:grid;grid-template-columns:1fr 1fr;justify-items:center;margin:2px 0 12px!important}
+html body.ws .krWrap .cvCam .cvDial:not(#_){display:block;margin:0}.cvCam .cvDial .lbl{display:none!important}html body.ws .krWrap .cvCam .cvDs:not(#_){display:block;width:116px;height:116px;overflow:visible;touch-action:none}
+.cvArc .cvDr{fill:none;stroke:var(--hy-tick);stroke-width:1}.cvArc .cvDt line{stroke:var(--hy-tick);stroke-width:1}.cvArc .cvAb{fill:var(--df-pri)}.cvArc .cvAl{stroke:var(--df-pri);stroke-width:2}.cvArc .cvAk{fill:var(--df-pri)}.cvArc .cvDh{fill:transparent;cursor:grab}.cvArc .cvDh:focus-visible{outline:2px solid var(--df-pri)}
+html body.ws.loC .crows:not(#_):not(#_) .cvCam:not(#_){display:none!important}
+html body.ws .crows:not(#_):not(#_) .grp:not(#_)>:last-child:is(.tuner,.wsPad,.wsRg,.wsDial,.chips):not(#_):not(#_):not(#_){margin-bottom:0!important}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.wsStep{grid-column:2;margin:0}html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):has(>.wsStep:not([hidden])){row-gap:6px}html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)+.grp:not(#_):not([hidden]){margin-top:var(--hy-gap)!important}html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):has(>.wsStep)+.grp:has(>.wsStep):not(#_):not([hidden]){margin-top:6px!important}
+html body.ws.loH .crows:not(#_):not(#_) .wsStep{border:1px solid var(--df-line)}
+html body.ws .crows:not(#_):not(#_) .wsStep button:not(#_){border-radius:0!important;background:none}html body.ws .crows:not(#_):not(#_) .wsStep button:not(#_):not(:disabled):hover{background:var(--df-surf)}
+/* a place: a dark display */
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_):not(#_)>.wsPad{grid-column:1/-1;grid-row:auto;height:136px;min-height:0;margin:4px 0 var(--hy-gap);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#262626 calc(10% - 1px) 10%),repeating-linear-gradient(0deg,transparent 0 calc(12.5% - 1px),#262626 calc(12.5% - 1px) 12.5%),var(--hy-dk);box-shadow:inset 0 0 0 1px var(--hy-dkL)}
+html body.ws.loH.ph2 .crows:not(#_):not(#_) .grp:not(#_):not(#_)>.wsPad{height:158px}
+html body.ws.loH .wsPad::before{left:calc(9px + var(--x)*(100% - 18px));top:0;bottom:0;background:var(--hy-dkI);opacity:.75}html body.ws.loH .wsPad::after{top:calc(9px + var(--y)*(100% - 18px));left:0;right:0;background:var(--hy-dkI);opacity:.75}
+html body.ws.loH .wsPad i{border-radius:0;width:11px;height:11px;margin:-5px 0 0 -5px;background:var(--hy-dkI);border:0;box-shadow:0 0 0 2px var(--hy-dk)}html body.ws.loH.ph2 .wsPad i{width:17px;height:17px;margin:-8px 0 0 -8px}
+/* from, to: two needles on one ruler */
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.wsRgN{order:0;grid-column:1;min-height:24px;display:flex;align-items:center}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.wsRgV{grid-column:2;color:var(--df-pri);font-weight:500;font-size:16px;grid-row:auto}
+html body.ws.loH .crows:not(#_):not(#_) .grp:not(#_)>.wsRg{grid-column:1/-1;height:30px;margin:0 -9px var(--hy-gap)}
+html body.ws.loH.ph2 .crows:not(#_):not(#_) .grp:not(#_)>.wsRg{height:42px}
+html body.ws.loH .wsRg::before{height:10px;margin:0;top:auto;bottom:5px;border-radius:0;background:repeating-linear-gradient(90deg,var(--hy-tick) 0 1px,transparent 1px 2.5%) 9px 0/calc(100% - 18px) 100% no-repeat,linear-gradient(var(--hy-tick),var(--hy-tick)) 9px 100%/calc(100% - 18px) 1px no-repeat}
+html body.ws.loH .wsRg u{top:auto;bottom:3px;margin:0}
+html body.ws.loH .wsRg i{width:2px;height:auto;top:2px;bottom:2px;margin:0 0 0 -1px;border:0;border-radius:0;background:var(--df-pri)}html body.ws.loH .wsRg i::before{content:'';position:absolute;left:-4px;top:0;border:5px solid transparent;border-top:7px solid var(--df-pri);border-bottom:0}html body.ws.loH .wsRg i::after{inset:-4px -12px}
+/* choices: a ruled grid, the chosen cell inverted */
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){gap:0!important;padding:0!important;margin:4px 0 var(--hy-gap)!important;border:solid var(--df-line)!important;border-width:1px 0 0 1px!important;border-radius:0!important;grid-template-columns:repeat(var(--hy-n,4),minmax(0,1fr))!important;align-items:stretch!important}
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_):not([hidden]){border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;border-radius:0!important;padding:7px 3px 6px!important;gap:3px!important;box-sizing:border-box;min-width:0;justify-content:flex-start}
+html body.ws .crows:not(#_):not(#_) .chips.pvs:not(#_):not(#_):not(#_)>.chip.pv:not(#_):not([hidden]){padding:0 0 6px!important}
+html body.ws .crows:not(#_):not(#_) .chips.pvs:not(#_)>.chip.pv:not(#_) canvas{border-radius:0!important;outline:0!important}
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_)>span{font:500 13px/1.1 var(--df-font)!important;color:var(--df-pri)!important}
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important}
+html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip[aria-pressed=true]:not(#_)>span{color:var(--df-onsel)!important}
+.ws.ws .crows .wsPics>.chip .wsPx{background:none!important;border-radius:0;color:var(--df-pri);outline:0;padding:0;width:auto;height:30px;aspect-ratio:auto;margin:0 auto;stroke-width:1.2}.ws.ws .crows .wsPics>.chip[aria-pressed=true] .wsPx{color:var(--df-onsel);outline:0}
+@media (hover:hover){html body.ws .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not([aria-pressed=true]):not(#_):hover{background:var(--df-surf)!important}}
+html body.ws .crows:not(#_):not(#_) .chips:not(.pvs):not(.wsPics):not(#_):not(#_)>.chip:not(#_){border-radius:0!important;font-size:14px!important}
+html body.ws .crows:not(#_):not(#_) .chips.wsSeg:not(#_):not(#_){background:none!important;padding:0!important;border-radius:0!important;border:1px solid var(--df-line)!important}
+html body.ws .crows:not(#_):not(#_) .chips.wsSeg:not(#_):not(#_)>.chip:not(#_){min-height:28px!important;color:var(--df-pri)!important;border-right:1px solid var(--df-line)!important}
+html body.ws .crows:not(#_):not(#_) .chips.wsSeg:not(#_):not(#_)>.chip:not(#_):last-of-type{border-right:0!important}
+html body.ws .crows:not(#_):not(#_) .chips.wsSeg:not(#_):not(#_)>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important;box-shadow:none!important}
+html body.ws .crows:not(#_):not(#_) :is(textarea,input[type=text],input:not([type])):not(#_){border-radius:0!important}
+/* the equation: a dark display you can write in */
+html body.ws.loH .crows:not(#_):not(#_) .eqLines:not(#_){background:var(--hy-dk)!important;color:var(--hy-dkI)!important;--df-pri:#f1f1f1;--df-sec:#a8a8a8;--df-surf:#242424;--df-ctrl:#343434;--df-bg:#111;padding:14px 12px!important;border-radius:3px!important;box-shadow:inset 0 0 0 1px var(--hy-dkL)}
+
+/* ---------- Compose: the same settings as straight lines, words and number boxes ---------- */
+html body.ws.loC{--ws-h:36px}
+/* the number's box is as wide as what it says ("About 14%", "22% notes"), never narrower than 64 */
+html body.ws.loC .crows:not(#_):not(#_) .grp:not(#_):not(#_):not(.wsLine){grid-template-columns:var(--ws-lab) minmax(0,1fr) minmax(64px,max-content)}
+html body.ws.loC .crows:not(#_):not(#_) .grp:not(#_):not(#_)>label.lbl>b:not([hidden]){white-space:nowrap;box-sizing:border-box}html body.ws.loC .crows:not(#_):not(#_) .grp:not(#_):not(#_)>label.lbl>.uwTy:not([hidden]){width:0!important;min-width:100%!important;box-sizing:border-box}
+html body.ws.loC .crows:not(#_):not(#_) .grp:not(#_)>:is(.wsPad,.wsRg,.wsRgN,.wsRgV,.wsDial):not(#_):not(#_){display:none!important}
+html body.ws.loC .crows:not(#_):not(#_) .tuner.wsHide:not(#_):not([hidden]):not([style*=none]){display:block!important}
+html body.ws.loC .crows:not(#_):not(#_) .grp:not(#_)>label.lbl.wsHid2:not(#_):not([hidden]):not([style*=none]){display:contents!important}
+html body.ws.loC .crows:not(#_):not(#_) .grp:not(#_):not(#_)>label.lbl>:is(b,.uwTy):not([hidden]){grid-column:3;border:1px solid var(--df-dis)!important;background:var(--df-bg)!important;color:var(--df-pri)!important;padding:6px 6px!important;border-radius:0!important;width:100%;font-weight:500!important}
+html body.ws.loC .crows:not(#_):not(#_) .wsStep:not(#_){grid-column:3!important;width:100%}html body.ws.loC .crows:not(#_):not(#_) .wsStep:not(#_)>button{display:none!important}
+html body.ws.loC .crows:not(#_):not(#_) .wsStep:not(#_)>:is(b,.uwTy):not([hidden]){width:100%!important;min-width:0!important;border:1px solid var(--df-dis)!important;text-align:right!important;padding:6px!important;border-radius:0!important}
+html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_)>:is(canvas,svg){display:none!important}
+html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_):not([hidden]){padding:9px 6px!important;justify-content:center}
+html body.ws.loC .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(.wsSw):not([hidden]){grid-template-columns:repeat(var(--cp-n,3),minmax(0,1fr))!important}
+
+/* ---------- Settings > Accessibility ---------- */
+.hyAcc{margin:22px 0 0}.hyAcc h3{margin:0 0 8px;font:600 20px/1.2 var(--df-font);color:var(--df-pri)}.hyAccL{margin:0 0 6px;font:500 15px/1.2 var(--df-font);color:var(--df-pri)}
+.hyLay{border:1px solid var(--df-line);margin-bottom:8px}.hyLayB{display:flex!important;gap:12px;align-items:center;width:100%;padding:12px!important;box-sizing:border-box}.hyLayB+.hyLayB{border-top:1px solid var(--df-line)!important}
+.hyLayB i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;flex:none;box-sizing:border-box}.hyLayB[aria-checked=true] i{background:currentColor;box-shadow:inset 0 0 0 2.5px var(--df-pri)}
+.hyLayB[aria-checked=true]{background:var(--df-sel);color:var(--df-onsel)}.hyLayB[aria-checked=true] i{border-color:var(--df-onsel);background:var(--df-onsel);box-shadow:inset 0 0 0 2.5px var(--df-sel)}
+:is(.hyLayB,.hyPref) span{display:grid;gap:3px;min-width:0}:is(.hyLayB,.hyPref) b{font:500 16px/1.2 var(--df-font)}:is(.hyLayB,.hyPref) em{font:400 14px/1.25 var(--df-font);font-style:normal;color:var(--df-sec)}.hyLayB[aria-checked=true] em{color:inherit}
+.hyPref{display:flex!important;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:52px;color:var(--df-pri)!important}.hyPref i{position:relative;width:38px;height:22px;background:var(--df-dis);border-radius:11px;flex:none}.hyPref i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.hyPref[aria-checked=true] i{background:var(--df-sel)}.hyPref[aria-checked=true] i::after{left:19px;background:var(--df-onsel)}
+
+/* ---------- comfort ---------- */
+html body.ws.ws.ws.co-strong{--df-sec:#3a3a3a;--df-dis:#5e5e5e;--df-bord:#767676;--df-line:#767676;--hy-tick:#444}
+html[data-df-mode=dark] body.ws.ws.ws.co-strong{--df-pri:#fff;--df-sec:#d2d2d2;--df-dis:#a0a0a0;--df-bord:#8a8a8a;--df-line:#8a8a8a;--hy-tick:#c4c4c4}
+html body.ws.ws.ws.co-big{--ws-f:16px;--ws-h:44px;--hy-gap:20px;--ws-lab:120px}html body.ws.ws.ws.co-big.dfUI.ph2{--ws-f:18px;--ws-h:50px}
+html body.ws.loH.co-big .crows:not(#_):not(#_) :is(.tuner,.wsRg):not(#_):not(#_){height:46px!important}
+html body.ws.co-big .crows:not(#_):not(#_) .wsStep button:not(#_){width:44px!important;height:44px!important}
+html body.ws.co-big .crows:not(#_):not(#_) .chips:not(.wsSw):not(#_):not(#_):not(#_)>.chip:not(#_){min-height:44px!important}
+body.co-big .hySec{padding:16px!important}body.co-big :is(.hySec b,.wsNav .wsTab.wsTab){font-size:17px}body.co-big .hySec span{font-size:15px}
+body.co-big.dfW .hyBar{height:40px}body.co-big .hyBt,body.co-big .hySc{height:40px;line-height:40px!important}
+body.co-still.co-still *{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+html body.ws.dfUI.ph2 .shbar:not(#_):has(.grab,.shGrab)::before{display:none}
+/* the ladder has its width before it is first drawn, so the wheel beside it is measured right */
+.ctLad:not([style*=width]){width:46px}
+/* square everywhere except things that turn */
+html body.ws .bench .panels :is(button,input,textarea,canvas,.chip,.eqT,.fmChg):not(.wsToggle):not(.wsDial):not(.ctOrb):not(#_):not(#_):not(#_){border-radius:0!important}
+html body.ws .bench .panels .tog input:not(#_):not(#_):not(#_):not(#_){border-radius:10px!important}
+/* a response curve is a display too */
+html body.ws .bxResp:not(#_){max-width:none;border-radius:3px;margin:10px 0 12px}html body.ws.loH .bxResp:not(#_){background:var(--hy-dk);color:var(--hy-dkI);box-shadow:inset 0 0 0 1px var(--hy-dkL)}
+html body.ws.loH .bxRespH:not(#_)::after{background:var(--hy-dkI);box-shadow:0 0 0 3px var(--hy-dk);border-radius:0;width:12px;height:12px;margin:-6px 0 0 -6px}html body.ws.loH :is(.bxRespX,.bxRespY):not(#_):not(#_){color:#a8a8a8!important}
+html body.ws.loC .bxResp:not(#_){display:none}html body.ws .bxRespF:not(#_){max-width:none}html body.ws .bxRespR:not(#_){min-height:40px}html body.ws .bxRespR input[type=number]:not(#_){height:30px;font:500 15px var(--df-font)}
+html body.ws .crows:not(#_):not(#_) .xyg:not(#_):not(#_):not(#_){display:none!important}
+html body.ws .crows:not(#_):not(#_) .tuner:not(#_):not(#_){background:none!important;box-shadow:none!important}
+html body.ws .crows:not(#_):not(#_) .chip:is(.fmFit,.fmAdd,.fmPlace):not(#_):not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
+/* Motion */
+html body.ws :is(.dfwAlt,.mvSheet,.mvP) :is(button,.seg,.chips,.chip,select,input):not(#_):not(#_):not(.wsToggle){border-radius:0!important}
+/* the wheel's three directions as three lines, for Compose */
+html body.ws.loC :is(.ctOrbWrap,.ctLeg):not(#_){display:none!important}
+html body.ws .ctName:not(#_){font:400 15px/1.3 var(--df-font)}html body.ws .ctName b:not(#_){font-weight:600}html body.ws .ctNameIn:not(#_){font-family:var(--df-font);border-radius:0}
+html body.ws .crows:not(#_):not(#_) .ctLinks>.chip[aria-pressed=true]:not(#_) svg circle[fill]:not([fill=none]){fill:currentColor}
+html body.ws :is(.mvSegB[aria-pressed=true],.stSwB[aria-selected=true],.stSegB[aria-pressed=true],.hpSeg button[aria-selected=true]):not(#_):not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important;box-shadow:none!important}
+html body.ws :is(.mvSeg,.stSw,.stSeg,.hpSeg):not(#_):not(#_){border-radius:0!important}
+@media (max-width:820px){html body.ws.dfUI.ph2 .bench :is(.shbar,.panels):not(#_):not(#_):not(#_),html body.ws.dfUI.ph2 section.bench:not(#_):not(#_):not(#_){border-radius:0!important}
+body.ws.ws.dfUI.hyTry #frame:not(#_){transform-origin:50% 0;transform:translateX(var(--hy-x,0px)) scale(var(--hy-s,1))!important}.hyCell canvas{object-fit:cover;aspect-ratio:1}}
+@media (max-width:820px) and (min-width:600px){.hyCell canvas{aspect-ratio:4/3}}
+html body.ws :is(.dfAlt,.dfMv) button:not(#_):not(#_){border-radius:0!important}
+/* every sheet, menu and list: paper, one ink edge, hairlines between rows, no tiles */
+html body.ws :is(.dfTop,.dfBtn,.dfCard,.dfList,.dfRow,.stDrop,.stRow,#moreSheet,#moreSheet *,.hp,.hp *,.stNote,.dfNote,.uwNote):not(.hyPref i):not(.hyPref i *):not(.hyLayB i):not(#_):not(#_){border-radius:0!important}
+html body.ws .hyPref i:not(#_):not(#_):not(#_){border-radius:11px!important}html body.ws .hyLayB i:not(#_):not(#_):not(#_){border-radius:50%!important}
+html body.ws :is(.dfTop,.stDrop):not(#_){box-shadow:0 0 0 1px var(--df-pri)!important}html body.ws.dfW #moreSheet:not(#x){box-shadow:0 0 0 1px var(--df-pri)!important}
+html body.ws .dfTop :is(.dfBtn,.dfCard,.dfList):not(#_){background:none!important}html body.ws .stDrop:not(#_){padding:0!important;gap:0!important}html body.ws .stRow:not(#_){background:none!important}html body.ws .stRow+.stRow:not(#_){border-top:1px solid var(--df-line)!important}
+@media (hover:hover){html body.ws :is(.stRow,.dfRow,.dfTop .dfCard,.dfTop .dfBtn):not(#_):hover{background:var(--df-surf)!important}}
+html body.ws .dfTop :is(.dfCard,.dfList):not(#_){border-top:1px solid var(--df-line)}
+html body.ws .dfAgain svg:not(#_){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html body.ws #moreSheet:not(#x),html body.ws #moreSheet:not(#x) *{font-family:var(--df-font)!important}
+html body.ws #moreSheet .dfMode.on:not(#x):not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important;box-shadow:none!important}
+html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_) canvas{border-radius:0!important}
+html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip[aria-pressed=true]:not(#_) canvas{outline:2px solid var(--df-pri)!important;outline-offset:2px}
+html body.ws.dfW .wsTrayL #kindk:not(#_):not(#_)>.chip:not(#_){flex:1 1 0!important;min-width:84px;width:0!important}html body.ws.dfW .wsTrayL #kindk:not(#_):not(#_){width:100%!important}
+html body.ws .dfTop :is(.dfwGear,.dfTopSet):not(#_){visibility:hidden}
+html body.ws #moreSheet:not(#x) .dfSegc:not(#_){padding:0!important;gap:0!important;background:none!important;box-shadow:inset 0 0 0 1px var(--df-line)!important}
+html body.ws #moreSheet:not(#x) .dfSegB.on:not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important;box-shadow:none!important}
+html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_) :is(canvas,img):not(#_){border-radius:0!important}
+html body.ws.dfUI .shbar>.grab:not(#_):not(#_){background:var(--hy-tick)!important}
+html body.ws :is(#kindk,#presets):not(#_):not(#_)>.chip:not(#_):not(#_){border-radius:0!important}
+/* the colour in hand as three exact numbers, under the wheel that sets them by eye */
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;margin:0 0 var(--hy-gap)!important;border:1px solid var(--df-line);padding:0!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>:not(.lbl){display:none!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl:not(#_){display:flex!important;grid-area:auto!important;width:auto!important;flex-direction:column;align-items:flex-start;gap:3px;margin:0!important;padding:7px 10px!important;min-height:0!important}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl~.lbl:not(#_){border-left:1px solid var(--df-line)!important}
+html body.ws.loH .ctLeg:not(#_):not(#_){display:none!important}
+/* seven typefaces in one even block */
+html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:solid var(--df-line);border-width:1px 0 0 1px;padding:0!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important}
+html body.ws.dfW .dfwAlt:not(#_)::before{content:"Motion";display:block;font:600 25px/1.1 var(--df-font);letter-spacing:-.015em;margin:2px 0 14px;flex-basis:100%}
+html body.ws.dfW .dfwAlt:not(#_)>.dfwAltN{margin-top:10px}
+html body.ws .hyPg:not(#_),html body.ws .hyPg:not(#_) *{line-height:1.3!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden])>:first-child{font-size:19px!important;letter-spacing:0!important;max-width:100%}
+html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_)>.lbl:not(#_) b:not(#_){margin:0!important;padding:0!important;min-width:0!important;width:auto!important;text-align:left!important;justify-self:start!important}
+/* small to look at, full size to touch */
+@media (pointer:coarse),(max-width:1299px){html body.ws :is(.wsSw>.chip,.wsToggle):not(#_):not(#_){position:relative;overflow:visible!important}html body.ws :is(.wsSw>.chip,.wsToggle):not(#_):not(#_)::after{content:""!important;position:absolute!important;inset:-12px -6px!important;background:none!important;border:0!important;width:auto!important;height:auto!important;opacity:1!important;transform:none!important}
+html body.ws .crows input:is([type=number],[type=text],[inputmode]):not(.tunsrc):not(#_):not(#_){min-height:40px!important}}
+
+/* ---------- reading and reaching (v128): nothing under 13, and on touch a target is at least 44 even where the drawing is smaller ---------- */
+html body.ws :is(.bxRespX,.bxRespY):not(#_):not(#_){font-size:13px!important}
+html body.ws .bench .panels .chips.pvs:not(#_):not(#_) .chip span:not(#_):not(.ab),html body.ws .bench .panels .sw.mood>span:not(#_):not(#_){font-size:13px!important}
+.ws .panels :is(b.uwTyB,b.vedit){position:relative}.ws .panels :is(b.uwTyB,b.vedit)::after{content:'';position:absolute;inset:-4px 0 -4px -6px}
+html body.ws.ph2 .panels :is(b.uwTyB,b.vedit):not(#_)::after{inset:-13px 0 -6px -20px}
+html body.ws.ph2 .panels .crows .chips:not(.wsSw):not(.pvs):not(.wsPics):not(#_):not(#_)>.chip:not(#_):not(#_):not(.eqT){min-height:44px!important}
+html body.ws.ph2 .panels :is(.info,.fmChg,.ctSw,.eqT):not(#_){position:relative}html body.ws.ph2 .panels :is(.info,.fmChg):not(#_)::after{content:'';position:absolute;inset:-11px}html body.ws.ph2 .panels .eqT:not(#_)::after{content:'';position:absolute;inset:-8px 0}
+html body.ws.ph2 .panels .ctSw:not(#_){min-height:44px!important}
+body.ws.dfUI .dfHead .dfSave.dfSave{position:relative}body.ws.dfUI .dfHead .dfSave.dfSave::after{content:'';position:absolute;inset:-5px -3px}
+@media (max-width:820px) and (orientation:portrait){html body.ws.hyTry .hyBar>.hySay{white-space:normal;font-size:13px;line-height:1.15;margin:0 12px 0 8px}}
+/* three scripts side by side fit their cell on a phone */
+html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!important;max-width:none!important;width:auto!important;min-width:max-content!important;word-spacing:-.08em}
+@media (max-height:520px) and (min-width:1200px){html body.ws.ws.ws.dfW.hyTry .hyDock.hyDock{width:356px}}

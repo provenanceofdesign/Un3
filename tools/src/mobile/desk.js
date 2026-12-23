@@ -32,10 +32,7 @@
   const hd=mk('div','dfwHead');const mb=btn('dfBtn dfwMenu',I.menu,'Menu');const g=mk('div','dfGrp');const cb=btn('dfSeg dfCollect dfwCollect',I.star+'<span>Collect</span>','Collect'),sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');g.append(cb,sb);hd.append(mb,mk('span','dfSp'),g);top.appendChild(hd);
   el.nt=mk('div','dfNote dfwNote');el.nt.setAttribute('role','status');B.appendChild(el.nt);
   cb.onclick=()=>{if(SH()&&SH().inColl&&SH().inColl()){SH().album(true);return}clickEl('#saveFav')/* the result is announced on uw:collect (motion.js), after the save is confirmed */};
-  const savePhotos=async()=>{const c=SH()&&SH().cv();if(!c)return;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='un3-'+((typeof S!=='undefined'&&S.seed)||Date.now())+'.png';const f=new File([blob],name,{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
-   const a=mk('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();a.remove();note('File exported')}catch(e){if(e&&e.name==='AbortError')return;note('Couldn’t save the image. Try again.')}};
-  sb.onclick=e=>{if(e)e.stopPropagation();if(window.UWST)UWST.saveMenu(sb,savePhotos);else savePhotos()};
+  sb.onclick=e=>{if(e)e.stopPropagation();UWST.saveMenu(sb)};
   el.cb=cb;
   /* undo / redo pill, bottom-left of the canvas */
   const ur=mk('div','dfUR dfwUR');const ub=btn('dfURb',I.undo,'Undo'),rb=btn('dfURb',I.redo,'Redo');ub.onclick=()=>clickEl('#back');rb.onclick=()=>clickEl('#fwd');ur.append(ub,rb);wall.appendChild(ur);el.ub=ub;el.rb=rb;
@@ -53,7 +50,7 @@
   const scr=mk('div','dfScrim dfwScrim');scr.hidden=true;const dr=mk('div','dfTop dfwTop');dr.hidden=true;
   dr.innerHTML=`<div class="dfTopH"><button type="button" class="dfBtn dfwX" aria-label="Close">${I.x}</button><b>Menu</b><button type="button" class="dfBtn dfwGear" aria-label="Settings">${I.gear}</button></div>
    <button type="button" class="dfCard dfwColl"><span class="dfCardT">${I.coll}<b>Collection</b><em class="dfCount"></em>${I.chev}</span></button>
-   <div class="dfList"><button type="button" class="dfRow dfwHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfwView">${I.eye}<span>View art</span>${I.chev}</button></div>`;
+   <div class="dfList"><button type="button" class="dfRow dfwHist">${I.hist}<span>History</span>${I.chev}</button><button type="button" class="dfRow dfwView">${I.eye}<span>View art</span>${I.chev}</button><button type="button" class="dfRow dfAgain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Start something new</span>${I.chev}</button><button type="button" class="dfRow dfSetR">${I.gear}<span>Settings</span>${I.chev}</button></div>`;
   B.append(scr,dr);const shut=()=>{dr.hidden=true;scr.hidden=true};mb.onclick=()=>{const n=($('#albumBadge')||{}).textContent||'';dr.querySelector('.dfCount').textContent=n.trim();dr.hidden=false;scr.hidden=false};
   scr.onclick=shut;dr.querySelector('.dfwX').onclick=shut;dr.querySelector('.dfwGear').onclick=()=>{shut();clickEl('#moreBtn')};dr.querySelector('.dfwColl').onclick=()=>{shut();SH()&&SH().album(true)};
   dr.querySelector('.dfwHist').onclick=()=>{shut();clickEl('#histBtn')};dr.querySelector('.dfwView').onclick=()=>{shut();clickEl('.acts .pvBtn')};
@@ -64,15 +61,15 @@
  let thK='';
  function sync(){const on=B.classList.contains('deskcap')&&!B.classList.contains('ph2')&&innerWidth>820;B.classList.toggle('dfW',on);if(!on){sync.was=0;B.classList.remove('dfwPick');return}if(!built){built=build();if(!built){B.classList.remove('dfW');return}}
   const s=SH();
-  {const t0=$('.tabs .tab[aria-selected=true]'),k=t0&&t0.dataset.tab;/* coming from the phone layout or Secret: back to Marks. Kind = the medium picker, opened by the medium button */if(!t0||k==='secret'||(k==='kind'&&!sync.was)){const m=$('.tabs .tab[data-tab=marks]');m&&m.click()}sync.was=1;B.classList.toggle('dfwPick',!!t0&&k==='kind'&&sync.was)}
+  {const t0=$('.tabs .tab[aria-selected=true]'),k=t0&&t0.dataset.tab;/* coming from the phone layout or Secret: back to Marks. Kind = the medium picker, opened by the medium button */if(!t0||(k==='kind'&&!sync.was)){const m=$('.tabs .tab[data-tab=marks]');m&&m.click()}sync.was=1;B.classList.toggle('dfwPick',!!t0&&k==='kind'&&sync.was)}
   const tab=$('.tabs .tab[aria-selected=true]');let tn=tab?(tab.getAttribute('aria-label')||''):'';if(tn==='Effects')tn='Flair';if(tab&&tab.dataset.tab==='kind')tn='Medium';el.tb.textContent=tn;
   D.querySelectorAll('.tabs .tab').forEach(t=>{if(t.getAttribute('aria-label')==='Effects'){t.setAttribute('aria-label','Flair');t.title='Flair'}const w=D.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.trim()==='Effects')n.nodeValue='Flair'});
   const n=((el.tr.querySelector('.trN')||{}).textContent||'').trim(),src=D.getElementById('cv');/* live art copy (the old .trTh is hidden here, so it is never drawn) */const nm=el.mbt.querySelector('.dfMedN');if(nm.textContent!==n)nm.textContent=n;
   const k=n+'|'+(src&&src.width)+'|'+Math.floor(Date.now()/4000);if(k!==thK&&src&&src.width){thK=k;const x=el.mbt.querySelector('canvas').getContext('2d');x.clearRect(0,0,96,96);const sc=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*sc)/2,(96-src.height*sc)/2,src.width*sc,src.height*sc)}catch(_){}}
   const bk=$('#back'),fw=$('#fwd');el.ub.disabled=!!(bk&&bk.disabled);el.rb.disabled=!!(fw&&fw.disabled);
   el.modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));B.dataset.dfwMode=mode;
-  const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?'Movement and timing are coming.':'More ways to communicate are coming.';
+  const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?'Play drifts the whole piece slowly. Pause on the moment you want to keep.':'More ways to communicate are coming.';
   {const mv=mode==='motion'&&window.UWMV&&UWMV.supports();el.play.hidden=!!mv;el.an.hidden=!!mv;if(mv&&!el.mv.dataset.on){el.mv.dataset.on='1';el.mv.hidden=false;UWMV.mountWide(el.mv)}else if(!mv&&el.mv.dataset.on){delete el.mv.dataset.on;el.mv.hidden=true;el.mv.innerHTML='';UWMV.unmountWide()}}
   try{const on2=!!(s&&s.inColl&&s.inColl());el.cb.classList.toggle('on',on2)}catch(_){}
   try{const fr=$('#frame'),bg=s&&s.PALE().bg;if(fr&&bg&&fr.dataset.dfwbg!==bg){fr.dataset.dfwbg=bg;fr.style.setProperty('background',bg,'important')}}catch(_){}}
- addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);setInterval(sync,800);setTimeout(sync,50);sync()})();
+ addEventListener('resize',()=>setTimeout(sync,60));D.addEventListener('click',()=>setTimeout(sync,60),true);uwBeat(sync,800);setTimeout(sync,50);sync()})();

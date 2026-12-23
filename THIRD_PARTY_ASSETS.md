@@ -15,6 +15,14 @@ Rin's rule (2026-12-12): every font, glyph library, icon library and other third
 | STIX Two Text | Typeset equations in the Formula, Mathematical palette and By function editors (interface text, not artwork) | https://fonts.google.com/specimen/STIX+Two+Text (upstream https://github.com/stipub/stixfonts) | Google Fonts v18, 2026-12-12 | SIL OFL 1.1, (c) The STIX Fonts Project Authors | "TM Math" only (STIX Two Text is not reserved) | woff2 subset of the characters the editor uses (regular, italic), base64 in index.html. Subsetting is allowed because the reserved name is not used | licenses/stixtwo-OFL.txt |
 | Noto Serif TC (subset "UW Jeong") | Jeongganbo pitch names (the twelve yul, higher-octave forms, △) in Score | https://github.com/notofonts/noto-cjk (Serif/SubsetOTF/TC/NotoSerifTC-Regular.otf) | Version 2.003, downloaded 2026-12-12 | SIL OFL 1.1, © 2017-2024 Adobe | None | woff2 subset of 21 characters, base64 in index.html. Subsetting allowed (no reserved name) | licenses/noto-serif-tc-OFL.txt |
 
+## Opening (Un³ = ▏, added v120)
+| Asset | Used for | Source | Version | Licence | RFN | Form bundled | Licence file |
+|---|---|---|---|---|---|---|---|
+| flubber | Morphing the typed Un³ into Rin's logo in the opening animation (interface code, never in artwork) | https://github.com/veltman/flubber | 0.4.2, unmodified flubber.min.js | MIT, (c) 2017 Noah Veltman | n/a | Minified script inlined in index.html (tools/src/opening/flubber.min.js) | licenses/flubber-MIT.txt |
+| DM Sans letter outlines | The words Unwritten, Undefined, Unfinished, ×, ³, = drawn as SVG paths in the opening (interface, not artwork) | DM Sans, already registered below | as bundled | SIL OFL 1.1 | No | Path data for the letters the opening uses (tools/src/opening/glyphs.json) | licenses/dmsans-ofl.txt |
+
+Rin's Un³ logo paths (tools/src/opening/logo.json) are Rin's own artwork, not third-party.
+
 ## Music notation
 | Asset | Used for | Source | Version | Licence | RFN | Form bundled | Licence file |
 |---|---|---|---|---|---|---|---|
@@ -67,7 +75,8 @@ Note: the SMuFL repository has no separate licence file. SMuFL is published by a
 | Asset | Used for | Source | Licence | Licence file |
 |---|---|---|---|---|
 | Lucide icons | All UI icons (SVG paths copied inline) | https://lucide.dev, https://github.com/lucide-icons/lucide | ISC (some icons derived from Feather, MIT) | licenses/lucide-LICENSE.txt |
-| DM Sans | UI text on the web version (loaded from Google Fonts, not bundled) | https://github.com/google/fonts/tree/main/ofl/dmsans | SIL OFL 1.1 | licenses/dmsans-ofl.txt |
+| Barlow Semi Condensed (400, 500, 600, latin) | All interface text since v127, bundled as `Un3 UI` | https://github.com/jpt/barlow, files from @fontsource/barlow-semi-condensed 5.3.1 | SIL OFL 1.1 | licenses/barlowsemicondensed-ofl.txt |
+| DM Sans (500, latin) | The word after Un³ = in the opening, bundled since v127 (it used to load from Google Fonts) | https://github.com/google/fonts/tree/main/ofl/dmsans, file from @fontsource/dm-sans 5.3.1 | SIL OFL 1.1 | licenses/dmsans-ofl.txt |
 | SF (Apple system font) | UI text in the native apps | Built into Apple devices | Apple system font: used only by the OS for interface text, never bundled, never draws artwork | n/a |
 
 ## Removed in this audit

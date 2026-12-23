@@ -14,6 +14,7 @@ Everything the build reads is in this repository. A clean checkout builds the ap
 
 | Command | What it does |
 | --- | --- |
+| `python3 tools/preview.py` | Serves the app at http://localhost:8133/ and rebuilds it on reload when a source changed. Writes to `build/` only. `--lan` also opens it to devices on the same Wi-Fi. |
 | `python3 tools/make.py` | Builds `index.html`, copies it to `native/web/index.html`, and writes `build/test.html` (the same app with a test hook). |
 | `python3 tools/make.py --check` | Builds into `build/` only and fails if the committed `index.html` is not what the sources build. |
 | `python3 tools/make.py --dist` | Also writes `dist/`: only the files a release serves. |
@@ -32,6 +33,44 @@ A release is: edit sources in `tools/src`, bump `tools/src/VERSION` and the cach
 
 This is fragile by design history, not by choice: every new patch depends on the exact text left by earlier ones. New work should go into modules (`*.js`) and touch the base through as few patches as possible. Do not edit `index.html` by hand; it is an output.
 
+From v131 a part of the base can become a module of its own. `MODULE(path, start, end)` in `svb.py` takes the old text out before any patch runs and puts the module in its place after the last one, so its patches are folded in and deleted. Do it in two steps: first move the code and check that the built page is identical byte for byte, then tidy it and compare drawings, still and moving, against the build before.
+
+Aurora is the first (`tools/src/aurora/`): `draw.js` draws the piece (`auroraDraw`, and `auCurtain` for one curtain placed by `auCurtainAt`), `sky.js` has the moon, clouds, symbols and star shapes, and `objects.js` (`AUO`) says where every movable thing is, for the drawing and for the handles alike. Its settings, presets and panel are still in `kr_ui.js` and `kr_presets.js`, shared with the other mediums. Flow with the aurora look uses `auroraBegin` and `auroraEnd`.
+
+The opening (Un³ = ▏, v120) lives in `tools/src/opening/`: `opening.js` and `opening.css` (the sequence, the artwork strip, the three intentions), `bridge.js` (inserted into the app's main script as `window.__UNO`, so the opening reads the real medium registry, starting points and renderer instead of keeping its own copies), `glyphs.json` (DM Sans letter outlines), `logo.json` (Rin's Un³ mark) and `flubber.min.js`. svb.py inlines them and retires the old "& undefined" splash. `?nosplash` skips the opening; the test page skips it unless the URL has `?opening`. The design prototype it came from is in the project files (`glyph-loom/brand/opening/equation/strip/`).
+
+The workspace (v125) is one layer over the modules, so the renderers and saved pieces are untouched. `tools/src/mobile/ws_sections.js` is the map: which section each setting lives in, its name, and which rows fold. `mobile/ws.js` places and dresses the rows and runs the medium picker, `mobile/ws_view.js` is the pinch and scroll zoom, `mobile/ws.css` the look. `ws_core.js` holds the actions that need the main script (section Randomize, Surprise me), `ws_rp.py` the few patches to the base. A new row must be added to `ws_sections.js` or it lands nowhere; `tests/controls.test.mjs` fails if a row appears twice or a section is empty.
+
+`mobile/ws_props.js` (v126) gives a property the control that has its shape: a pad for a place, one line with two ends for a from-to, and drawn pictures for choices that differ in shape (`PIC`, by setting key). Each drives the module's own hidden slider or buttons, so a new pair or picture needs no renderer change.
+
+Hybrid and Compose (v127) are two presentations of the same settings, never two sets of them. A module still declares a setting once (its hidden slider or its row of choices). `mobile/prop.js` (`UWPROP`) reads that declaration into one description: name, range, step, default, value, how it is written, whether it applies now, and how each layout shows it. `mobile/hy_lay.js` (`UWLAY`) holds the choice and the comfort preferences; it only sets classes on `<body>` (`loH`, `loC`, `co-big`, `co-strong`, `co-still`) and never touches the piece, so switching cannot change the art or History. `mobile/hy.css` is the last style layer and the place for the look of both.
+
+Overlays and focus (v128): anything that opens over the app gets one line in `mobile/focus.js` (what it is, how it closes). While it is open the rest is `inert`, Tab stays inside, Escape closes the top one and focus returns to what opened it. Try things (`mobile/hy.js`) keeps a log per scope of what each try changed; Put back restores only those values, and only if nothing else has changed them since. The drawer lays itself out by its own width (container query) and opens beside the art on short landscape screens. Regression tests: `tests/defects.test.mjs`.
+
+The panel watches itself (v129): `tidy()` in `mobile/ws.js` runs whenever `hidden`, `aria-pressed` or a style changes inside the panels. Anything it calls must leave a value alone when it is already right (`hideIf`), because writing the same value again counts as a change and runs `tidy()` on every frame.
+
+Saving a file (v132): `tools/src/export/save.js` is the only place that decides how a file reaches the person. `UWSAVE.send(name, data, {share})` offers the share sheet when asked, uses the download service when the page runs in a Claude artifact, and an ordinary browser download everywhere else. It returns `shared`, `saved`, `cancelled` or `failed` and never throws, so the caller says what happened. Export file, Save to Photos and Back up all use it. `export/picture.js` makes the picture itself and reads a message back out of one.
+
+What a piece is (v133): `tools/src/piece/piece.js`. `pieceNow()` describes the piece on screen and `applyFav()` opens one; the Collection, Studio, exported pictures and imports all use them. A piece carries its own colours, and when they differ from what the device has under the same palette key it opens with its own, as an edited palette. `pieceSafe()` runs on every piece that is opened, because pictures, Studio codes and backups can come from someone else: add a setting that holds free text to its `FREE` list, and show such text with `textContent`, never `innerHTML`.
+
+Exported pictures (v133): `tools/src/piece/recipe.js` writes and reads the recipe, `export/picture.js` puts it in the PNG. `pngBlob({recipe, message})`: both parts are independent and on by default. The format has a version (`v`, now 2). Pictures from before v133 hold `{m, s}` and only when there was a message; they still open. Older versions of Un³ can still find the message in new pictures. A newer format is refused with a reason rather than guessed at.
+
+Repeating checks (v135): `uwBeat(fn, ms)` from `tools/src/beat.js` instead of `setInterval`. It rests when nothing happens and while the app is hidden. `make.py` now also refuses to build a page whose scripts have a syntax error.
+
+Controls that depend on something else (v136). In `kr_ui.js` a control can have `hide` (it does not belong to this piece) or `dis` (it cannot act right now): `dis` returns the reason in one or two short sentences, or an empty string. The control stays in place, dimmed, unreachable by pointer and keyboard, with the reason under it. It keeps its value, and Randomize skips it (`__krOff`). A choice must not overwrite the value of another control, so that choosing back brings it back.
+
+Sliders (v137): the default must be a place on the ruler (0.5 with steps of 0.01667 reads back as 0.5001, which can recolour a borderline mark). `tests/controls.test.mjs` compares every slider with its stored value. Compare pictures on a canvas made with `willReadFrequently`: a graphics chip smooths a few edge pixels differently about once in 10,000 draws.
+
+Load order (v129): a module that others use while the panel is being built must come before them in `svb.py`. `fl_src.js` came after `kr_ui.js` from v124 to v128, and a saved Flow piece stopped the app from starting.
+
+Name and icon (v129): the app is called Un³. The icons come from `brand/un3.svg`. The native project keeps its earlier target name and bundle id, because saved work belongs to the bundle id.
+
+`mobile/hy.js` (`UWTRY`) is the Try things drawer. Its pictures come from `vary.js` (`__VARY`): one queue on the real renderer, drawn at the size shown, nearest first, dropped when no longer needed. `__WS.probe()` asks the controls themselves what the piece would be, then puts everything back in the same task. Ask only through `probe()`; anything else that sets a value counts as an edit. While it runs `__uwQuiet` stops redraws and `__uwMute` stops rulers and option pictures.
+
+A setting that can do nothing right now is hidden by its module (`hide`), not by a layout. The accent settings store a dial on a chance that the renderer fixes per medium; `share()` in `kr_ui.js` turns it into the share people see.
+
+Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in `ws_core.js`): while it is open `record()`, `save()` and the medium memory do not write. Only Use this keeps the result, as one step. Any other way out restores everything.
+
 `tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
 
 ## Tests
@@ -40,13 +79,29 @@ This is fragile by design history, not by choice: every new patch depends on the
 | --- | --- |
 | `tests/boot.test.mjs` | The app starts with no errors at iPhone, iPad and Mac sizes. |
 | `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
-| `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore. |
+| `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore, Studio pieces included. |
+| `tests/controls.test.mjs` | Randomize changes only its own section, in one step; every section shows something; Cancel in the medium picker restores the piece; objects move on the art in one undo step; settings touch only what they name. |
+| `tests/preview.test.mjs` | Looking at mediums is a transaction: Cancel restores the exact piece, history, Undo and Redo with 2 to 300 steps, after rotation, resizing and reopening; Use this is one step. |
+| `tests/hybrid.test.mjs` | Switching layout keeps the piece, History, section, zoom and canvas on Mac, tablet and phone sizes; both layouts hold the same settings; Try things is reversible and one step; instruments have names and answer the keyboard; the interface calls no outside server. |
+| `tests/backup.test.mjs` | Backups proven by restoring into a clean app on another origin: work of every kind looks the same, restores that are repeated or cut off, failures named, older files |
+| `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
+| `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
 | `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
 The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.
 
 The storage-full test mounts a 48 MB temporary disk and needs root or passwordless `sudo`. Without it the test is skipped and says so.
+
+### On a Mac
+
+Checked on 2026-12-22 with v128 to v132.
+
+- **Browser.** Google Chrome 159 in headless mode quits by itself partway through a test file, and every later test in that file then fails with "browser has been closed". The tests therefore prefer a Chrome for Testing in Playwright's cache (`~/Library/Caches/ms-playwright`) when there is one. `UW_CHROME=/path/to/browser` overrides the choice.
+- **Fonts check.** Homebrew's Python does not accept packages, so use a local environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`, then `.venv/bin/python tools/check_fonts.py index.html`.
+- **Expected failure.** `render.test.mjs` reports babel, rain, neon, seoul, fs0 and fs3 as moved (2.6 to 7 out of 255). The references were written on Linux. On the same Mac, v119 and v128 draw identical pixels.
+- **Expected skip.** The storage-full test needs a Linux temporary disk.
+- `npm run test:webkit` needs Linux.
 
 ## Lab tools
 

@@ -8,7 +8,7 @@
 Everything the build reads lives under tools/src. Nothing outside the repository is needed.
 Needs Python 3.9+ only. The checks in tools/ (fonts, starting points) and tests/ need Node 20+ and Chrome.
 """
-import hashlib, os, pathlib, shutil, subprocess, sys
+import hashlib, os, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'tools' / 'src'
@@ -31,6 +31,10 @@ def main():
     r = subprocess.run([sys.executable, 'svb.py', str(app)], cwd=SRC, env=env)
     if r.returncode:
         sys.exit('build failed: a patch in tools/src did not apply (see the assertion above)')
+    for i, js in enumerate(re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', app.read_text('utf8'), re.S)):
+        node = subprocess.run(['node', '--check', '--input-type=commonjs', '-'], input=js, text=True, capture_output=True) if shutil.which('node') else None
+        if node and node.returncode:
+            sys.exit(f'build failed: script {i + 1} in the built page has a syntax error\n' + node.stderr[:600])
     h = sha(app)
     print(f'built build/index.html  {app.stat().st_size} bytes  sha256 {h[:16]}')
     if check:

@@ -4,6 +4,22 @@ def RP(a,b):
     global src
     assert src.count(a)==1,a
     src=src.replace(a,b)
+# A part of the base that has become a module of its own: the old text is taken out here and the module is put back in its place after every patch below. path can name several files, in order.
+MODULES={}
+def MODULE(path,start,end):
+    global src
+    i=src.index(start);j=src.index(end,i);assert src.count(start)==1,start
+    MODULES['/*@'+path+'*/']=path;src=src[:i]+'/*@'+path+'*/'+src[j:]
+RP("const snap=()=>Object.fromEntries(KEEP.map(k=>[k,Array.isArray(S[k])?S[k].slice():S[k]]));","const copyVal=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v;\nconst snap=()=>Object.fromEntries(KEEP.map(k=>[k,copyVal(S[k])]));")
+RP("if(j&&j.m){showReveal(j.m,j.s);return}","if(j&&j.m){showReveal(j.m,j.s&&j.s.seed!=null?recipeClean(j):null);return}")
+RP("if(revealed){applyFav({settings:revealed});openSecret(false);","if(revealed){UWPIC.open(revealed);openSecret(false);")
+RP("(function tick(ts){if(S.drift){","let playId=0;/* the clock runs only while the art moves */function playClock(ts){playId=0;if(S.drift){")
+RP("}else playLast=0;requestAnimationFrame(tick)})(0);",";playId=requestAnimationFrame(playClock)}else playLast=0}playClock(0);")
+RP("if(on&&!anim)anim=requestAnimationFrame(loop);if(typeof dockSync","if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync")
+MODULE('aurora/draw.js','let AOC=null;\nfunction auroraBegin(','\nfunction townCity(x,W,H,r,C,o){const n=vnz(r),sid=o.sid,p=PAL[S.palette],light=C.light;')  # v131: how an aurora is drawn (sky, stars, curtains, horizon)
+MODULE('piece/piece.js','function applyFav(f){const st=f.settings||{};',"\n$('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav')")  # v133: what a piece is: collecting one, and opening one
+MODULE('export/picture.js','const CRC=(()=>{',"\n$('copyTxt').onclick=async")  # v132: what an exported picture or text is made of, and how a message is read back
+MODULE('export/save.js piece/recipe.js piece/keep.js','let dl=null;\n(async()=>{try{if(window.claude&&claude.use)',"\n\n$('exploreClose').onclick=()=>openExplore(false);")  # v132: how a file reaches the person
 RP("if(Array.isArray(v))return v.length+' on';if(typeof v==='number')return k==='cell'","if(Array.isArray(v))return v.length+' on';if(typeof v==='object')return 'adjusted';if(typeof v==='number')return k==='cell'")
 RP("const NM={seed:'Seed',",open('nm.txt').read().strip())
 # history labels: name nested settings by their visible control, hide bookkeeping keys (Rin 12-12)
@@ -48,7 +64,7 @@ RP("marks:'What gets drawn, and how big',layout:'Where marks gather, detail and 
 RP(" diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}}\n};"," diagram:{n:'Diagram',d:'Arrows, hatching and labels, like a design diagram',pal:'drafting',marks:{arrows:'Arrows',loops:'Loops'}},\n formula:{n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}}\n};")
 RP("'flow','aurora','chart','diagram'].includes(S.kind))S.kind='glyphs';","'flow','aurora','chart','diagram','formula'].includes(S.kind))S.kind='glyphs';")
 src=src.replace("PAL[S.palette]","PALE()")
-assert src.count("if(!PALE())S.palette='ember';")==2
+assert src.count("if(!PALE())S.palette='ember';")==1
 src=src.replace("if(!PALE())S.palette='ember';","if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")
 assert src.count("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';")==1
 src=src.replace("if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette])S.palette='ember';","if(!TYPES[S.font])S.font='clean';if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(!PAL[S.palette]&&S.palette!=='__w')S.palette='ember';")  # v68 keep the working palette if its startup build failed
@@ -68,12 +84,9 @@ RP("const [kind,val0]=c.dataset.pv.split(':'),","PVN=(pvNeutral(c)&&!/^(kind|pal
 RP("}finally{S=keep;G=keepG}}","}finally{S=keep;G=keepG;PVN=0}}")
 
 # living app icon hook (Rin 12-11 9:36 PM)
-RP("if(await writeFav(f))toast('Added to Masterpieces');","if(await writeFav(f)){toast('Added to Masterpieces');try{uwIconPush()}catch(e){}}")
 
 # Contrast v2, gated by renderer version (Rin 12-11 10:37 PM)
 RP("if(!isBg)L=bL+(L-bL)*(1+c*.55);return fromLCh(L,Math.hypot(A,B),Math.atan2(B,A))};return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}","if(!isBg&&!nc)L=bL+(L-bL)*(1+c*.55);const o=fromLCh(L,Math.hypot(A,B),Math.atan2(B,A));return(!isBg&&nc)?pwMixHex(o,c>0?ink:p.bg,pwAmt(c)):o};const nc=!!c&&rverAtLeast('2026-12-12.contrast2'),ink=nc?pwInk(p):null;return {bg:f(p.bg,true),s:p.s.map(x=>f(x)),a:f(p.a)}}")
-RP("KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});","KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=Array.isArray(st[k])?st[k].slice():st[k];else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)S.rver='legacy';")
-RP("else if(k in DV)S[k]=DV[k]});if(st.rver===undefined)","else if(k in DV)S[k]=DV[k];else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)")
 
 # Burst v2: old symbol-burst type memory is not restored into the new Burst
 RP("function tmLoad(k){const o=TMEM[k];if(!o)return false;","function tmLoad(k){const o=TMEM[k];if(!o)return false;if(k==='burst'&&!o.bxPat)return false;")
@@ -115,7 +128,6 @@ RP("function record(){const cur=snap();","function record(){save();const cur=sna
 RP("hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}","hi=n;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();")
 RP("hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}","hi=i;restoring=true;try{applyFav({settings:hist[hi]})}finally{restoring=false}save();")
 RP("applySkin();sync();size();setDrift(false);","applySkin();restoring=true;try{sync()}finally{restoring=false}setTimeout(()=>{try{record()}catch(_){}},0);size();setDrift(false);")
-RP(" if(!G)return;const f={id:'f'+Date.now().toString(36)"," if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)")
 RP("function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.max(320/sw,200/sh);","function thumb(){const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const sw=cv.width,sh=cv.height,r=Math.min(320/sw,200/sh);try{x.fillStyle=PALE().bg||'#000'}catch(_){x.fillStyle='#000'}x.fillRect(0,0,320,200);")
 RP("function recordSoon(ms){clearTimeout(recT);","function recordSoon(ms){if(window.__noRec)return;clearTimeout(recT);if(window.UW_SCRUB&&ms){recT=0;return}")
 
@@ -141,12 +153,21 @@ exec(open('pal_rp.py').read())  # any palette size (Colour thread spec, 12-13)
 exec(open('ctsrc_rp.py').read())  # Contours spatial sources, Background land, Edge detail, Sea height (renderer 2026-12-14.ctsrc)
 exec(open('ctlab_rp.py').read())  # Contours: labels stay put while sources or Sea height change (cells)
 exec(open('ctlines_rp.py').read())  # Contours: fixed-height lines with Sea height
+exec(open('ctfurn_rp.py').read())  # Contours: Summits + Map furniture hand-off (Rin 12-14 picks D, F; round 2 step 4)
+exec(open('gl_rp.py').read())  # Glyphs 12-11 spec: Rotation, Direction, Character choice, Case, Size variety, Grid style, Edge softness
+exec(open('cyforms_rp.py').read())  # City Forms + Massing (Rin 12-13 decision C, mechanisms approved 12-14)
+exec(open('flanchor_rp.py').read())  # Flow anchored paths (Rin 12-17), Seeding: Anchored
+exec(open('dgsize_rp.py').read())  # Diagram R1-R4: hatch angle apart from Bend, independent part sizes (Rin 12-14)
 exec(open('flowfix_rp.py').read())  # Flow audit F1 thumbnails keep Highlights, F2 invalid Mark size clamp
 exec(open('dgfirst_rp.py').read())  # Diagram first open uses Switchboard's arrangement (originality policy)
 exec(open('lanes2_rp.py').read())  # Diagram R6 rebuilt Lanes, renderer 2026-12-14.lanes2 (newest RVER)
 exec(open('uxfix_rp.py').read())  # MVP audit BD2/BD3: approved renames, readable History labels
 exec(open('store_rp.py').read())  # stabilization 12-16: UWStore (IndexedDB schema 1), honest saves, backup and restore
 exec(open('boot_rp.py').read())  # stabilization 12-16 phase 3: measured startup and memory fixes
+exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize wording and scope
+exec(open('ws_rp.py').read())  # v125: workspace redesign
+exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
+exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
@@ -158,9 +179,15 @@ ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) el
 # on-device lab pages (#rtest renderer check, #ltest live-drag timing): development tools, inert unless the address ends in their hash.
 # UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
 LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('kr_sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+# fl_src.js comes before everything that draws Flow (kr_draw, kr_ui): the panel asks for the field's centre while it is being built (v129)
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
+RP("function record(){","function record(){uwBeat.wake();")  # a change to the artwork wakes the interface checks (beat.js)
+for _m,_p in MODULES.items():
+    assert src.count(_m)==1,_m
+    src=src.replace(_m,'\n'.join(open(f).read().rstrip('\n') for f in _p.split()))
 out=src.replace(M,eng+'\n'+ui+'\n'+M)
+out=DGSIZE(out)
 if css: out=out.replace('</style>','\n'+css+'\n</style>',1)
 import os
 MD='mobile/'
@@ -189,6 +216,9 @@ if os.path.exists(MD+'motion.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* motion system */\n'+open(MD+'motion.css').read()+'\n'+out[i:]
 if os.path.exists(MD+'motion.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'motion.js').read()+'\n</script>\n'+out[i:]
+# v125 workspace redesign (Rin 12-21): medium-specific sections, property lines, section rail, picker. Styles after every other layer, script last
+i=out.rfind('</style>');out=out[:i]+'\n/* workspace (v125) */\n'+open(MD+'ws.css').read()+'\n'+open(MD+'ui_font.css').read()+'\n'+open(MD+'hy.css').read()+'\n'+out[i:]
+i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'hy_lay.js').read()+'\n'+open(MD+'ws_sections.js').read()+'\n'+open(MD+'prop.js').read()+'\n'+open(MD+'ws_props.js').read()+'\n'+open(MD+'ws.js').read()+'\n'+open(MD+'ws_view.js').read()+'\n'+open(MD+'hy.js').read()+'\n'+open(MD+'focus.js').read()+'\n</script>\n'+out[i:]
 # v83 expanded Diagram/Chart word lists (Rin approved 12-13, vocab thread)
 _i=out.index('const LEX=');_c=out.find('</script>',_i);_k=out.rfind('}',0,_c);out=out[:_k]+'\n'+open('lex_vocab.js').read()+'\n'+out[_k:]
 # stabilization 12-16: storage layer first in <head> (the app's startup reads through it); every small-settings write and read
@@ -197,15 +227,24 @@ UW_BUILD=open('VERSION').read().strip()
 # web app shell: the page must link its manifest and start its service worker, or "Add to Home Screen" gets no icon and nothing works offline
 # (this used to be added by tools/build.py to a copy that was never the deployed file). In the native app the page is a file: URL and both are ignored.
 _h='<link rel="artifact-thumbnail" href="thumb.jpg">';assert out.count(_h)==1
-out=out.replace(_h,'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Unwritten."><meta name="theme-color" content="#000000">')
+out=out.replace(_h,'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Un³"><meta name="theme-color" content="#000000">')
 i=out.rindex('</body>');out=out[:i]+'<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>\n'+out[i:]
 _n=out.count('localStorage.setItem(');out=out.replace('localStorage.setItem(','UWStore.lsSet(').replace('localStorage.getItem(','UWStore.lsGet(')
 assert _n>=20 and 'localStorage.setItem(' not in out
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n'+out[i:]
+# 12-21 Un³ = ▏ opening (Rin approved 12-21, thread "Core creative UX/UI"): replaces the "& undefined" splash.
+# bridge into the app's main scope (same place the test hook goes), then data + flubber (MIT) + the opening module at the end of <body>
+_i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+open('ws_core.js').read()+'\n'+open('vary.js').read()+'\n'+out[_i:]
+_sp="(()=>{const sp=$('splash');let seen=false;";assert out.count(_sp)==1
+out=out.replace(_sp,"(()=>{$('splash')&&$('splash').remove();return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;")
+_oj=open('opening/opening.js').read().replace('/*GLYPHS*/',open('opening/glyphs.json').read().strip()).replace('/*RINLOGO*/',open('opening/logo.json').read().strip())
+assert '/*GLYPHS*/' not in _oj and '/*RINLOGO*/' not in _oj
+i=out.rfind('</style>');out=out[:i]+'\n/* Un³ = opening */\n'+open('opening/opening.css').read()+'\n'+out[i:]
+i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('opening/flubber.min.js').read()+'\n;</script>\n<script>\n'+_oj+'\n;</script>\n'+out[i:]
 assert out.count('<head>')==1
-out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n</script>',1)
+out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n</script>',1)
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
-s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");</script>',1)
+s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')
 s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},get G(){return G},set G(v){G=v},compute:(...a)=>compute(...a),RVER,draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
 open(os.environ.get('UW_TEST_OUT','sv_test.html'),'w').write(s)

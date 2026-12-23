@@ -48,6 +48,11 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   const strip=mk('div','ctStrip');box.appendChild(strip);const nm=mk('div','ctName');box.appendChild(nm);
   const wrap=mk('div','ctOrbWrap');box.appendChild(wrap);const oc=mk('canvas','ctOrb');oc.setAttribute('role','slider');oc.setAttribute('aria-label','Colour and boldness');oc.tabIndex=0;const lc=mk('canvas','ctLad');lc.setAttribute('role','slider');lc.setAttribute('aria-label','Dark to light');lc.tabIndex=0;wrap.appendChild(oc);wrap.appendChild(lc);
   const leg=mk('div','ctLeg','<span>Around: colour</span><span>In / out: grey ↔ bold</span><span>Ladder: dark ↔ light</span>');box.appendChild(leg);
+  const lg=mk('div','grp ctLines','<div class="why" hidden></div>');box.appendChild(lg);const LN=[];
+  /* the same three values as straight lines: what Compose shows in place of the wheel and the ladder */
+  const line=(label,mn,mx,st,f,get,set)=>{const L=mk('label','lbl',`<span class="lt">${label}</span> <b></b>`),i=mk('input');i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=get();lg.append(L,i);makeTuner(i,f);const b=L.querySelector('b');b.textContent=f(+i.value);let t=0;
+   i.addEventListener('input',()=>{b.textContent=f(+i.value);lastH=lchOf(curCols()[act]||'#888')[2];t=1;set(+i.value);t=0;if(!window.UW_SCRUB)commit(400);else commit(700,true)});LN.push(()=>{if(t||window.UW_SCRUB)return;const v=Math.round(get()/st)*st;if(Math.abs(+i.value-v)>st/2)i.value=v;b.textContent=f(+i.value);if(i._tun)i._tun()})};
+  const now=()=>lchOf(curCols()[act]||'#888'),lin=(k,v)=>{const [La,C,h]=now();if(k==='l'){ensureEd();setCol(act,hexL(v/100,C,h));S.preset='';req();drawOrb();drawStrip();nm.textContent=name()}else{const sc=window.UW_SCRUB;applyHC(k==='h'?v:h,k==='c'?v/100*CM:C);window.UW_SCRUB=sc}};
   const ll=mk('div','lbl','Colours move together as');box.appendChild(ll);const lk=mk('div','chips ctLinks');box.appendChild(lk);
   for(const k in LINKS){const bt=mk('button','chip ctLink');bt.type='button';bt.dataset.k=k;bt.innerHTML=linkIc(k)+`<span>${LINKS[k][0]}</span>`;bt.onclick=e=>{e.stopPropagation();relink(k)};lk.appendChild(bt)}
   const name=()=>`Colour ${act+1} · ${words(curCols()[act]||'#888')}`;
@@ -73,7 +78,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   function drawStrip(){const L=curCols();if(strip.dataset.sig!==L.join()+act){strip.dataset.sig=L.join()+act;strip.innerHTML='';L.forEach((c,i)=>{const s=mk('button','ctSw'+(i===act?' on':''));s.type='button';s.style.background=c;s.setAttribute('aria-label',`Colour ${i+1}, ${words(c)}`);s.setAttribute('aria-pressed',i===act);
     s.addEventListener('pointerdown',e=>{act=i;up();show(c,`Colour ${i+1} · ${words(c)}`,true)});const end=()=>hideT=setTimeout(hide,900);s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);s.addEventListener('pointerleave',()=>{if(ov&&ov.classList.contains('on'))end()});s.onclick=e=>e.stopPropagation();strip.appendChild(s)})}}
   /* dragging */
-  let drag=null,lastH=null;
+  let drag=null,lastH=null;line('Hue',0,359,1,v=>Math.round(v)+'°',()=>now()[2],v=>lin('h',v));line('Boldness',0,100,1,v=>Math.round(v)+'%',()=>now()[1]/CM*100,v=>lin('c',v));line('Lightness',12,98,1,v=>Math.round(v)+'%',()=>now()[0]*100,v=>lin('l',v));
   function fromOrb(e){const g=G(),r=oc.getBoundingClientRect(),px=(e.clientX-r.left)*g.W/r.width-g.c,py=(e.clientY-r.top)*g.W/r.height-g.c;const h=(Math.atan2(py,px)*180/Math.PI+90+360)%360,C=Math.min(CM,Math.hypot(px,py)/g.R*CM);return[h,C]}
   function applyHC(h,C){ensureEd();const L=S.pEd.cols,[La]=lchOf(L[act]),[,,h0]=lchOf(L[act]);const nw=hexL(La,C,h);setCol(act,nw);if(S.pEd.link&&S.pEd.link!=='free'&&lastH!=null){const dh=h-lastH;L.forEach((c,j)=>{if(j===act)return;const [Lj,Cj,hj]=lchOf(c);setCol(j,hexL(Lj,Cj,((hj+dh)%360+360)%360))})}lastH=h;S.preset='';try{window.UW_SCRUB=1}catch(_){}req();drawOrb();drawStrip();nm.textContent=name()}
   function applyL(e){ensureEd();const g=G(),r=lc.getBoundingClientRect(),yy=(e.clientY-r.top)*g.W/r.height,Lv=Math.max(.12,Math.min(.98,.12+(g.W-16-yy)/(g.W-32)*.86)),[,C,h]=lchOf(S.pEd.cols[act]);setCol(act,hexL(Lv,C,h));S.preset='';try{window.UW_SCRUB=1}catch(_){}req();drawOrb();drawStrip();nm.textContent=name()}
@@ -86,7 +91,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   const upd=()=>{if(!drag)return;drag=null;lastH=null;try{window.UW_SCRUB=0}catch(_){}commit(0);setTimeout(()=>show(curCols()[act],name(),false,true),260)};['pointerup','pointercancel'].forEach(t=>{oc.addEventListener(t,upd);lc.addEventListener(t,upd)});
   oc.addEventListener('keydown',e=>{const L=curCols(),[La,C,h]=lchOf(L[act]);let q=null;if(e.key==='ArrowLeft')q=[h-5,C];if(e.key==='ArrowRight')q=[h+5,C];if(e.key==='ArrowUp')q=[h,C+.01];if(e.key==='ArrowDown')q=[h,Math.max(0,C-.01)];if(!q)return;e.preventDefault();lastH=h;applyHC((q[0]+360)%360,Math.min(CM,q[1]));try{window.UW_SCRUB=0}catch(_){}commit(400)});
   [oc,lc,box].forEach(el=>el.addEventListener('click',e=>e.stopPropagation()));
-  function up(){const L=curCols();if(act>=L.length)act=0;drawStrip();nm.innerHTML=`<b>Colour ${act+1}</b> · ${words(L[act]||'#888')}`;const lnk=S.palette==='__e'&&S.pEd?S.pEd.link||'free':'free';lk.querySelectorAll('.chip').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.k===lnk));if(box.offsetParent)requestAnimationFrame(drawOrb)}
+  function up(){const L=curCols();if(act>=L.length)act=0;for(const f of LN)f();drawStrip();nm.innerHTML=`<b>Colour ${act+1}</b> · ${words(L[act]||'#888')}`;const lnk=S.palette==='__e'&&S.pEd?S.pEd.link||'free':'free';lk.querySelectorAll('.chip').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.k===lnk));if(box.offsetParent)requestAnimationFrame(drawOrb)}
   if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(q=>q.isIntersecting))up()}).observe(box);
   return{up}}
  /* ---------- Colourways: saved palette + colour-by + edges + background, with a real thumbnail ---------- */

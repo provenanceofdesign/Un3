@@ -34,8 +34,10 @@ export async function serve() {
   return { origin: `http://127.0.0.1:${srv.address().port}`, close: () => new Promise(r => srv.close(r)) };
 }
 
+/** Chrome for Testing from Playwright's cache, newest first. Google Chrome 159 on a Mac quits by itself partway through a headless run. */
+const macTesting = () => { const d = path.join(process.env.HOME || '', 'Library/Caches/ms-playwright'); try { return fs.readdirSync(d).filter(n => /^chromium-\d+$/.test(n)).sort((a, b) => b.slice(9) - a.slice(9)).map(n => path.join(d, n, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing')); } catch { return []; } };
 export function launchOpts() {
-  const exe = process.env.UW_CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
+  const exe = process.env.UW_CHROME || [...macTesting(), '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => fs.existsSync(p));
   return exe ? { executablePath: exe, args: ['--no-sandbox'] } : { channel: 'chrome' };
 }
 export const launch = () => chromium.launch(launchOpts());
@@ -45,7 +47,8 @@ export async function open(ctx, origin, file = 'test.html', { query = '', viewpo
   const page = await ctx.newPage();
   if (viewport) await page.setViewportSize(viewport);
   page.errors = [];
-  page.on('pageerror', e => page.errors.push(String(e && e.message || e)));
+  // the first lines of the stack, so an error that shows up once in many runs can still be traced
+  page.on('pageerror', e => page.errors.push(String(e && (e.stack || e.message) || e).split('\n').slice(0, 5).join('\n')));
   // The UI font is still fetched from Google Fonts; tests must not depend on the network.
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await page.goto(`${origin}/${file}${query}`, { waitUntil: 'load' });

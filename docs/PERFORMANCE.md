@@ -63,6 +63,33 @@ database record per step.
 
 Rollback for either fix: delete its `RP(...)` line in `tools/src/boot_rp.py` and run `python3 tools/make.py`.
 
+**Small previews (v127, 12-22).** Try things draws nine pictures of the real piece. The exploration board drew them at 0.3 scale with every full-size step and reported about 4.3 s for nine Formula pictures. The app draws them at the size shown, one per task, and Formula's blur and exposure passes work at that size. The final art and exports still take the full path.
+
+Measured in headless Chrome on the 4-core build container, 1470x900, medians of 3, cache emptied before each run. Not a device.
+
+| Piece | First picture (Seed) | All nine (Seed) | All nine (Whole piece) |
+|---|---|---|---|
+| Formula, slowest (fs5) | 95 ms | 431 ms | 568 ms |
+| Formula, typical (fs0) | 104 ms | 368 ms | 690 ms |
+| Formula, lightest (fs8) | 40 ms | 151 ms | 154 ms |
+| Burst (bx0) | 33 ms | 175 ms | 429 ms |
+| Burst, densest (bx9) | 196 ms | 1225 ms | 1576 ms |
+| City (city0) | 94 ms | 446 ms | 584 ms |
+
+Switching control layout takes 9 to 17 ms and draws no art. Burst's densest starting point is the slow case left: its cell count does not fall with picture size.
+
+**Idle work (v129, 12-22).** From v125 the panel rewrote itself on every frame with nobody touching it. Main-thread share over 6 s idle, headless Chrome for Testing 151 on a 10-core Mac, five pages measured at once:
+
+| Piece | v119 (live) | v128 | v129 |
+|---|---|---|---|
+| Glyphs, wide | 1.0% | 11.6% | 3.2% |
+| Glyphs, phone size | 1.1% | 9.0% | 3.8% |
+| Aurora, wide | 1.0% | 10.2% | 3.3% |
+| City, phone size | 1.1% | 9.3% | 3.6% |
+| Flow, wide, source handles showing | 1.0% | 10.9% | 7.4% |
+
+Left: about 17 polling timers, and the handles on the art, which are placed again on every frame while they show.
+
 ## Investigated, not changed
 
 **Rendering in a Worker.** `worker-probe.mjs` draws a test scene (400 anti-aliased gradient strokes, a blended
@@ -89,3 +116,23 @@ These are suggestions to judge against once real devices are measured. None is c
 - No main-thread block longer than 200 ms during launch on that phone.
 - A full-quality render under 250 ms for every starting point on that phone, or a visible "rendering" state when it takes longer.
 - Canvases holding pixels under 150 MB after a long session.
+
+## Resting (v135, 2026-12-22)
+
+Measured on a MacBook Air in headless Chrome 151, app settled, nobody touching it. Not iPhone or iPad numbers. "Slow" is a sixth of this Mac's speed.
+
+| Still piece | live v119 | v134 | v135 |
+|---|---|---|---|
+| Glyphs, wide | 1.0% busy, 64 frames/s | 1.4%, 67 | 0.0%, 0 |
+| Glyphs, phone, slow | 3.2%, 68 | 5.1%, 68 | 0.0%, 0 |
+| Aurora, wide | 1.1%, 64 | 1.3%, 66 | 0.0%, 0 |
+| Flow with its handles, wide | 0.9%, 64 | 3.4%, 154 | 0.0%, 0 |
+
+What it was: the Motion clock asked for every frame even when nothing moved, 18 checks repeated forever, and the handles on the art redrew every frame. What it is: `tools/src/beat.js`. Use `uwBeat(fn, ms)` for any repeating check and `beat.onwake` for a frame loop. `tests/health.test.mjs` fails if anything asks for frames at rest.
+
+Memory: 100 edits over all mediums 10.2 MB, 400 edits 11.9 MB, elements (about 15,980) and listeners (5,457) unchanged. The growth is undo history, which stops at 300 steps.
+
+Dragging, phone size at 3 pixels per point, slow: 9 to 53 pictures a second, Formula 4 to 5, the same as v119 within the noise, Aurora faster (22 against 16). The preview already draws at a lower size under the hand and at full quality on release. No change made. Exports never use the preview path (`pngBlob` switches it off).
+
+    node tests/perf/rest.mjs [builds...]     # idle work and memory
+    node tests/perf/drag.mjs [builds...]     # dragging, per medium

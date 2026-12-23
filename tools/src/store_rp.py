@@ -33,10 +33,6 @@ SR("function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catc
    " if(!keepMissing)for(const r of st.slice())if(!ids.has(r.id)){try{await UWStore.del(name,r.id)}catch(e){ok=false;fail('remove',e)}}\n"
    " return ok}\n"
    "let uwReady=false;")
-SR("async function writeFav(f){if(favLocal){lsSave();return true}try{",
-   "async function writeFav(f){if(favLocal){try{await UWStore.put('pieces',f);return true}catch(e){uwSaveFail('piece',e);return false}}try{")
-SR("window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(e){}};if(await writeFav(f)){toast('Added to Collection');try{uwIconPush()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}};",
-   "window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();await delFav(f)};const ok=await writeFav(f);if(ok){toast('Added to Collection');try{uwIconPush()}catch(e){}try{UWStore.persist()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}try{window.dispatchEvent(new CustomEvent('uw:collect',{detail:{ok,id:f.id}}))}catch(_){}};")
 SR("if(xb){favs=favs.filter(x=>x!==f);renderFavs();if(favLocal)lsSave();else try{await favCol.doc(f.id).delete()}catch(err){toast('Could not delete')}return}",
    "if(xb){favs=favs.filter(x=>x!==f);renderFavs();await delFav(f);return}")
 # the Claude-artifact cloud sync never runs in the app and would delete the local Collection copy if it did: removed

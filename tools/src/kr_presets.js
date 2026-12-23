@@ -2,9 +2,9 @@
 (()=>{SIX=RVER;
  delete PRESETS.flow2;delete PRESETS.dia2;
  Object.assign(PRESETS,{
-  flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,cell:12},
-  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,cell:12},
-  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2,cell:12},
+  flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,flW:1.1},
+  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,flW:1.1},
+  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2},
   dia3:{n:'Orbit',kind:'diagram',rver:SIX,dgLay:'radial',dgNodes:11,dgN:16,dgDir:'cycles',dgNode:'dots',dgArr:'curve',dgHead:'filled',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'drafting',scale:2,warp:.3,cell:13},
   dia4:{n:'Lineage',kind:'diagram',rver:SIX,dgLay:'tree',dgNodes:10,dgDir:'up',dgNode:'boxes',dgArr:'elbow',dgHead:'open',dgHatch:'slant',dgGuide:0,dgDim:'total',palette:'paper',scale:2.4,warp:.3,cell:12},
   dia7:{n:'Constellation',kind:'diagram',rver:RVER,dgLay:'network',dgNodes:14,dgN:16,dgDir:'mixed',dgNode:'dots',dgArr:'straight',dgHead:'none',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'klein',scale:2,warp:.3,cell:10,chType:'hand',chWt:'light',chCase:'as',lex:'space'},
@@ -13,13 +13,16 @@
   chart3:{n:'Isobar',kind:'chart',chRel:'cycle',chTrend:'down',chField:'bands',chLab:'none',chDot:'none',chAxes:'hidden',chGrid:'off',chN:14,chGrain:.3,palette:'spectrum_2',sparsity:.2,scale:3,warp:.6,cell:13},
   aur4:{n:'Twin curtains',kind:'aurora',auCur:'2',auHz:.16,auRef:'off',auW:2.4,auSky:['glints'],auRay:1.7,auGap:.15,auStr:.5,auStars:.5,palette:'aurora',sparsity:.4,scale:2.2,warp:1,cell:14}});
  for(const k in PRESETS)if(PRESETS[k].kind==='aurora')delete PRESETS[k].cell;/* Aurora never used Mark size */
+ /* v124: the star count is its own setting, so Fullness no longer stands in for it. The numbers below are the counts these starting points always drew. */
+ for(const k in PRESETS){const p=PRESETS[k];if(p.kind!=='aurora')continue;const a=p.auStars==null?.5:p.auStars,sk=p.auSky||[];p.auStN=Math.round((140+(1-p.sparsity)*220)*a*2);if(sk.includes('shoot')&&p.auMet==null)p.auMet=1+Math.round(a*3);if(!sk.includes('milky'))delete p.auStars;if(+p.auCur)delete p.sparsity}
+ for(const k in PRESETS)if(PRESETS[k].kind==="chart"&&(PRESETS[k].chField==="bands"||PRESETS[k].chField==="none"))delete PRESETS[k].sparsity;/* no clouds, no Field amount */
  PRESETS.dia1.rver=SIX;PRESETS.chart2.scale=1.2;PRESETS.chart2.chRel='scatter';PRESETS.chart2.chTrend='down';delete PRESETS.dia1.marks;Object.assign(PRESETS.cont2,{marks:'digits',sparsity:.8,ctLv:11,rver:SIX});PRESETS.cont1.rver=SIX;
  /* 12-14 originality policy (Rin): 'Design process' (dia1) is reference-derived, so it leaves the starting-point list. Definition kept, unlisted. Diagram opens on Switchboard; order Switchboard, Orbit, Lineage. */
  window.UW_RETIRED=Object.assign(window.UW_RETIRED||{},{dia1:PRESETS.dia1,flow1:PRESETS.flow1});delete PRESETS.dia1;delete PRESETS.flow1;/* Contours 'Field map' (cont0) and 'Night ops' (cont3) reproduce a stock camouflage map pattern (REFERENCE_REGISTER R-003). Contours opens on Survey map. */UW_RETIRED.cont0=PRESETS.cont0;UW_RETIRED.cont3=PRESETS.cont3;delete PRESETS.cont0;delete PRESETS.cont3;/* 'Weather chart' (flow1) too: reproduces a Pinterest reference (REFERENCE_REGISTER R-001f). Flow opens on Drain. */{const o3=PRESETS.dia3,o4=PRESETS.dia4;delete PRESETS.dia3;delete PRESETS.dia4;PRESETS.dia3=o3;PRESETS.dia4=o4;const o7=PRESETS.dia7,o8=PRESETS.dia8;delete PRESETS.dia7;delete PRESETS.dia8;PRESETS.dia7=o7;PRESETS.dia8=o8}
  /* Every Diagram starting point sets its own word topic, so the picker preview always matches the result (lex otherwise carries over from the previous piece). */
  for(const k in PRESETS)if(PRESETS[k].kind==='diagram'&&!PRESETS[k].lex)PRESETS[k].lex='field';
  /* Flow audit F1 (12-14): Flow starting points carry their own Highlights (sparks), the value they were verified with in v60, instead of inheriting the previous piece's. */
- for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
+ for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['score','aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
 })();
 /* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
    window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */

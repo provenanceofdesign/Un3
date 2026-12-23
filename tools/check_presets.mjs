@@ -6,8 +6,8 @@ const bins=['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr
 if(!bins.length){console.log('check_presets: no Chrome found, skipped');process.exit(0)}
 const port=9300+Math.floor(Math.random()*500);
 const ch=spawn(bins[0],['--headless=new','--no-sandbox','--disable-gpu','--window-size=1280,900',`--remote-debugging-port=${port}`,'--user-data-dir=/tmp/uwpre'+Date.now(),'about:blank'],{stdio:'ignore'});
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));let tabs;for(let i=0;i<60;i++){try{tabs=await (await fetch(`http://127.0.0.1:${port}/json`)).json();break}catch(e){await sleep(250)}}
-const t=tabs.find(x=>x.type==='page');const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const pend={};ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend[m.id]){pend[m.id](m.result);delete pend[m.id]}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let t;/* a busy CI machine can take over 15 s to start Chrome */for(let i=0;i<240&&!t;i++){try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page')}catch(e){}if(!t)await sleep(250)}
+if(!t){console.log('check_presets: Chrome did not start within 60 s');ch.kill();process.exit(1)}const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const pend={};ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend[m.id]){pend[m.id](m.result);delete pend[m.id]}};
 const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}))});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();sessionStorage.setItem("uw-splash","1")'});
 await send('Page.navigate',{url:url.pathToFileURL(file).href+'?nosplash'});
