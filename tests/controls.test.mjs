@@ -266,3 +266,9 @@ test('Chart: Hill is still Hill after a visit to Scatter, and Scatter draws the 
     await pick('scatter'); const s = JSON.parse(JSON.stringify(T.S)), same = pic(s) === pic({ ...s, chTrend: 'scatter' }); await pick('trend'); return { same, rel: T.S.chRel, trend: T.S.chTrend }; });
   assert.deepEqual(r, { same: true, rel: 'trend', trend: 'arc' });
 });
+
+test('A slider shows the value the piece has, in every starting point', { timeout: 120000 }, async () => {
+  const off = await page.evaluate(async () => { const T = __T, out = []; for (const k of Object.keys(T.PRESETS)) { T.presetApply(k); T.S.kind = T.PRESETS[k].kind || 'glyphs'; T.sync(); await new Promise(r => setTimeout(r, 120)); window.__krRefresh && __krRefresh();
+    for (const [i, key] of [...document.querySelectorAll('.krWrap.kr-' + T.S.kind + ' input[type=range]')].map(i => [i, i.dataset.key || i.id])) { if (i.hidden || i.closest('.crow').hidden || i.dataset.inv != null || typeof T.S[key] !== 'number') continue; const v = T.S[key]; if (v >= +i.min && v <= +i.max && Math.abs(+i.value - v) > 1e-9) out.push(`${k} ${key}: ${v} shown as ${i.value}`); } } return [...new Set(out)]; });
+  assert.deepEqual(off, []);
+});

@@ -59,6 +59,8 @@ Repeating checks (v135): `uwBeat(fn, ms)` from `tools/src/beat.js` instead of `s
 
 Controls that depend on something else (v136). In `kr_ui.js` a control can have `hide` (it does not belong to this piece) or `dis` (it cannot act right now): `dis` returns the reason in one or two short sentences, or an empty string. The control stays in place, dimmed, unreachable by pointer and keyboard, with the reason under it. It keeps its value, and Randomize skips it (`__krOff`). A choice must not overwrite the value of another control, so that choosing back brings it back.
 
+Sliders (v137): the default must be a place on the ruler (0.5 with steps of 0.01667 reads back as 0.5001, which can recolour a borderline mark). `tests/controls.test.mjs` compares every slider with its stored value. Compare pictures on a canvas made with `willReadFrequently`: a graphics chip smooths a few edge pixels differently about once in 10,000 draws.
+
 Load order (v129): a module that others use while the panel is being built must come before them in `svb.py`. `fl_src.js` came after `kr_ui.js` from v124 to v128, and a saved Flow piece stopped the app from starting.
 
 Name and icon (v129): the app is called Un³. The icons come from `brand/un3.svg`. The native project keeps its earlier target name and bundle id, because saved work belongs to the bundle id.

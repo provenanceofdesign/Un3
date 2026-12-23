@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v136';
+<script>window.UW_BUILD='v137';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -9320,7 +9320,8 @@ window.UWOBJ=UWOBJ;
  const accV=()=>S.sparks===true?.5:+S.sparks||0;
  /* The stored value is a dial on a chance the renderer fixes per medium (r), so its old 100% meant 8% of buildings but 70% of nodes. The control now shows the share the piece really gets and reaches everything (v127 audit).
     Stored values and saved pieces are untouched: only the ruler's end and its number changed */
- const share=(l,r)=>T('sparks',l,0,+(1/(2*r)).toFixed(4),+(.005/r).toFixed(5),v=>v>0?'About '+pct(Math.min(1,v*2*r)):'None',{get:accV});
+ /* about 1% of the piece per step, but always a step that lands on .5 exactly: the starting value has to be a place on the ruler, or the control reports .5001 and a borderline mark changes colour */
+ const shSt=r=>[.25,.125,.1,.05,.025,.0125,.01].find(q=>q<=.005/r+1e-9)||.005,share=(l,r)=>T('sparks',l,0,+(Math.ceil(1/(2*r)/shSt(r)-1e-9)*shSt(r)).toFixed(4),shSt(r),v=>v>0?'About '+pct(Math.min(1,v*2*r)):'None',{get:accV});
  /* does this palette have a light background? (Sky tone only does something then) */
  const lightPal=()=>{try{return relL(hex(PALE().bg))>.4}catch(_){return true}};
  /* ---- Flow: Field = which direction; Seeding = where paths start; Path length = how far; Spacing = how close; Path overlap = may paths merge ---- */
@@ -11011,7 +11012,7 @@ window.__uwIconBg=uwIconBg;
    3 image: same renderer, size, fonts and seed; pixels must match. Run window.__presetAudit() or app/check_presets.mjs */
 window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeout(r,ms)),keep=JSON.stringify(S),g0=G,t0=T,LK=lookGet(),res=[];
  const MAPID={fontk:'font',kindk:'kind'},SKIP=new Set(['presets','palette','scNote','move','sMsg','secretTxt','speed']),NOCFG=new Set(['n','preset',...Object.keys(LK)]);
- const W0=160,H0=220,render=st=>{S=JSON.parse(JSON.stringify(st));T=0;const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');G=(S.kind||'glyphs')==='glyphs'?compute(W0,H0,0):null;draw(x,W0,H0,1);return x.getImageData(0,0,W0,H0).data};
+ const W0=160,H0=220,render=st=>{S=JSON.parse(JSON.stringify(st));T=0;const c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d',{willReadFrequently:true}/* drawn by the processor: the graphics chip smooths a few edge pixels differently about once in 10,000 draws */);G=(S.kind||'glyphs')==='glyphs'?compute(W0,H0,0):null;draw(x,W0,H0,1);return x.getImageData(0,0,W0,H0).data};
  const scene=st=>{S=JSON.parse(JSON.stringify(st));if(S.kind==='score'){const out=[],c=document.createElement('canvas').getContext('2d');SV.draw(c,W0,H0,kindCols(PALE()),{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1,scene:out});return JSON.stringify(out)}if(S.kind==='formula'){const out=[],c=document.createElement('canvas');c.width=W0;c.height=H0;FM.draw(c.getContext('2d'),W0,H0,kindCols(PALE()),{sid:hash(S.seed+'|k'),t:0,ph:0},null,{scene:out});return JSON.stringify(out)}if((S.kind||'glyphs')==='glyphs'){const g=compute(W0,H0,0);return JSON.stringify(g&&g.cells?g.cells.slice(0,4000):g&&Object.keys(g))}return null};
  const canon=v=>Array.isArray(v)?JSON.stringify(v.slice().sort()):JSON.stringify(v);
  const sub=(a,b)=>{if(a&&typeof a==='object'&&!Array.isArray(a)){if(!b||typeof b!=='object')return false;return Object.keys(a).every(k=>sub(a[k],b[k]))}return canon(a)===canon(b)};

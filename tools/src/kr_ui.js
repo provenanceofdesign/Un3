@@ -23,7 +23,8 @@
  const accV=()=>S.sparks===true?.5:+S.sparks||0;
  /* The stored value is a dial on a chance the renderer fixes per medium (r), so its old 100% meant 8% of buildings but 70% of nodes. The control now shows the share the piece really gets and reaches everything (v127 audit).
     Stored values and saved pieces are untouched: only the ruler's end and its number changed */
- const share=(l,r)=>T('sparks',l,0,+(1/(2*r)).toFixed(4),+(.005/r).toFixed(5),v=>v>0?'About '+pct(Math.min(1,v*2*r)):'None',{get:accV});
+ /* about 1% of the piece per step, but always a step that lands on .5 exactly: the starting value has to be a place on the ruler, or the control reports .5001 and a borderline mark changes colour */
+ const shSt=r=>[.25,.125,.1,.05,.025,.0125,.01].find(q=>q<=.005/r+1e-9)||.005,share=(l,r)=>T('sparks',l,0,+(Math.ceil(1/(2*r)/shSt(r)-1e-9)*shSt(r)).toFixed(4),shSt(r),v=>v>0?'About '+pct(Math.min(1,v*2*r)):'None',{get:accV});
  /* does this palette have a light background? (Sky tone only does something then) */
  const lightPal=()=>{try{return relL(hex(PALE().bg))>.4}catch(_){return true}};
  /* ---- Flow: Field = which direction; Seeding = where paths start; Path length = how far; Spacing = how close; Path overlap = may paths merge ---- */
