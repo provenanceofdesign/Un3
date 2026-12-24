@@ -243,6 +243,16 @@ i=out.rfind('</style>');out=out[:i]+'\n/* Un³ = opening */\n'+open('opening/ope
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('opening/flubber.min.js').read()+'\n;</script>\n<script>\n'+_oj+'\n;</script>\n'+out[i:]
 assert out.count('<head>')==1
 out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n</script>',1)
+# Public product name. Preserve the three-word opening and storage identifiers.
+for old, new, count in [
+    ["content=\"Unwritten. is a","content=\"Un³ is a",1],
+    ["aria-label=\"Unwritten.\"","aria-label=\"Un³\"",1],
+    [">Unwritten.</span>",">Un³</span>",2],
+    ["Unwritten. · seed","Un³ · seed",1],
+    ["`unwritten-${S.seed}","`un3-${S.seed}",1],
+]:
+    assert out.count(old) == count, old
+    out = out.replace(old, new)
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')
