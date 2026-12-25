@@ -92,7 +92,11 @@ const FM=(()=>{const TAU=Math.PI*2;
  /* ---------- curves ---------- */
  /* Finished lines are kept by how many points they hold (12-25), not by how many lines there are. It was 24 lines: a piece whose 55 layers each have their own shape
     pushed every one of them out again before the next frame, so a drag of a width or a colour worked out half a million points each time. About 60 MB at most */
- const cache=new Map(),KEEP=3e6,sizeOf=r=>{if(!r||typeof r!=='object')return 1;if(r.length)return r.length;if(r.P)return r.P.length/2;let q=1;for(const k in r){const a=r[k];if(a&&a.length>99)q+=a.length}return q};let held=0;const cget=(k,f)=>{if(cache.has(k))return cache.get(k);const r=f(),w=sizeOf(r);while(cache.size&&held+w>KEEP){const q=cache.keys().next().value,o=cache.get(q);held-=sizeOf(o);cache.delete(q)}held+=w;cache.set(k,r);return r};
+ /* worked-out lines, kept by what was asked for. Counted in bytes; the least recently used go first, so a piece you come back to is still there.
+    Touch devices keep less, and nothing is kept while the app is in the background */
+ const cache=new Map(),KEEP=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?20:48)*1e6,bytesOf=r=>{let q=64;if(r&&typeof r==='object')for(const a of ArrayBuffer.isView(r)?[r]:Object.values(r))if(a)q+=a.byteLength||(a.length||0)*8;return q};let held=0;
+ const cget=(k,f)=>{let r=cache.get(k);if(r!==undefined){cache.delete(k);cache.set(k,r);return r}r=f();const w=bytesOf(r);while(cache.size&&held+w>KEEP){const q=cache.keys().next().value;held-=bytesOf(cache.get(q));cache.delete(q)}held+=w;cache.set(k,r);return r};
+ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden){cache.clear();held=0}});
  function curveInfo(st,v){const d=dom(v,st.s),cl=!!st.per,T=cl?st.per:TAU,span=cl?d.len*T:d.turns*TAU,t0=d.start*T,m=mk(v,'curve');return{cl,T,span,t0,d,m}}
  function curvePts(st,v,nmax){const I=curveInfo(st,v),m=I.m,fm=st.D.fmax(st.V);let n,lim=false;
   if(m.res==='faceted'){n=Math.max(3,Math.round(m.corners*(I.cl?I.d.len:I.d.turns)))}else{n=Math.ceil(I.span/TAU*420*fm)+1;n=Math.max(240,n)}
@@ -259,6 +263,6 @@ const FM=(()=>{const TAU=Math.PI*2;
  const domInfo=v=>{const st=state(v);if(st.D.geo!=='curve')return null;const I=curveInfo(st,v);return{cl:I.cl,T:I.T,turns:I.cl?I.T/TAU:null,d:I.d,big:st.big}};
  /* default placements, for starting a custom set from what is on screen (unrelaxed) */
  const placed=(v,W,H)=>{const st=state(v);if(st.s==='voronoi')return gen(st,W,H,st.F.pl==='custom'?'random':st.F.pl).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);if(st.s==='interference')return srcCircle(st.V,W,H).map(p=>[+(p[0]/W).toFixed(4),+(p[1]/W).toFixed(4)]);return[]};
- return{autoR,placed,NV,NA,MAXT,EASE,DRV,layersFromLegacy,hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},set pv(k){pv=+k||0},last:null,main:null,clear:()=>{cache.clear();held=0}}})();
+ return{autoR,placed,NV,NA,MAXT,EASE,DRV,layersFromLegacy,hard,SYS,ORDER,GEO,WAVE,MAPS,FIN,MD,FMD,cfg,state,vals,mk,dom,domInfo,draw,mapAvail,mapOf,mapDefault,fmtV,set draft(b){draft=!!b},get draft(){return draft},set pv(k){pv=+k||0},last:null,main:null,get kept(){return[cache.size,held,KEEP]},clear:()=>{cache.clear();held=0}}})();
 KD.formula={n:'Formula',d:'Mathematics that solves nothing.',pal:'paper',marks:{eq:'Equation'}};
 KDRAW.formula=(x,W,H,r,C,o)=>FM.draw(x,W,H,C,o);
