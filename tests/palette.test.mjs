@@ -19,10 +19,13 @@ after(async () => { await browser?.close(); await srv?.close() });
 const pals = () => page.evaluate(() => Object.keys(__T.PAL).filter(k => !k.startsWith('_') && !__T.PAL[k].custom));
 const all = (preset, list, ov) => page.evaluate(([p, L, o]) => L.map(k => [k, __one(p, k, o)]), [preset, list, ov || {}]);
 
+// what is tested is the painting, not the starting point: one plain arrangement with open sky, whatever the starts become
+const HANGS = { auCur: null, auHz: 0, auRef: 'off', auRay: 1, auW: 1, auGap: .5, sparsity: .45 };
+
 test('Aurora stands out from its sky on every palette, and the sky keeps its colour', async () => {
   const L = await pals(); assert.ok(L.length > 50); /* light adds up on a dark sky, so a little of it reaches everywhere */
   const dark = await page.evaluate(() => Object.keys(__T.PAL).filter(k => __T.tone.cRatio(__T.tone.hex(__T.PAL[k].bg), [0, 0, 0]) < 2));
-  for (const seed of ['5dcec8', 'b2']) for (const [k, r] of await all('aur0', L, { seed })) {
+  for (const seed of ['5dcec8', 'b2']) for (const [k, r] of await all('aur0', L, { seed, ...HANGS })) {
     assert.ok(r.strong > .1, `${k} ${seed}: the light is ${r.strong.toFixed(3)} from the sky`);
     assert.ok(r.sky < (dark.includes(k) ? .08 : .05), `${k} ${seed}: the sky moved ${r.sky.toFixed(3)} from the chosen background`) } });
 
@@ -56,7 +59,7 @@ test('Aurora changes a little when the background changes a little, through both
   const worst = await page.evaluate(() => { const T = __T, P = T.PAL.klein, own = P.bg, s0 = T.S, g0 = T.G, out = []; try { let prev = null; for (let v = 40; v <= 200; v += 2) { P.bg = '#' + v.toString(16).padStart(2, '0').repeat(3);
       const A = T.presetApply('aur1', JSON.parse(JSON.stringify(s0))); Object.assign(A, { kind: 'aurora', mono: false, seed: '5dcec8', bloom: .6, palette: 'klein', rver: T.RVER }); T.S = A; const c = document.createElement('canvas'); c.width = 120; c.height = 90; const x = c.getContext('2d', { willReadFrequently: true }); T.G = T.compute(1000, 750, 0); T.draw(x, 1000, 750, .12);
       const d = x.getImageData(0, 0, 120, 90).data; if (prev) { let s = 0; for (let i = 0; i < d.length; i++) s += Math.abs(d[i] - prev[i]); out.push([+(s / (d.length * .75)).toFixed(2), P.bg]) } prev = d } } finally { P.bg = own; T.S = s0; T.G = g0 } return out.sort((a, b) => b[0] - a[0]).slice(0, 5) });
-  console.log('largest steps', JSON.stringify(worst)); assert.ok(worst[0][0] < 9, JSON.stringify(worst)) });
+  assert.ok(worst[0][0] < 7, JSON.stringify(worst)) });
 
 test('Redo brings the new palette and its rendering back', async () => {
   for (const kind of ['aur0', 'dia3']) { const r = await page.evaluate(async kind => { const T = __T, wait = f => new Promise(q => setTimeout(q, f)), pic = () => { const c = document.createElement('canvas'); c.width = 200; c.height = 150; const x = c.getContext('2d', { willReadFrequently: true }); T.G = T.compute(1000, 750, 0); T.draw(x, 1000, 750, .2); return x.getImageData(0, 0, 200, 150).data.join() };

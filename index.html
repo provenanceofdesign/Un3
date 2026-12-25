@@ -9122,7 +9122,11 @@ function auBoth(x,W,H,r,C,o,q,g,k){const tape=[];let i=0;AUGF=q;try{auroraDraw(x
 /* [foot, middle, tip] for curtain c. Near-black stays with the stars and the land while the palette has anything else to paint with */
 /* the palette without its near-blacks, unless that is all it has */
 function auSoft(L){const M=L.filter(h=>relL(hex(h))>.06);return M.length?M:L}
-function auPigCols(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);if(M.length>1)L=M}
+/* which colour goes where depends on which are lighter than the sky and which stand out most. Read a little to each side of the chosen background and averaged,
+   so a colour that changes place does it gradually. Palettes that are not near such a change get exactly their own colours */
+function auPigCols(p,c,hi){const [l,ch,h]=toLCh(p.bg),R=[-1,-.67,-.33,0,.33,.67,1].map(d=>auPigPick(d?{...p,bg:fromLCh(Math.max(0,Math.min(1,l+d*.025)),ch,h)}:p,c,hi)),W=[1,2,3,4,3,2,1];
+ return[0,1,2].map(i=>{if(R.every(q=>q[i]===R[3][i]))return R[3][i];const q=[0,0,0];R.forEach((r,j)=>hex(r[i]).forEach((v,z)=>q[z]+=v*W[j]/16));return'#'+q.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')})}
+function auPigPick(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);if(M.length>1)L=M}
  if(L.length<2&&hexOk(p.a)&&tnGap(p.a,p.bg)>.05&&!L.includes(p.a))L.push(p.a);
  /* on a coloured ground the light stays light: the colours on the other side of the ground wait for the land and the accent */
  if(auGround()==='mid'){const b=relL(hex(p.bg)),M=L.filter(h=>relL(hex(h))>b);if(M.length>1)L=M}
@@ -9143,7 +9147,7 @@ function auPigCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few
  a.fillStyle=body;const ray=(q,al,w)=>{if(al<.012)return;a.globalAlpha=Math.min(1,al);a.save();a.translate(q[0],q[1]);a.scale(1,q[2]);a.fillRect(-w/2,-1,w,1.1);a.restore()};
  /* an even wash first, so a pale colour covers the sky in its own value; then the rays. A pale colour deepens where they gather, a strong one is already strong */
  a.globalCompositeOperation='source-over';for(const q of R)ray(q,(.1+.34*q[4])*q[3],rw);
- a.globalCompositeOperation=g==='pale'&&tnGap(col[0],PALE().bg)<.36?'multiply':'source-over';for(const q of R)ray(q,(.02+.5*q[4])*q[3],rw);a.globalCompositeOperation='source-over'}
+ const mu=g==='pale'?1-sstep(.33,.39,tnGap(col[0],PALE().bg)):0;for(const [op,k] of [['multiply',mu],['source-over',1-mu]])if(k>.004){a.globalCompositeOperation=op;for(const q of R)ray(q,(.02+.5*q[4])*q[3]*k,rw)}a.globalCompositeOperation='source-over'}
 /* the strongest colour that is darker than the sky, or the sky's own colour in shade when the palette only goes lighter */
 function auPigDeep(p){const b=relL(hex(p.bg)),L=tnList(p,.12).filter(h=>relL(hex(h))<b*.8);if(L.length)return L[0];const [l,c,h]=toLCh(p.bg);return fromLCh(l*.55,c*.9,h)}
 function auPigLand(x,a,W,H,HZ,p,g){const Hy=H*(1-HZ),k=a.getTransform().a||1,cw=a.canvas.width,ch=a.canvas.height,hp=Math.round(Hy*k),deep=auPigDeep(p),q=x.createLinearGradient(0,Hy,0,H);
@@ -9207,7 +9211,7 @@ const AUO=(()=>{let ns='',nf=null;
   if(sh==='sparkle'){const k=s*.18;x.moveTo(sx,sy-s);x.quadraticCurveTo(sx+k,sy-k,sx+s,sy);x.quadraticCurveTo(sx+k,sy+k,sx,sy+s);x.quadraticCurveTo(sx-k,sy+k,sx-s,sy);x.quadraticCurveTo(sx-k,sy-k,sx,sy-s);x.fill();return}
   for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,rr=q%2?s*.42:s;q?x.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr):x.moveTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}x.closePath();x.fill()};
  /* layered sky: 'behind' (after stars, before curtains) and 'front' (after the curtains) */
- window.__auPost=(x,W,H,o,layer)=>{const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),top=byL[byL.length-1],bg=p.bg,light=lum(bg)>.4,mn=Math.min(W,H);
+ window.__auPost=(x,W,H,o,layer)=>{const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),top=byL[byL.length-1],bg=p.bg,gd=auGround(),light=gd?gd==='pale':lum(bg)>.4,mn=Math.min(W,H);
   if(layer==='behind'){if(S.auMoon==='on')moon(x,W,H,mn,top,bg,light);{const L=AUO.symbols();if(L.length)symbols(x,W,H,mn,sid,byL,top,bg,L)}}
   const CL=S.auCld||'off';if(CL!=='off'&&(S.auCldPos||'front')===layer)clouds(x,W,H,mn,sid,CL,byL,top,bg,light)};
  function moon(x,W,H,mn,top,bg,light){const ph=Math.max(-1,Math.min(1,S.auMPh==null?.35:+S.auMPh)),r=mn*(S.auMSz==null?.07:+S.auMSz),cx=W*(S.auMX==null?.74:+S.auMX),cy=H*(S.auMY==null?.2:+S.auMY),halo=S.auMHalo==null?.4:+S.auMHalo,lit=light?(auGround()?tnHold(auSoft(tnList(PALE(),.05))[0],bg,2.4):mixH(top,'#000000',.35)):mixH(top,'#ffffff',.42),k=Math.abs(ph);

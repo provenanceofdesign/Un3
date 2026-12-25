@@ -10,7 +10,7 @@
   if(sh==='sparkle'){const k=s*.18;x.moveTo(sx,sy-s);x.quadraticCurveTo(sx+k,sy-k,sx+s,sy);x.quadraticCurveTo(sx+k,sy+k,sx,sy+s);x.quadraticCurveTo(sx-k,sy+k,sx-s,sy);x.quadraticCurveTo(sx-k,sy-k,sx,sy-s);x.fill();return}
   for(let q=0;q<10;q++){const a=-Math.PI/2+q*Math.PI/5,rr=q%2?s*.42:s;q?x.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr):x.moveTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}x.closePath();x.fill()};
  /* layered sky: 'behind' (after stars, before curtains) and 'front' (after the curtains) */
- window.__auPost=(x,W,H,o,layer)=>{const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),top=byL[byL.length-1],bg=p.bg,light=lum(bg)>.4,mn=Math.min(W,H);
+ window.__auPost=(x,W,H,o,layer)=>{const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),top=byL[byL.length-1],bg=p.bg,gd=auGround(),light=gd?gd==='pale':lum(bg)>.4,mn=Math.min(W,H);
   if(layer==='behind'){if(S.auMoon==='on')moon(x,W,H,mn,top,bg,light);{const L=AUO.symbols();if(L.length)symbols(x,W,H,mn,sid,byL,top,bg,L)}}
   const CL=S.auCld||'off';if(CL!=='off'&&(S.auCldPos||'front')===layer)clouds(x,W,H,mn,sid,CL,byL,top,bg,light)};
  function moon(x,W,H,mn,top,bg,light){const ph=Math.max(-1,Math.min(1,S.auMPh==null?.35:+S.auMPh)),r=mn*(S.auMSz==null?.07:+S.auMSz),cx=W*(S.auMX==null?.74:+S.auMX),cy=H*(S.auMY==null?.2:+S.auMY),halo=S.auMHalo==null?.4:+S.auMHalo,lit=light?(auGround()?tnHold(auSoft(tnList(PALE(),.05))[0],bg,2.4):mixH(top,'#000000',.35)):mixH(top,'#ffffff',.42),k=Math.abs(ph);
