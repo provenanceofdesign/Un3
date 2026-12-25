@@ -301,6 +301,12 @@ out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.s
 # Burst, Formula and Chart round (12-25): the newest renderer version. Burst Forms are placed once at any pixel density (bu_engine.js); Chart text can be read on narrow frames and mid-tone grounds.
 _r="'2026-12-25.score'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.score','2026-12-25.starts'];")
 _r="const RVER='2026-12-25.score';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")
+# Chart's panel is a little lighter than its frame, so Glow took it for a mark and lit the whole panel. From 2026-12-25.panel on, only what is brighter than the panel is spread.
+_r="'2026-12-25.starts'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.starts','2026-12-25.panel'];")
+_r="const RVER='2026-12-25.starts';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.panel';")
+_r="bx.fillStyle=p.bg;for(const o of ['lighten','difference'])";assert out.count(_r)==1
+out=out.replace(_r,"bx.fillStyle=S.kind==='chart'&&rverAtLeast('2026-12-25.panel')?`rgb(${hex(p.bg).map((v,j)=>Math.min(255,v*1.25+(j<2?8:10)|0)+1).join()})`:p.bg;for(const o of ['lighten','difference'])")
+
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.
 _p="if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=";assert out.count(_p)==1
