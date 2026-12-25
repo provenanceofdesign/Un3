@@ -156,6 +156,7 @@ exec(open('ctlines_rp.py').read())  # Contours: fixed-height lines with Sea heig
 exec(open('ctfurn_rp.py').read())  # Contours: Summits + Map furniture hand-off (Rin 12-14 picks D, F; round 2 step 4)
 exec(open('gl_rp.py').read())  # Glyphs 12-11 spec: Rotation, Direction, Character choice, Case, Size variety, Grid style, Edge softness
 exec(open('cyforms_rp.py').read())  # City Forms + Massing (Rin 12-13 decision C, mechanisms approved 12-14)
+exec(open('cyscene_rp.py').read())  # City scenes (12-25), off without cyScene
 exec(open('flanchor_rp.py').read())  # Flow anchored paths (Rin 12-17), Seeding: Anchored
 exec(open('dgsize_rp.py').read())  # Diagram R1-R4: hatch angle apart from Bend, independent part sizes (Rin 12-14)
 exec(open('flowfix_rp.py').read())  # Flow audit F1 thumbnails keep Highlights, F2 invalid Mark size clamp
