@@ -12,6 +12,8 @@ _CH(" const N=Math.round(S.chN==null"," const TX=V7&&BLM()?(SECA.chT=[]):null,tf
 _CH("const fs=Math.max(W/110,Math.min(o.cs*.85,W/45)),","const fs=Math.max(W/110,Math.min(o.cs*.85,W/45))*TU,")
 _CH("ml=Math.max(W*.1,fs*7.5),mr=Math.max(W*.04,fs*2),","ml=TU>1?(S.chCoord==='polar'?W*.05:S.chAxes==='hidden'?fs*4.6:fs*6):Math.max(W*.1,fs*7.5),mr=TU>1?W*.05:Math.max(W*.04,fs*2),")
 _CH("ink.match(/\\d+/g);return`rgba(${m[0]},${m[1]},${m[2]},${a})`}","ink.match(/\\d+/g);return`rgba(${m[0]},${m[1]},${m[2]},${a})`},inkT=a=>V7?ink:inkA(a)")
+# the panel is ground too: Glow must not light it (svb.py, 2026-12-25.glow)
+_CH("x.fillStyle=pl;x.fillRect(X0,Y0,PW,PH)","SECA.chP=pl;x.fillStyle=pl;x.fillRect(X0,Y0,PW,PH)")
 _CH("x.fillStyle=inkA(.9)","x.fillStyle=inkT(.9)")
 _CH("x.fillStyle=inkA(.8)","x.fillStyle=inkT(.8)",2)
 _CH("Math.max(2.6,fs*.3)","Math.max(2.6,fs/TU*.3)")

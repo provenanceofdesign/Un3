@@ -297,7 +297,7 @@ out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left
 # Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
 _g="  ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;"
 assert out.count(_g)==1
-out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}\n"+_g)
+out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=S.kind==='chart'?SECA.chP||p.bg/* Chart's panel, a lighter shade of the ground, is ground too */:p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}\n"+_g)
 # Burst, Formula and Chart round (12-25): the newest renderer version. Burst Forms are placed once at any pixel density (bu_engine.js); Chart text can be read on narrow frames and mid-tone grounds.
 _r="'2026-12-25.score'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.score','2026-12-25.starts'];")
 _r="const RVER='2026-12-25.score';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")

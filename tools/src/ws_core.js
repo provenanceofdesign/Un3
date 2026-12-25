@@ -18,9 +18,11 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
     otherwise the medium's own randomizers propose, numbers go about a third of the way there and one to three choices change.
     What makes a starting point recognisable never moves: its script and face, its notation, its layout or axes, its equation */
  const IDENT=/^(kind|seed|palette|pw|mono|bloom|sparks|contours|fx|cm|cOpa|cBg|font|scripts|mix|mask|gBig|gPut|secret|s[A-Z]|move|amt|drift|speed|preset|rver|lex|svSys|svNot|svForm|dgLay|chCoord|chRel|fmSys|fmP$|fmD|fmPts|fmEv|fmM|fmBlend|bxPat|bxP$|bxForm|bxF|bxMod|bxRng|cyTone)/;
+ /* choices that empty a frame or leave the medium's own subject. Only a person, a starting point or Randomize picks them */
+ const FAR={cyArr:'scattered',cyLay:'abstract'};
  const family=p=>{const f=window.UW_FAM&&UW_FAM[p];if(f){try{Object.assign(S,copy(f(Math.random)));return}catch(e){console.warn('family',p,e)}}
   const b=copy(S);sync();for(const t of ['marks','layout'])try{diceMod(t,true)}catch(e){console.warn(e)}const d=copy(S),N=JSON.stringify,opt=[];
-  for(const k of new Set([...Object.keys(b),...Object.keys(d)])){if(N(b[k])===N(d[k]))continue;const x=b[k],y=d[k];if(!IDENT.test(k)){if(typeof x==='number'&&typeof y==='number'){const v=x+(y-x)*(.2+Math.random()*.3);S[k]=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y-x)>=2?Math.round(v):+v.toFixed(3);continue}opt.push(k)}if(k in b)S[k]=copy(x);else delete S[k]}
+  for(const k of new Set([...Object.keys(b),...Object.keys(d)])){if(N(b[k])===N(d[k]))continue;const x=b[k],y=d[k];if(!IDENT.test(k)&&FAR[k]!==y){if(typeof x==='number'&&typeof y==='number'){const v=x+(y-x)*(.2+Math.random()*.3);S[k]=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y-x)>=2?Math.round(v):+v.toFixed(3);continue}opt.push(k)}if(k in b)S[k]=copy(x);else delete S[k]}
   const n=1+(Math.random()<.5)+(Math.random()<.25);for(let i=0;i<n&&opt.length;i++){const k=opt.splice(Math.floor(Math.random()*opt.length),1)[0];if(k in d)S[k]=copy(d[k]);else delete S[k]}
   S.rver=RVER};
  const finish=()=>{for(const t of ['colour','effects'])try{diceMod(t,true)}catch(_){}/* where Glow thins the ink (glowOf, tone.js) a surprise mostly leaves it off, and never goes far. Randomize in Flair stays as wide as it was */if(!glowOf(S.kind,S.palette))S.bloom=Math.random()<.75?0:Math.min(+S.bloom||0,.25)};
