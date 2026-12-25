@@ -18,7 +18,7 @@ RP("let _rd=0,_re=0;function req(){",
 const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
  addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0);if(!ptr)setTimeout(()=>{if(window.uwRecPend&&!window.UW_SCRUB){window.uwRecPend=0;try{recordSoon(0)}catch(_){}}},60)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
  const api={c:null,ax:0,get state(){return{ptr,lastDraft,pp}},on:()=>!!(window.UW_DRAFT||ptr),
-  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(1.5,dpr),Math.min(dpr,Math.floor(k*4)/4))},
+  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(S.kind==='formula'&&pp*W*H*2.25>BUDGET*3?1:1.5,dpr),Math.min(dpr,Math.floor(k*4)/4))},
   cost(ms,k){const v=ms/Math.max(1,W*H*k*k);pp=pp?pp*.6+v*.4:v},
   slow:k=>pp*W*H*k*k>BUDGET*1.5,
   drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()){refineT=setTimeout(chk,120);return}req()},160)},

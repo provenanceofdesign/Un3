@@ -12,8 +12,8 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
  const AU=[['Curtains','auRay','Ray height',.2,3,1,v=>v.toFixed(1)+'×'],['Curtains','auStr','Shimmer',0,1,.5,pc],['Curtains','auW','Curtain width',.4,3,1,v=>v.toFixed(2)+'×'],
   ['Stars','auStBr','Star brightness variation',0,.85,.6,pc],['Moon','auMPh','Moon phase',-1,1,.35,v=>Math.abs(v)<.03?'New':Math.abs(v)>.97?'Full':(v>0?'Waxing ':'Waning ')+pc(Math.abs(v))],
   ['Moon','auMSz','Moon size',.02,.2,.07,v=>pc(v/.2)],['Moon','auMHalo','Moon halo',0,1,.4,pc],['Clouds','auCldAmt','Cloud cover',0,1,.4,pc]];
- const BX=[['Cells','bxCell','Cell size',.2,3,1,pc],['Cells','bxAsp','Proportions',-2,2,0,f2],['Screen','bxAng','Screen angle',-90,90,0,deg],['Screen','bxBal','Midtone response',.2,3,1,f2],
-  ['Screen','bxEmpty','Intensity cutoff',0,1,0,pc],['Form','bxFS','Form size',.2,2.5,1,pc],['Form','bxFR','Form rotation',-180,180,0,deg,360],['Plates','bxPlOff','Misregistration',0,2,.3,v=>v.toFixed(2)+' cells'],['Plates','bxPlAng','Angle between plates',0,90,30,deg]];
+ const BX=[['Cells','bxCell','Cell size',.2,3,1,pc],['Cells','bxAsp','Proportions',-2,2,0,f2],['Screen','bxAng','Grid angle',-90,90,0,deg],['Screen','bxBal','Midtone response',.2,3,1,f2],
+  ['Screen','bxEmpty','Leave out faint cells',0,1,0,pc],['Form','bxFS','Form size',.2,2.5,1,pc],['Form','bxFR','Form rotation',-180,180,0,deg,360],['Plates','bxPlOff','Plates out of line',0,2,.3,v=>v.toFixed(2)+' cells'],['Plates','bxPlAng','Angle between plates',0,90,30,deg]];
  const auWhy=k=>/^auM/.test(k)&&S.auMoon!=='on'?'The moon is off':k==='auCldAmt'&&(S.auCld||'off')==='off'?'Clouds are off':null;
  const bxWhy=k=>{try{if(BU.legacy())return'This is an older Burst piece'}catch(_){}const v=BU.cfg();if(/^bxF/.test(k)&&(v.bxForm||'none')==='none')return'There is no form';if(/^bxPl/.test(k)&&(+v.bxPl||1)<2)return'Plates are off';return null};
  const BEH={drift:'Moves along on its own',breathe:'Swells and settles in a steady beat',swirl:'Sways back and forth'};
