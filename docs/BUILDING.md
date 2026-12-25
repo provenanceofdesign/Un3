@@ -79,6 +79,14 @@ Palettes (creative review, renderer `2026-12-25.palette`): `tools/src/tone.js` d
 
 Problem reports (v139): `tools/src/report.js` keeps the last six errors of the session in memory. Settings, Something wrong?, Copy a report puts them on the clipboard with the version, device and storage state. Nothing is sent, and the message and names are left out.
 
+### Starting point candidates and families (12-25)
+
+- `tools/src/starts_1225.js` lists the Burst, Formula and Chart candidates. They are settings only, so removing one is one deleted line (and its line in `family_bfc.js`).
+- `tools/src/family_bfc.js` holds `UW_FAM[key](r)`: the ordinary settings a starting point may take when Surprise me composes it again. Burst rolls are snapped to the slider stops, so any result can be rebuilt by hand. `UW_FIT[key](p)` places Burst sources on tall frames.
+- `tools/src/chart_rp.py` patches Chart's words: larger on tall frames, an ink of at least 4.5:1, drawn after Glow. It applies from renderer `2026-12-25.starts` on. Older pieces keep their drawing.
+- Formula keeps worked-out curve points between frames, up to 3 million points (about 60 MB), instead of a fixed 24 curves. A layer piece with more than 24 curves used to lose its cache on every frame.
+- `check_presets` reads the Burst placement pad through `data-xykey`, and Formula's hidden term values through `data-fmkey`. A new control that sets several values needs one of the two, or its starting points will be reported as not reproducible.
+
 ## Tests
 
 | File | What it proves |
