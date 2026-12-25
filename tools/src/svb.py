@@ -274,11 +274,17 @@ _e=" try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}\nUWStore.r
 out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"+_e)
 # v142: a starting point brings its whole look. One colour, glow and accents used to stay from the last piece, so after Newsprint every medium came out in one colour.
 _p="Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();";assert out.count(_p)==1
-out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;"+_p)
+# Orbit and Mycelium bring their own word topic. It leaves with them; a topic the person picked stays
+out=out.replace(_p,"t.mono=false;delete t.bloom;t.sparks=.5;{const w=t.lexWas;if(w&&t.lex===w[0]){if(w[1]==null)delete t.lex;else t.lex=w[1]}if(p.lex)t.lexWas=[p.lex,t.lex==null?null:t.lex];else delete t.lexWas}"+_p)
+# Each medium's own Glow, for a starting point that doesn't bring one (glowOf, tone.js). Asked last, when its palette is known
+_q="t.palCur=b0}}return t}";assert out.count(_q)==1
+out=out.replace(_q,"t.palCur=b0}}if(t.bloom==null)t.bloom=glowOf(p.kind||'glyphs',t.palette);return t}")
 # v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
-# Both renderer versions sit before 2026-12-25.palette (palette_rp.py), which stays the newest.
+# glmask and glow sit before 2026-12-25.palette (palette_rp.py). hold (Formula on a palette close to its ground, fm_engine.js holdP) comes after it and is the newest.
+_n="const RVER='2026-12-25.palette';";assert out.count(_n)==1
+out=out.replace(_n,"const RVER='2026-12-25.hold';")
 _r="'2026-12-21.sems','2026-12-25.palette'];";assert out.count(_r)==1
-out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette'];")
+out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold'];")
 _g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
 out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
 # Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
