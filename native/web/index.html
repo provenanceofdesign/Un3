@@ -3048,7 +3048,7 @@ body.dfUI .crTags i{background:var(--df-surf)!important}
 body.dfUI .shbar{border-bottom:1px solid var(--df-bord)!important}
 /* selection = soft fill + Semibold (one solid fill per screen is the commit action) */
 body.dfUI .bench .chip[aria-pressed=true],body.dfUI .svList .chip.svLi[aria-pressed=true]{background:var(--df-ctrl)!important;color:var(--df-pri)!important;font-weight:600!important;border-color:transparent!important}
-body.dfUI .bench .chip[aria-pressed=true] svg{stroke:var(--df-pri)!important}
+body.dfUI .bench .chip[aria-pressed=true] svg:not(.wsPx){stroke:var(--df-pri)!important}
 body.dfUI .stabs button[data-st][aria-selected=true]{color:var(--df-pri)!important;background:var(--df-ctrl)!important;font-weight:600!important}
 body.dfUI .stabs button[data-st][aria-selected=true] svg{stroke:var(--df-pri)!important}
 body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k]{background:var(--df-surf)!important;color:var(--df-pri)!important}
@@ -4294,6 +4294,21 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
 @media (max-height:520px) and (min-width:1200px){html body.ws.ws.ws.dfW.hyTry .hyDock.hyDock{width:356px}}
 /* v139: Settings on a touch screen: every choice is at least 44 high */
 @media (pointer:coarse){html body.ws #moreSheet:not(#x) .dfSegB:not(#_){height:44px!important}}
+/* ---------- quality pass (12-25) ---------- */
+/* one kind of corner: the last rounded pieces were the Collect card, the Collection page's buttons and the phone's picker drawer */
+html body.ws .wall>.label .card:not(#_),html body.ws .wall>.label .card :is(.uwSaveBar button,.tedit):not(#_),html body.ws #album :is(#albumClose,.pill,.anote):not(#_):not(#_),html body.ws.dfUI.ph2 .shbar:not(#_):not(#_){border-radius:0!important}
+/* a phone on its side: the Collect card fits, and Save is always in reach */
+@media (max-height:520px){html body.ws.uwSaving:not(.ph2) .wall>.label:not(#_){top:8px;transform:none;max-height:calc(100dvh - 112px);overflow:auto}html body.ws.uwSaving:not(.ph2) .wall>.label .card:not(#_){padding:12px 16px 0!important;gap:4px}html body.ws.uwSaving:not(.ph2) .wall>.label :is(.chead,.tedit):not(#_){gap:2px!important}html body.ws.uwSaving:not(.ph2) .wall>.label .pmeta:not(#_){font-size:14px!important;line-height:1.35!important}html body.ws.uwSaving:not(.ph2) .uwSaveBar{position:sticky;bottom:0;margin:8px -16px 0;padding:8px 16px 12px;background:var(--card)}}
+/* quiet text is quiet by colour only: colour and opacity together fell under 4.5 to 1 */
+html body.ws .hp :is(.hpSub,.hpTx span,time,.hpSeg button):not(#_),html body.ws .panels .grp.wsSay>.why:not(#_){opacity:1!important}
+html body.ws .hp .hpTx b:not(#_){flex-wrap:wrap;row-gap:2px}
+/* Settings: every heading is the same kind of heading */
+html body.ws #moreSheet:not(#x) :is(.dfSetA .lbl,.uwWork>.lbl,.hyAcc h3):not(#_){font:600 17px/1.2 var(--df-font)!important;color:var(--df-pri)!important;margin-bottom:8px!important}
+/* a tablet or a phone on its side uses the wide layout with a finger: small buttons reach further than they are drawn */
+@media (pointer:coarse){html body.ws.dfW :is(.wsUR button,.dfwHead .dfSave,.hyBar button,.wsNavL button,.wsRand){position:relative}html body.ws.dfW :is(.wsUR button,.dfwHead .dfSave,.hyBar button,.wsNavL button,.wsRand)::after{content:'';position:absolute;inset:-6px 0}
+html body.ws.dfW :is(.wsUR .wsIb,.hyZoom .hyBt:not(.hyZt)):not(#_){width:44px;min-width:44px}}
+/* the equation's nine symbols: one row, not seven and two left over; a phone gets five and four */
+html body.ws .panels .eqKeys:not(#_){display:grid;grid-template-columns:repeat(9,1fr);gap:4px}html body.ws.ph2 .panels .eqKeys:not(#_){grid-template-columns:repeat(5,1fr)}html body.ws .panels .eqKeys .eqK:not(#_){min-width:0;width:100%}
 
 
 /* Un³ = opening */
@@ -7634,6 +7649,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const vb=L&&L.querySelector('b');
  if(vb&&!vb._ty){vb._ty=1;const fac=(()=>{const a=mn+span*.37,b=mn+span*.81,fa=uwNum(fmtv(+a.toFixed(4)))/a,fb=uwNum(fmtv(+b.toFixed(4)))/b;return isFinite(fa)&&isFinite(fb)&&fa&&Math.abs(fa-fb)/Math.abs(fa)<.03?fa:0})();
   if(fac){vb.classList.add('uwTyB');vb.setAttribute('role','button');vb.tabIndex=0;vb.title='Type a value';
+   /* read out as "Field scale, 1.6", not just "1.6" */{const n=makeTuner.n=(makeTuner.n||0)+1;if(!t.id)t.id='uwLn'+n;if(!vb.id)vb.id='uwLv'+n;vb.setAttribute('aria-labelledby',t.id+' '+vb.id)}
    const open=e=>{e.preventDefault();e.stopPropagation();if(vb.hidden)return;const f=document.createElement('input');f.className='uwTy';f.type='text';f.setAttribute('inputmode','decimal');f.setAttribute('enterkeyhint','done');f.autocomplete='off';f.setAttribute('aria-label','Exact value');const n=uwNum(vb.textContent);f.value=isFinite(n)?String(n):'';const suf=vb.textContent.replace(/^[^\d−-]*-?[\d.,]+/,'').trim();f.placeholder=suf;if(vb.classList.contains('crVal')){f.classList.add('crVal');f.style.top=vb.style.top}vb.hidden=true;vb.after(f);f.focus();f.select();let done=0;
     const close=ok=>{if(done)return;done=1;const n2=uwNum(f.value);f.remove();vb.hidden=false;if(ok&&isFinite(n2)){set(n2/fac,true);cur=+inp.value;draw();try{record()}catch(_){}}};
     f.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();close(true)}else if(ev.key==='Escape'){ev.preventDefault();close(false)}});f.addEventListener('blur',()=>close(true));f.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()})};
@@ -8202,6 +8218,21 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  let pdr=null;function pDown(e){e.preventDefault();e.stopPropagation();const i=+e.currentTarget.dataset.i;pSel=i;const s=g().fmSys,P=PTSYS[s],cu=FM.state(g()).F[P.c]==='custom'&&pts(s).length;const[W,H]=cvWH();const L=cu?pts(s):FM.placed(g(),W,H).map((p,j)=>[p[0],p[1],j+1]);pdr={i,id:e.pointerId,x0:e.clientX,y0:e.clientY,s0:L[i].slice(),m:false};e.currentTarget.setPointerCapture(e.pointerId);B.classList.add('bu-drag');pHandles()}
  pl.addEventListener('pointermove',e=>{if(!pdr||e.pointerId!==pdr.id)return;const r=document.getElementById('cv').getBoundingClientRect();if(!pdr.m&&Math.hypot(e.clientX-pdr.x0,e.clientY-pdr.y0)>2){pdr.m=true;toCustom()}if(!pdr.m)return;const s=g().fmSys,L=pts(s);L[pdr.i]=[+(pdr.s0[0]+(e.clientX-pdr.x0)/r.width).toFixed(4),+(pdr.s0[1]+(e.clientY-pdr.y0)/r.width).toFixed(4),pdr.s0[2]];if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_SCRUB=1;window.UW_DRAFT=1;FM.draft=true;setPts(s,L);S.preset='';req();pHandles()});
  const pUp=()=>{if(!pdr)return;const d=pdr;pdr=null;if(window.uwGest)uwGest('');B.classList.remove('bu-drag');window.UW_SCRUB=0;window.UW_DRAFT=0;FM.draft=false;if(!d.m){pHandles();return}pCommit()};pl.addEventListener('pointerup',pUp);pl.addEventListener('pointercancel',pUp);addEventListener('resize',()=>pHandles());{const sg=document.getElementById('stage');if(sg)sg.addEventListener('transitionend',()=>pHandles())}
+ /* the same points held directly on the art, like every other object. More than 40 would sit under every press, so those stay behind "Place ... on the artwork" */
+ {let CM=null,was=null;const sys=()=>g().fmSys,P=()=>PTSYS[sys()],cu=()=>FM.state(g()).F[P().c]==='custom'&&pts(sys()).length;
+  let ck='',cl=[];const list=()=>{if(S.kind!=='formula'||!P())return[];if(cu())return pts(sys());const[W,H]=cvWH(),v=g(),k=JSON.stringify([sys(),(v.fmP||{})[sys()],S.seed,W,H]);if(k!==ck){ck=k;cl=FM.placed(v,W,H).map((p,i)=>[+(+p[0]).toFixed(4),+(+p[1]).toFixed(4),i+1])}return cl};
+  const off=()=>S.kind!=='formula'||!!ped0||!P()||list().length>40,row=()=>{const b=document.querySelector('.fmPlace');return !!(b&&b.offsetParent)},ar=()=>{const[W,H]=cvWH();return H/W};
+  /* the first move makes the arrangement Custom; a drag that is cancelled puts the arrangement back too */
+  const write=(L,live)=>{if(live){if(!was)was={P:S.fmP,Q:S.fmPts,o:JSON.stringify(list())};toCustom();FM.draft=true;setPts(sys(),L);S.preset='';req();return}
+   window.UW_SCRUB=0;FM.draft=false;const w=was;was=null;if(w&&JSON.stringify(L)===w.o){S.fmP=w.P;S.fmPts=w.Q}else{toCustom();setPts(sys(),L)}pCommit()};
+  const seen=()=>!off()&&!!(row()||CM&&(CM.sel.length||CM.hov>=0||CM.cueing)),show=()=>{if(seen())CM.show();else CM.hide()};
+  const start=()=>{if(CM||!window.UWCM||!UWCM.sources||!window.UWOBJ)return;
+   CM=UWCM.sources({id:'fmPts',list,write,visible:seen,all:row,snap:()=>true,name:i=>P().N.slice(0,-1)+' '+(list()[i]||[0,0,i+1])[2],
+    shape:p=>({x:p[0],y:p[1]/ar()}),apply:(p,c)=>{p=p.slice();if(c.x!=null)p[0]=+c.x.toFixed(4);if(c.y!=null)p[1]=+(c.y*ar()).toFixed(4);return p},
+    changed:c=>{if(c.prim>=0)pSel=c.prim;show()},remove:l=>{const L=list().filter((_,i)=>!l.includes(i));if(!L.length)return;write(L,false);CM.select([],-1)},
+    duplicate:l=>{const L=list().map(p=>p.slice()),n=L.length;for(const i of l)if(L.length<Math.min(40,P().max))L.push([+(L[i][0]+.04).toFixed(4),+(L[i][1]+.04).toFixed(4),nid(L)]);if(L.length===n)return;write(L,false);CM.select(L.slice(n).map((_,k)=>n+k))}});
+   UWOBJ.reg.push({cfg:{id:'fmPts',kind:'formula',row:'eq',off},rf:show,open:row,get CM(){return CM},L:list})};
+  window.__fmShare=()=>{start();if(CM)show()}}
  window.__fmAPI={frz,fitNow,termOp,ped,pts,setPts,toCustom,get pSel(){return pSel},set pSel(v){pSel=v}};
  /* ---------- system card + Change sheet ---------- */
  const card=mk('div','fmSys');card.innerHTML=`<canvas width="176" height="132" aria-hidden="true"></canvas><div class="fmSysT"><span class="fmSysK">Mathematical family</span><b></b><small class="fmSn"></small><span class="fmSysD"></span><span class="fmSysG"></span></div><button type="button" class="fmChg">Change</button>`;
@@ -8324,7 +8355,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    up(v){R.bl.refresh();const b=v.fmBlend||'normal',bg=(()=>{try{return relL(hex(PALE().bg))>.35}catch(_){return true}})();{const bad=b==='multiply'&&!bg?'screen':(b==='screen'||b==='add')&&bg?'multiply':'';R.blA.hidden=!bad;if(bad){R.blA.dataset.to=bad;R.blA.querySelector('span').textContent=b==='multiply'?'Multiply hides the marks on a dark background.':BL[b]+' hides the marks on a light background.';R.blA.querySelector('button').textContent='Use '+BL[bad]}}R.blW.textContent={normal:'Later marks cover earlier ones.',multiply:'Overlaps get darker, like layered ink.'+(bg?'':' On a dark background this is hard to see.'),screen:'Overlaps get lighter, like layered light.'+(bg?' On a light background this is hard to see.':''),add:'Overlaps add up and glow; dense areas turn white.'+(bg?' On a light background this is hard to see.':'')}[b]+(FM.NA(v)?'':' This piece was made before blending: choosing one updates it.')}}];
  const pE=document.querySelector('.panel[data-panel="effects"]');
  const mL=mount(pL,'fmWrap',layout,ctx),mM=mount(pM,'fmWrap',marks,ctx),mE=pE?mount(pE,'fmWrap fmFx',fxr,ctx):{rows:[]};
- function refresh(){if(S.kind!=='formula'){if(ped0)ped(false);return}const v=g();refreshRows(mL.rows,v,open);refreshRows(mM.rows,v,open);refreshRows(mE.rows,v,open);pHandles()}
+ function refresh(){if(S.kind!=='formula'){if(ped0)ped(false);return}const v=g();refreshRows(mL.rows,v,open);refreshRows(mM.rows,v,open);refreshRows(mE.rows,v,open);pHandles();window.__fmShare&&__fmShare()}
  window.__fmRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.fmWrap'))soon()});[pL,pM,pE].filter(Boolean).forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
@@ -8720,16 +8751,18 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  function addSrc(){const L=norm();if(L.length>=8)return;const P=[[.5,.5],[.25,.3],[.75,.3],[.25,.75],[.75,.75],[.5,.2],[.5,.85],[.15,.5],[.85,.5]],f=P.find(([a,b])=>L.every(s=>Math.hypot(s[0]-a,s[1]-b)>.12))||P[L.length%P.length];L.push([f[0],f[1],.6,1,newId(L)]);S.bxSrc=L;selSrc=L.length-1;commit(0)}
  function dupSrc(i){i=i==null?selSrc:i;const L=norm();if(L.length>=8)return;const q=L[i].slice();q[0]=+(q[0]+.05).toFixed(3);q[1]=+(q[1]+.05).toFixed(3);q[4]=newId(L);L.splice(i+1,0,q);S.bxSrc=L;const cm=S.cmBurst,own=cm&&cm.assign&&cm.assign.sid&&cm.assign.sid[L[i][4]];if(own!=null)S.cmBurst={...cm,assign:{...cm.assign,sid:{...cm.assign.sid,[q[4]]:own}}};selSrc=i+1;commit(0)}
  function moveSrc(a,b){const L=norm();if(a===b||a<0||b<0||a>=L.length||b>=L.length)return;const sel=L[selSrc]&&L[selSrc][4];const [q]=L.splice(a,1);L.splice(b,0,q);S.bxSrc=L;selSrc=Math.max(0,L.findIndex(x=>x[4]===sel));commit(0)}
- function delSrc(i){i=i==null?selSrc:i;const L=norm();if(L.length<2)return;const id=L[i][4];L.splice(i,1);S.bxSrc=L;
-  /* what pointed at this source falls back; its own colour is dropped; nothing moves onto another source */
-  if(S.bxRc==='i'+id)S.bxRc='each';if(S.bxOref==='i'+id)S.bxOref='nearest';const cm=S.cmBurst;if(cm&&cm.assign&&cm.assign.sid&&cm.assign.sid[id]!=null){const m={...cm.assign.sid};delete m[id];S.cmBurst={...cm,assign:{...cm.assign,sid:m}}}
-  selSrc=Math.max(0,Math.min(i-1<0?0:i-1,L.length-1));commit(0)}
+ /* one source or several (a list of positions), as one step; the last source always stays */
+ function delSrc(i){const l=(Array.isArray(i)?i:[i==null?selSrc:i]).slice().sort((a,b)=>b-a),L=norm();if(L.length<2)return;i=l[l.length-1];
+  for(const k of l){if(L.length<2||!L[k])continue;const id=L[k][4];L.splice(k,1);
+   /* what pointed at this source falls back; its own colour is dropped; nothing moves onto another source */
+   if(S.bxRc==='i'+id)S.bxRc='each';if(S.bxOref==='i'+id)S.bxOref='nearest';const cm=S.cmBurst;if(cm&&cm.assign&&cm.assign.sid&&cm.assign.sid[id]!=null){const m={...cm.assign.sid};delete m[id];S.cmBurst={...cm,assign:{...cm.assign,sid:m}}}}
+  S.bxSrc=L;selSrc=Math.max(0,Math.min(i-1<0?0:i-1,L.length-1));commit(0)}
  window.__buAPI={addSrc,delSrc,dupSrc,moveSrc,norm,refresh:()=>refresh(),last:()=>BU.last,sel:k=>{if(k!=null)selSrc=k;return selSrc}};
  /* source chips: tap selects, drag sideways reorders (ids are kept) */
  function srcChips(box,L,ar,after){box.innerHTML='';L.forEach((q,i)=>{const b=mk('button','chip buSrcC');b.type='button';const off=ar!=null&&(q[0]<0||q[0]>1||q[1]<0||q[1]>ar);b.textContent='Source '+(i+1)+(off?' · outside':'');b.setAttribute('aria-pressed',i===selSrc);b.dataset.i=i;
    let d=null;b.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,id:e.pointerId,m:false};});b.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;if(!d.m&&Math.abs(e.clientX-d.x)>10&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){d.m=true;try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('drag')}if(d.m){b.style.transform=`translateX(${e.clientX-d.x}px)`;e.preventDefault()}});
    const end=e=>{if(!d)return;const m=d.m;b.classList.remove('drag');b.style.transform='';if(m){b._dragged=1;setTimeout(()=>{b._dragged=0},50);const t=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el!==b&&el.classList&&el.classList.contains('buSrcC')&&el.parentNode===box);d=null;if(t){moveSrc(i,+t.dataset.i);after()}return}d=null};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{d=null;b.classList.remove('drag');b.style.transform=''});
-   b.onclick=e=>{e.stopPropagation();if(b._dragged)return;selSrc=i;after()};box.appendChild(b)})}
+   b.onclick=e=>{e.stopPropagation();if(b._dragged)return;selSrc=i;if(CM&&!edit)CM.select([i],i);after()};box.appendChild(b)})}
  /* source editor on the artwork: the sheet steps aside; Done puts it back exactly */
  let edit=null;const eb=mk('div','buEdit');eb.hidden=true;eb.innerHTML='<div class="buEdTop"><b>Sources</b><button type="button" class="chip buEdDone">Done</button></div><div class="chips buEdL"></div><div class="chips buEdAct"></div><div class="buEdS"><div class="why"></div></div>';document.body.appendChild(eb);
  const eAdd=mk('button','chip');eAdd.type='button';eAdd.textContent='Add source';eAdd.onclick=e=>{e.stopPropagation();addSrc();edUp()};const eDel=mk('button','chip');eDel.type='button';eDel.textContent='Remove';eDel.onclick=e=>{e.stopPropagation();delSrc();edUp()};const eDup=mk('button','chip');eDup.type='button';eDup.textContent='Duplicate';eDup.onclick=e=>{e.stopPropagation();dupSrc();edUp()};eb.querySelector('.buEdAct').append(eAdd,eDup,eDel);R.eDup=eDup;
@@ -8758,16 +8791,27 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  window.__buRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.buWrap'))soon()});document.addEventListener('click',()=>setTimeout(handles,60),true);document.addEventListener('pointerup',()=>setTimeout(handles,60),true);[pL,pM,pE].filter(Boolean).forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
- /* drag sources on the art while the Sources row is open; the sheet fades while dragging */
+ /* Sources are held on the art like every other object (UWCM.sources + UWOBJ): directly, with no panel open. The layer below it is only for "Edit on the artwork",
+    where the numbers match the chips and arrows point at sources outside the frame. */
+ const RK=.25,srcRow=()=>{const row=mL.rows.find(r=>r.id==='bsrc');return !!(open.has('bsrc')&&row&&row.el&&row.el.offsetParent)},srcOn=()=>isNew()&&BU.usesSrc(g()),srcOpen=()=>!edit&&srcRow();
+ const box=()=>{const r=document.getElementById('cv').getBoundingClientRect();return{a:r.height/r.width||1,k:RK*r.width/Math.sqrt(r.width*r.height||1)}};
+ let CM=null;function share(){if(CM||!window.UWCM||!UWCM.sources||!window.UWOBJ)return;const list=()=>srcOn()?g().bxSrc:[],seen=()=>!edit&&srcOn()&&!!(srcOpen()||CM&&(CM.sel.length||CM.hov>=0||CM.cueing));
+  const write=(L,live)=>{S.bxSrc=L.map(q=>q.slice());if(live){S.preset='';req()}else{window.UW_SCRUB=0;commit(0)}};
+  CM=UWCM.sources({id:'bxSrc',list,write,visible:seen,all:srcOpen,snap:()=>true,rmin:.002,rmax:2,name:i=>'Source '+(i+1),
+   shape:q=>{const b=box();return{x:q[0],y:q[1]/b.a,r:(q[2]||1)*b.k}},
+   apply:(q,c)=>{const b=box();q=q.slice();if(c.x!=null)q[0]=+c.x.toFixed(3);if(c.y!=null)q[1]=+(c.y*b.a).toFixed(3);if(c.r!=null)q[2]=+Math.max(.05,Math.min(2,c.r/b.k)).toFixed(3);return q},
+   changed:c=>{if(c.prim>=0&&c.prim!==selSrc){selSrc=c.prim;refresh()}else show()},remove:l=>{delSrc(l);CM.select([],-1)},duplicate:l=>{const n=g().bxSrc.length;dupSrc(l[0]);if(g().bxSrc.length>n)CM.select([selSrc],selSrc)}});
+  const show=()=>{if(seen())CM.show();else CM.hide()};
+  UWOBJ.reg.push({cfg:{id:'bxSrc',kind:'burst',row:'bsrc',off:()=>!srcOn()},rf:show,open:srcOpen,get CM(){return CM},L:list})}
  const lay=mk('div','buHandles');document.body.appendChild(lay);
- function handles(){const cvs=document.getElementById('cv'),row=mL.rows.find(r=>r.id==='bsrc'),on=isNew()&&BU.usesSrc(g())&&cvs&&(!!edit||(open.has('bsrc')&&!!(row||{}).el&&!!row.el.offsetParent));lay.hidden=!on;if(!on){lay.innerHTML='';if(edit&&!(isNew()&&BU.usesSrc(g())))editMode(false);return}const r=cvs.getBoundingClientRect(),L=g().bxSrc;if(selSrc>=L.length)selSrc=L.length-1;
+ function handles(){const cvs=document.getElementById('cv'),on=srcOn()&&cvs&&!!edit;share();if(CM)UWOBJ.reg.find(E=>E.CM===CM).rf();lay.hidden=!on;if(!on){lay.innerHTML='';if(edit&&!(isNew()&&BU.usesSrc(g())))editMode(false);return}const r=cvs.getBoundingClientRect(),L=g().bxSrc;if(selSrc>=L.length)selSrc=L.length-1;
   if(!lay._ring){lay._ring=mk('div','buRing');lay._knob=mk('button','buK');lay._knob.type='button';lay._knob.setAttribute('aria-label','Resize source');lay._knob.addEventListener('pointerdown',e=>down(e,'size'));lay.append(lay._ring,lay._knob)}
   const hs=[...lay.querySelectorAll('.buH')];while(hs.length>L.length)hs.pop().remove();while(hs.length<L.length){const h=mk('button','buH');h.type='button';h.addEventListener('pointerdown',e=>down(e,'move'));lay.appendChild(h);hs.push(h)}
   {const tb=document.querySelector('.phBar');const top=B.classList.contains('ph2')&&tb?Math.round(tb.getBoundingClientRect().bottom+6):0;lay.style.clipPath=top?`inset(${top}px 0 0 0)`:''}const pad=22,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   hs.forEach((h,i)=>{const X=r.left+L[i][0]*r.width,Y=r.top+L[i][1]*r.width,out=X<r.left||X>r.right||Y<r.top||Y>r.bottom,x=out?cl(X,r.left+pad,r.right-pad):X,y=out?cl(Y,r.top+pad,r.bottom-pad):Y;h.dataset.i=i;h.style.left=x+'px';h.style.top=y+'px';h.classList.toggle('sel',i===selSrc);h.classList.toggle('out',out);h.style.setProperty('--ang',Math.atan2(Y-y,X-x)+'rad');h.textContent=i+1;h.setAttribute('aria-label','Source '+(i+1)+(out?', outside the artwork':'')+'. Drag to move.')});
   const s=L[selSrc],X=r.left+s[0]*r.width,Y=r.top+s[1]*r.width,rad=Math.max(8,(s[2]||1)*RK*r.width);Object.assign(lay._ring.style,{left:X+'px',top:Y+'px',width:rad*2+'px',height:rad*2+'px'});
   let kx=X+rad,ky=Y,kin=false;for(const an of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,3*Math.PI/4,-Math.PI/4,-3*Math.PI/4]){const qx=X+rad*Math.cos(an),qy=Y+rad*Math.sin(an);if(qx>r.left+8&&qx<r.right-8&&qy>r.top+8&&qy<r.bottom-8){kx=qx;ky=qy;kin=true;break}}lay._knob.hidden=!kin;lay._knob.style.left=kx+'px';lay._knob.style.top=ky+'px';if(edit)edUp()}
- const RK=.25;let drag=null;
+ let drag=null;
  function down(e,mode){e.preventDefault();e.stopPropagation();const el=e.currentTarget,i=mode==='size'?selSrc:+el.dataset.i;if(selSrc!==i){selSrc=i;refresh()}const s=g().bxSrc[i];drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,s0:s.slice(),moved:false};el.setPointerCapture(e.pointerId);B.classList.add('bu-drag');handles()}
  lay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=document.getElementById('cv').getBoundingClientRect(),L=g().bxSrc.map(s=>s.slice()),q=L[drag.i];if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>2)drag.moved=true;if(!drag.moved)return;
   if(drag.mode==='size'){const cx=r.left+q[0]*r.width,cy=r.top+q[1]*r.width;q[2]=+Math.max(.05,Math.min(2,Math.hypot(e.clientX-cx,e.clientY-cy)/(RK*r.width))).toFixed(3)}else{q[0]=+(drag.s0[0]+(e.clientX-drag.x0)/r.width).toFixed(3);q[1]=+(drag.s0[1]+(e.clientY-drag.y0)/r.width).toFixed(3)}
@@ -9307,7 +9351,7 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
    if(d!=null&&(!best||d<best.d))best={E,i,d}})}return best}
  const settle=E=>{const s=E.CM.sel;if(s.length)reveal(E)};
  const reveal=E=>{let row=window.UWWS?UWWS.reveal(E.cfg.row,true):null;if(!row)return;if(row.classList.contains('wsFold')&&!row.classList.contains('open'))row.querySelector('.crHead').click();setTimeout(()=>{try{row.scrollIntoView({block:'nearest'})}catch(_){}},80)};
- const onArt=e=>{const st=document.getElementById('cv');return st&&(e.target===st||e.target.contains&&e.target.contains(st)||e.target.closest&&e.target.closest('.stage'))};
+ const onArt=e=>{const st=document.getElementById('cv');/* a button that floats over the art keeps its own press */if(e.target.closest&&e.target.closest('button,a,input,[role=button]'))return false;return st&&(e.target===st||e.target.contains&&e.target.contains(st)||e.target.closest&&e.target.closest('.stage'))};
  const none=()=>{for(const E of reg)if(E.CM&&E.CM.sel.length)E.CM.select([],-1)};
  let dn=null,skip=0,held=null,touches=0;
  addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches++;if(window.__uwPass)return;if(!e.isPrimary||e.button>0||busy()||!onArt(e)){dn=null;return}const tc=e.pointerType!=='mouse',h=at(e.clientX,e.clientY,tc);
@@ -9429,9 +9473,9 @@ window.UWOBJ=UWOBJ;
  const town=()=>(S.cyLay||'grid')!=='abstract';const RANKON=()=>typeof rverAtLeast==='function'&&RVERS.includes('2026-12-14.cityrank')&&rverAtLeast('2026-12-14.cityrank');const repHas=k=>(Array.isArray(S.cyRep)?S.cyRep:['solid']).includes(k);
  /* View dial (Rin's dial feel 12-13): only the arrow is grabbed, 15° snaps, the arrow turns green on a snap */
  function mkDial(G,label,a,o){const box=mk('div','cvDial');const tk=Array.from({length:24},(_,q)=>{const r=q*15*Math.PI/180,l=q%6?4:8;return `<line x1="${50+44*Math.sin(r)}" y1="${50-44*Math.cos(r)}" x2="${50+(44-l)*Math.sin(r)}" y2="${50-(44-l)*Math.cos(r)}"/>`}).join('');
-  box.innerHTML=`<div class="lbl"><span class="lt">${esc(label)}</span> <b></b></div><svg viewBox="0 0 100 100" class="cvDs" aria-hidden="true"><circle cx="50" cy="50" r="44" class="cvDr"/><g class="cvDt">${tk}</g>${o.cube?'<g class="cvCube"></g>':''}<g class="cvDa"><line x1="50" y1="50" x2="50" y2="14"/><path d="M50 4 L58 17 L42 17Z"/><circle cx="50" cy="12" r="13" class="cvDh" tabindex="0" role="slider" aria-label="${esc(label)}"/></g></svg>`;
+  box.innerHTML=`<div class="lbl"><span class="lt">${esc(label)}</span> <b></b></div><svg viewBox="0 0 100 100" class="cvDs"><circle cx="50" cy="50" r="44" class="cvDr"/><g class="cvDt">${tk}</g>${o.cube?'<g class="cvCube"></g>':''}<g class="cvDa"><line x1="50" y1="50" x2="50" y2="14"/><path d="M50 4 L58 17 L42 17Z"/><circle cx="50" cy="12" r="13" class="cvDh" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="359" aria-label="${esc(label)}"/></g></svg>`;
   G.insertBefore(box,G.querySelector('.why'));const sv=box.querySelector('svg'),ga=box.querySelector('.cvDa'),hd=box.querySelector('.cvDh'),vb=box.querySelector('b');let snapOn=false;
-  const show=v=>{ga.setAttribute('transform',`rotate(${v} 50 50)`);vb.textContent=o.fmt(v);hd.setAttribute('aria-valuenow',Math.round(v));ga.classList.toggle('snap',snapOn);if(o.cube){const g=box.querySelector('.cvCube');g.innerHTML=cubeSvg(v,+val('cyElev'))}};
+  const show=v=>{ga.setAttribute('transform',`rotate(${v} 50 50)`);vb.textContent=o.fmt(v);hd.setAttribute('aria-valuenow',Math.round(v));hd.setAttribute('aria-valuetext',Math.round(v)+' degrees');ga.classList.toggle('snap',snapOn);if(o.cube){const g=box.querySelector('.cvCube');g.innerHTML=cubeSvg(v,+val('cyElev'))}};
   const put=(v,live,fast,touch)=>{const n=Math.round(v/o.snap)*o.snap;snapOn=!fast&&Math.abs(v-n)<4*(touch?1.6:1);v=snapOn?n:Math.round(v);v=((v%360)+360)%360;a.set(v);show(v);if(live){window.UW_SCRUB=1;a.commit(700,true)}else{window.UW_SCRUB=0;a.commit(0)}};
   const ang=e=>{const r=sv.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI};
   hd.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{hd.setPointerCapture(e.pointerId)}catch(_){}box.classList.add('drag');const D={last:ang(e),cur:+a.get(),t:performance.now(),touch:e.pointerType!=='mouse'};/* unwrapped: add the shortest delta each move, so 0/360 never flips */const mv=ev=>{const g=ang(ev),d=((g-D.last+540)%360)-180,now=performance.now();D.fast=Math.abs(d)/Math.max(1,now-D.t)>.6;D.last=g;D.t=now;D.cur+=d;put(D.cur,true,D.fast,D.touch)},up=ev=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);box.classList.remove('drag');put(D.cur,false,D.fast,D.touch)};hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
@@ -9443,7 +9487,7 @@ window.UWOBJ=UWOBJ;
  /* The camera as two instruments: where it stands around the city, and how high it looks from. Same two values as the lines under them */
  function mkCam(G,a){const d=mkDial(G,'Turn',a,{snap:15,fmt:v=>Math.round(v)+'°',cube:1,ring:'cityTurn'}),box=mk('div','cvCam'),arc=mk('div','cvArc');d.box.before(box);
   const pt=(v,r)=>{const q=v*Math.PI/180;return[14+r*Math.cos(q),88-r*Math.sin(q)]},tk=Array.from({length:19},(_,i)=>{const p=pt(i*5,74),q=pt(i*5,i%6?70:65);return`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`}).join('');
-  arc.innerHTML=`<svg viewBox="0 0 100 100" class="cvDs" aria-hidden="true"><path class="cvDr" d="M88 88A74 74 0 0 0 14 14M4 88H94"/><g class="cvDt">${tk}</g><g class="cvAb"><rect x="9" y="72" width="5" height="16"/><rect x="15" y="64" width="6" height="24"/><rect x="22" y="77" width="5" height="11"/></g><line class="cvAl"/><circle r="5" class="cvAk"/><rect width="100" height="100" class="cvDh" tabindex="0" role="slider" aria-label="Camera height" aria-valuemin="0" aria-valuemax="90"/></svg>`;
+  arc.innerHTML=`<svg viewBox="0 0 100 100" class="cvDs"><path class="cvDr" d="M88 88A74 74 0 0 0 14 14M4 88H94"/><g class="cvDt">${tk}</g><g class="cvAb"><rect x="9" y="72" width="5" height="16"/><rect x="15" y="64" width="6" height="24"/><rect x="22" y="77" width="5" height="11"/></g><line class="cvAl"/><circle r="5" class="cvAk"/><rect width="100" height="100" class="cvDh" tabindex="0" role="slider" aria-label="Camera height" aria-valuemin="0" aria-valuemax="90"/></svg>`;
   box.append(d.box,arc);const sv=arc.querySelector('svg'),ln=arc.querySelector('.cvAl'),kn=arc.querySelector('.cvAk'),h=arc.querySelector('.cvDh');
   const show=v=>{const p=pt(v,74),q=pt(v,30);ln.setAttribute('x1',q[0]);ln.setAttribute('y1',q[1]);ln.setAttribute('x2',p[0]);ln.setAttribute('y2',p[1]);kn.setAttribute('cx',p[0]);kn.setAttribute('cy',p[1]);h.setAttribute('aria-valuenow',Math.round(v));h.setAttribute('aria-valuetext',elName(v)+', '+Math.round(v)+' degrees')};
   const put=(v,live)=>{v=Math.max(0,Math.min(90,v));const m=ELM.find(e=>Math.abs(e[0]-v)<2.2);v=m?m[0]:+v.toFixed(1);S.cyElev=v;show(v);window.UW_SCRUB=live?1:0;commit('cyElev',live?700:0,!!live)};
@@ -10098,7 +10142,8 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
    for(let y=0;y<n;y++)for(let X=0;X<n;X++){const dx=(X+.5)/n*2-1,dy=(y+.5)/n*2-1,r=Math.hypot(dx,dy);if(r>1)continue;const h=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360,C=r*CM,rr=h*Math.PI/180,q=cmRgbRaw(key/100,C*Math.cos(rr),C*Math.sin(rr));if(!cmIn(q))continue;const i=(y*n+X)*4;d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255}
    x.putImageData(D,0,0);if(discC.size>24)discC.clear();discC.set(key,c);return c}
   const P=(g,h,C)=>[g.c+C/CM*g.R*Math.cos((h-90)*Math.PI/180),g.c+C/CM*g.R*Math.sin((h-90)*Math.PI/180)];
-  function drawOrb(){const g=G(),L=curCols(),x=oc.getContext('2d');oc.style.height=g.W+'px';if(oc.width!==Math.round(g.W*g.dpr)){oc.width=oc.height=Math.round(g.W*g.dpr)}x.setTransform(g.dpr,0,0,g.dpr,0,0);x.clearRect(0,0,g.W,g.W);
+  /* what the wheel and the ladder stand at, for a screen reader */const say=()=>{const [l,C,h]=now(),b=Math.round(C/CM*100),v=Math.round(l*100);for(const [e,n,t,mx] of [[oc,Math.round(h)%360,'hue '+Math.round(h)%360+' degrees, boldness '+b+'%',359],[lc,v,v+'% light',100]]){if(e.getAttribute('aria-valuetext')===t)continue;e.setAttribute('aria-valuemin',0);e.setAttribute('aria-valuemax',mx);e.setAttribute('aria-valuenow',n);e.setAttribute('aria-valuetext',t)}};
+  function drawOrb(){say();const g=G(),L=curCols(),x=oc.getContext('2d');oc.style.height=g.W+'px';if(oc.width!==Math.round(g.W*g.dpr)){oc.width=oc.height=Math.round(g.W*g.dpr)}x.setTransform(g.dpr,0,0,g.dpr,0,0);x.clearRect(0,0,g.W,g.W);
    const ink=getComputedStyle(document.documentElement).getPropertyValue('--df-pri').trim()||'#141414',line=getComputedStyle(document.documentElement).getPropertyValue('--df-line').trim()||'#ddd';
    const [La,Ca,ha]=lchOf(L[act]||'#888');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(disc(La,150),g.c-g.R,g.c-g.R,g.R*2,g.R*2);
    x.setLineDash([3,3]);x.strokeStyle=ink;x.globalAlpha=.5;x.beginPath();for(let h=0;h<=360;h+=4){const p=P(g,h,Math.min(maxC(La,h),CM));h?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.stroke();x.setLineDash([]);x.globalAlpha=1;
@@ -11506,7 +11551,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  const on=()=>geo&&!B.classList.contains('bu-edit');
  document.addEventListener('pointerdown',e=>{if(!on()||!inArt(e)||e.pointerType==='mouse'&&e.button!==0)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;const a=[...P.values()];g0={u:{...usr},m:a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}:{x:a[0].x,y:a[0].y},d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0,geo:{...geo}};e.stopPropagation()},true);
  document.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g0)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...P.values()],m=a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}:{x:a[0].x,y:a[0].y};if(!moved&&Math.hypot(m.x-g0.m.x,m.y-g0.m.y)<8&&!(a.length>1&&g0.d&&Math.abs(Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d-1)>.04))return;moved=true;gest=true;st.style.transition='none';e.stopPropagation();e.preventDefault();
-  let z=g0.u.z;if(a.length>1&&g0.d>20)z=Math.max(.25,Math.min(12,g0.u.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d));const G=g0.geo,s0=G.s,s1=base.s*z,ax=(g0.m.x-G.tx)/s0,ay=(g0.m.y-G.ty)/s0;
+  if(!base||!g0.geo)return;/* the drawer closed under the fingers */let z=g0.u.z;if(a.length>1&&g0.d>20)z=Math.max(.25,Math.min(12,g0.u.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d));const G=g0.geo,s0=G.s,s1=base.s*z,ax=(g0.m.x-G.tx)/s0,ay=(g0.m.y-G.ty)/s0;
   /* keep the point under the fingers fixed while zooming, then follow the fingers */
   const tx=m.x-ax*s1,ty=m.y-ay*s1,iw=innerWidth;usr={z,x:tx-(iw/2-s1*base.cx),y:ty-(G.T+G.A/2-s1*base.cy)};const tf=`translate(${tx.toFixed(1)}px,${(ty-O()).toFixed(1)}px) scale(${s1.toFixed(4)})`;last=tf;st.style.transform=tf;geo={...G,s:s1,tx,ty};window.dispatchEvent(new Event('scroll'))},{capture:true,passive:false});
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;const was=moved;g0=null;if(gest){gest=false;st.style.transition=TR;fit()}if(was){e.stopPropagation();return}
@@ -11554,7 +11599,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  uwBeat(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
  /* save view */
  const sv=document.getElementById('saveFav');if(!sv)return;
- const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Collection">Save</button><button type="button" class="uwSaveX">Cancel</button>';
+ const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to your Collection">Save</button><button type="button" class="uwSaveX">Cancel</button>';
  const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
  const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-48)/F.getBoundingClientRect().width*(B.classList.contains('uwSaving')?1/(parseFloat(getComputedStyle(W).getPropertyValue('--uwSvS'))||1):1),1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
  let pass=0;
@@ -11844,7 +11889,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  function follow(){const b=bench();if(!b)return;const r=b.getBoundingClientRect(),vt=r.top+clip;
   const fl=D.querySelector('.dfFloat');if(fl&&B.dataset.sh)fl.style.bottom=Math.max(0,innerHeight-vt+10)+'px';
   if(window.uwVpFit){const st=stage();if(st&&anim)st.style.transition='none';try{uwVpFit()}catch(_){}}}
- function setClip(c){clip=Math.max(0,c);const b=bench();if(!b)return;const on=clip>.5;b.style.clipPath=on?`inset(${clip.toFixed(1)}px 0 0 0 round 28px 28px 0 0)`:'';
+ function setClip(c){clip=Math.max(0,c);const b=bench();if(!b)return;const on=clip>.5;b.style.clipPath=on?`inset(${clip.toFixed(1)}px 0 0 0)`:'';
   /* the drawer's content rides with its edge (a slide, not an unroll); the tab bar stays put on top */
   b.querySelectorAll(':scope>.shbar,:scope>.panels').forEach(e=>e.style.transform=on?`translateY(${clip.toFixed(1)}px)`:'');follow()}
  function settle(){anim=false;sp=null;if(forcedH){const b=bench();if(b)b.style.removeProperty('height');forcedH=0}setClip(0);{const b=bench();lastTop=b&&B.dataset.sh?b.getBoundingClientRect().top:null}const st=stage();if(st)st.style.transition=STR;
@@ -12132,7 +12177,7 @@ window.UWPROP=(()=>{const D=document,$$=(s,r)=>[...(r||D).querySelectorAll(s)];
  const list=(k,s,all)=>boxes(k||D.body.dataset.kind,s).flatMap(b=>within(b).map(p=>Object.assign(p,{section:b.dataset.s,medium:b.dataset.k}))).filter(p=>all||p.applies);
  const of=e=>{const i=e.closest('.chips');if(i)return pickOf(i);const t=e.closest('.tuner');if(t)return num(t.previousElementSibling);const o=e.closest('.wsPad,.wsRg,.wsDial,.wsStep');if(o){let q=o;while(q&&!q.matches('.tunsrc'))q=q.previousElementSibling;return q?num(q):null}return null};
  /* a closed section in a few words: its first choice, then its first number */
- const sum=(k,s)=>{const L=list(k,s),a=L.find(p=>['picture','choice'].includes(p.kind)),b=L.find(p=>['amount','count','angle'].includes(p.kind)&&!/(\.lo|\.hi|Lo|Hi)$/.test(p.key)/* half a range says nothing on its own */),o=[];if(a)o.push(a.say());if(b&&(!a||o[0].length<14)){const v=b.say();o.push(a||L.length>1&&!/[a-z]/i.test(v)?b.name+' '+v:v)}return o.filter(Boolean).join(', ')};
+ const sum=(k,s)=>{const L=list(k,s),C=L.filter(p=>['picture','choice'].includes(p.kind)),set=p=>!/^(none|off|)$/i.test(p.say()),a=C.find(set)||C.length&&L.find(p=>p.kind==='several'&&set(p))||C[0]/* "None" only when every choice says none */,b=L.find(p=>['amount','count','angle'].includes(p.kind)&&!/(\.lo|\.hi|Lo|Hi)$/.test(p.key)/* half a range says nothing on its own */),o=[];if(a)o.push(a.say());if(b&&(!a||o[0].length<14)){const v=b.say();o.push(a||L.length>1&&!/[a-z]/i.test(v)?b.name+' '+v:v)}return o.filter(Boolean).join(', ')};
  return{SHOW,present,numKind,num,pick:pickOf,list,of,sum,applies}})();
 
 /* ===== Property controls (v126): the control has the shape of the property. Each one drives the module's own hidden slider or buttons,
@@ -12373,7 +12418,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  newB.onclick=e=>{e.stopPropagation();menuShow(menu.hidden)};
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.wsMenu,.wsNew'))menuShow(false)},true);
  menu.addEventListener('keydown',e=>{const L=[...menu.children],i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();menuShow(false);newB.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}});
- function medUp(){const n=kname(kind()),S=__WS.S,q=__WS.PRESETS[S.preset],p=q&&(q.kind||'glyphs')===kind()?q.n:'',e=$('.wsMedN',med),f=$('.wsMedS',med);if(e.textContent!==n)e.textContent=n;if(f.textContent!==p)f.textContent=p;med.setAttribute('aria-label',n+(p?', '+p:'')+'. Change medium or starting point');med.setAttribute('aria-expanded',picking())}
+ function medUp(){const n=kname(kind()),S=__WS.S,q=__WS.PRESETS[S.preset],p=q&&(q.kind||'glyphs')===kind()?q.n:'',e=$('.wsMedN',med),f=$('.wsMedS',med);if(e.textContent!==n)e.textContent=n;if(f.textContent!==p)f.textContent=p;med.setAttribute('aria-label',n+(p?', '+p:'')+'. Change medium or starting point');med.setAttribute('aria-expanded',picking());
+  /* the artwork says what it is: the frozen page called every medium glyph art */const cv=$('#cv'),a=n+' artwork'+(p?', '+p:'');if(cv&&cv.getAttribute('aria-label')!==a){cv.setAttribute('role','img');cv.setAttribute('aria-label',a)}}
  /* ---------- 6. picker: mediums in one horizontal strip, this medium's starting points beside it. Everything previews live; Use keeps it, Cancel brings back what you had ---------- */
  const tray=mk('section','wsTray');tray.setAttribute('aria-label','Mediums');tray.hidden=true;const kinds=$('#kindk'),pres=$('#presets');
  const pk=mk('div','wsPick');pk.innerHTML='<h3 class="wsH wsHk">Mediums</h3><div class="wsKs"></div><h3 class="wsH wsHp"></h3><div class="wsPs"></div>';
