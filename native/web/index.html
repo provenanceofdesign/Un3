@@ -11727,6 +11727,8 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   /* the curve and what its layers do are chosen freely, the line and its colours stay: the same choices as Formula by picture */
   formula:(r,p)=>{const F=UWFMPIC,v=copy(S),now=F.curveOf(v),C=['rose','loops','figure','petals','ring'].filter(c=>c!==now),D=['dust','coast','cells','ripples'].filter(c=>c!==now),M=['nest','turn','drift','grow'];let o=F.withCurve(v,yes(r,.86)?pick(r,C):pick(r,D));if(yes(r,.75))o=F.withMove(o,yes(r,.1)&&F.curveOf(o)!=='ring'?'one':pick(r,M.filter(m=>m!==F.moveOf(o))));return F.alike(F.alike(o,r),r)},
   chart:(r,p)=>{const a=other('chart',p,r),o=part(a,DATA,r);if(yes(r,.45))Object.assign(o,part(other('chart',a,r),BACK,r));if(yes(r,.5))Object.assign(o,part(other('chart',a,r),JOIN,r));/* something has to carry the picture */if((o.chField||S.chField)==='none'&&(o.chDot||S.chDot)==='none'&&(o.chCol||S.chCol)!=='on')o.chCol='on';return o}};
+ /* A surprise in Chart has to hold a wall: words large enough to read (the lines between points follow the text size), and larger markers when nothing else carries the picture. Text size and Marker size, as in the rows */
+ window.UW_FIRM={chart:(v,r)=>{const o={},bare=(v.chField||'clouds')==='none'&&v.chCol!=='on'&&!(+v.chBand);if(!(+v.cell>=16))o.cell=i(r,16,24);const m=v.chMk==null?13:+v.chMk,lo=bare?22:15;o.chMk=m>=lo?m:Math.round(n(r,lo,lo+12,1)*2)/2;if(bare&&+v.chN<9)o.chN=i(r,9,20);return o}};
  /* ---- Variations of the piece as it is now, wherever it came from: a few of its own numbers move, the kind of picture stays ---- */
  const near=(r,v,a,b,s,w)=>{v=v==null?(a+b)/2:+v;let x=v+(yes(r,.5)?1:-1)*n(r,.35,1)*w*(b-a);if(x<a||x>b)x=2*v-x;return snap(x,[a,b,s])};
  window.UW_ALIKE=Object.assign(window.UW_ALIKE||{},{
@@ -12107,9 +12109,9 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   const n=1+(Math.random()<.5)+(Math.random()<.25);for(let i=0;i<n&&opt.length;i++){const k=opt.splice(Math.floor(Math.random()*opt.length),1)[0];if(k in d)S[k]=copy(d[k]);else delete S[k]}
   S.rver=RVER};
  /* about half the time the composition comes from somewhere else in the medium (UW_CROSS, family_bfc.js) */
- const cross=(kd,p)=>{const f=window.UW_CROSS&&UW_CROSS[kd];if(!f||Math.random()<.45)return;try{Object.assign(S,copy(f(Math.random,p)));S.rver=RVER}catch(e){console.warn('cross',p,e)}S.preset=''};
+ const cross=(kd,p)=>{const g=window.UW_FIRM&&UW_FIRM[kd];if(g)try{Object.assign(S,g(S,Math.random))}catch(e){console.warn('firm',e)}const f=window.UW_CROSS&&UW_CROSS[kd];if(!f||Math.random()<.45)return;try{Object.assign(S,copy(f(Math.random,p)));S.rver=RVER;if(g)Object.assign(S,g(S,Math.random))}catch(e){console.warn('cross',p,e)}S.preset=''};
  /* a surprise should also be worth looking at: lines too faint to follow, or so many that they close into one flat patch, are rolled again */
- const clear=L=>S.kind!=='formula'||L.seen>=.02&&(FM.state(FM.cfg()).D.geo!=='curve'||L.blot<.4),good=L=>fresher(L)&&clear(L);
+ const clear=L=>S.kind==='chart'?L.strong>=.02:S.kind!=='formula'||L.seen>=.02&&(FM.state(FM.cfg()).D.geo!=='curve'||L.blot<.4),good=L=>fresher(L)&&clear(L);
  const LOOKS=['palette','pw','pwBase','pwHue','pwWarm','pwViv','pwCon','mono','contrast','bloom','sparks','contours','secret','font'];
  const finish=()=>{for(const t of ['colour','effects'])try{diceMod(t,true)}catch(_){}/* where Glow thins the ink (glowOf, tone.js) a surprise mostly leaves it off, and never goes far. Randomize in Flair stays as wide as it was */if(!glowOf(S.kind,S.palette))S.bloom=Math.random()<.75?0:Math.min(+S.bloom||0,.25)};
  /* Surprise deals a medium's starting points like cards: each one once, in a mixed order, before any comes back */
@@ -12180,6 +12182,8 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  /* how much of a picture stands out from what is next to it, 0 to 1. Under .003 there is next to nothing to see: lines in the colour of the ground, light on a pale sky */
  const look=state=>{const [w,h]=frame(),c=draw1({state,W:w,H:h,w:220}),g=document.createElement('canvas');g.width=c.width;g.height=c.height;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);const n=c.width,m=c.height,d=x.getImageData(0,0,n,m).data;let k=0,t=0,px=0;const gw=24,gh=16,sig=new Float32Array(gw*gh);
   const far=(a,b)=>Math.abs(d[a]-d[b])>22||Math.abs(d[a+1]-d[b+1])>22||Math.abs(d[a+2]-d[b+2])>22;for(let j=0;j<m-4;j++)for(let i=0;i<n-4;i++){const a=(j*n+i)*4;t+=2;const q=(far(a,a+16)?1:0)+(far(a,a+n*16)?1:0);k+=q;if(q)sig[Math.floor(j/m*gh)*gw+Math.floor(i/n*gw)]+=q;px=(Math.imul(px,31)+d[a]*65793+d[a+1]*257+d[a+2])|0}return{seen:t?k/t:1,sig,px,
+   /* inside a chart's panel: the share that stands well clear of the panel's own colour. Words and frame hardly count */
+   get strong(){const x0=Math.floor(n*.12),x1=Math.floor(n*.95),y0=Math.floor(m*.12),y1=Math.floor(m*.9),H=new Map();let top=0,tk=0;for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const a=(j*n+i)*4,k=(d[a]>>3)<<10|(d[a+1]>>3)<<5|d[a+2]>>3,v=(H.get(k)||0)+1;H.set(k,v);if(v>top){top=v;tk=k}}const r=(tk>>10)*8+4,g=(tk>>5&31)*8+4,b=(tk&31)*8+4;let q=0;for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const a=(j*n+i)*4;if(Math.abs(d[a]-r)+Math.abs(d[a+1]-g)+Math.abs(d[a+2]-b)>130)q++}return q/((x1-x0)*(y1-y0))},
    /* the share of the picture that one flat colour covers, leaving out the ground: a stack of lines that has closed up into a blob */
    get blot(){let b=[-9,-9,-9];try{const h=parseInt(PALE().bg.slice(1),16);b=[h>>16,h>>8&255,h&255]}catch(_){}const H=new Map();let m=0;for(let a=0;a<d.length;a+=16){if(Math.abs(d[a]-b[0])+Math.abs(d[a+1]-b[1])+Math.abs(d[a+2]-b[2])<40)continue;const k=(d[a]>>4)<<8|(d[a+1]>>4)<<4|d[a+2]>>4,v=(H.get(k)||0)+1;H.set(k,v);if(v>m)m=v}return m/(d.length/16)}}};
  const seen=state=>look(state).seen;

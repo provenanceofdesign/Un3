@@ -24,9 +24,9 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   const n=1+(Math.random()<.5)+(Math.random()<.25);for(let i=0;i<n&&opt.length;i++){const k=opt.splice(Math.floor(Math.random()*opt.length),1)[0];if(k in d)S[k]=copy(d[k]);else delete S[k]}
   S.rver=RVER};
  /* about half the time the composition comes from somewhere else in the medium (UW_CROSS, family_bfc.js) */
- const cross=(kd,p)=>{const f=window.UW_CROSS&&UW_CROSS[kd];if(!f||Math.random()<.45)return;try{Object.assign(S,copy(f(Math.random,p)));S.rver=RVER}catch(e){console.warn('cross',p,e)}S.preset=''};
+ const cross=(kd,p)=>{const g=window.UW_FIRM&&UW_FIRM[kd];if(g)try{Object.assign(S,g(S,Math.random))}catch(e){console.warn('firm',e)}const f=window.UW_CROSS&&UW_CROSS[kd];if(!f||Math.random()<.45)return;try{Object.assign(S,copy(f(Math.random,p)));S.rver=RVER;if(g)Object.assign(S,g(S,Math.random))}catch(e){console.warn('cross',p,e)}S.preset=''};
  /* a surprise should also be worth looking at: lines too faint to follow, or so many that they close into one flat patch, are rolled again */
- const clear=L=>S.kind!=='formula'||L.seen>=.02&&(FM.state(FM.cfg()).D.geo!=='curve'||L.blot<.4),good=L=>fresher(L)&&clear(L);
+ const clear=L=>S.kind==='chart'?L.strong>=.02:S.kind!=='formula'||L.seen>=.02&&(FM.state(FM.cfg()).D.geo!=='curve'||L.blot<.4),good=L=>fresher(L)&&clear(L);
  const LOOKS=['palette','pw','pwBase','pwHue','pwWarm','pwViv','pwCon','mono','contrast','bloom','sparks','contours','secret','font'];
  const finish=()=>{for(const t of ['colour','effects'])try{diceMod(t,true)}catch(_){}/* where Glow thins the ink (glowOf, tone.js) a surprise mostly leaves it off, and never goes far. Randomize in Flair stays as wide as it was */if(!glowOf(S.kind,S.palette))S.bloom=Math.random()<.75?0:Math.min(+S.bloom||0,.25)};
  /* Surprise deals a medium's starting points like cards: each one once, in a mixed order, before any comes back */
