@@ -141,3 +141,13 @@ test('A word topic that comes with a starting point leaves with it; one the pers
   const p = await page(1470, 900); const r = await p.evaluate(() => { const T = __T, go = k => { T.presetApply(k); return T.S.lex ?? null; }; delete T.S.lex; delete T.S.lexWas; const a = [go('dia8'), go('chart0'), go('dia3'), go('dia8'), go('chart2')]; T.S.lex = 'food'; return [...a, go('chart0'), go('dia8'), go('chart1')]; });
   assert.deepEqual([r[0], r[1], r[4], r[5], r[6], r[7]], ['mood', null, null, 'food', 'mood', 'food']); await p.context().close();
 });
+
+test('Randomize where the part has no say in the picture changes nothing, adds no step and says so; elsewhere every press shows', async () => {
+  const p = await page(1470, 900);
+  const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), P = Object.keys(__T.PRESETS), city = P.find(k => __T.PRESETS[k].kind === 'city'); let told = 0; addEventListener('uw:nothingrandom', () => told++);
+    for (const [k, extra, n] of [[city, {}, 10], [city, { cyLay: 'abstract' }, 6], ['fs6', {}, 8], ['bx0', {}, 6]]) { __UNO.startFrom(k, 'n1'); Object.assign(__T.S, extra); __T.sync(); __T.record(); await w(60); const L = UWWS.secs();
+      for (let i = 0; i < n; i++) { UWWS.go(L[i % L.length][0], true); await w(5); const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told; const b = [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize'); if (!b) continue; b.click(); await w(5);
+        o.push({ k, s: L[i % L.length][0], step: __T.hist.length - h, same: __VARY.same(was, __T.S), kept: JSON.stringify(was) === JSON.stringify(__T.S), told: told - t0 }); } } return o; });
+  assert.ok(r.length > 20); for (const e of r) { if (e.same) { assert.equal(e.step, 0, JSON.stringify(e)); assert.ok(e.kept, JSON.stringify(e)); assert.equal(e.told, 1, JSON.stringify(e)); } else { assert.equal(e.step, 1, JSON.stringify(e)); assert.equal(e.told, 0); } }
+  await p.context().close();
+});
