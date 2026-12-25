@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v138';
+<script>window.UW_BUILD='v139';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -452,6 +452,30 @@ window.uwBeat = (() => {
   const beat = (fn, ms) => { const b = { fn, ms }; L.push(b); if (on) b.id = setInterval(fn, ms); else wake(); return b; };
   beat.wake = wake; beat.onwake = f => W.push(f); /* for a frame loop: stop it when beat.resting, start it again here */ Object.defineProperty(beat, 'resting', { get: () => !on });
   return beat;
+})();
+
+/* ===== A problem report a person can copy (v139, closed beta) =====
+   Nothing is sent anywhere. Un³ keeps the last few errors of this session in memory, and Settings > Something wrong? puts them on the clipboard
+   with the version, the device and the state of storage. It never holds the artwork's message, names of pieces, or anything typed. */
+window.UWREPORT = (() => {
+  'use strict';
+  const errs = [], add = t => { errs.push(new Date().toISOString().slice(11, 19) + ' ' + String(t).replace(/\s+/g, ' ').slice(0, 240)); if (errs.length > 6) errs.shift(); };
+  addEventListener('error', e => { if (e.message) add(e.message + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')); });
+  addEventListener('unhandledrejection', e => add('promise: ' + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
+  addEventListener('uw:savefail', e => add('not saved: ' + ((e.detail || {}).what || '') + ' ' + ((e.detail || {}).code || '')));
+  /* the piece in a few words: what is needed to draw it again, without its message */
+  const piece = () => { const s = window.__WS && window.__WS.S; return s ? [s.kind || 'glyphs', s.preset && 'from ' + s.preset, 'seed ' + s.seed, 'palette ' + (/^__/.test(s.palette) ? 'own' : s.palette)].filter(Boolean).join(', ') : 'unknown'; };
+  async function text() {
+    const U = window.UWStore, n = U ? U.state : null, b = document.body.classList, row = (k, v) => k + ': ' + v, est = U ? await U.estimate().catch(() => ({})) : {};
+    return ['Un³ problem report', '', 'What I did:', 'What I expected:', 'What happened instead:', '', '--- filled in by Un³ ---',
+      row('Version', window.UW_BUILD || 'unknown'), row('When', new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
+      row('Running as', location.protocol === 'file:' ? 'app' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Home Screen web app' : 'browser') + (navigator.onLine === false ? ', offline' : ''),
+      row('Browser', navigator.userAgent), row('Window', innerWidth + ' x ' + innerHeight + ' at ' + devicePixelRatio + 'x, ' + (matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse')),
+      row('Controls', b.contains('loC') ? 'Compose' : 'Hybrid') + ['co-big', 'co-strong', 'co-still'].filter(c => b.contains(c)).map(c => ', ' + { 'co-big': 'larger controls', 'co-strong': 'stronger contrast', 'co-still': 'less movement' }[c]).join(''),
+      row('Piece', piece()), row('Storage', n ? n.mode + ', ' + n.pieces.length + ' collected, ' + n.history.entries.length + ' undo steps' + (U.health.issues.length ? ', ' + U.health.issues.length + ' unreadable' : '') + (est.usage ? ', ' + (est.usage / 1e6).toFixed(1) + ' MB' : '') : 'missing'),
+      row('Errors', errs.length ? '\n  ' + errs.join('\n  ') : 'none')].join('\n');
+  }
+  return { text, errors: errs };
 })();
 
 </script>
@@ -2788,7 +2812,7 @@ body.ph2.shOpen .bench .panels{padding-bottom:calc(var(--m-navh,72px) + 16px)!im
 .buOrd .buRev{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px}
 .buOrd .buRev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Burst foundation pass: Masterpieces page owns the top of the screen; Save shows its state on the button */
+/* Burst foundation pass: Collection page owns the top of the screen; Save shows its state on the button */
 @media(max-width:820px){body.album-open #phBar,body.album-open .phBar,body.album-open .uwScrim,body.album-open #uwScrim,body.album-open #uwGest{display:none!important}}
 
 /* Editing viewport label + saved-frame outline (Rin 12-12 2:04 PM) */
@@ -4262,6 +4286,8 @@ body.ws.dfUI .dfHead .dfSave.dfSave{position:relative}body.ws.dfUI .dfHead .dfSa
 /* three scripts side by side fit their cell on a phone */
 html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!important;max-width:none!important;width:auto!important;min-width:max-content!important;word-spacing:-.08em}
 @media (max-height:520px) and (min-width:1200px){html body.ws.ws.ws.dfW.hyTry .hyDock.hyDock{width:356px}}
+/* v139: Settings on a touch screen: every choice is at least 44 high */
+@media (pointer:coarse){html body.ws #moreSheet:not(#x) .dfSegB:not(#_){height:44px!important}}
 
 
 /* Un³ = opening */
@@ -4308,7 +4334,7 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
 #eq .eqT.sp-rand .q{font:500 calc(var(--tw)*.36)/1 "Un3 UI",system-ui,sans-serif;color:#8f8b84}
 #eq .eqT.sp-rand.foc .q{color:#f4f2ee}
 #eq .eqT.sp-cont .art::after{content:"";position:absolute;left:8px;bottom:8px;width:8px;height:8px;border-radius:50%;background:#f4f2ee;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
-#eq .eqHint{color:#6f6c66;font-size:13px;margin:4px 16px 0;min-height:1.3em;text-align:center}
+#eq .eqHint{color:#94908a;font-size:13px;margin:4px 16px 0;min-height:1.3em;text-align:center}
 #eq .eqSkip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:40px;padding:0 14px;border:0;border-radius:20px;background:transparent;color:#8f8b84;font:500 14px "Un3 UI",system-ui,sans-serif;cursor:pointer}
 #eq .eqSkip:hover,#eq .eqSkip:focus-visible{color:#f4f2ee}
 #eq .eqIn{position:absolute;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;color:transparent;caret-color:transparent;background:transparent;outline:none;clip-path:inset(50%)}
@@ -4358,14 +4384,14 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
  <header class="top">
   <div class="brand"><span class="bname"><svg class="unLogo" viewBox="0 0 136 127" aria-hidden="true"><path fill="currentColor" d="M55.0909 32H80.3636V91.6364C80.3636 98.7273 78.6667 104.864 75.2727 110.045C71.9091 115.197 67.2121 119.182 61.1818 122C55.1515 124.788 48.1515 126.182 40.1818 126.182C32.1515 126.182 25.1212 124.788 19.0909 122C13.0606 119.182 8.36364 115.197 5 110.045C1.66667 104.864 2.08616e-06 98.7273 2.08616e-06 91.6364L0 21.8182L25.2727 0V89.4545C25.2727 92.3333 25.9091 94.9091 27.1818 97.1818C28.4545 99.4242 30.2121 101.182 32.4546 102.455C34.7273 103.727 37.303 104.364 40.1818 104.364C43.0909 104.364 45.6667 103.727 47.9091 102.455C50.1515 101.182 51.9091 99.4242 53.1818 97.1818C54.4546 94.9091 55.0909 92.3333 55.0909 89.4545V32Z"/><path fill="currentColor" d="M80.2841 94.1818H55.0114L55.0114 34.5455C55.0114 27.4545 56.7083 21.3182 60.1023 16.1364C63.4659 10.9848 68.1629 7 74.1932 4.18182C80.2235 1.39394 87.2235 -6.96733e-07 95.1932 0C103.223 7.02032e-07 110.254 1.39394 116.284 4.18182C122.314 7 127.011 10.9849 130.375 16.1364C133.708 21.3182 135.375 27.4545 135.375 34.5455V104.364L110.102 126.182L110.102 36.7273C110.102 33.8485 109.466 31.2727 108.193 29C106.92 26.7576 105.163 25 102.92 23.7273C100.648 22.4545 98.072 21.8182 95.1932 21.8182C92.2841 21.8182 89.7083 22.4545 87.4659 23.7273C85.2235 25 83.4659 26.7576 82.1932 29C80.9205 31.2727 80.2841 33.8485 80.2841 36.7273L80.2841 94.1818Z"/></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Un³</span></span> <svg class="mascot" viewBox="0 0 16 14" aria-hidden="true" shape-rendering="crispEdges"><path fill="#34265f" d="M1 0h2v1h1v1h1v1h6V2h1V1h1V0h2v9h-1v2h-1v1h-2v1H5v-1H3v-1H2V9H1z"/><path fill="#fff" d="M2 2h1v1h1v1h8V3h1V2h1v7h-1v1h-1v1h-2v1H6v-1H4v-1H3V9H2z"/><path fill="#34265f" d="M5 6h1v2H5zM10 6h1v2h-1zM7 9h2v1H7z"/><path fill="#ffb3d1" d="M3 8h1v1H3zM12 8h1v1h-1z"/></svg> <small id="skinName">Concrete studio</small></div>
   <span class="grow"></span>
-  <button class="pill" id="albumBtn" aria-label="Open Masterpieces"><svg viewBox="0 0 24 24"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg><span class="lb">Masterpieces</span><b id="albumBadge"></b></button>
+  <button class="pill" id="albumBtn" aria-label="Open Collection"><svg viewBox="0 0 24 24"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg><span class="lb">Collection</span><b id="albumBadge"></b></button>
   <button class="pill moreBtn" id="moreBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span class="mLong">Settings</span><span class="mShort">Settings</span></button>
   <div class="skins" id="skins" role="group" aria-label="Theme"></div>
   <button class="pill" id="copyTxt" title="Copy as text"><svg viewBox="0 0 24 24"><path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/></svg><span class="lb">Copy text</span></button>
   <button class="pill" id="copyPng" title="Copy PNG"><svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span class="lb">Copy PNG</span></button>
   <span id="saveRow" hidden><button class="pill" id="savePng" title="Download PNG"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="lb">Save PNG</span></button><button class="pill" id="saveTxt" title="Download .txt"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="lb">Save .txt</span></button></span>
  </header>
- <aside class="rail" id="rail" aria-label="Collection"><button class="rhead" id="railOpen"><svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Collection</span></button><div class="rfavs" id="railFavs"></div><p class="rempty" id="railEmpty">Press the heart to keep pieces you love here.</p><button class="rfoot" id="railAll"><svg viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg><span>Masterpieces</span><b id="railCount"></b></button></aside>
+ <aside class="rail" id="rail" aria-label="Collection"><button class="rhead" id="railOpen"><svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Collection</span></button><div class="rfavs" id="railFavs"></div><p class="rempty" id="railEmpty">Press the heart to keep pieces you love here.</p><button class="rfoot" id="railAll"><svg viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg><span>Collection</span><b id="railCount"></b></button></aside>
  <div class="deco" aria-hidden="true"><i class="s1"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg></i><i class="s2"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg></i><i class="s3"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg></i><div class="arcade"><svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="ac" x1="0" x2="1"><stop offset="0" stop-color="#cdb8ff"/><stop offset="1" stop-color="#a98bf5"/></linearGradient></defs>
 <path d="M22 18q0-12 12-12h52q12 0 12 12v122H22z" fill="url(#ac)" stroke="#fff" stroke-width="4"/><path d="M30 22h60v54H30z" rx="8" fill="#ffe7a3" stroke="#fff" stroke-width="4"/>
 <circle cx="50" cy="46" r="3.5" fill="#34265f"/><circle cx="70" cy="46" r="3.5" fill="#34265f"/><path d="M52 56q8 7 16 0" fill="none" stroke="#34265f" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="54" r="3" fill="#ffb3d1"/><circle cx="76" cy="54" r="3" fill="#ffb3d1"/>
@@ -4401,7 +4427,7 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
    <div class="acts">
     <div class="udg" role="group" aria-label="History"><button class="udi" id="back" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button><button class="udi" id="fwd" title="Redo (Shift+Ctrl/Cmd+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg></button></div>
     <button class="pill ico" id="surprise" title="Randomize everything, including the medium (S)" aria-label="Randomize all"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span id="surLbl" class="vh">Surprise</span></button>
-    <button class="pill ico" id="saveFav" title="Save to Masterpieces" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg><span class="vh">Save</span></button>
+    <button class="pill ico" id="saveFav" title="Save to Collection" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg><span class="vh">Save</span></button>
    </div>
   </div>
  </main>
@@ -4526,15 +4552,15 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
  <nav class="stabs" role="tablist" aria-label="Control groups"><button role="tab" data-st="kind" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Kind</span></button><button role="tab" data-st="marks" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg><span>Marks</span></button><button role="tab" data-st="layout" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><span>Structure</span></button><button role="tab" data-st="colour" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg><span>Colour</span></button><button role="tab" data-st="effects" aria-selected="false"><svg viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg><span>Effects</span></button><button role="tab" data-st="secret" aria-selected="false"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Secret</span></button></nav>
  </section>
 </div>
-<section class="album" id="album" aria-label="Masterpieces" hidden>
+<section class="album" id="album" aria-label="Collection" hidden>
  <div class="ahead">
   <button class="pill" id="albumClose"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Back to Create</button>
   <span class="grow"></span><span id="favState"></span>
  </div>
- <h1 class="atitle"><span id="savedTitle">Masterpieces</span> <small id="albumCount"></small></h1>
+ <h1 class="atitle"><span id="savedTitle">Collection</span> <small id="albumCount"></small></h1>
  <p class="asub">Tap a piece to open it in Create. Tap its name to rename it.</p>
  <div class="favs" id="favs"></div>
- <p class="empty" id="favEmpty">No masterpieces yet. Make something you love in the studio and press Save.</p>
+ <p class="empty" id="favEmpty">Nothing collected yet. Make something you love, then press Collect.</p>
  <h2 class="ahd" id="palsHead" hidden>Palettes</h2>
  <div class="palsList" id="palsList"></div>
 </section>
@@ -6415,7 +6441,7 @@ try{const d=JSON.parse(UWStore.lsGet('glyphloom-dex')||'null');if(d&&d.c)dex=d}c
 const gacha=()=>S.skin==='gacha';
 function applySkin(){if(!SKINS[S.skin])S.skin='concrete';document.documentElement.dataset.skin=S.skin;if(window.layoutInsp)layoutInsp();$('skinName').textContent=SKINS[S.skin];
  document.querySelectorAll('#skins,.skinsSel').forEach(el=>el.innerHTML=Object.keys(SKINS).map(k=>`<button data-k="${k}" aria-pressed="${S.skin===k}"><i class="tsw sw-${k}"></i>${{concrete:'Concrete',cube:'White',radio:'Radio',gacha:'Gacha',play:'Playroom',lcd:'LCD'}[k]}</button>`).join(''));
- $('newLbl').textContent=lbl('p');$('surLbl').textContent=lbl('s');$('savedTitle').textContent=gacha()?'Collection':'Masterpieces';updateLabel()}
+ $('newLbl').textContent=lbl('p');$('surLbl').textContent=lbl('s');$('savedTitle').textContent=gacha()?'Collection':'Collection';updateLabel()}
 document.querySelectorAll('#skins,.skinsSel').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.skin=b.dataset.k;save();applySkin()});
 function openAlbum(on){$('album').hidden=!on;document.body.classList.toggle('album-open',on);sheet();
  try{if(on&&location.hash!=='#masterpieces')history.replaceState(null,'','#masterpieces');else if(!on&&location.hash==='#masterpieces')history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -6619,7 +6645,7 @@ $('sReveal').onclick=()=>openSecret(true,'reveal');
  /* phone toast with Undo */
  const tb=document.createElement('div');tb.className='phToast';tb.setAttribute('role','status');tb.innerHTML='<span class="ptI"></span><span class="ptM"></span><button type="button" class="ptU">Undo</button>';B.appendChild(tb);let ptT=0,undoFn=null;
  tb.querySelector('.ptU').onclick=()=>{const f=undoFn;tb.classList.remove('on');if(f)f()};
- window.phToast=m=>{return true;let msg=m,u=null;if(/Undo goes back/.test(m)){msg=m.replace(/\.?\s*Undo goes back\.?/,'');u=()=>$('back').click()}else if(m==='Added to Masterpieces'){msg='Saved to Masterpieces';u=()=>window.__undoSave&&__undoSave()}tb.querySelector('.ptM').textContent=msg;tb.querySelector('.ptU').hidden=!u;undoFn=u;tb.classList.add('on');clearTimeout(ptT);ptT=setTimeout(()=>tb.classList.remove('on'),4000);return true};
+ window.phToast=m=>{return true;let msg=m,u=null;if(/Undo goes back/.test(m)){msg=m.replace(/\.?\s*Undo goes back\.?/,'');u=()=>$('back').click()}else if(m==='Added to Collection'){msg='Saved to Collection';u=()=>window.__undoSave&&__undoSave()}tb.querySelector('.ptM').textContent=msg;tb.querySelector('.ptU').hidden=!u;undoFn=u;tb.classList.add('on');clearTimeout(ptT);ptT=setTimeout(()=>tb.classList.remove('on'),4000);return true};
  addEventListener('resize',()=>{if(B.dataset.sh)ben.style.setProperty('--shh',detH(B.dataset.sh)+'px')});
  setTimeout(()=>shSet(''),0)})();
 function goSecret(){const desk=document.body.classList.contains('deskcap');if(document.body.dataset.mode==='motion')setArtMode('still');
@@ -6845,7 +6871,7 @@ function applyFav(f){const st=palCarry(pieceSafe(f.settings||{}),f);KEEP.forEach
  if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(S.pEd&&S.pEd.s&&(S.palette==='__e'||S.pwBase==='__e'))PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1};if(S.palette==='__w'?!PAL[S.pwBase]:!PAL[S.palette])S.palette=S.pwBase='ember';/* '__w' is made from its base when drawn */if(!TYPES[S.font])S.font='clean';S.preset='';if(f.speed&&SPEEDS.includes(+f.speed)&&+f.speed!==S.speed)setSpeed(+f.speed);T=0;sync();req();setTimeout(renderFavs,0)}
 async function writeFav(f){if(favLocal){try{await UWStore.put('pieces',f);return true}catch(e){uwSaveFail('piece',e);return false}}try{await favCol.doc(f.id).set(f);return true}catch(e){toast(e&&e.code==='quota_exceeded'?'Favourites are full, delete a few':'Could not save to your account');return false}}
 $('saveFav').onclick=async()=>{
- if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Masterpieces');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Masterpieces')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),...pieceNow()};
+ if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Collection');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Collection')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),...pieceNow()};
  favs.unshift(f);renderFavs();window.__undoSave=async()=>{favs=favs.filter(x=>x!==f);renderFavs();await delFav(f)};const ok=await writeFav(f);if(ok){toast('Added to Collection');try{uwIconPush()}catch(e){}try{UWStore.persist()}catch(e){}}else{favs=favs.filter(x=>x!==f);renderFavs()}try{window.dispatchEvent(new CustomEvent('uw:collect',{detail:{ok,id:f.id}}))}catch(_){}};
 $('favs').addEventListener('click',async e=>{const card=e.target.closest('.fav');if(!card)return;const f=favs[+card.dataset.i];if(!f)return;
  const xb=e.target.closest('.x');if(xb&&!xb.dataset.armed){xb.dataset.armed='1';xb.textContent='Delete?';xb.classList.add('armed');setTimeout(()=>{if(xb.isConnected){delete xb.dataset.armed;xb.textContent='×';xb.classList.remove('armed')}},3000);return}
@@ -6982,7 +7008,7 @@ $('peShuffle').onclick=peShuffle;$('peClose').onclick=()=>openPal(false);
 $('palModal').addEventListener('click',e=>{if(e.target.id==='palModal')openPal(false)});
 $('peTry').onclick=()=>{const t={n:($('peName').value.trim()||'Unsaved').slice(0,30),bg:PE.bg,s:PE.s.slice(),a:PE.a};PAL.__try={...t,custom:true,temp:true};try{UWStore.lsSet('glyphloom-try',JSON.stringify(t))}catch(e){}delete PAL.__edit;S.palette='__try';$('palModal').hidden=true;sync();req();toast('Using it now. Save it any time from the palette maker')};
 $('peUse').onclick=()=>{const d={id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),type:'palette',name:($('peName').value.trim()||'My palette').slice(0,30),created:Date.now(),pal:{bg:PE.bg,s:PE.s.slice(),a:PE.a}};
- pals.unshift(d);regPal(d);delete PAL.__edit;S.palette='c_'+d.id;$('palModal').hidden=true;palsChanged();req();writePal(d).then(ok=>toast(ok?'Palette saved to Masterpieces':'Saved on this device'))};
+ pals.unshift(d);regPal(d);delete PAL.__edit;S.palette='c_'+d.id;$('palModal').hidden=true;palsChanged();req();writePal(d).then(ok=>toast(ok?'Palette saved to Collection':'Saved on this device'))};
 $('palsList').addEventListener('click',async e=>{const c=e.target.closest('.palCard');if(!c)return;const d=pals[+c.dataset.i];if(!d)return;const xb=e.target.closest('.x');
  if(xb&&!xb.dataset.armed){xb.dataset.armed='1';xb.textContent='Delete?';xb.classList.add('armed');setTimeout(()=>{if(xb.isConnected){delete xb.dataset.armed;xb.textContent='×';xb.classList.remove('armed')}},3000);return}
  if(xb){pals=pals.filter(x=>x!==d);if(S.palette==='c_'+d.id){}palsChanged();if(uwReady)UWStore.del('palettes',d.id).catch(e=>uwSaveFail('remove',e));if(!favLocal&&favCol)try{await favCol.doc(d.id).delete()}catch(err){}return}
@@ -7042,11 +7068,11 @@ ensureFont();
  st.addEventListener('pointerup',up,true);st.addEventListener('pointercancel',up,true);
  st.addEventListener('click',e=>{if(Date.now()-swallow<500){e.stopPropagation();e.preventDefault()}},true);
  ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}))})();
-/* phone card top row: Still|Motion + Masterpieces + Settings live inside the card (host app header covers the top of the screen) */
+/* phone card top row: Still|Motion + Collection + Settings live inside the card (host app header covers the top of the screen) */
 (function(){const ben=document.querySelector('.bench'),ch=$('slotChip');if(!ben||!ch)return;
  const bar=document.createElement('div');bar.className='phTop';
  const IC=id=>{const s=$(id).querySelector('svg');return s?s.outerHTML:''};
- bar.innerHTML='<div class="phMode" role="radiogroup" aria-label="What the card shows"><button type="button" role="radio" data-m="label">Still</button><button type="button" role="radio" data-m="player">Motion<i class="scDot"></i></button></div><span class="phGrow"></span><button type="button" class="phIco" data-p="albumBtn" aria-label="Open Masterpieces">'+IC('albumBtn')+'<b></b></button><button type="button" class="phIco" data-p="moreBtn" aria-label="Settings">'+IC('moreBtn')+'</button>';
+ bar.innerHTML='<div class="phMode" role="radiogroup" aria-label="What the card shows"><button type="button" role="radio" data-m="label">Still</button><button type="button" role="radio" data-m="player">Motion<i class="scDot"></i></button></div><span class="phGrow"></span><button type="button" class="phIco" data-p="albumBtn" aria-label="Open Collection">'+IC('albumBtn')+'<b></b></button><button type="button" class="phIco" data-p="moreBtn" aria-label="Settings">'+IC('moreBtn')+'</button>';
  ben.prepend(bar);const md=bar.querySelector('.phMode'),bd=bar.querySelector('.phIco b');
  bar.addEventListener('click',e=>{e.stopPropagation();const m=e.target.closest('[data-m]');if(m){if((document.body.dataset.slot||'label')!==m.dataset.m)ch.click();return}const p=e.target.closest('[data-p]');if(p)$(p.dataset.p).click()});
  const upd=()=>{const s=document.body.dataset.slot||'label';md.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===s));md.classList.toggle('playing',ch.classList.contains('playing'));const ab=$('albumBadge');bd.textContent=ab?ab.textContent:''};
@@ -7091,12 +7117,12 @@ ensureFont();
  bar.addEventListener('click',e=>e.stopPropagation());
  /* 5. label tools: Secret chip, Save (floppy), Motion */
  const tools=document.createElement('div');tools.className='labTools';tools.innerHTML='<button type="button" class="secChip">'+SVG.mail+'<span>Secret</span><em>· Add</em></button><button type="button" class="motBtn" aria-label="Motion" aria-pressed="false">'+SVG.wave+'</button>';
- const sv=$('saveFav');if(sv){sv.innerHTML=SVG.save+'<span class="svL">Save</span>';sv.setAttribute('aria-label','Save to Masterpieces');sv.classList.remove('ico')}
+ const sv=$('saveFav');if(sv){sv.innerHTML=SVG.save+'<span class="svL">Save</span>';sv.setAttribute('aria-label','Save to Collection');sv.classList.remove('ico')}
  const card=document.querySelector('.label .card');const chead=card&&card.querySelector('.chead');if(card)card.appendChild(tools);
  tools.querySelector('.secChip').onclick=e=>{e.stopPropagation();if(B.classList.contains('ph2')){setStrip('secret');shSet('half');setTimeout(()=>{try{$('sMsg').focus()}catch(_){}},250)}else{deskTab('secret');setTimeout(()=>{try{$('sMsg').focus()}catch(_){}},60)}};
  tools.querySelector('.motBtn').onclick=e=>{e.stopPropagation();const ch=$('slotChip');if(ch)ch.click()};
- /* Masterpieces lives in Settings on phone */
- const ms=$('moreSheet');if(ms){const r=document.createElement('button');r.type='button';r.className='msAlbum';r.innerHTML=SVG.album+'<span>Masterpieces</span><b class="msN"></b>';r.onclick=()=>{try{sheet()}catch(_){}setTimeout(()=>$('albumBtn').click(),30)};const hd=ms.querySelector('.shead');if(hd)hd.after(r)}
+ /* Collection lives in Settings on phone */
+ const ms=$('moreSheet');if(ms){const r=document.createElement('button');r.type='button';r.className='msAlbum';r.innerHTML=SVG.album+'<span>Collection</span><b class="msN"></b>';r.onclick=()=>{try{sheet()}catch(_){}setTimeout(()=>$('albumBtn').click(),30)};const hd=ms.querySelector('.shead');if(hd)hd.after(r)}
  /* move pieces between phone and desktop homes */
  const acts=document.querySelector('.label .acts')||document.querySelector('.acts'),udg=document.querySelector('.udg');
  function place(){const ph2=B.classList.contains('ph2'),A=document.querySelector('.acts');
@@ -11344,6 +11370,10 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  /* the open medium's rows, brought up to date now instead of at its next pause */
  const rows=()=>{const f=window[{score:'__svRefresh',formula:'__fmRefresh',burst:'__buRefresh',glyphs:'__glRefresh'}[S.kind]||'__krRefresh'];try{f&&f()}catch(e){console.warn(e)}};
  const pick=a=>a[Math.floor(Math.random()*a.length)];
+ /* Surprise me never hands over an empty picture: a roll with next to nothing to see (colours that match their ground) is rolled again, at most five times, and the clearest one is kept.
+    PAL's temporary palettes and the medium memory belong to a roll, so they are kept with it */
+ const visible=roll=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null;for(let i=0;i<6;i++){if(i)put(from);roll();let v=1;try{v=__VARY.seen(S)}catch(e){console.warn(e)}if(!best||v>best.v)best={v,S:copy(S),P:copy(tmpPal())};if(v>=.003)break}
+  if(best.v<.003){put(best.S);for(const k in tmpPal())delete PAL[k];Object.assign(PAL,best.P)}};
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
   section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
@@ -11372,9 +11402,9 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   /* same settings, drawn again */
   version(){one(()=>{S.seed=randSeed();T=0})},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
-  piece(){const kd=S.kind;one(()=>{const L=kinds(kd).filter(p=>p!==S.preset);if(L.length)presetApply(pick(L));S.kind=kd;S.seed=randSeed();T=0;try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}})},
+  piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const L=kinds(kd).filter(p=>p!==was);if(L.length)presetApply(pick(L));S.kind=kd;S.seed=randSeed();T=0;try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}}))},
   /* another medium */
-  medium(){one(()=>surpriseAll())}}})();
+  medium(){one(()=>visible(()=>surpriseAll()))}}})();
 
 /* ===== Small pictures of "what if" (v127): the drawer's previews. One queue for all of them.
    A preview is the real renderer at the real frame size, drawn small: same composition, fewer pixels. It never touches the settings, the seed, History or storage:
@@ -11395,7 +11425,10 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  function step(){if(!jobs.length){run=0;return}if(busy()){setTimeout(later,60);return}
   jobs.sort((a,b)=>a.p-b.p);const j=jobs.shift(),hit=cache.get(j.k);if(hit){st.hits++;j.f(hit);later();return}
   const t=performance.now(),c=draw1(j.o);st.ms.push([Math.round(performance.now()-t),j.o.state.kind]);if(st.ms.length>60)st.ms.shift();st.drawn++;put(j.k,c);j.f(c);later()}
- return{st,frame,
+ /* how much of a picture stands out from what is next to it, 0 to 1. Under .003 there is next to nothing to see: lines in the colour of the ground, light on a pale sky */
+ const seen=state=>{const [w,h]=frame(),c=draw1({state,W:w,H:h,w:220}),g=document.createElement('canvas');g.width=c.width;g.height=c.height;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);const n=c.width,m=c.height,d=x.getImageData(0,0,n,m).data;let k=0,t=0;
+  const far=(a,b)=>Math.abs(d[a]-d[b])>22||Math.abs(d[a+1]-d[b+1])>22||Math.abs(d[a+2]-d[b+2])>22;for(let j=0;j<m-4;j++)for(let i=0;i<n-4;i++){const a=(j*n+i)*4;t+=2;if(far(a,a+16))k++;if(far(a,a+n*16))k++}return t?k/t:1};
+ return{st,frame,seen,
   /* o: {state, w} ; p: smaller is sooner; group: dropped together */
   want(o,p,group,f){const [w,h]=frame();o={state:o.state,w:Math.round(o.w),W:w,H:h};const k=key(o),hit=cache.get(k);if(hit){cache.delete(k);cache.set(k,hit);st.hits++;f(hit);return true}jobs.push({o,k,p,g:group,f});if(!run){run=1;later()}return false},
   drop(group){for(let i=jobs.length;i--;)if(jobs[i].g===group){jobs.splice(i,1);st.dropped++}},
@@ -11512,7 +11545,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  uwBeat(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
  /* save view */
  const sv=document.getElementById('saveFav');if(!sv)return;
- const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';
+ const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Collection">Save</button><button type="button" class="uwSaveX">Cancel</button>';
  const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
  const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-48)/F.getBoundingClientRect().width*(B.classList.contains('uwSaving')?1/(parseFloat(getComputedStyle(W).getPropertyValue('--uwSvS'))||1):1),1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
  let pass=0;
@@ -11720,7 +11753,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  addEventListener('uwmv-kind',()=>{if(mode==='motion')setMode('motion')});
  modes.addEventListener('click',e=>{const b=e.target.closest('.dfMode');if(b)setMode(b.dataset.mode)});setMode('visual');
  /* Effects is called Flair now (Rin 12-12) */
- const rename=()=>{D.querySelectorAll('.stabs button span,.shT,.tab span').forEach(s=>{if(s.textContent.trim()==='Effects')s.textContent='Flair'});const st=D.getElementById('savedTitle');if(st&&st.textContent==='Masterpieces')st.textContent='Collection'};
+ const rename=()=>{D.querySelectorAll('.stabs button span,.shT,.tab span').forEach(s=>{if(s.textContent.trim()==='Effects')s.textContent='Flair'});const st=D.getElementById('savedTitle');if(st&&st.textContent==='Collection')st.textContent='Collection'};
  /* ---------- floating row: [Undo | Redo] ... [shuffle][Done] / Back ... Apply ---------- */
  const fl=mk('div','dfFloat');const ur=mk('div','dfUR');const ub=btn('dfUi',I.undo,'Undo'),rb=btn('dfUi',I.redo,'Redo');ur.append(ub,rb);
  const right=mk('div','dfRight');const shf=btn('dfBtn dfShuf',I.shuffle,'Randomize this tab'),dn=btn('dfDone','Done','Done');right.append(shf,dn);
@@ -12583,7 +12616,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
 .uwWork .uwBox{padding:12px;border-radius:12px;background:var(--df-surf,#f5f5f5);display:flex;flex-direction:column;gap:10px}
 .uwWork .uwBox p{color:var(--df-pri,#111)}
 
-.uwWork .uwVer{font-size:12px;opacity:.7}
+.uwWork .uwVer{font-size:12px}
 .uwWork .uwWarn{color:var(--df-pri,#111);font-weight:500}
 `;
   D.head.appendChild(css);
@@ -12672,6 +12705,14 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
         catch (e) { say('The restore did not finish. ' + ((e && e.message) || '') + ' Nothing here was deleted.'); }
         paint();
       };
+    };
+    /* closed beta: a report to paste into a message. It is copied, never sent */
+    const wr = mk('div', 'uwRow'), cp = mk('button', 'uwBtn', 'Copy a report'), wb = mk('div', 'uwBox'); cp.type = 'button'; wr.append(cp); wb.hidden = true; wb.setAttribute('role', 'status');
+    const lb = mk('div', 'lbl', 'Something wrong?'); lb.style.marginTop = '14px'; sec.append(lb, mk('p', '', 'Copy a report and paste it into a message to whoever sent you Un³. It holds the version, your device and any errors. It does not hold your art or anything you wrote.'), wr, wb);
+    cp.onclick = async () => {
+      const t = await UWREPORT.text(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (_) {}
+      wb.hidden = false; wb.textContent = ''; wb.append(mk('p', '', ok ? 'Copied. Paste it into a message and fill in the first three lines.' : 'Un³ could not copy it here. Select the text below and copy it.'));
+      if (!ok) { const ta = mk('textarea'); ta.readOnly = true; ta.value = t; ta.rows = 8; ta.setAttribute('aria-label', 'Problem report'); ta.style.cssText = 'width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;color:inherit;background:var(--df-bg,#fff);border:1px solid var(--df-line,#ccc);padding:8px'; wb.append(ta); ta.focus(); ta.select(); }
     };
     sec.append(mk('p', 'uwVer', 'Un³ ' + (window.UW_BUILD || '')));
     const after = ms.querySelector('.dfSetA'); if (after && after.parentNode === ms) ms.insertBefore(sec, after.nextSibling); else ms.appendChild(sec);

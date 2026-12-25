@@ -242,7 +242,7 @@ assert '/*GLYPHS*/' not in _oj and '/*RINLOGO*/' not in _oj
 i=out.rfind('</style>');out=out[:i]+'\n/* Un³ = opening */\n'+open('opening/opening.css').read()+'\n'+out[i:]
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('opening/flubber.min.js').read()+'\n;</script>\n<script>\n'+_oj+'\n;</script>\n'+out[i:]
 assert out.count('<head>')==1
-out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n</script>',1)
+out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n'+open('report.js').read()+'\n</script>',1)
 # Public product name. Preserve the three-word opening and storage identifiers.
 for old, new, count in [
     ["content=\"Unwritten. is a","content=\"Un³ is a",1],
@@ -253,6 +253,8 @@ for old, new, count in [
 ]:
     assert out.count(old) == count, old
     out = out.replace(old, new)
+# One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
+out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')

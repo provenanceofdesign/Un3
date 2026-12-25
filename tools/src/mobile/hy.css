@@ -334,3 +334,5 @@ body.ws.dfUI .dfHead .dfSave.dfSave{position:relative}body.ws.dfUI .dfHead .dfSa
 /* three scripts side by side fit their cell on a phone */
 html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!important;max-width:none!important;width:auto!important;min-width:max-content!important;word-spacing:-.08em}
 @media (max-height:520px) and (min-width:1200px){html body.ws.ws.ws.dfW.hyTry .hyDock.hyDock{width:356px}}
+/* v139: Settings on a touch screen: every choice is at least 44 high */
+@media (pointer:coarse){html body.ws #moreSheet:not(#x) .dfSegB:not(#_){height:44px!important}}

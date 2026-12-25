@@ -73,6 +73,10 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 
 `tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
 
+Surprise me (v139): a roll is drawn small and measured (`__VARY.seen`: the share of the picture that stands out from what is next to it). Under 0.003 there is next to nothing to see, so it is rolled again, at most five times, and the clearest is kept. It is one step in History and only the kept roll reaches the medium memory.
+
+Problem reports (v139): `tools/src/report.js` keeps the last six errors of the session in memory. Settings, Something wrong?, Copy a report puts them on the clipboard with the version, device and storage state. Nothing is sent, and the message and names are left out.
+
 ## Tests
 
 | File | What it proves |
@@ -86,7 +90,7 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 | `tests/backup.test.mjs` | Backups proven by restoring into a clean app on another origin: work of every kind looks the same, restores that are repeated or cut off, failures named, older files |
 | `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
-| `tests/shell.test.mjs` | The web app registers its service worker and reopens with no network. |
+| `tests/shell.test.mjs` | The web app registers its service worker, reopens with no network, and keeps the stored app when the server answers with an error page. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
 The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.
@@ -108,6 +112,10 @@ Checked on 2026-12-22 with v128 to v132.
 `#rtest` and `#ltest` are on-device check pages built into the app. They do nothing unless the address ends in their hash. `UW_LAB=0 python3 tools/make.py` builds without them. The `lab/` folder holds two older A/B pages and is not part of a release (`dist/` leaves it out).
 
 ## Deploying
+
+The web address is https://un3.provenanceof.design/ (the `CNAME` file). Saved work belongs to the exact address, so changing the address again would start everyone empty: ask people to back up first.
+
+To go back to an earlier version, revert the release commit on `main` and push. Saved work stays, because versions from v118 on share one storage schema. Raise the cache name in `sw.js` in that commit too.
 
 Today GitHub Pages serves the `main` branch as it is, so a push to `main` is live at once and the whole repository is public on the site, including `tools/`, `tests/` and `lab/`. `.github/workflows/check.yml` runs the checks on every push but cannot stop a deploy.
 

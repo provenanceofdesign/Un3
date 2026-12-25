@@ -39,7 +39,7 @@ for (const [width, height] of [[1470, 900], [390, 844]]) test(`Export file saves
   const press = async () => { await p.locator('.dfSave').locator('visible=true').first().click(); await p.waitForTimeout(400); await p.locator('.stDrop :text("Export file")').first().click(); };
   await p.evaluate(() => { __T.S.secret = 'hello'; __T.S.seed = 'abc123'; __T.sync(); __T.record(); }); await p.waitForTimeout(800);
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), press()]);
-  assert.equal(d.suggestedFilename(), 'unwritten-abc123.png');
+  assert.equal(d.suggestedFilename(), 'un3-abc123.png');
   const png = fs.readFileSync(await d.path());
   assert.equal(png.subarray(1, 4).toString(), 'PNG'); assert.ok(png.readUInt32BE(16) >= 1400, 'full export size, not the size on screen');
   assert.ok(png.includes('GlyphLoom'), 'a piece with a message carries its recipe');
@@ -54,7 +54,7 @@ for (const [width, height] of [[1470, 900], [390, 844]]) test(`Inside a Claude a
   const ctx = await br.newContext({ viewport: { width, height } });
   await ctx.addInitScript(() => { window.saves = []; window.how = 'ok'; window.claude = { use: async n => n === 'downloads' ? { save: async ({ filename, data }) => { saves.push([filename, data.size || data.length]); if (how !== 'ok') throw Object.assign(new Error(how), { code: how }); } } : null }; Object.defineProperty(navigator, 'canShare', { value: undefined }); });
   const p = await open(ctx, srv.origin), press = async t => { await p.waitForTimeout(2300); await p.locator('.dfSave').locator('visible=true').first().click(); await p.waitForTimeout(400); await p.locator(`.stDrop :text("${t}")`).first().click(); await p.waitForTimeout(900); };
-  for (const [t, name] of [['Export file', /^unwritten-.*png$/], ['Save to Photos', /^un3-.*png$/]]) {
+  for (const [t, name] of [['Export file', /^un3-[0-9a-f]+\.png$/], ['Save to Photos', /^un3-.*png$/]]) {
     const n = await p.evaluate(() => { how = 'ok'; return saves.length; }); await press(t);
     const s = await p.evaluate(() => saves); assert.equal(s.length, n + 1, t + ' reached the service'); assert.match(s[n][0], name); assert.ok(s[n][1] > 1000, 'the file has a picture in it'); assert.equal(await said(p), 'File exported');
     await p.evaluate(() => { how = 'declined'; }); await press(t); assert.equal(await said(p), '', t + ': saying no is not an error');
