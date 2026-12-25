@@ -37,7 +37,7 @@
  function ckXY(G,label,get,set,commit){const L=ckHead(G,label),vb=L.querySelector('b'),pad=mk('div','ckXY');pad.setAttribute('role','group');pad.setAttribute('aria-label',label+'. Drag to move. Double-tap to centre.');pad.innerHTML='<i></i>';G.insertBefore(pad,G.querySelector('.why'));const dot=pad.querySelector('i');
   const asp=()=>{const c=document.getElementById('cv');return c&&c.width?c.height/c.width:.75};
   const cur=()=>{const q=get();if(q&&q[0]!=null&&q[1]!=null)return q;const f=BU.last&&BU.last.form&&BU.last.form.bb,c=document.getElementById('cv');if(f&&c&&c.width){return[(f[0]+f[2])/2/BU.last.W,(f[1]+f[3])/2/BU.last.H]}return[.5,.5]};
-  const show=()=>{{const A=asp(),cw=(pad.parentNode.clientWidth||300),h=Math.round(Math.min(150,cw*A));pad.style.height=h+'px';pad.style.width=Math.round(Math.min(cw,h/A))+'px'}const q=cur();dot.style.left=q[0]*100+'%';dot.style.top=q[1]*100+'%';const g0=get();vb.textContent=g0&&(g0[0]!=null||g0[1]!=null)?Math.round(q[0]*100)+' · '+Math.round(q[1]*100):'Centre'};
+  const show=()=>{{const A=asp(),cw=(pad.parentNode.clientWidth||300),h=Math.round(Math.min(150,cw*A));pad.style.height=h+'px';pad.style.width=Math.round(Math.min(cw,h/A))+'px'}const q=cur();dot.style.left=q[0]*100+'%';dot.style.top=q[1]*100+'%';const g0=get();pad.dataset.xy=JSON.stringify(g0||[null,null]);vb.textContent=g0&&(g0[0]!=null||g0[1]!=null)?Math.round(q[0]*100)+' · '+Math.round(q[1]*100):'Centre'};
   const at=e=>{const r=pad.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
   let dn=0,lastT=0;pad.addEventListener('pointerdown',e=>{const t=performance.now();if(t-lastT<320){set(null);show();commit(0);lastT=0;return}lastT=t;dn=1;pad.classList.add('dn');pad.setPointerCapture(e.pointerId);window.UW_SCRUB=1;const q=at(e);set([+q[0].toFixed(3),+q[1].toFixed(3)]);show();commit(700,true)});
   pad.addEventListener('pointermove',e=>{if(!dn)return;const q=at(e);set([+q[0].toFixed(3),+q[1].toFixed(3)]);show();commit(700,true)});
@@ -125,7 +125,7 @@
   {id:'bform',n:'Form',q:'What silhouette holds the piece?',tags:v=>[SV.FORMS[v.bxForm]||'None'],pv:v=>eng({...UNI,bxLo:.9,bxHi:.9,bxDen:18,bxForm:v.bxForm}),
    build(b){const G=grp(b,null);R.form=chipset(G,'bxForm',SV.FORMS,{get:()=>g().bxForm,set:k=>{S.bxForm=k},commit:()=>commit(0)});
     const GX=grp(b,null,'bxFxf');R.fxG=GX;
-    R.fxy=ckXY(GX,'Placement',()=>[S.bxFX,S.bxFY],q=>{S.bxFX=q?q[0]:null;S.bxFY=q?q[1]:null},commit);
+    R.fxy=ckXY(GX,'Placement',()=>[S.bxFX,S.bxFY],q=>{S.bxFX=q?q[0]:null;S.bxFY=q?q[1]:null},commit);GX.querySelector('.ckXY').dataset.xykey='bxFX,bxFY';
     R.fs=tuner(GX,'bxFS','Size',.2,2.5,.01,q=>Math.round(q*100)+'%',()=>g().bxFS==null?1:g().bxFS,q=>{S.bxFS=q},commit);
     R.fr=ckDial(GX,'Rotation',()=>+g().bxFR||0,q=>{S.bxFR=q},commit);
     R.fn=ckStep(GX,'Copies',1,24,()=>+g().bxFN||1,q=>{S.bxFN=q},commit);
