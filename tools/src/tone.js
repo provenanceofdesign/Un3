@@ -1,0 +1,21 @@
+/* ===== Tone (2026-12-25.palette): how a palette's own colours are laid on its own background, for Aurora and Diagram.
+   A pale colour is never swapped for a brown or a black. When a mark has to be readable the colour moves away from the background in
+   lightness only, on its own hue; when it only has to be seen it gets more width or more coverage and keeps its exact value. ===== */
+function tnNew(){return rverAtLeast('2026-12-25.palette')}
+/* how far two colours are apart to the eye (OKLab), so a pale pink on cream counts for its hue as well as its lightness */
+function tnGap(a,b){const A=toLCh(a),B=toLCh(b);return Math.hypot(A[0]-B[0],A[1]*Math.cos(A[2])-B[1]*Math.cos(B[2]),A[1]*Math.sin(A[2])-B[1]*Math.sin(B[2]))}
+/* the same hue, moved away from the background only as far as the contrast ratio asks. A colour that already has it comes back untouched */
+function tnHold(h,bg,need){const b=hex(bg);if(cRatio(hex(h),b)>=need)return h;const [L,C,H]=toLCh(h),far=cRatio([255,255,255],b),/* a colour lighter than the background gets lighter, a darker one darker, while there is room */up=relL(b)<.18||relL(hex(h))>relL(b)&&far>=need*.85,/* a yellow that deepens turns to gold, not to olive */gold=(a,k)=>a>1.2&&a<2.15?a-(a-1.2)*Math.min(1,k*3):a;let q=h;for(let i=1;i<=40;i++){q=fromLCh(up?L+(1-L)*i/40:L*(1-i/40),C,up?H:gold(H,i/40));if(cRatio(hex(q),b)>=need)return q}return up||far>cRatio([0,0,0],b)?'#ffffff':'#111111'}
+/* the palette's own colours that can be told from the background, the most distinct first. The accent is kept apart, it has its own control */
+function tnList(p,min){const L=[...new Set(p.s)].filter(c=>hexOk(c)&&tnGap(c,p.bg)>=min).sort((a,b)=>tnGap(b,p.bg)-tnGap(a,p.bg));if(!L.length)L.push(hexOk(p.a)?p.a:tnHold(p.s[0]||p.bg,p.bg,2));return L}
+/* the palette's clearly different hues (25 degrees apart or more), in palette order; [] for a palette of tones */
+function tnHues(p){const o=[];for(const h of new Set(p.s)){if(!hexOk(h)||tnGap(h,p.bg)<(relL(hex(p.bg))<.18?.3:.05))continue;const [,c,a]=toLCh(h);if(c<.04)continue;if(o.every(q=>Math.abs(Math.atan2(Math.sin(a-toLCh(q)[2]),Math.cos(a-toLCh(q)[2])))>.44))o.push(h)}return o.length>2?o:[]}
+/* a line in a pale colour gets more width instead of more darkness: 1 at full contrast, up to 1.8 for the palest */
+function tnWide(h,bg){return Math.max(1,Math.min(1.8,Math.sqrt(5/cRatio(hex(h),hex(bg)))))}
+/* what a Diagram draws with. Three steps back from the words: words, then nodes and connections, then hatching and guides.
+   deg = how many connections each node has, src = the node each connection starts from */
+function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bgc),S1=[...new Set(p.s)].filter(hexOk).sort((a,b)=>r(b)-r(a)),strong=S1[0]||p.a,top=r(strong)<4.6&&hexOk(p.a)&&r(p.a)>=4.6?p.a:strong,dark=relL(bgc)<.18,ink=tnHold(top,bg,4.6),hues=mono?[]:tnHues(p),
+  tones=S1.filter(h=>h!==top&&tnGap(h,bg)>.12),mid=mono?ink:tnHold(tones[Math.min(1,tones.length-1)]||top,bg,3),acc=mono||!hexOk(p.a)?ink:p.a,mx=Math.max(1,...deg),hub=deg.indexOf(mx);
+ const node=i=>hues.length?hues[(hr(sid,i,56)*hues.length)|0]:i===hub||deg[i]>mx*.6?ink:mid;
+ return{ink,hub,node,acc,edge:h=>tnHold(h,bg,dark?4.2:2.1),text:h=>tnHold(h,bg,4.6),wide:h=>tnWide(h,bg),
+  size:i=>.86+.5*(deg[i]/mx),C:{ink,acc:tnHold(acc,bg,3),back:mono?ink:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:mono?ink:tnHold(tones[tones.length-1]||top,bg,2.4)}}}

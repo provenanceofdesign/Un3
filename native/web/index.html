@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v141';
+<script>window.UW_BUILD='v143';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4680,9 +4680,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-21.sems';
+const RVER='2026-12-25.palette';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.palette'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -5291,8 +5291,8 @@ function smallMark(x,m,s,col,P,h,h2){x.fillStyle=col;x.strokeStyle=col;x.lineCap
    auCurtain       one curtain of light, placed by auCurtainAt
    auroraEnd       puts the glow layer on the sky, blurred
    Moon, clouds, symbols and star shapes are in sky.js. Where things sit, for the handles and for this file, is in objects.js. ===== */
-/* true when Sky tone is Palette background and that background is light: ink instead of glow */
-function auLight(){return S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4}
+/* true when stars and small things are ink instead of glow: on a pale sky, or in older pieces when Sky tone is Palette background */
+function auLight(){const g=auGround();if(g)return g==='pale';return S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4}
 let AOC=null;
 function auroraBegin(x,W,H,o){const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),bgc=p.bg,lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),t=o.t||0,ph=o.ph||0;
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,bgc);g.addColorStop(.55,bgc);g.addColorStop(1,auLight()?mixH0(bgc,byL[Math.floor(byL.length/2)]||bgc,.12):byL[0]);x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -5319,11 +5319,11 @@ function auStarsDraw(x,W,H,o,byL){const LT=auLight(),CO=LT?'source-over':'lighte
   const gr=x.createLinearGradient(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl,hx,hy),[R,G,B]=rgb(top);gr.addColorStop(0,`rgba(${R},${G},${B},0)`);gr.addColorStop(1,`rgba(${R},${G},${B},${.9*fade})`);x.strokeStyle=gr;x.lineWidth=1.6*u;x.beginPath();x.moveTo(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl);x.lineTo(hx,hy);x.stroke();x.fillStyle=`rgba(${R},${G},${B},${fade})`;x.beginPath();x.arc(hx,hy,1.6*u,0,6.283185);x.fill()}x.restore()}}
 /* One curtain of light. a = the glow layer, F = what every curtain in the frame shares, K = this curtain:
    c = its seed, x = sideways shift in frame widths, base = where its foot is, tall = its ray height, col = [foot, middle, tip] */
-function auCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba}=F,{c,x,base,tall,col}=K;
+function auCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba,ex}=F,{c,x,base,tall,col}=K;
  const gr=a.createLinearGradient(0,.1,0,-1);gr.addColorStop(0,rgba(col[0],0));gr.addColorStop(.06,rgba(col[0],.35));gr.addColorStop(.09,rgba(col[0],.95));gr.addColorStop(.22,rgba(col[0],.5));gr.addColorStop(.55,rgba(col[1],.2));gr.addColorStop(1,rgba(col[2],0));a.fillStyle=gr;
  for(let px=-40;px<W+40;px+=step){const u=px/W-x;
   /* how strongly it glows here */
-  let e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(few)e=.3+.7*e;if(e<.01)continue;
+  let e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(few)e=.3+.7*e;if(ex>1)e=Math.min(1,e*ex);if(e<.01)continue;
   const py=base+amp*((fbm2(n,u*fq+c*3.3+drift,c*1.7)-.5)*2.4+.35*Math.sin(u*fq*7+c*2+(o.sw?o.sw*1.5*Math.sin(o.ph+u*5):0))),
    hh=tall*(.55+fbm2(n,u*2.2+c*2.2+drift*1.3,4+c)*.9)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+c):1)*(.25+.75*e),
    str=Math.pow(fbm2(n,u*55+c*11+drift*4,c*.7+t*.02),.6+AT*3)*(1+AT*1.3),al=Math.min(1,(.04+str*.55)*e*(step/rw)*1.6);
@@ -5334,8 +5334,8 @@ function auCurtainAt(c,NC,F,G,HZ){const {H,o,few}=F,R=q=>hr(o.sid,c*97+5,q),P=AU
  return{c,x:P?+P[0]:0,base:(1-HZ)*H*(P&&P[1]!=null?+P[1]:AUO.seedBase(o.sid,c,NC)),
   tall:H*(.1+.08*(S.auFH!=null?+S.auFH:o.sc))*AR*(.7+.6*R(2))*(P&&P[2]!=null?+P[2]:1),
   col:[hi&&hexOk(PALE().a)?PALE().a:G[ci],G[(ci+1)%gl],G[0]]}}
-function auroraDraw(x,W,H,r,C,o){const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
- const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba:AX.rgba};
+function auroraDraw(x,W,H,r,C,o){const gd=auGround();if(gd)return auPigDraw(x,W,H,r,o,gd);const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
+ const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba:AX.rgba,ex:tnNew()?AUO.lift(NC):1};
  for(let c=0;c<NC;c++)auCurtain(a,F,auCurtainAt(c,NC,F,AX.glow,HZ));
  a.globalAlpha=1;if(HZ>0)try{auHorizon(x,a,W,H,HZ)}catch(_){}auroraEnd(x,o);if(window.__auPost)try{window.__auPost(x,W,H,o,'front')}catch(e){console.warn(e)}}
 /* The land in front, and the light reflected in it when Reflection is on */
@@ -6094,8 +6094,9 @@ function draw(ctx,W,H,k){
  if(BLM()){const bs=BLM();
   const b=document.createElement('canvas');b.width=Math.ceil(W*k/4);b.height=Math.ceil(H*k/4);const bx=b.getContext('2d');
   if(uwDif()){const gb=UWB.blur(ctx.canvas,(1+bs*3)*Math.sqrt(W*H)*.009625*k,{raw:1,live:1});b.width=gb.width;b.height=gb.height;bx.drawImage(gb,0,0)}else{bx.filter=`blur(${(1+bs*3).toFixed(2)}px)`;bx.drawImage(ctx.canvas,0,0,b.width,b.height)}
-  const nG=rverAtLeast('2026-12-13.flair'),bq=nG?Math.sqrt(bs):bs;ctx.globalCompositeOperation=p.light?(nG?'source-over':'multiply'):'lighter';ctx.globalAlpha=Math.min(1,(p.light?(nG?0.34:0.18):0.42)*bq*1.7);ctx.imageSmoothingEnabled=true;
+  const nG=rverAtLeast('2026-12-13.flair'),bq=nG?Math.sqrt(bs):bs;const tg=(S.kind==='aurora'||S.kind==='diagram')&&tnNew()?relL(hex(p.bg)):0,tH=tg>.012||S.kind==='diagram'&&tnNew();ctx.globalCompositeOperation=tH?(S.kind==='diagram'||tg<=.3?'source-over':'darken'):p.light?(nG?'source-over':'multiply'):'lighter';ctx.globalAlpha=Math.min(1,(tH?(S.kind==='diagram'?.6:tg>.3?.6:.3):p.light?(nG?0.34:0.18):0.42)*bq*1.7);ctx.imageSmoothingEnabled=true;
   ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  if(tH&&S.kind==='diagram'){ctx.setTransform(k,0,0,k,0,0);drawKind(ctx,W,H);ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
  }
 }
 
@@ -6308,7 +6309,7 @@ let uwLastIn=0;['pointerdown','pointermove','input','keydown','wheel'].forEach(t
 function moodThumb(cv0){const k=cv0.dataset.mk,key=artSig()+'|'+k+'|'+cv0.width;const hit=MTC.get(key);if(hit){const x=cv0.getContext('2d');x.drawImage(hit,0,0);return}try{const P=PAL[k],x=cv0.getContext('2d'),w=cv0.width,h=cv0.height,cs=[...(P.s||[]),P.a].filter(Boolean);x.setTransform(1,0,0,1,0,0);x.fillStyle=P.bg;x.fillRect(0,0,w,h);const bw=w/Math.max(1,cs.length);cs.forEach((c,i)=>{x.fillStyle=c;x.fillRect(Math.floor(i*bw),Math.round(h*.72),Math.ceil(bw),h)})}catch(_){}mtQ.push(cv0);if(!mtT)mtT=setTimeout(mtRun,30)}
 function mtRun(){mtT=0;if(!ready||uwBusy()){mtT=setTimeout(mtRun,200);return}mtQ=mtQ.filter(c=>c.isConnected);const vis=c=>c.getClientRects().length>0;if(mtQ.length&&!mtQ.some(vis)){mtT=setTimeout(mtRun,400);return}const t0=performance.now();while(mtQ.length&&performance.now()-t0<24){const onS=c=>{const r=c.getBoundingClientRect(),pr=c.closest('.pmood'),q=pr?pr.getBoundingClientRect():{left:0,right:innerWidth};return r.width>0&&r.right>q.left&&r.left<q.right&&r.bottom>0&&r.top<innerHeight};let ix=mtQ.findIndex(onS);if(ix<0)ix=mtQ.findIndex(vis);if(ix<0)break;const c=mtQ.splice(ix,1)[0];if(!PAL[c.dataset.mk])continue;const k=c.dataset.mk,key=artSig()+'|'+k+'|'+c.width;let off=MTC.get(key);
   if(!off){off=document.createElement('canvas');off.width=c.width;off.height=c.height;const x=off.getContext('2d'),keep=S,keepG=G;
-   try{S={...keep,palette:k,bloom:0,sparks:0,secret:'',mono:false};{const k2=Math.max(c.width/W,c.height/H),D=document.createElement('canvas');D.width=Math.ceil(W*k2);D.height=Math.ceil(H*k2);G=compute(W,H,0);draw(D.getContext('2d'),W,H,k2);x.setTransform(1,0,0,1,0,0);x.drawImage(D,Math.round((D.width-c.width)/2),Math.round((D.height-c.height)/2),c.width,c.height,0,0,c.width,c.height)}}catch(e){x.fillStyle=PAL[k].bg;x.fillRect(0,0,c.width,c.height)}finally{S=keep;G=keepG;x.setTransform(1,0,0,1,0,0)}
+   try{S={...keep,palette:k,bloom:0,sparks:0,secret:'',mono:false};if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=RVER;{const k2=Math.max(c.width/W,c.height/H),D=document.createElement('canvas');D.width=Math.ceil(W*k2);D.height=Math.ceil(H*k2);G=compute(W,H,0);draw(D.getContext('2d'),W,H,k2);x.setTransform(1,0,0,1,0,0);x.drawImage(D,Math.round((D.width-c.width)/2),Math.round((D.height-c.height)/2),c.width,c.height,0,0,c.width,c.height)}}catch(e){x.fillStyle=PAL[k].bg;x.fillRect(0,0,c.width,c.height)}finally{S=keep;G=keepG;x.setTransform(1,0,0,1,0,0)}
    if(MTC.size>160)MTC.delete(MTC.keys().next().value);MTC.set(key,off)}
   c.getContext('2d').drawImage(off,0,0)}
  if(mtQ.length)mtT=setTimeout(mtRun,40)}
@@ -6323,7 +6324,7 @@ function palUI(){const pe=$('palette');if(!pe)return;const base=PAL[S.pwBase]?S.
   requestAnimationFrame(()=>{const r=pe.querySelector('.pmood'),b=r&&r.querySelector('[aria-pressed=true]');if(!b)return;const l=b.offsetLeft-r.offsetLeft,w=b.offsetWidth;if(l<r.scrollLeft||l+w>r.scrollLeft+r.clientWidth)r.scrollLeft=l-(r.clientWidth-w)/2})}
  else pe.querySelectorAll('.pmood .sw[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===base));
  palHead()}
-function pickMood(k){if(!PAL[k])return;S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
+function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=RVER;S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
 $('palette').addEventListener('click',e=>{const pw=e.target.closest('[data-pw]');if(pw){if(pw.dataset.pw==='reset'){pwReset();S.palette=S.pwBase;sync();req();record();toast('Back to '+((PAL[S.pwBase]||{}).n||'the mood')+'. Undo goes back')}else{openPal(true);try{$('peName').value=((PAL[S.pwBase]||{n:'My'}).n+' '+(S.pwVar&&S.pwVar!=='base'?PWV[S.pwVar].toLowerCase():'edit')).slice(0,30)}catch(_){}}return}
  const v=e.target.closest('#pwVars button');if(v){S.pwVar=v.dataset.v;if(S.palette!=='__w'&&S.pwBase!==S.palette)S.pwBase=S.palette;pwSync();sync();req();record();return}
  const b=e.target.closest('.sw');if(!b)return;if(b.dataset.new){openPal(true);return}if(b.dataset.k){if(b.dataset.k===S.pwBase&&S.palette!=='__w')return;pickMood(b.dataset.k)}});
@@ -6886,8 +6887,8 @@ $('favs').addEventListener('change',e=>{const card=e.target.closest('.fav');if(!
 $('favs').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key==='Enter')e.target.blur()});
 favs=[];renderFavs();$('favState').textContent='Saved on this device';
 /* ---------- storage arrives (UWStore.ready): Collection, palettes and history fill in ---------- */
-/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own */
-function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
+/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own (a newer renderer version is not a change someone made) */
+function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||k==='rver'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
 function uwNewStart(){if(!uwUntouched())return;presetApply(UW_START);S.preset=UW_START;S.font='clean';const nr=window.__noRec;window.__noRec=1;try{pwSync();sync()}finally{window.__noRec=nr}/* it takes the first step's place instead of adding one */hist=hist.length?[snap()]:hist;if(hist.length){HM[0].pr=S.preset;delete HM[0].th;hmSave(0)}save();req()}
 function uwHydrate(st){
  {const pre=favs;favs=st.pieces.slice();for(const f of pre)if(!favs.some(x=>x.id===f.id))favs.unshift(f);renderFavs()}
@@ -8788,6 +8789,28 @@ const FLO={centre(){const c=S.flCtr;if(Array.isArray(c))return c;const id=hash(S
    if(s.k==='stream'){ux=Math.cos(s.a);uy=Math.sin(s.a)}else{const q=d||1,rx=dx/q,ry=dy/q;if(s.k==='pull'){ux=-rx;uy=-ry}else if(s.k==='push'){ux=rx;uy=ry}else{const g=s.k==='whirlL'?-1:1;ux=-ry*g-rx*.12;uy=rx*g-ry*.12}}
    x=x*(1-w)+ux*w;y=y*(1-w)+uy*w}return Math.atan2(y,x)}}};
 
+/* ===== Tone (2026-12-25.palette): how a palette's own colours are laid on its own background, for Aurora and Diagram.
+   A pale colour is never swapped for a brown or a black. When a mark has to be readable the colour moves away from the background in
+   lightness only, on its own hue; when it only has to be seen it gets more width or more coverage and keeps its exact value. ===== */
+function tnNew(){return rverAtLeast('2026-12-25.palette')}
+/* how far two colours are apart to the eye (OKLab), so a pale pink on cream counts for its hue as well as its lightness */
+function tnGap(a,b){const A=toLCh(a),B=toLCh(b);return Math.hypot(A[0]-B[0],A[1]*Math.cos(A[2])-B[1]*Math.cos(B[2]),A[1]*Math.sin(A[2])-B[1]*Math.sin(B[2]))}
+/* the same hue, moved away from the background only as far as the contrast ratio asks. A colour that already has it comes back untouched */
+function tnHold(h,bg,need){const b=hex(bg);if(cRatio(hex(h),b)>=need)return h;const [L,C,H]=toLCh(h),far=cRatio([255,255,255],b),/* a colour lighter than the background gets lighter, a darker one darker, while there is room */up=relL(b)<.18||relL(hex(h))>relL(b)&&far>=need*.85,/* a yellow that deepens turns to gold, not to olive */gold=(a,k)=>a>1.2&&a<2.15?a-(a-1.2)*Math.min(1,k*3):a;let q=h;for(let i=1;i<=40;i++){q=fromLCh(up?L+(1-L)*i/40:L*(1-i/40),C,up?H:gold(H,i/40));if(cRatio(hex(q),b)>=need)return q}return up||far>cRatio([0,0,0],b)?'#ffffff':'#111111'}
+/* the palette's own colours that can be told from the background, the most distinct first. The accent is kept apart, it has its own control */
+function tnList(p,min){const L=[...new Set(p.s)].filter(c=>hexOk(c)&&tnGap(c,p.bg)>=min).sort((a,b)=>tnGap(b,p.bg)-tnGap(a,p.bg));if(!L.length)L.push(hexOk(p.a)?p.a:tnHold(p.s[0]||p.bg,p.bg,2));return L}
+/* the palette's clearly different hues (25 degrees apart or more), in palette order; [] for a palette of tones */
+function tnHues(p){const o=[];for(const h of new Set(p.s)){if(!hexOk(h)||tnGap(h,p.bg)<(relL(hex(p.bg))<.18?.3:.05))continue;const [,c,a]=toLCh(h);if(c<.04)continue;if(o.every(q=>Math.abs(Math.atan2(Math.sin(a-toLCh(q)[2]),Math.cos(a-toLCh(q)[2])))>.44))o.push(h)}return o.length>2?o:[]}
+/* a line in a pale colour gets more width instead of more darkness: 1 at full contrast, up to 1.8 for the palest */
+function tnWide(h,bg){return Math.max(1,Math.min(1.8,Math.sqrt(5/cRatio(hex(h),hex(bg)))))}
+/* what a Diagram draws with. Three steps back from the words: words, then nodes and connections, then hatching and guides.
+   deg = how many connections each node has, src = the node each connection starts from */
+function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bgc),S1=[...new Set(p.s)].filter(hexOk).sort((a,b)=>r(b)-r(a)),strong=S1[0]||p.a,top=r(strong)<4.6&&hexOk(p.a)&&r(p.a)>=4.6?p.a:strong,dark=relL(bgc)<.18,ink=tnHold(top,bg,4.6),hues=mono?[]:tnHues(p),
+  tones=S1.filter(h=>h!==top&&tnGap(h,bg)>.12),mid=mono?ink:tnHold(tones[Math.min(1,tones.length-1)]||top,bg,3),acc=mono||!hexOk(p.a)?ink:p.a,mx=Math.max(1,...deg),hub=deg.indexOf(mx);
+ const node=i=>hues.length?hues[(hr(sid,i,56)*hues.length)|0]:i===hub||deg[i]>mx*.6?ink:mid;
+ return{ink,hub,node,acc,edge:h=>tnHold(h,bg,dark?4.2:2.1),text:h=>tnHold(h,bg,4.6),wide:h=>tnWide(h,bg),
+  size:i=>.86+.5*(deg[i]/mx),C:{ink,acc:tnHold(acc,bg,3),back:mono?ink:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:mono?ink:tnHold(tones[tones.length-1]||top,bg,2.4)}}}
+
 /* ===== Diagram node arrangements (six mediums pass 12-12). Structure (which nodes exist, where, which connect, which way)
    comes only from its own seed stream (hr on sid, salt 'dgS'); appearance controls (connection style, arrowheads, nodes,
    hatching, bend, type) never change it. Lanes (today's diagram) stays in the base renderer. ===== */
@@ -8915,6 +8938,8 @@ function dgGraphV2(x,W,H,r,C,o,E){
   for(const [,i,j] of pr){if(Ed.length>=NA)break;if(deg[i]&&deg[j])continue;if(add(i,j)){deg[i]++;deg[j]++}}
   for(const [,i,j] of pr){if(Ed.length>=NA)break;if(deg[i]>4||deg[j]>4)continue;if(add(i,j)){deg[i]++;deg[j]++}}}
  const PY=N.map(p=>p[1]);
+ /* 2026-12-25.palette: the palette's own colours in three steps of distance; which node and which connection is where stays as it was */
+ const K=tnNew()?dgTones(PALE(),S.mono,sid,N.map((_,i)=>Ed.reduce((n,e)=>n+(e[0]===i||e[1]===i),0))):null,nrOf=i=>K?nr*K.size(i):nr,bkC=K?K.C.back:C.cols[1]||C.mid,gdC=K?K.C.guide:C.cols[1]||C.mid;if(K)C={...C,ink:K.C.ink,acc:K.C.acc};const isHi=i=>o.hl&&hr(sid,i,55)<.35*o.hk;
  /* direction (structure, from structure-frame positions) */
  const gx=N.reduce((s,p)=>s+p[0],0)/N.length,gy=N.reduce((s,p)=>s+p[1],0)/N.length;
  const E2=Ed.map(([a,b],k)=>{const A=N[a],B=N[b];let f=true;
@@ -8933,48 +8958,48 @@ function dgGraphV2(x,W,H,r,C,o,E){
   for(let it=0;it<60;it++){let mv=0;for(let i=0;i<NN;i++)for(let j=i+1;j<NN;j++){const A=N[i],B=N[j],dx=B[0]-A[0],dy=B[1]-A[1],ox=(BW[i]+BW[j])/2+g-Math.abs(dx),oy=(BHn[i]+BHn[j])/2+g*.6-Math.abs(dy);
    if(ox>0&&oy>0){mv=1;const sx=dx>0||(dx===0&&i<j)?1:-1,sy=dy>0||(dy===0&&i<j)?1:-1;if(LEV||ox<=oy){A[0]-=sx*ox/2;B[0]+=sx*ox/2}else{A[1]-=sy*oy/2;B[1]+=sy*oy/2}}}N.forEach((p,i)=>{p[0]=Math.max(M+BW[i]/2,Math.min(W-M-BW[i]/2,p[0]));p[1]=Math.max(M+BHn[i]/2,Math.min(YB-BHn[i]/2,p[1]))});if(!mv)break}}
  const BX=N.map((p,i)=>NS==='dots'?null:[p[0]-BW[i]/2,p[1]-BHn[i]/2,BW[i],BHn[i]]);
- const clipEnd=(i,ax,ay)=>{const p=N[i];if(NS==='dots'){const d=Math.hypot(ax-p[0],ay-p[1])||1,k=(nr+L*.4)/d;return[p[0]+(ax-p[0])*k,p[1]+(ay-p[1])*k]}const b=BX[i],hw=b[2]/2+L*.35,hh=b[3]/2+L*.35,dx=ax-p[0],dy=ay-p[1],k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9,1);return[p[0]+dx*k,p[1]+dy*k]};
+ const clipEnd=(i,ax,ay)=>{const p=N[i];if(NS==='dots'){const d=Math.hypot(ax-p[0],ay-p[1])||1,k=(nrOf(i)+L*.4)/d;return[p[0]+(ax-p[0])*k,p[1]+(ay-p[1])*k]}const b=BX[i],hw=b[2]/2+L*.35,hh=b[3]/2+L*.35,dx=ax-p[0],dy=ay-p[1],k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9,1);return[p[0]+dx*k,p[1]+dy*k]};
  /* guide lines (annotation) */
  if(LANEOF){/* lane bands: the structure-frame lane centres mapped through the same transform as the nodes */
   let ka=1,kb=0;{let i0=0,j0=-1;for(let j=1;j<NN;j++)if(Math.abs(PY[j]-PY[i0])>1e-6){j0=j;break}if(j0>0){ka=(N[j0][1]-N[i0][1])/(PY[j0]-PY[i0]);kb=N[i0][1]-ka*PY[i0]}else{const k2=RH/RH0;ka=k2;kb=N[i0][1]-k2*PY[i0]}}
   const cy=[...Array(LK)].map((_,l)=>ka*(Y0+RH0*(l+.5)/LK)+kb),sp=ka*RH0/LK;
   const xs=N.map((p,i)=>p[0]-(BW[i]||nr*2)/2),xe=N.map((p,i)=>p[0]+(BW[i]||nr*2)/2),bx0=Math.max(M+LW0-fs*.3,Math.min(Math.min(...xs)-fs*1.2,M+LW0+fs*.2)),bx1=Math.min(W-M,Math.max(...xe)+fs*1.2),top=cy[0]-sp/2,bot=cy[LK-1]+sp/2;
-  if(HT!=='none'){const hs=Math.max(3,W/(14+o.sc*16));x.save();x.strokeStyle=C.cols[1]||C.mid;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);for(let l=1;l<LK;l+=2){const by=cy[l]-sp/2,bh=sp,bw=bx1-bx0;x.save();x.beginPath();x.rect(bx0,by,bw,bh);x.clip();
+  if(HT!=='none'){const hs=Math.max(3,W/(14+o.sc*16));x.save();x.strokeStyle=bkC;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);for(let l=1;l<LK;l+=2){const by=cy[l]-sp/2,bh=sp,bw=bx1-bx0;x.save();x.beginPath();x.rect(bx0,by,bw,bh);x.clip();
    if(HT==='dots'){const rr=Math.max(.8,lw0*.9);for(let py=by+hs/2;py<by+bh;py+=hs)for(let px=bx0+hs/2;px<bx0+bw;px+=hs){x.beginPath();x.arc(px,py,rr,0,TAU);x.fill()}}
    else{const ln=HT==='vertical'?0:bh*.6;for(let px=bx0-ln-hs;px<bx0+bw+hs;px+=hs){x.beginPath();x.moveTo(px,by);x.lineTo(px+ln,by+bh);x.stroke();if(HT==='cross'){x.beginPath();x.moveTo(px+ln,by);x.lineTo(px,by+bh);x.stroke()}}}x.restore()}x.restore()}
   x.strokeStyle=C.ink;x.lineWidth=lw0;for(let l=0;l<=LK;l++){const yy=top+sp*l;x.globalAlpha=(l===0||l===LK)?1:.45;x.beginPath();x.moveTo(M,yy);x.lineTo(bx1,yy);x.stroke()}x.globalAlpha=1;
   x.beginPath();x.moveTo(bx0,top);x.lineTo(bx0,bot);x.stroke();
   x.fillStyle=C.ink;x.textAlign='left';x.textBaseline='middle';for(let l=0;l<LK;l++)x.fillText(LNAME[l],M+fs*.2,cy[l]);x.textBaseline='alphabetic';
-  x.strokeStyle=C.cols[1]||C.mid;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const xx=bx0+(bx1-bx0)*i/(NG+1);x.beginPath();x.moveTo(xx,top-fs*.6);x.lineTo(xx,bot+fs*.6);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
- else{x.strokeStyle=C.cols[1]||C.mid;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const yy=Y0+RH*i/(NG+1);x.beginPath();x.moveTo(W*.04,yy);x.lineTo(W*.96,yy);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
+  x.strokeStyle=gdC;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const xx=bx0+(bx1-bx0)*i/(NG+1);x.beginPath();x.moveTo(xx,top-fs*.6);x.lineTo(xx,bot+fs*.6);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
+ else{x.strokeStyle=gdC;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const yy=Y0+RH*i/(NG+1);x.beginPath();x.moveTo(W*.04,yy);x.lineTo(W*.96,yy);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
  const head=(x2,y2,a,col)=>{x.fillStyle=col;x.strokeStyle=col;const hl=L*.6*(S.dgAh!=null?+S.dgAh:1);if(HD==='filled'){x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-hl*Math.cos(a-.4),y2-hl*Math.sin(a-.4));x.lineTo(x2-hl*Math.cos(a+.4),y2-hl*Math.sin(a+.4));x.fill()}else if(HD==='open'){x.beginPath();x.moveTo(x2-hl*Math.cos(a-.5),y2-hl*Math.sin(a-.5));x.lineTo(x2,y2);x.lineTo(x2-hl*Math.cos(a+.5),y2-hl*Math.sin(a+.5));x.stroke()}else if(HD==='dot'){x.beginPath();x.arc(x2,y2,L*.22,0,TAU);x.fill()}};
  const bend=.08+Math.min(2,o.w)*.3,CB=[M,M,W-M,H-M],SMP=[];
- E2.forEach(([a,b,k],ii)=>{const A=N[a],B=N[b],col=SS(k,9)<.65?C.ink:C.acc,sd=SS(k,10)<.5?1:-1,sw=o.sw?o.sw*.25*Math.sin(o.ph+ii*.7):0;
+ E2.forEach(([a,b,k],ii)=>{const A=N[a],B=N[b],col=K?K.edge(SS(k,9)<.65?K.node(a):K.acc):SS(k,9)<.65?C.ink:C.acc,lwE=K?lw0*K.wide(col)*(a===K.hub||b===K.hub?1.3:1.05):lw0,sd=SS(k,10)<.5?1:-1,sw=o.sw?o.sw*.25*Math.sin(o.ph+ii*.7):0;
   const len=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/len,ny=(B[0]-A[0])/len,bk=(AR==='loop'?2.2:1)*(bend+sw)*sd;let mx=(A[0]+B[0])/2+nx*len*bk,my=(A[1]+B[1])/2+ny*len*bk;
-  x.strokeStyle=col;x.lineWidth=lw0;if(o.live){x.setLineDash([L*.8,L*.55]);x.lineDashOffset=-o.t*L*.9}x.beginPath();let p0,p1,an;const pts=[];
+  x.strokeStyle=col;x.lineWidth=lwE;if(o.live){x.setLineDash([L*.8,L*.55]);x.lineDashOffset=-o.t*L*.9}x.beginPath();let p0,p1,an;const pts=[];
   if(AR==='straight'){p0=clipEnd(a,B[0],B[1]);p1=clipEnd(b,A[0],A[1]);x.moveTo(...p0);x.lineTo(...p1);an=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);for(let t=0;t<=1;t+=.04)pts.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t])}
   else if(AR==='elbow'){const hz=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1]),t=.5+(SS(k,11)-.5)*.5*Math.min(1,bend*2);let Q;if(hz){const ex=A[0]+(B[0]-A[0])*t;p0=clipEnd(a,ex,A[1]);p1=clipEnd(b,ex,B[1]);Q=[p0,[ex,p0[1]],[ex,p1[1]],p1];an=p1[0]>=ex?0:Math.PI}else{const ey=A[1]+(B[1]-A[1])*t;p0=clipEnd(a,A[0],ey);p1=clipEnd(b,B[0],ey);Q=[p0,[p0[0],ey],[p1[0],ey],p1];an=p1[1]>=ey?Math.PI/2:-Math.PI/2}
    x.moveTo(...Q[0]);for(let q=1;q<4;q++)x.lineTo(...Q[q]);for(let q=0;q<3;q++)for(let t=0;t<1;t+=.08)pts.push([Q[q][0]+(Q[q+1][0]-Q[q][0])*t,Q[q][1]+(Q[q+1][1]-Q[q][1])*t])}
   else{p0=clipEnd(a,mx,my);p1=clipEnd(b,mx,my);[mx,my]=dgQuadFit(p0,[mx,my],p1,CB);p0=clipEnd(a,mx,my);p1=clipEnd(b,mx,my);x.moveTo(...p0);x.quadraticCurveTo(mx,my,...p1);an=Math.atan2(p1[1]-my,p1[0]-mx);for(let t=0;t<=1;t+=.04)pts.push([(1-t)*(1-t)*p0[0]+2*(1-t)*t*mx+t*t*p1[0],(1-t)*(1-t)*p0[1]+2*(1-t)*t*my+t*t*p1[1]])}
   x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);SMP.push(...pts)});
  /* nodes */
- const hatch=(bx,by,bw,bh)=>{if(HT==='none')return;const hs=Math.max(3,W/(14+o.sc*16));x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.strokeStyle=C.cols[1]||C.mid;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);
+ const hatch=(bx,by,bw,bh)=>{if(HT==='none')return;const hs=Math.max(3,W/(14+o.sc*16));x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.strokeStyle=bkC;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);
   if(HT==='dots'){const rr=Math.max(.8,lw0*.9);for(let py=by+hs/2;py<by+bh;py+=hs)for(let px=bx+hs/2;px<bx+bw;px+=hs){x.beginPath();x.arc(px,py,rr,0,TAU);x.fill()}}
   else{const ln=HT==='vertical'?0:bh*.6;for(let px=bx-ln-hs;px<bx+bw+hs;px+=hs){x.beginPath();x.moveTo(px,by);x.lineTo(px+ln,by+bh);x.stroke();if(HT==='cross'){x.beginPath();x.moveTo(px+ln,by);x.lineTo(px,by+bh);x.stroke()}}}x.restore()};
  const bg=PALE().bg;x.textBaseline='middle';
  /* dot labels: choose the clearest side (other labels, dots, connections, canvas edge); the old upper-right wins ties */
- const LAB=[];if(NS==='dots'){const h=fs*1.15,d=nr+fs*.45,ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
-  N.forEach((p,i)=>{const w=TW[i],h=LH*(LN[i].length-1)+fs*1.15,cand=[[p[0]+d,p[1]-nr-fs*.2-h/2],[p[0]+d,p[1]-h/2],[p[0]-d-w,p[1]-nr-fs*.2-h/2],[p[0]-d-w,p[1]-h/2],[p[0]-w/2,p[1]-d-h],[p[0]-w/2,p[1]+d],[p[0]+d*.7,p[1]+d*.5],[p[0]-d*.7-w,p[1]+d*.5]];
+ const LAB=[];if(NS==='dots'){const h=fs*1.15,ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
+  N.forEach((p,i)=>{const w=TW[i],h=LH*(LN[i].length-1)+fs*1.15,d=nrOf(i)+fs*.45,nr=nrOf(i),cand=[[p[0]+d,p[1]-nr-fs*.2-h/2],[p[0]+d,p[1]-h/2],[p[0]-d-w,p[1]-nr-fs*.2-h/2],[p[0]-d-w,p[1]-h/2],[p[0]-w/2,p[1]-d-h],[p[0]-w/2,p[1]+d],[p[0]+d*.7,p[1]+d*.5],[p[0]-d*.7-w,p[1]+d*.5]];
    let best=null,bs=1e18;cand.forEach(([lx,ly],ci)=>{const R=[lx-fs*.1,ly,w+fs*.2,h];let sc=ci*fs*fs*.05;
     sc+=(Math.max(0,M-R[0])+Math.max(0,R[0]+R[2]-(W-M))+Math.max(0,M-R[1])+Math.max(0,R[1]+R[3]-(H-M)))*h*40;
     LAB.forEach(Q=>sc+=ov(R,Q)*24);N.forEach((q,j)=>{if(j!==i)sc+=ov(R,[q[0]-nr-fs*.2,q[1]-nr-fs*.2,2*nr+fs*.4,2*nr+fs*.4])*24});
     for(const s of SMP)if(s[0]>R[0]&&s[0]<R[0]+R[2]&&s[1]>R[1]&&s[1]<R[1]+R[3])sc+=fs*fs*.35;
     if(sc<bs){bs=sc;best=R}});LAB[i]=best})}
  window.__dgGeo={W,H,R:N.map((p,i)=>NS==='dots'?[p[0]-nr,p[1]-nr,2*nr,2*nr]:BX[i]).concat(NS==='dots'?LAB:[]),n:NN};
- N.forEach((p,i)=>{const hi=o.hl&&hr(sid,i,55)<.35*o.hk,col=hi?C.acc:C.ink;
-  if(NS==='dots'){x.beginPath();x.arc(p[0],p[1],nr,0,TAU);x.fillStyle=col;x.fill();const R=LAB[i];x.textAlign='left';x.save();x.strokeStyle=bg;x.lineWidth=Math.max(2,fs*.3);x.lineJoin='round';LN[i].forEach((t,li)=>x.strokeText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));x.restore();x.fillStyle=C.ink;LN[i].forEach((t,li)=>x.fillText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));return}
-  const b=BX[i];x.fillStyle=bg;x.fillRect(b[0],b[1],b[2],b[3]);if(NS==='boxes'){hatch(b[0],b[1],b[2],b[3]);x.fillStyle=bg;x.fillRect(p[0]-TW[i]/2-fs*.15,p[1]-fs*.6-(LN[i].length-1)*LH/2,TW[i]+fs*.3,fs*1.2+(LN[i].length-1)*LH);x.strokeStyle=col;x.lineWidth=lw0;x.strokeRect(b[0],b[1],b[2],b[3])}
-  x.fillStyle=col;x.textAlign='center';LN[i].forEach((t,li)=>x.fillText(t,p[0],p[1]+(li-(LN[i].length-1)/2)*LH));if(NS==='labels'){x.fillRect(p[0]-b[2]/2+fs*.3,p[1]+fs*.62+(LN[i].length-1)*LH/2,b[2]-fs*.6,Math.max(1,lw0*.7))}});
+ N.forEach((p,i)=>{const hi=isHi(i),raw=K?(hi?K.acc:K.node(i)):null,col=K?K.edge(raw):hi?C.acc:C.ink;
+  if(NS==='dots'){x.beginPath();x.arc(p[0],p[1],nrOf(i),0,TAU);x.fillStyle=raw||col;x.fill();if(K&&raw!==col){/* a pale node keeps its colour and is held by a rim of the same hue */x.strokeStyle=col;x.lineWidth=lw0*1.2;x.stroke()}const R=LAB[i];x.textAlign='left';x.save();x.strokeStyle=bg;x.lineWidth=Math.max(2,fs*.3);x.lineJoin='round';LN[i].forEach((t,li)=>x.strokeText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));x.restore();x.fillStyle=C.ink;LN[i].forEach((t,li)=>x.fillText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));return}
+  const b=BX[i];x.fillStyle=bg;x.fillRect(b[0],b[1],b[2],b[3]);if(NS==='boxes'){hatch(b[0],b[1],b[2],b[3]);x.fillStyle=bg;x.fillRect(p[0]-TW[i]/2-fs*.15,p[1]-fs*.6-(LN[i].length-1)*LH/2,TW[i]+fs*.3,fs*1.2+(LN[i].length-1)*LH);x.strokeStyle=col;x.lineWidth=K?lw0*K.wide(col)*1.15:lw0;x.strokeRect(b[0],b[1],b[2],b[3])}
+  x.fillStyle=K?K.text(col):col;x.textAlign='center';LN[i].forEach((t,li)=>x.fillText(t,p[0],p[1]+(li-(LN[i].length-1)/2)*LH));if(NS==='labels'){if(K)x.fillStyle=col;x.fillRect(p[0]-b[2]/2+fs*.3,p[1]+fs*.62+(LN[i].length-1)*LH/2,b[2]-fs*.6,Math.max(1,lw0*.7))}});
  x.textBaseline='alphabetic';
  /* measuring lines (annotation) */
  if(DM!=='none'){const BL=[bot[0]||pick[NN%pick.length],bot[1]||pick[(NN+1)%pick.length],bot[2]||pick[(NN+2)%pick.length]].map(cs),xs=N.map(p=>p[0]),a0=Math.min(...xs),a1=Math.max(...xs),sp=a0+(a1-a0)*(.3+SS(3,12)*.3),yb=Y1+H*.07;
@@ -9013,6 +9038,57 @@ window.__dgLanes=function(x,W,H,r,C,o,E){if(rverAtLeast('2026-12-14.lanes2'))ret
  const dim=(x1,x2,y,t)=>{x.strokeStyle=C.ink;x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.moveTo(x1,y-L*.35);x.lineTo(x1,y+L*.35);x.moveTo(x2,y-L*.35);x.lineTo(x2,y+L*.35);x.stroke();x.textAlign='center';x.fillText(t,(x1+x2)/2,y-L*.5)};
  const sp=bx+bw*(.3+r()*.3);if(DM==='split'||DM==='both'){dim(bx,sp,by+bh+H*.1,BL[0]);dim(sp,bx+bw,by+bh+H*.1,BL[1])}if(DM==='total'||DM==='both')dim(bx,bx+bw,by+bh+H*(DM==='both'?.18:.1),BL[2])};
 
+/* ===== Aurora on a background that is not dark (2026-12-25.palette).
+   On a dark sky light adds up, so auroraDraw paints with 'lighter'. On a pale sky there is nothing left to add to: every colour ran to white.
+   Here the same curtains, in the same places, are laid down as pigment: the palette's colours cover the sky instead of brightening it, and
+   where rays overlap they deepen in their own hue. The colours are the palette's own, strongest at the foot and nearest the sky at the tips. ===== */
+/* null = dark sky, light adds up · 'pale' = pigment · 'mid' = body colour on a coloured ground (Klein, Dusk, Fog), where the light colours carry it */
+function auGround(){if(S.kind!=='aurora'||!tnNew())return null;const L=relL(hex(PALE().bg));return L>.3?'pale':L>.05?'mid':null}
+/* [foot, middle, tip] for curtain c. Near-black stays with the stars and the land while the palette has anything else to paint with */
+/* the palette without its near-blacks, unless that is all it has */
+function auSoft(L){const M=L.filter(h=>relL(hex(h))>.06);return M.length?M:L}
+function auPigCols(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);if(M.length>1)L=M}
+ if(L.length<2&&hexOk(p.a)&&tnGap(p.a,p.bg)>.05&&!L.includes(p.a))L.push(p.a);
+ /* on a coloured ground the light stays light: the colours on the other side of the ground wait for the land and the accent */
+ if(auGround()==='mid'){const b=relL(hex(p.bg)),M=L.filter(h=>relL(hex(h))>b);if(M.length>1)L=M}
+ /* a palette of several hues gives each curtain its own; a palette of tones fades from its strongest */
+ const hues=L.filter(h=>toLCh(h)[1]>.035),many=hues.length>2,G=many?hues:L,n=G.length,f=many?c%n:Math.min(c%2,n-1);
+ const foot=hi&&hexOk(p.a)?p.a:G[f],rest=G.filter(h=>h!==foot).sort((a,b)=>tnGap(a,foot)-tnGap(b,foot));
+ const mid=many?rest[0]:G[Math.min(n-1,f+1)],tip=many?rest[1]||rest[0]:G[Math.min(n-1,f+2)];return[foot,mid||foot,tip||mid||foot]}
+function auPigSky(x,W,H,p,g){const L=tnList(p,.05),soft=L[L.length-1],b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
+ b.addColorStop(0,p.bg);b.addColorStop(.5,p.bg);b.addColorStop(1,at(g==='pale'?.3:.38));x.fillStyle=b;x.fillRect(0,0,W,H)}
+function auPigCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba,g,ex}=F,{c,x,base,tall,col}=K,
+ grad=(s)=>{const q=a.createLinearGradient(0,.1,0,-1);q.addColorStop(0,rgba(col[0],0));q.addColorStop(.05,rgba(col[0],.3));q.addColorStop(.1,rgba(col[0],1));q.addColorStop(.24,rgba(col[0],.72));q.addColorStop(.5,rgba(col[1],.52*s));q.addColorStop(.78,rgba(col[2],.26*s));q.addColorStop(1,rgba(col[2],0));return q},body=grad(1),R=[];
+ for(let px=-40;px<W+40;px+=step){const u=px/W-x;let e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(few)e=.3+.7*e;e=Math.min(1,e*ex);if(e<.01)continue;
+  const py=base+amp*((fbm2(n,u*fq+c*3.3+drift,c*1.7)-.5)*2.4+.35*Math.sin(u*fq*7+c*2+(o.sw?o.sw*1.5*Math.sin(o.ph+u*5):0))),
+   hh=tall*(.55+fbm2(n,u*2.2+c*2.2+drift*1.3,4+c)*.9)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+c):1)*(.25+.75*e),
+   str=Math.pow(fbm2(n,u*55+c*11+drift*4,c*.7+t*.02),.6+AT*3)*(1+AT*1.3);R.push([px,py,hh,e,str])}
+ a.fillStyle=body;const ray=(q,al,w)=>{if(al<.012)return;a.globalAlpha=Math.min(1,al);a.save();a.translate(q[0],q[1]);a.scale(1,q[2]);a.fillRect(-w/2,-1,w,1.1);a.restore()};
+ /* an even wash first, so a pale colour covers the sky in its own value; then the rays. A pale colour deepens where they gather, a strong one is already strong */
+ a.globalCompositeOperation='source-over';for(const q of R)ray(q,(.1+.34*q[4])*q[3],rw);
+ a.globalCompositeOperation=g==='pale'&&tnGap(col[0],PALE().bg)<.36?'multiply':'source-over';for(const q of R)ray(q,(.02+.5*q[4])*q[3],rw);a.globalCompositeOperation='source-over'}
+/* the strongest colour that is darker than the sky, or the sky's own colour in shade when the palette only goes lighter */
+function auPigDeep(p){const b=relL(hex(p.bg)),L=tnList(p,.12).filter(h=>relL(hex(h))<b*.8);if(L.length)return L[0];const [l,c,h]=toLCh(p.bg);return fromLCh(l*.55,c*.9,h)}
+function auPigLand(x,a,W,H,HZ,p,g){const Hy=H*(1-HZ),k=a.getTransform().a||1,cw=a.canvas.width,ch=a.canvas.height,hp=Math.round(Hy*k),deep=auPigDeep(p),q=x.createLinearGradient(0,Hy,0,H);
+ /* the land belongs to the same air as the sky: the palette's strongest colour seen through distance, deeper toward the viewer */
+ const wet=S.auRef==='on';q.addColorStop(0,pwMixHex(p.bg,deep,wet?.2:.42));q.addColorStop(1,pwMixHex(p.bg,deep,wet?.5:.72));x.fillStyle=q;x.fillRect(0,Hy,W,H-Hy);
+ a.save();a.setTransform(1,0,0,1,0,0);let tmp=null;if(wet){tmp=document.createElement('canvas');tmp.width=cw;tmp.height=ch;tmp.getContext('2d').drawImage(a.canvas,0,0)}a.clearRect(0,hp,cw,ch-hp);
+ if(tmp){const sh=Math.max(2,Math.round(3*k)),sq=hp/Math.max(1,ch-hp);for(let y=hp;y<ch;y+=sh){const d=y-hp,sy=Math.round(hp-(d+sh)*sq);if(sy<0)break;a.globalAlpha=Math.min(1,.8*(1-d/Math.max(1,ch-hp))+.1);const off=Math.sin(d*.09/k)*Math.min(6*k,d*.05);a.drawImage(tmp,0,sy,cw,Math.max(1,Math.round(sh*sq)),off,y,cw,sh)}}
+ a.restore();x.save();x.globalAlpha=.4;x.strokeStyle=pwMixHex(p.bg,deep,.7);x.lineWidth=Math.max(1,W/900);x.beginPath();x.moveTo(0,Hy);x.lineTo(W,Hy);x.stroke();x.restore()}
+function auPigDraw(x,W,H,r,o,g){const p=PALE(),t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650),sid=o.sid,rgba=(h,al)=>{const [R,G,B]=hex(h);return`rgba(${R},${G},${B},${al})`};
+ auPigSky(x,W,H,p,g);
+ /* stars are small, so they take the palette's strongest colour, held to a readable difference from the sky */
+ const L=tnList(p,.05),star=tnHold(L[0],p.bg,g==='pale'?4.5:3),rest=L.slice(1,4).map(h=>tnHold(h,p.bg,3));auStarsDraw(x,W,H,o,g==='pale'?[star,...rest]:[...rest,star]);
+ if(window.__auPost)try{window.__auPost(x,W,H,o,'behind')}catch(e){console.warn(e)}
+ const cw=x.canvas.width,ch=x.canvas.height;if(!AOC)AOC=document.createElement('canvas');if(AOC.width!==cw||AOC.height!==ch){AOC.width=cw;AOC.height=ch}const a=AOC.getContext('2d');a.setTransform(1,0,0,1,0,0);a.globalAlpha=1;a.globalCompositeOperation='source-over';a.clearRect(0,0,cw,ch);a.setTransform(x.getTransform());
+ const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba,g,ex:AUO.lift(NC)};
+ for(let c=0;c<NC;c++){const K=auCurtainAt(c,NC,F,[p.bg,p.bg],HZ);K.col=auPigCols(p,c,o.hl&&hr(sid,c*97+5,9)<.12*o.hk);auPigCurtain(a,F,K)}
+ a.globalAlpha=1;if(HZ>0)auPigLand(x,a,W,H,HZ,p,g);
+ const sc=x.getTransform().a||1;x.save();x.setTransform(1,0,0,1,0,0);const lay=(b,al)=>{x.globalAlpha=al;if(!b)x.drawImage(AOC,0,0);else if(uwDif())UWB.img(x,AOC,b*sc*UWB.rel(cw/sc,ch/sc));else{x.filter=`blur(${Math.max(1,Math.round(b*sc))}px)`;x.drawImage(AOC,0,0);x.filter='none'}};
+ /* less blur than on a dark sky: a halo carries light there, here it only greys the paper */
+ lay(16,.4);lay(3,.45);lay(0,.8);x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ if(window.__auPost)try{window.__auPost(x,W,H,o,'front')}catch(e){console.warn(e)}}
+
 /* ===== Aurora objects (v124, Rin 12-21: "Aurora: object manipulation and information architecture").
    One description of where every movable thing in the sky is, read by the renderer (draw.js, sky.js) and by the handles on the art (kr_ui.js).
    auCurP  [[across, base, tall] | null, ...]  one entry per curtain: across = shift in frame widths, base = fraction of the sky, tall = multiplier. null = where the seed puts it
@@ -9028,6 +9104,8 @@ const AUO=(()=>{let ns='',nf=null;
  const seedBase=(id,c,NC)=>{const r1=hr(id,c*97+5,1);return .32+.42*(NC>1?(+S.auCur?.04+c/(NC-1)*.62+r1*.06:c/(NC-1)*.8+r1*.2):r1)};
  /* how strongly curtain c glows at u (0 to 1 across the frame) when nothing has moved it: the same envelope auCurtain uses, without time */
  const env=(c,u)=>{const n=noise(),AG=S.auGap==null?.5:+S.auGap,lo=.36+AG*.3,w=S.auW?Math.max(.2,+S.auW):1;return sstep(lo-.22,lo+.3,n(u/w*1.7+c*5.1,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/w*.7+c*2.3+40,3.1+c))};
+ /* some seeds leave every curtain in a thin part of the field and the whole sky came out dim. One gain for the frame, so the brightest curtain is always properly lit and the others keep their place behind it */
+ const lift=NC=>{if(+S.auCur)return 1;let m=0;for(let c=0;c<NC;c++)for(let i=0;i<=60;i++)m=Math.max(m,env(c,i/60));return m>0?Math.max(1,Math.min(2.4,.92/m)):1};
  const rayFold=()=>S.auFH!=null?+S.auFH:(+S.scale||2.4);
  /* curtains as things you can hold: x = where the light is strongest, y = its base, h = its height, all fractions of the frame */
  const curtains=()=>{const NC=count(1-S.sparsity),id=sid(),HZ=hz(),AR=S.auRay==null?1:+S.auRay,out=[];
@@ -9038,7 +9116,7 @@ const AUO=(()=>{let ns='',nf=null;
   const L=kinds();if(!L.length)return[];const hero=(S.auSymMode||'scatter')==='hero',n=hero?1:Math.max(1,Math.min(12,Math.round(S.auSymN==null?3:+S.auSymN))),id=sid(),R=(i,q)=>hr(id^0x27d4eb2d,i,q);
   return Array.from({length:n},(_,i)=>({k:L[(R(i,1)*L.length)|0],s:hero?.085:(.029+.035*R(i,2)),x:hero?.25+.5*R(i,3):.08+.84*R(i,3),y:hero?.18+.2*R(i,4):.06+.5*R(i,4),i}))};
  const starsOld=d=>(140+d*220)*(S.auStars==null?.5:+S.auStars)*2;
- return{count,placed,seedBase,rayFold,curtains,symbols,starsOld,stars:d=>S.auStN!=null?Math.max(0,+S.auStN):starsOld(d),hz}})();
+ return{lift,count,placed,seedBase,rayFold,curtains,symbols,starsOld,stars:d=>S.auStN!=null?Math.max(0,+S.auStN):starsOld(d),hz}})();
 
 /* ===== Aurora sky materials (12-12 refinement): star shapes, moon, soft clouds, vector symbols.
    All default off / today's values; the base renderer calls these only when a key is set. ===== */
@@ -9055,7 +9133,7 @@ const AUO=(()=>{let ns='',nf=null;
  window.__auPost=(x,W,H,o,layer)=>{const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),top=byL[byL.length-1],bg=p.bg,light=lum(bg)>.4,mn=Math.min(W,H);
   if(layer==='behind'){if(S.auMoon==='on')moon(x,W,H,mn,top,bg,light);{const L=AUO.symbols();if(L.length)symbols(x,W,H,mn,sid,byL,top,bg,L)}}
   const CL=S.auCld||'off';if(CL!=='off'&&(S.auCldPos||'front')===layer)clouds(x,W,H,mn,sid,CL,byL,top,bg,light)};
- function moon(x,W,H,mn,top,bg,light){const ph=Math.max(-1,Math.min(1,S.auMPh==null?.35:+S.auMPh)),r=mn*(S.auMSz==null?.07:+S.auMSz),cx=W*(S.auMX==null?.74:+S.auMX),cy=H*(S.auMY==null?.2:+S.auMY),halo=S.auMHalo==null?.4:+S.auMHalo,lit=light?mixH(top,'#000000',.35):mixH(top,'#ffffff',.42),k=Math.abs(ph);
+ function moon(x,W,H,mn,top,bg,light){const ph=Math.max(-1,Math.min(1,S.auMPh==null?.35:+S.auMPh)),r=mn*(S.auMSz==null?.07:+S.auMSz),cx=W*(S.auMX==null?.74:+S.auMX),cy=H*(S.auMY==null?.2:+S.auMY),halo=S.auMHalo==null?.4:+S.auMHalo,lit=light?(auGround()?tnHold(auSoft(tnList(PALE(),.05))[0],bg,2.4):mixH(top,'#000000',.35)):mixH(top,'#ffffff',.42),k=Math.abs(ph);
   if(halo>0){x.save();x.globalCompositeOperation=light?'source-over':'lighter';const g=x.createRadialGradient(cx,cy,r*.9,cx,cy,r*(2+halo*6));g.addColorStop(0,rgbA(lit,.28*halo));g.addColorStop(.35,rgbA(lit,.1*halo));g.addColorStop(1,rgbA(lit,0));x.fillStyle=g;x.fillRect(cx-r*9,cy-r*9,r*18,r*18);x.restore()}
   if(k<.02)return;const sc=x.getTransform().a||1,c=document.createElement('canvas'),R=Math.ceil(r*sc)+2;c.width=c.height=R*2;const m=c.getContext('2d');m.translate(R,R);m.scale(sc,sc);
   /* lit shape = half disc on the lit side + terminator ellipse (removed for a crescent, added past half) */
@@ -9066,7 +9144,7 @@ const AUO=(()=>{let ns='',nf=null;
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.9;x.drawImage(c,Math.round(cx*sc-R),Math.round(cy*sc-R));x.restore()}
  /* clouds: many translucent soft shapes on their own layer, blurred, lit from above by the brightest palette colour */
  function clouds(x,W,H,mn,sid,CL,byL,top,bg,light){const amt=S.auCldAmt==null?.4:+S.auCldAmt,yc=H*(S.auCldY==null?.72:+S.auCldY),SX=W*(+S.auCldX||0),sc=x.getTransform().a||1,c=document.createElement('canvas');c.width=Math.ceil(W*sc);c.height=Math.ceil(H*sc);const m=c.getContext('2d');m.scale(sc,sc);
-  const sat=h=>{const [r,g,b]=hex(h),mx=Math.max(r,g,b),mn2=Math.min(r,g,b);return mx?(mx-mn2)/mx*(mx/255):0},aur=[...byL].sort((a,b)=>sat(b)-sat(a))[0]||top,body=light?mixH(bg,'#000000',.12):mixH(bg,top,.1),rim=light?mixH(bg,'#ffffff',.6):mixH(mixH(bg,top,.2),aur,.22),R=(i,q)=>hr(sid^0x1b873593,i,q),band=H*(.08+.22*amt);
+  const sat=h=>{const [r,g,b]=hex(h),mx=Math.max(r,g,b),mn2=Math.min(r,g,b);return mx?(mx-mn2)/mx*(mx/255):0},aur=[...byL].sort((a,b)=>sat(b)-sat(a))[0]||top,body=light?(auGround()?pwMixHex(bg,tnHold(auSoft(tnList(PALE(),.05))[0],bg,2.4),.2):mixH(bg,'#000000',.12)):mixH(bg,top,.1),rim=light?mixH(bg,'#ffffff',.6):mixH(mixH(bg,top,.2),aur,.22),R=(i,q)=>hr(sid^0x1b873593,i,q),band=H*(.08+.22*amt);
   const puff=(px,py,rx,ry,al)=>{const g=m.createLinearGradient(0,py-ry,0,py+ry);if(light){g.addColorStop(0,rgbA(rim,al));g.addColorStop(.45,rgbA(body,al));g.addColorStop(1,rgbA(body,al*.85))}else{g.addColorStop(0,rgbA(body,al*1.1));g.addColorStop(.55,rgbA(mixH(body,rim,.35),al));g.addColorStop(1,rgbA(rim,al*1.05))}m.fillStyle=g;m.beginPath();m.ellipse(px,py,rx,ry,0,0,TAU);m.fill()};
   if(CL==='haze'){const g=m.createLinearGradient(0,yc-band*1.6,0,yc+band*1.6);g.addColorStop(0,rgbA(body,0));g.addColorStop(.5,rgbA(body,.55*amt+.15));g.addColorStop(1,rgbA(body,0));m.fillStyle=g;m.fillRect(0,0,W,H);for(let i=0;i<40;i++)puff(W*R(i,1)+SX,yc+(R(i,2)-.5)*band*2,W*(.15+.2*R(i,3)),band*(.3+.4*R(i,4)),.12*amt+.04);m.filter='none'}
   else{const n=Math.round((CL==='fluffy'?3:CL==='wispy'?6:4)*(.5+amt*1.5));
@@ -9076,15 +9154,15 @@ const AUO=(()=>{let ns='',nf=null;
     else{const wd=mn*(.3+.3*R(i,3)),ht=wd*.32;for(let q=0;q<16;q++){const t=R(i*16+q,6),bx=cx+(t-.5)*wd,hump=Math.sin(Math.PI*t),rr=ht*(.35+.65*hump)*(.6+.5*R(i*16+q,7));puff(bx,cy-rr*.55*hump,rr*1.15,rr,.14+.12*amt);puff(bx+rr*.3,cy-rr*.3*hump,rr*.7,rr*.55,.06+.06*amt)}m.fillStyle=rgbA(body,.18+.1*amt);m.beginPath();m.ellipse(cx,cy+ht*.15,wd*.55,ht*.28,0,0,TAU);m.fill()}}}
   x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;if((typeof uwDif==='function'&&uwDif()))UWB.img(x,c,(CL==='fluffy'?2.5:CL==='haze'?12:3)*sc*UWB.rel(W,H));else{x.filter=`blur(${Math.max(1,Math.round((CL==='fluffy'?2.5:CL==='haze'?12:3)*sc*Math.max(1,W/700)))}px)`;x.drawImage(c,0,0);x.filter='none'}x.restore()}
  /* vector symbols lit by the sky: soft glow, palette tint, never flat stickers */
- function symbols(x,W,H,mn,sid,byL,top,bg,L){const R=(i,q)=>hr(sid^0x27d4eb2d,i,q),cols=byL.slice(1);
-  for(const o1 of L){const i=o1.i,k=o1.k,s=mn*o1.s,cx=W*o1.x,cy=H*o1.y,col=cols[(R(i,5)*cols.length)|0]||top,hi=mixH(col,'#ffffff',.55),dk=mixH(col,bg,.6);
-   x.save();x.globalCompositeOperation='lighter';const gl=x.createRadialGradient(cx,cy,0,cx,cy,s*3);gl.addColorStop(0,rgbA(col,.22));gl.addColorStop(1,rgbA(col,0));x.fillStyle=gl;x.fillRect(cx-s*3,cy-s*3,s*6,s*6);x.restore();x.save();
+ function symbols(x,W,H,mn,sid,byL,top,bg,L){const R=(i,q)=>hr(sid^0x27d4eb2d,i,q),gd=auGround(),add=gd?'source-over':'lighter',cols=gd==='pale'?auSoft(tnList(PALE(),.05)).slice(0,4).map(h=>tnHold(h,bg,2.2)):gd?byL.filter(h=>relL(hex(h))>relL(hex(bg))):byL.slice(1);/* on a sky that is not dark the symbols are drawn, not lit */
+  for(const o1 of L){const i=o1.i,k=o1.k,s=mn*o1.s,cx=W*o1.x,cy=H*o1.y,col=cols[(R(i,5)*cols.length)|0]||top,hi=gd==='pale'?tnHold(col,bg,3):mixH(col,'#ffffff',.55),dk=mixH(col,bg,.6);
+   x.save();x.globalCompositeOperation=add;const gl=x.createRadialGradient(cx,cy,0,cx,cy,s*3);gl.addColorStop(0,rgbA(col,.22));gl.addColorStop(1,rgbA(col,0));x.fillStyle=gl;x.fillRect(cx-s*3,cy-s*3,s*6,s*6);x.restore();x.save();
    if(k==='planet'){const tl=-.35+R(i,6)*.3,ring=(back)=>{x.save();x.translate(cx,cy);x.rotate(tl);x.beginPath();x.ellipse(0,0,s*1.9,s*.48,0,back?Math.PI:0,back?TAU:Math.PI);x.strokeStyle=rgbA(hi,.75);x.lineWidth=Math.max(.8,s*.12);x.stroke();x.lineWidth=Math.max(.5,s*.05);x.strokeStyle=rgbA(hi,.4);x.beginPath();x.ellipse(0,0,s*1.55,s*.38,0,back?Math.PI:0,back?TAU:Math.PI);x.stroke();x.restore()};
     ring(true);const g=x.createRadialGradient(cx-s*.4,cy-s*.4,s*.1,cx,cy,s);g.addColorStop(0,hi);g.addColorStop(.7,col);g.addColorStop(1,dk);x.fillStyle=g;x.beginPath();x.arc(cx,cy,s,0,TAU);x.fill();x.save();x.beginPath();x.arc(cx,cy,s,0,TAU);x.clip();x.globalAlpha=.18;x.fillStyle=dk;for(let q=-2;q<=2;q++){x.fillRect(cx-s,cy+q*s*.36-s*.06,s*2,s*.12)}x.restore();ring(false)}
    else if(k==='saucer'){const g=x.createLinearGradient(cx,cy-s*.3,cx,cy+s*.3);g.addColorStop(0,hi);g.addColorStop(1,dk);x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,s*1.5,s*.34,0,0,TAU);x.fill();x.fillStyle=rgbA(hi,.55);x.beginPath();x.ellipse(cx,cy-s*.18,s*.6,s*.5,0,Math.PI,TAU);x.fill();
-    x.globalCompositeOperation='lighter';for(let q=-2;q<=2;q++){x.fillStyle=rgbA(hi,.9);x.beginPath();x.arc(cx+q*s*.5,cy+s*.05,Math.max(.6,s*.07),0,TAU);x.fill()}const bm=x.createLinearGradient(cx,cy,cx,cy+s*3);bm.addColorStop(0,rgbA(col,.18));bm.addColorStop(1,rgbA(col,0));x.fillStyle=bm;x.beginPath();x.moveTo(cx-s*.4,cy+s*.2);x.lineTo(cx+s*.4,cy+s*.2);x.lineTo(cx+s*1.1,cy+s*3);x.lineTo(cx-s*1.1,cy+s*3);x.closePath();x.fill()}
-   else if(k==='comet'){const a=Math.PI*(.1+.25*R(i,7)),tl=s*(6+4*R(i,8));x.globalCompositeOperation='lighter';for(let q=0;q<3;q++){const g=x.createLinearGradient(cx,cy,cx-Math.cos(a)*tl,cy-Math.sin(a)*tl);g.addColorStop(0,rgbA(q?col:hi,.5-q*.12));g.addColorStop(1,rgbA(col,0));x.strokeStyle=g;x.lineWidth=s*(.9-q*.25);x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx-Math.cos(a+(q-1)*.05)*tl,cy-Math.sin(a+(q-1)*.05)*tl);x.stroke()}x.fillStyle=hi;x.beginPath();x.arc(cx,cy,s*.32,0,TAU);x.fill()}
-   else{x.globalCompositeOperation='lighter';x.fillStyle=hi;window.__auStar(x,'sparkle',cx,cy,s*.45,i,sid);x.globalAlpha=.5;window.__auStar(x,'sparkle',cx+s*1.1,cy-s*.8,s*.18,i,sid)}
+    x.globalCompositeOperation=add;for(let q=-2;q<=2;q++){x.fillStyle=rgbA(hi,.9);x.beginPath();x.arc(cx+q*s*.5,cy+s*.05,Math.max(.6,s*.07),0,TAU);x.fill()}const bm=x.createLinearGradient(cx,cy,cx,cy+s*3);bm.addColorStop(0,rgbA(col,.18));bm.addColorStop(1,rgbA(col,0));x.fillStyle=bm;x.beginPath();x.moveTo(cx-s*.4,cy+s*.2);x.lineTo(cx+s*.4,cy+s*.2);x.lineTo(cx+s*1.1,cy+s*3);x.lineTo(cx-s*1.1,cy+s*3);x.closePath();x.fill()}
+   else if(k==='comet'){const a=Math.PI*(.1+.25*R(i,7)),tl=s*(6+4*R(i,8));x.globalCompositeOperation=add;for(let q=0;q<3;q++){const g=x.createLinearGradient(cx,cy,cx-Math.cos(a)*tl,cy-Math.sin(a)*tl);g.addColorStop(0,rgbA(q?col:hi,.5-q*.12));g.addColorStop(1,rgbA(col,0));x.strokeStyle=g;x.lineWidth=s*(.9-q*.25);x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx-Math.cos(a+(q-1)*.05)*tl,cy-Math.sin(a+(q-1)*.05)*tl);x.stroke()}x.fillStyle=hi;x.beginPath();x.arc(cx,cy,s*.32,0,TAU);x.fill()}
+   else{x.globalCompositeOperation=add;x.fillStyle=hi;window.__auStar(x,'sparkle',cx,cy,s*.45,i,sid);x.globalAlpha=.5;window.__auStar(x,'sparkle',cx+s*1.1,cy-s*.8,s*.18,i,sid)}
    x.restore()}}
 })();
 
@@ -9545,7 +9623,7 @@ const ELM=[[0,'Street'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elName=v=>
   {id:'auCld',n:'Clouds',q:'Any clouds, and where?',ctl:[C('auCld',null,{off:'Off',wispy:'Wispy',layered:'Layered',fluffy:'Fluffy',haze:'Haze'}),X('auCldP',null,auCldEd,{hide:()=>!cldOn(),tag:()=>''}),T('auCldAmt','Cover',0,1,.01,pct,{hide:()=>!cldOn()}),T('auCldX','Across',-.6,.6,.01,v=>pct(.5+v),{hide:()=>!cldOn()}),T('auCldY','Height',0,1,.01,pct,{hide:()=>!cldOn(),inv:1,get:()=>+(1-val('auCldY')).toFixed(4),set:v=>{S.auCldY=+(1-v).toFixed(4)}}),C('auCldPos','Layer',{front:'In front of the light',behind:'Behind the light'},{hide:()=>!cldOn()})]},
   {id:'auSym',n:'Symbols',q:'Anything else up there?',ctl:[C('auSymMode','Placement',{scatter:'Scattered',hero:'One large',placed:'Placed by you'},{nodice:1,set:k=>{if(LY(k)&&!Array.isArray(S.auSymP))S.auSymP=AUO.symbols().map(t=>[t.k,+t.x.toFixed(4),+t.y.toFixed(4),+t.s.toFixed(4),t.i]);S.auSymMode=k}}),G('auSym','Kinds',{planet:'Planets',saucer:'Saucers',comet:'Comets',sparkle:'Sparkles'},{hide:()=>LY(S.auSymMode)}),T('auSymN','Count',1,12,1,num,{hide:()=>LY(S.auSymMode)||!hasSym()||S.auSymMode==='hero'}),X('auSymP',null,auSymEd,{hide:()=>!LY(S.auSymMode)&&!hasSym(),tag:()=>LY(S.auSymMode)?(AUO.symbols().length||'No')+' placed':''})],why:()=>LY(S.auSymMode)?'Add a symbol, then drag it on the art. Its edge changes its size.':hasSym()?'Drag one on the art to take over the placement.':''},{h:'Sky'},
   {id:'auStars',n:'Stars',q:'How many stars, and where?',ctl:[T('auStN','Stars',0,720,1,v=>v?num(v):'None',{auto:1,get:()=>Math.round(AUO.stars(1-S.sparsity)),set:v=>{pinMet();S.auStN=Math.round(v)}}),C('auStDist','Distribution',{even:'Even',zenith:'Toward zenith',horizon:'Toward horizon',band:'Band'},{hide:()=>AUO.stars(1-S.sparsity)<.5})]},
-  {id:'auSky',n:'Night sky',q:'What else happens up there?',ctl:[G('auSky',null,()=>AUSKY),T('auStars','Milky Way strength',0,1,.01,pct,{hide:()=>!sky('milky'),set:v=>{pinStars();pinMet();S.auStars=v}}),T('auMet','Shooting stars',0,40,1,num,{auto:1,hide:()=>!sky('shoot'),get:()=>S.auMet==null?1+Math.round((S.auStars==null?.5:+S.auStars)*3):+S.auMet}),C('auMetDir','Their direction',{scatter:'Scattered',one:'One direction'},{hide:()=>!sky('shoot')}),C('auSkyT','Sky tone',{night:'Night sky',palette:'Palette background'},{hide:()=>S.auSkyT!=='palette'&&!lightPal()})]},{h:'Land'},
+  {id:'auSky',n:'Night sky',q:'What else happens up there?',ctl:[G('auSky',null,()=>AUSKY),T('auStars','Milky Way strength',0,1,.01,pct,{hide:()=>!sky('milky'),set:v=>{pinStars();pinMet();S.auStars=v}}),T('auMet','Shooting stars',0,40,1,num,{auto:1,hide:()=>!sky('shoot'),get:()=>S.auMet==null?1+Math.round((S.auStars==null?.5:+S.auStars)*3):+S.auMet}),C('auMetDir','Their direction',{scatter:'Scattered',one:'One direction'},{hide:()=>!sky('shoot')}),C('auSkyT','Sky tone',{night:'Night sky',palette:'Palette background'},{hide:()=>tnNew()||S.auSkyT!=='palette'&&!lightPal()})]},{h:'Land'},
   {id:'auHz',n:'Horizon',q:'Where does the sky end?',ctl:[T('auHz','Horizon height',0,.5,.01,v=>v<=0?'None':pct(v)),C('auRef','Reflection',ONOFF,{hide:()=>!(+S.auHz>0)}),X('auHzP',null,auHzEd,{tag:()=>''})],why:()=>'Drag the horizon on the art, or up from the bottom edge.'}];
  /* ---- Contours: interval, weight and labels redraw the same terrain; only Terrain scale × Ruggedness (or the seed) regenerates it ---- */
  const lvNow=()=>S.ctLv!=null?Math.round(+S.ctLv):4+Math.round((1-S.sparsity)*11);
