@@ -3,7 +3,17 @@
    Here the same curtains, in the same places, are laid down as pigment: the palette's colours cover the sky instead of brightening it, and
    where rays overlap they deepen in their own hue. The colours are the palette's own, strongest at the foot and nearest the sky at the tips. ===== */
 /* null = dark sky, light adds up · 'pale' = pigment · 'mid' = body colour on a coloured ground (Klein, Dusk, Fog), where the light colours carry it */
-function auGround(){if(S.kind!=='aurora'||!tnNew())return null;const L=relL(hex(PALE().bg));return L>.3?'pale':L>.05?'mid':null}
+let AUGF;/* the ground being painted right now, while a sky between two ways of painting is drawn both ways */
+function auGround(){if(S.kind!=='aurora'||!tnNew())return null;if(AUGF!==undefined)return AUGF;const [q,g,k]=auMix(relL(hex(PALE().bg)));return k<.5?q:g}
+/* [ground, next ground, how far between them]. A background that sits between two of them is painted both ways and mixed, so a small change of background
+   is always a small change of picture. Every built-in palette sits clear of the two mixing ranges */
+function auMix(L){return L<.18?[null,'mid',sstep(.038,.066,L)]:['mid','pale',sstep(.3,.44,L)]}
+/* the glow that goes with it: [does it add light, its strength] */
+function auHalo(L){const u=L<.18?0:auMix(L)[2],m=L<.18?auMix(L)[2]:1;return u<.5?[true,(.42-.16*m)*(1-2*u)]:[false,.6*(2*u-1)]}
+let AUBC=null;
+function auBoth(x,W,H,r,C,o,q,g,k){const tape=[];let i=0;AUGF=q;try{auroraDraw(x,W,H,()=>{const v=r();tape.push(v);return v},C,o);
+  const cw=x.canvas.width,ch=x.canvas.height;if(!AUBC)AUBC=document.createElement('canvas');if(AUBC.width!==cw||AUBC.height!==ch){AUBC.width=cw;AUBC.height=ch}const y=AUBC.getContext('2d');y.setTransform(1,0,0,1,0,0);y.globalAlpha=1;y.globalCompositeOperation='source-over';y.clearRect(0,0,cw,ch);y.setTransform(x.getTransform());
+  AUGF=g;auroraDraw(y,W,H,()=>i<tape.length?tape[i++]:r(),C,o);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=k;x.drawImage(AUBC,0,0);x.restore()}finally{AUGF=undefined}}
 /* [foot, middle, tip] for curtain c. Near-black stays with the stars and the land while the palette has anything else to paint with */
 /* the palette without its near-blacks, unless that is all it has */
 function auSoft(L){const M=L.filter(h=>relL(hex(h))>.06);return M.length?M:L}
@@ -15,7 +25,9 @@ function auPigCols(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);
  const hues=L.filter(h=>toLCh(h)[1]>.035),many=hues.length>2,G=many?hues:L,n=G.length,f=many?c%n:Math.min(c%2,n-1);
  const foot=hi&&hexOk(p.a)?p.a:G[f],rest=G.filter(h=>h!==foot).sort((a,b)=>tnGap(a,foot)-tnGap(b,foot));
  const mid=many?rest[0]:G[Math.min(n-1,f+1)],tip=many?rest[1]||rest[0]:G[Math.min(n-1,f+2)];return[foot,mid||foot,tip||mid||foot]}
-function auPigSky(x,W,H,p,g){const L=tnList(p,.05),soft=L[L.length-1],b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
+/* the palette's colour nearest the sky, for the glow low over the horizon. Where two are equally near they are mixed, so it never jumps from one to the other */
+function auPigNear(p){const L=tnList(p,.05),d=L.map(h=>tnGap(h,p.bg)),m=Math.min(...d),q=[0,0,0];let n=0;L.forEach((h,i)=>{const w=Math.exp((m-d[i])/.012)*(L.length>1?.001+sstep(.05,.062,d[i]):1);n+=w;hex(h).forEach((v,j)=>q[j]+=v*w)});return'#'+q.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')}
+function auPigSky(x,W,H,p,g){const soft=auPigNear(p),b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
  b.addColorStop(0,p.bg);b.addColorStop(.5,p.bg);b.addColorStop(1,at(g==='pale'?.3:.38));x.fillStyle=b;x.fillRect(0,0,W,H)}
 function auPigCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba,g,ex}=F,{c,x,base,tall,col}=K,
  grad=(s)=>{const q=a.createLinearGradient(0,.1,0,-1);q.addColorStop(0,rgba(col[0],0));q.addColorStop(.05,rgba(col[0],.3));q.addColorStop(.1,rgba(col[0],1));q.addColorStop(.24,rgba(col[0],.72));q.addColorStop(.5,rgba(col[1],.52*s));q.addColorStop(.78,rgba(col[2],.26*s));q.addColorStop(1,rgba(col[2],0));return q},body=grad(1),R=[];

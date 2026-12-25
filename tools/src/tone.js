@@ -16,6 +16,11 @@ function tnWide(h,bg){return Math.max(1,Math.min(1.8,Math.sqrt(5/cRatio(hex(h),h
    deg = how many connections each node has, src = the node each connection starts from */
 function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bgc),S1=[...new Set(p.s)].filter(hexOk).sort((a,b)=>r(b)-r(a)),strong=S1[0]||p.a,top=r(strong)<4.6&&hexOk(p.a)&&r(p.a)>=4.6?p.a:strong,dark=relL(bgc)<.18,ink=tnHold(top,bg,4.6),hues=mono?[]:tnHues(p),
   tones=S1.filter(h=>h!==top&&tnGap(h,bg)>.12),mid=mono?ink:tnHold(tones[Math.min(1,tones.length-1)]||top,bg,3),acc=mono||!hexOk(p.a)?ink:p.a,mx=Math.max(1,...deg),hub=deg.indexOf(mx);
+ /* On a dark background (Rin, 12-25): the lightest colour is kept for what leads, the busiest word, the connections that touch it and the ones between busy words.
+    Everything else shares the rest of the palette, near-blacks left out, held far enough from the background to be followed at phone size. A palette of tones stays in its tones */
+ if(dark&&!mono){const own=hexOk(p.a)?p.a:top,lead=tnHold(r(own)>r(top)?own:top,bg,4.6),rest=S1.filter(h=>h!==lead&&tnGap(h,bg)>.25),/* a coloured ground has less room above it than a black one, so less is asked there and the colours stay themselves */need=Math.max(2.6,Math.min(4.2,r('#ffffff')*.36)),few=rest,busy=i=>i===hub||deg[i]>=3&&deg[i]>mx*.6,of=i=>few.length?few[(hr(sid,i,56)*few.length)|0]:mid,ac=tnHold(own===lead&&rest.length?rest[0]:own,bg,need),soft=tnHold(pwMixHex(lead,bg,.2),bg,4.6);
+  return{ink:lead,hub,acc:ac,node:i=>i===hub?lead:of(i),edge:h=>tnHold(h,bg,need),text:(h,i)=>busy(i)?lead:tnHold(h,bg,4.6),wide:h=>h===lead?1:tnWide(h,bg),lead:(a,b)=>a===hub||b===hub||busy(a)&&busy(b),line:(a,b,q)=>tnHold(q<.75?of(a):ac,bg,need),word:i=>busy(i)?lead:soft,
+   size:i=>.86+.5*(deg[i]/mx),C:{ink:lead,acc:ac,back:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:tnHold(tones[tones.length-1]||top,bg,2.4)}}}
  const node=i=>hues.length?hues[(hr(sid,i,56)*hues.length)|0]:i===hub||deg[i]>mx*.6?ink:mid;
  return{ink,hub,node,acc,edge:h=>tnHold(h,bg,dark?4.2:2.1),text:h=>tnHold(h,bg,4.6),wide:h=>tnWide(h,bg),
   size:i=>.86+.5*(deg[i]/mx),C:{ink,acc:tnHold(acc,bg,3),back:mono?ink:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:mono?ink:tnHold(tones[tones.length-1]||top,bg,2.4)}}}

@@ -42,3 +42,24 @@ test('a piece saved by v141 is not redrawn; choosing a palette for it brings the
   assert.ok(before.strong < now.strong * .8, 'the old version should still be the old, paler drawing');
   const r = await page.evaluate(async v => { const T = __T; T.presetApply('aur0'); T.S.kind = 'aurora'; T.S.rver = v; T.record(); T.pickMood('pastel'); const a = T.S.rver; document.getElementById('back').click(); await new Promise(f => setTimeout(f, 100)); return [a === T.RVER, T.S.rver] }, old);
   assert.deepEqual(r, [true, old]) });
+
+test('on a dark background the lightest colour leads, the rest of the palette can be followed, and mono stays mono', async () => {
+  const r = await page.evaluate(() => { const T = __T, { dgTones, cRatio, hex } = T.tone, bad = [], one = []; let n = 0;
+    for (const k in T.PAL) { const p = T.PAL[k], R = h => cRatio(hex(h), hex(p.bg)); if (k.startsWith('_') || cRatio(hex(p.bg), [0, 0, 0]) * .05 - .05 >= .18) continue; n++;
+      const deg = [6, 5, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1], t = dgTones(p, false, 7, deg), rest = [...Array(400)].map((_, i) => t.line(2 + i % 9, 2, i / 400)), light = [...p.s, p.a].sort((a, b) => R(b) - R(a))[0];
+      if (t.C.ink !== light && R(light) >= 4.6) bad.push(k + ' leads with ' + t.C.ink); for (const h of new Set(rest)) if (R(h) < Math.max(2.6, Math.min(4.2, R('#ffffff') * .36)) - .05) bad.push(`${k} ${h} ${R(h).toFixed(2)}`); if (rest.every(h => h === '#ffffff')) bad.push(k + ' all white');
+      if (new Set([...Array(200)].map((_, i) => { const q = dgTones(p, false, i, deg); return q.line(3, 4, .1) })).size < 2) bad.push(k + ' has one colour for the rest');
+      const m = dgTones(p, true, 7, deg); if (new Set([m.node(0), m.node(3), m.acc, m.C.back]).size > 1) one.push(k) } return { n, bad, one } });
+  assert.ok(r.n > 35); assert.deepEqual(r.bad, []); assert.deepEqual(r.one, []) });
+
+test('Aurora changes a little when the background changes a little, through both ranges where two ways of painting are mixed', async () => {
+  const worst = await page.evaluate(() => { const T = __T, P = T.PAL.klein, own = P.bg, s0 = T.S, g0 = T.G, out = []; try { let prev = null; for (let v = 40; v <= 200; v += 2) { P.bg = '#' + v.toString(16).padStart(2, '0').repeat(3);
+      const A = T.presetApply('aur1', JSON.parse(JSON.stringify(s0))); Object.assign(A, { kind: 'aurora', mono: false, seed: '5dcec8', bloom: .6, palette: 'klein', rver: T.RVER }); T.S = A; const c = document.createElement('canvas'); c.width = 120; c.height = 90; const x = c.getContext('2d', { willReadFrequently: true }); T.G = T.compute(1000, 750, 0); T.draw(x, 1000, 750, .12);
+      const d = x.getImageData(0, 0, 120, 90).data; if (prev) { let s = 0; for (let i = 0; i < d.length; i++) s += Math.abs(d[i] - prev[i]); out.push([+(s / (d.length * .75)).toFixed(2), P.bg]) } prev = d } } finally { P.bg = own; T.S = s0; T.G = g0 } return out.sort((a, b) => b[0] - a[0]).slice(0, 5) });
+  console.log('largest steps', JSON.stringify(worst)); assert.ok(worst[0][0] < 9, JSON.stringify(worst)) });
+
+test('Redo brings the new palette and its rendering back', async () => {
+  for (const kind of ['aur0', 'dia3']) { const r = await page.evaluate(async kind => { const T = __T, wait = f => new Promise(q => setTimeout(q, f)), pic = () => { const c = document.createElement('canvas'); c.width = 200; c.height = 150; const x = c.getContext('2d', { willReadFrequently: true }); T.G = T.compute(1000, 750, 0); T.draw(x, 1000, 750, .2); return x.getImageData(0, 0, 200, 150).data.join() };
+      T.presetApply(kind); T.S.kind = T.PRESETS[kind].kind; T.S.rver = '2026-12-21.sems'; T.record(); const a = pic(), pa = T.S.palette; T.pickMood('sakura'); await wait(50); const b = pic(), vb = T.S.rver;
+      document.getElementById('back').click(); await wait(100); const u = pic(), pu = T.S.palette; document.getElementById('fwd').click(); await wait(100); return { changed: a !== b, undo: u === a && pu === pa, redo: pic() === b && T.S.palette === 'sakura' && T.S.rver === vb } }, kind);
+    assert.deepEqual(r, { changed: true, undo: true, redo: true }, kind) } });

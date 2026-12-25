@@ -5351,7 +5351,7 @@ function auCurtainAt(c,NC,F,G,HZ){const {H,o,few}=F,R=q=>hr(o.sid,c*97+5,q),P=AU
  return{c,x:P?+P[0]:0,base:(1-HZ)*H*(P&&P[1]!=null?+P[1]:AUO.seedBase(o.sid,c,NC)),
   tall:H*(.1+.08*(S.auFH!=null?+S.auFH:o.sc))*AR*(.7+.6*R(2))*(P&&P[2]!=null?+P[2]:1),
   col:[hi&&hexOk(PALE().a)?PALE().a:G[ci],G[(ci+1)%gl],G[0]]}}
-function auroraDraw(x,W,H,r,C,o){const gd=auGround();if(gd)return auPigDraw(x,W,H,r,o,gd);const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
+function auroraDraw(x,W,H,r,C,o){if(S.kind==='aurora'&&tnNew()&&AUGF===undefined){const [q,g,k]=auMix(relL(hex(PALE().bg)));if(k>.004&&k<.996)return auBoth(x,W,H,r,C,o,q,g,k)}const gd=auGround();if(gd)return auPigDraw(x,W,H,r,o,gd);const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
  const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba:AX.rgba,ex:tnNew()?AUO.lift(NC):1};
  for(let c=0;c<NC;c++)auCurtain(a,F,auCurtainAt(c,NC,F,AX.glow,HZ));
  a.globalAlpha=1;if(HZ>0)try{auHorizon(x,a,W,H,HZ)}catch(_){}auroraEnd(x,o);if(window.__auPost)try{window.__auPost(x,W,H,o,'front')}catch(e){console.warn(e)}}
@@ -6111,7 +6111,7 @@ function draw(ctx,W,H,k){
  if(BLM()){const bs=BLM();
   const b=document.createElement('canvas');b.width=Math.ceil(W*k/4);b.height=Math.ceil(H*k/4);const bx=b.getContext('2d');
   if(uwDif()){const gb=UWB.blur(ctx.canvas,(1+bs*3)*Math.sqrt(W*H)*.009625*k,{raw:1,live:1});b.width=gb.width;b.height=gb.height;bx.drawImage(gb,0,0)}else{bx.filter=`blur(${(1+bs*3).toFixed(2)}px)`;bx.drawImage(ctx.canvas,0,0,b.width,b.height)}
-  const nG=rverAtLeast('2026-12-13.flair'),bq=nG?Math.sqrt(bs):bs;const tg=(S.kind==='aurora'||S.kind==='diagram')&&tnNew()?relL(hex(p.bg)):0,tH=tg>.012||S.kind==='diagram'&&tnNew(),tL=S.kind==='aurora'&&tg>.012&&tg<=.3;ctx.globalCompositeOperation=tL?'lighter':tH?(S.kind==='diagram'?'source-over':'darken'):p.light?(nG?'source-over':'multiply'):'lighter';ctx.globalAlpha=Math.min(1,(tL?(tg>.05?.26:.42):tH?.6:p.light?(nG?0.34:0.18):0.42)*bq*1.7);ctx.imageSmoothingEnabled=true;
+  const nG=rverAtLeast('2026-12-13.flair'),bq=nG?Math.sqrt(bs):bs;const tg=(S.kind==='aurora'||S.kind==='diagram')&&tnNew()?relL(hex(p.bg)):0,tH=tg>.012||S.kind==='diagram'&&tnNew(),aH=S.kind==='aurora'&&tH?auHalo(tg):[false,0],tL=aH[0];ctx.globalCompositeOperation=tL?'lighter':tH?(S.kind==='diagram'?'source-over':'darken'):p.light?(nG?'source-over':'multiply'):'lighter';ctx.globalAlpha=Math.min(1,(S.kind==='aurora'&&tH?aH[1]:tH?.6:p.light?(nG?0.34:0.18):0.42)*bq*1.7);ctx.imageSmoothingEnabled=true;
   if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}
   ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   if(tH&&S.kind==='diagram'){ctx.setTransform(k,0,0,k,0,0);drawKind(ctx,W,H);ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
@@ -8858,6 +8858,11 @@ function tnWide(h,bg){return Math.max(1,Math.min(1.8,Math.sqrt(5/cRatio(hex(h),h
    deg = how many connections each node has, src = the node each connection starts from */
 function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bgc),S1=[...new Set(p.s)].filter(hexOk).sort((a,b)=>r(b)-r(a)),strong=S1[0]||p.a,top=r(strong)<4.6&&hexOk(p.a)&&r(p.a)>=4.6?p.a:strong,dark=relL(bgc)<.18,ink=tnHold(top,bg,4.6),hues=mono?[]:tnHues(p),
   tones=S1.filter(h=>h!==top&&tnGap(h,bg)>.12),mid=mono?ink:tnHold(tones[Math.min(1,tones.length-1)]||top,bg,3),acc=mono||!hexOk(p.a)?ink:p.a,mx=Math.max(1,...deg),hub=deg.indexOf(mx);
+ /* On a dark background (Rin, 12-25): the lightest colour is kept for what leads, the busiest word, the connections that touch it and the ones between busy words.
+    Everything else shares the rest of the palette, near-blacks left out, held far enough from the background to be followed at phone size. A palette of tones stays in its tones */
+ if(dark&&!mono){const own=hexOk(p.a)?p.a:top,lead=tnHold(r(own)>r(top)?own:top,bg,4.6),rest=S1.filter(h=>h!==lead&&tnGap(h,bg)>.25),/* a coloured ground has less room above it than a black one, so less is asked there and the colours stay themselves */need=Math.max(2.6,Math.min(4.2,r('#ffffff')*.36)),few=rest,busy=i=>i===hub||deg[i]>=3&&deg[i]>mx*.6,of=i=>few.length?few[(hr(sid,i,56)*few.length)|0]:mid,ac=tnHold(own===lead&&rest.length?rest[0]:own,bg,need),soft=tnHold(pwMixHex(lead,bg,.2),bg,4.6);
+  return{ink:lead,hub,acc:ac,node:i=>i===hub?lead:of(i),edge:h=>tnHold(h,bg,need),text:(h,i)=>busy(i)?lead:tnHold(h,bg,4.6),wide:h=>h===lead?1:tnWide(h,bg),lead:(a,b)=>a===hub||b===hub||busy(a)&&busy(b),line:(a,b,q)=>tnHold(q<.75?of(a):ac,bg,need),word:i=>busy(i)?lead:soft,
+   size:i=>.86+.5*(deg[i]/mx),C:{ink:lead,acc:ac,back:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:tnHold(tones[tones.length-1]||top,bg,2.4)}}}
  const node=i=>hues.length?hues[(hr(sid,i,56)*hues.length)|0]:i===hub||deg[i]>mx*.6?ink:mid;
  return{ink,hub,node,acc,edge:h=>tnHold(h,bg,dark?4.2:2.1),text:h=>tnHold(h,bg,4.6),wide:h=>tnWide(h,bg),
   size:i=>.86+.5*(deg[i]/mx),C:{ink,acc:tnHold(acc,bg,3),back:mono?ink:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:mono?ink:tnHold(tones[tones.length-1]||top,bg,2.4)}}}
@@ -9025,7 +9030,7 @@ function dgGraphV2(x,W,H,r,C,o,E){
  else{x.strokeStyle=gdC;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const yy=Y0+RH*i/(NG+1);x.beginPath();x.moveTo(W*.04,yy);x.lineTo(W*.96,yy);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
  const head=(x2,y2,a,col)=>{x.fillStyle=col;x.strokeStyle=col;const hl=L*.6*(S.dgAh!=null?+S.dgAh:1);if(HD==='filled'){x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-hl*Math.cos(a-.4),y2-hl*Math.sin(a-.4));x.lineTo(x2-hl*Math.cos(a+.4),y2-hl*Math.sin(a+.4));x.fill()}else if(HD==='open'){x.beginPath();x.moveTo(x2-hl*Math.cos(a-.5),y2-hl*Math.sin(a-.5));x.lineTo(x2,y2);x.lineTo(x2-hl*Math.cos(a+.5),y2-hl*Math.sin(a+.5));x.stroke()}else if(HD==='dot'){x.beginPath();x.arc(x2,y2,L*.22,0,TAU);x.fill()}};
  const bend=.08+Math.min(2,o.w)*.3,CB=[M,M,W-M,H-M],SMP=[];
- E2.forEach(([a,b,k],ii)=>{const A=N[a],B=N[b],col=K?K.edge(SS(k,9)<.65?K.node(a):K.acc):SS(k,9)<.65?C.ink:C.acc,lwE=K?lw0*K.wide(col)*(a===K.hub||b===K.hub?1.3:1.05):lw0,sd=SS(k,10)<.5?1:-1,sw=o.sw?o.sw*.25*Math.sin(o.ph+ii*.7):0;
+ E2.forEach(([a,b,k],ii)=>{const A=N[a],B=N[b],ld=K&&K.lead&&K.lead(a,b),col=K?ld?K.C.ink:K.edge(K.line?K.line(a,b,SS(k,9)):SS(k,9)<.65?K.node(a):K.acc):SS(k,9)<.65?C.ink:C.acc,lwE=K?lw0*K.wide(col)*(ld||a===K.hub||b===K.hub?1.3:K.lead?1.12:1.05):lw0,sd=SS(k,10)<.5?1:-1,sw=o.sw?o.sw*.25*Math.sin(o.ph+ii*.7):0;
   const len=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/len,ny=(B[0]-A[0])/len,bk=(AR==='loop'?2.2:1)*(bend+sw)*sd;let mx=(A[0]+B[0])/2+nx*len*bk,my=(A[1]+B[1])/2+ny*len*bk;
   x.strokeStyle=col;x.lineWidth=lwE;if(o.live){x.setLineDash([L*.8,L*.55]);x.lineDashOffset=-o.t*L*.9}x.beginPath();let p0,p1,an;const pts=[];
   if(AR==='straight'){p0=clipEnd(a,B[0],B[1]);p1=clipEnd(b,A[0],A[1]);x.moveTo(...p0);x.lineTo(...p1);an=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);for(let t=0;t<=1;t+=.04)pts.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t])}
@@ -9048,9 +9053,9 @@ function dgGraphV2(x,W,H,r,C,o,E){
     if(sc<bs){bs=sc;best=R}});LAB[i]=best})}
  window.__dgGeo={W,H,R:N.map((p,i)=>NS==='dots'?[p[0]-nr,p[1]-nr,2*nr,2*nr]:BX[i]).concat(NS==='dots'?LAB:[]),n:NN};
  N.forEach((p,i)=>{const hi=isHi(i),raw=K?(hi?K.acc:K.node(i)):null,col=K?K.edge(raw):hi?C.acc:C.ink;
-  if(NS==='dots'){x.beginPath();x.arc(p[0],p[1],nrOf(i),0,TAU);x.fillStyle=raw||col;x.fill();if(K&&raw!==col){/* a pale node keeps its colour and is held by a rim of the same hue */x.strokeStyle=col;x.lineWidth=lw0*1.2;x.stroke()}const R=LAB[i];x.textAlign='left';x.save();x.strokeStyle=bg;x.lineWidth=Math.max(2,fs*.3);x.lineJoin='round';LN[i].forEach((t,li)=>x.strokeText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));x.restore();x.fillStyle=C.ink;LN[i].forEach((t,li)=>x.fillText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));return}
+  if(NS==='dots'){x.beginPath();x.arc(p[0],p[1],nrOf(i),0,TAU);x.fillStyle=raw||col;x.fill();if(K&&raw!==col){/* a pale node keeps its colour and is held by a rim of the same hue */x.strokeStyle=col;x.lineWidth=lw0*1.2;x.stroke()}const R=LAB[i];x.textAlign='left';x.save();x.strokeStyle=bg;x.lineWidth=Math.max(2,fs*.3);x.lineJoin='round';LN[i].forEach((t,li)=>x.strokeText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));x.restore();x.fillStyle=K&&K.word?K.word(i):C.ink;LN[i].forEach((t,li)=>x.fillText(t,R[0]+fs*.1,R[1]+fs*.575+li*LH));return}
   const b=BX[i];x.fillStyle=bg;x.fillRect(b[0],b[1],b[2],b[3]);if(NS==='boxes'){hatch(b[0],b[1],b[2],b[3]);x.fillStyle=bg;x.fillRect(p[0]-TW[i]/2-fs*.15,p[1]-fs*.6-(LN[i].length-1)*LH/2,TW[i]+fs*.3,fs*1.2+(LN[i].length-1)*LH);x.strokeStyle=col;x.lineWidth=K?lw0*K.wide(col)*1.15:lw0;x.strokeRect(b[0],b[1],b[2],b[3])}
-  x.fillStyle=K?K.text(col):col;x.textAlign='center';LN[i].forEach((t,li)=>x.fillText(t,p[0],p[1]+(li-(LN[i].length-1)/2)*LH));if(NS==='labels'){if(K)x.fillStyle=col;x.fillRect(p[0]-b[2]/2+fs*.3,p[1]+fs*.62+(LN[i].length-1)*LH/2,b[2]-fs*.6,Math.max(1,lw0*.7))}});
+  x.fillStyle=K?K.text(col,i):col;x.textAlign='center';LN[i].forEach((t,li)=>x.fillText(t,p[0],p[1]+(li-(LN[i].length-1)/2)*LH));if(NS==='labels'){if(K)x.fillStyle=col;x.fillRect(p[0]-b[2]/2+fs*.3,p[1]+fs*.62+(LN[i].length-1)*LH/2,b[2]-fs*.6,Math.max(1,lw0*.7))}});
  x.textBaseline='alphabetic';
  /* measuring lines (annotation) */
  if(DM!=='none'){const BL=[bot[0]||pick[NN%pick.length],bot[1]||pick[(NN+1)%pick.length],bot[2]||pick[(NN+2)%pick.length]].map(cs),xs=N.map(p=>p[0]),a0=Math.min(...xs),a1=Math.max(...xs),sp=a0+(a1-a0)*(.3+SS(3,12)*.3),yb=Y1+H*.07;
@@ -9094,7 +9099,17 @@ window.__dgLanes=function(x,W,H,r,C,o,E){if(rverAtLeast('2026-12-14.lanes2'))ret
    Here the same curtains, in the same places, are laid down as pigment: the palette's colours cover the sky instead of brightening it, and
    where rays overlap they deepen in their own hue. The colours are the palette's own, strongest at the foot and nearest the sky at the tips. ===== */
 /* null = dark sky, light adds up · 'pale' = pigment · 'mid' = body colour on a coloured ground (Klein, Dusk, Fog), where the light colours carry it */
-function auGround(){if(S.kind!=='aurora'||!tnNew())return null;const L=relL(hex(PALE().bg));return L>.3?'pale':L>.05?'mid':null}
+let AUGF;/* the ground being painted right now, while a sky between two ways of painting is drawn both ways */
+function auGround(){if(S.kind!=='aurora'||!tnNew())return null;if(AUGF!==undefined)return AUGF;const [q,g,k]=auMix(relL(hex(PALE().bg)));return k<.5?q:g}
+/* [ground, next ground, how far between them]. A background that sits between two of them is painted both ways and mixed, so a small change of background
+   is always a small change of picture. Every built-in palette sits clear of the two mixing ranges */
+function auMix(L){return L<.18?[null,'mid',sstep(.038,.066,L)]:['mid','pale',sstep(.3,.44,L)]}
+/* the glow that goes with it: [does it add light, its strength] */
+function auHalo(L){const u=L<.18?0:auMix(L)[2],m=L<.18?auMix(L)[2]:1;return u<.5?[true,(.42-.16*m)*(1-2*u)]:[false,.6*(2*u-1)]}
+let AUBC=null;
+function auBoth(x,W,H,r,C,o,q,g,k){const tape=[];let i=0;AUGF=q;try{auroraDraw(x,W,H,()=>{const v=r();tape.push(v);return v},C,o);
+  const cw=x.canvas.width,ch=x.canvas.height;if(!AUBC)AUBC=document.createElement('canvas');if(AUBC.width!==cw||AUBC.height!==ch){AUBC.width=cw;AUBC.height=ch}const y=AUBC.getContext('2d');y.setTransform(1,0,0,1,0,0);y.globalAlpha=1;y.globalCompositeOperation='source-over';y.clearRect(0,0,cw,ch);y.setTransform(x.getTransform());
+  AUGF=g;auroraDraw(y,W,H,()=>i<tape.length?tape[i++]:r(),C,o);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=k;x.drawImage(AUBC,0,0);x.restore()}finally{AUGF=undefined}}
 /* [foot, middle, tip] for curtain c. Near-black stays with the stars and the land while the palette has anything else to paint with */
 /* the palette without its near-blacks, unless that is all it has */
 function auSoft(L){const M=L.filter(h=>relL(hex(h))>.06);return M.length?M:L}
@@ -9106,7 +9121,9 @@ function auPigCols(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);
  const hues=L.filter(h=>toLCh(h)[1]>.035),many=hues.length>2,G=many?hues:L,n=G.length,f=many?c%n:Math.min(c%2,n-1);
  const foot=hi&&hexOk(p.a)?p.a:G[f],rest=G.filter(h=>h!==foot).sort((a,b)=>tnGap(a,foot)-tnGap(b,foot));
  const mid=many?rest[0]:G[Math.min(n-1,f+1)],tip=many?rest[1]||rest[0]:G[Math.min(n-1,f+2)];return[foot,mid||foot,tip||mid||foot]}
-function auPigSky(x,W,H,p,g){const L=tnList(p,.05),soft=L[L.length-1],b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
+/* the palette's colour nearest the sky, for the glow low over the horizon. Where two are equally near they are mixed, so it never jumps from one to the other */
+function auPigNear(p){const L=tnList(p,.05),d=L.map(h=>tnGap(h,p.bg)),m=Math.min(...d),q=[0,0,0];let n=0;L.forEach((h,i)=>{const w=Math.exp((m-d[i])/.012)*(L.length>1?.001+sstep(.05,.062,d[i]):1);n+=w;hex(h).forEach((v,j)=>q[j]+=v*w)});return'#'+q.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')}
+function auPigSky(x,W,H,p,g){const soft=auPigNear(p),b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
  b.addColorStop(0,p.bg);b.addColorStop(.5,p.bg);b.addColorStop(1,at(g==='pale'?.3:.38));x.fillStyle=b;x.fillRect(0,0,W,H)}
 function auPigCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba,g,ex}=F,{c,x,base,tall,col}=K,
  grad=(s)=>{const q=a.createLinearGradient(0,.1,0,-1);q.addColorStop(0,rgba(col[0],0));q.addColorStop(.05,rgba(col[0],.3));q.addColorStop(.1,rgba(col[0],1));q.addColorStop(.24,rgba(col[0],.72));q.addColorStop(.5,rgba(col[1],.52*s));q.addColorStop(.78,rgba(col[2],.26*s));q.addColorStop(1,rgba(col[2],0));return q},body=grad(1),R=[];
