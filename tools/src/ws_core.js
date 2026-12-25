@@ -6,19 +6,35 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  let held=null;const tmpPal=()=>Object.fromEntries(Object.entries(PAL).filter(([k,v])=>k.startsWith('__')||v&&v.temp));
  /* the open medium's rows, brought up to date now instead of at its next pause */
  const rows=()=>{const f=window[{score:'__svRefresh',formula:'__fmRefresh',burst:'__buRefresh',glyphs:'__glRefresh'}[S.kind]||'__krRefresh'];try{f&&f()}catch(e){console.warn(e)}};
- const pick=a=>a[Math.floor(Math.random()*a.length)];
+ let kindDeck=[];const pick=a=>a[Math.floor(Math.random()*a.length)];
  /* Surprise me never hands over an empty picture: a roll with next to nothing to see (colours that match their ground) is rolled again, at most five times, and the clearest one is kept.
     PAL's temporary palettes and the medium memory belong to a roll, so they are kept with it */
- const visible=(roll,fresh/* the randomizer reads the controls, so they have to show the piece it starts from */)=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null;for(let i=0;i<6;i++){if(i){put(from);if(fresh)sync()}roll();let v=1;try{v=__VARY.seen(S)}catch(e){console.warn(e)}if(!best||v>best.v)best={v,S:copy(S),P:copy(tmpPal())};if(v>=.003)break}
-  if(best.v<.003){put(best.S);for(const k in tmpPal())delete PAL[k];Object.assign(PAL,best.P)}};
+ let lastLook=null;const visible=(roll,fresh/* the randomizer reads the controls, so they have to show the piece it starts from */,ok/* a second rule a roll has to pass, asked with its look */)=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null,i=0;for(;i<6;i++){if(i)put(from);if(fresh){sync();rows()/* now, not at their next pause: a roll must not press a choice this piece no longer has */}roll();let v=1,m=true;try{const L=lastLook=__VARY.look(S);v=L.seen;if(ok)m=ok(L)}catch(e){console.warn(e)}const q=(v>=.003?1:0)+(m?.5:0)+Math.min(v,.4);if(!best||q>best.q)best={q,i,L:lastLook,S:copy(S),P:copy(tmpPal())};if(v>=.003&&m)break}
+  if(best.i!==i&&i>=6){lastLook=best.L;put(best.S);for(const k in tmpPal())delete PAL[k];Object.assign(PAL,best.P)}
+  return best.q};
+ /* the last pictures Surprise gave, by shape only: where the marks are, without their colours. A roll that lands on one of them again is rolled again */
+ const past=[];const fresher=L=>!past.some(q=>q.kd===S.kind&&__VARY.alike(q.sig,L.sig));const keepLook=()=>{try{if(lastLook)past.push({kd:S.kind,sig:lastLook.sig});if(past.length>8)past.shift()}catch(_){}};
+ /* A surprise stays in the family of its starting point. Who made the starting point can say how it may move (UW_FAM: ordinary settings, near its own);
+    otherwise the medium's own randomizers propose, numbers go about a third of the way there and one to three choices change.
+    What makes a starting point recognisable never moves: its script and face, its notation, its layout or axes, its equation */
+ const IDENT=/^(kind|seed|palette|pw|mono|bloom|sparks|contours|fx|cm|cOpa|cBg|font|scripts|mix|mask|gBig|gPut|secret|s[A-Z]|move|amt|drift|speed|preset|rver|lex|svSys|svNot|svForm|dgLay|chCoord|chRel|fmSys|fmP$|fmD|fmPts|fmEv|fmM|fmBlend|bxPat|bxP$|bxForm|bxF|bxMod|bxRng|cyTone)/;
+ const family=p=>{const f=window.UW_FAM&&UW_FAM[p];if(f){try{Object.assign(S,copy(f(Math.random)));return}catch(e){console.warn('family',p,e)}}
+  const b=copy(S);sync();for(const t of ['marks','layout'])try{diceMod(t,true)}catch(e){console.warn(e)}const d=copy(S),N=JSON.stringify,opt=[];
+  for(const k of new Set([...Object.keys(b),...Object.keys(d)])){if(N(b[k])===N(d[k]))continue;const x=b[k],y=d[k];if(!IDENT.test(k)){if(typeof x==='number'&&typeof y==='number'){const v=x+(y-x)*(.2+Math.random()*.3);S[k]=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y-x)>=2?Math.round(v):+v.toFixed(3);continue}opt.push(k)}if(k in b)S[k]=copy(x);else delete S[k]}
+  const n=1+(Math.random()<.5)+(Math.random()<.25);for(let i=0;i<n&&opt.length;i++){const k=opt.splice(Math.floor(Math.random()*opt.length),1)[0];if(k in d)S[k]=copy(d[k]);else delete S[k]}
+  S.rver=RVER};
+ const finish=()=>{for(const t of ['colour','effects'])try{diceMod(t,true)}catch(_){}/* where Glow thins the ink (glowOf, tone.js) a surprise mostly leaves it off, and never goes far. Randomize in Flair stays as wide as it was */if(!glowOf(S.kind,S.palette))S.bloom=Math.random()<.75?0:Math.min(+S.bloom||0,.25)};
  /* Surprise deals a medium's starting points like cards: each one once, in a mixed order, before any comes back */
  const deck={},last={};const deal=(kd,was)=>{was=was||last[kd];let L=(deck[kd]||[]).filter(p=>p!==was&&PRESETS[p]);if(!L.length)L=kinds(kd).filter(p=>p!==was);const p=pick(L);if(p){deck[kd]=L.filter(q=>q!==p);last[kd]=p}return p};
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
-  section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>visible(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
+  section(keys,roll,also){let sig0=null;try{sig0=__VARY.look(S).px}catch(_){}const was=copy(S);let still=false;
+   const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{visible(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
     for(const k of new Set([...Object.keys(b),...Object.keys(S)]))if(!K.has(k)){if(k in b)S[k]=copy(b[k]);else delete S[k]}
     if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){if(also)also();S.preset='';S.rver=RVER;return}}
-    if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}},true))},
+    if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}},true,L=>!sig0||L.px!==sig0);
+    /* six rolls and still the same picture: this part has no say in it right now (Layers of a Voronoi, Heights of an Abstract city). Nothing is changed, and the person is told */
+    if(sig0&&lastLook&&lastLook.px===sig0){still=true;for(const k of Object.keys(S))delete S[k];Object.assign(S,was)}});if(still)try{window.dispatchEvent(new CustomEvent('uw:nothingrandom',{detail:'part'}))}catch(_){}},
   /* looking at other mediums and starting points is a transaction. While it is open nothing reaches History or storage (record() and save() wait),
      so a full History loses nothing. keep: one step. Otherwise everything the look touched goes back: settings, seed, each medium's memory, temporary palettes, play state */
   look(){if(held)return;if(recT||window.uwRecPend){clearTimeout(recT);record();recT=0;window.uwRecPend=0}try{window.__thNow&&window.__thNow()}catch(_){}
@@ -43,6 +59,6 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
    if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
-  piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const p=deal(kd,was);if(p)presetApply(p);S.kind=kd;S.seed=randSeed();T=0;try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}}))},
-  /* another medium */
-  medium(){one(()=>visible(()=>surpriseAll()))}}})();
+  piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const p=deal(kd,was);if(p){presetApply(p);S.kind=kd;family(p)}S.seed=randSeed();T=0;finish()},false,fresher));keepLook()},
+  /* another medium: each one once before any comes back, then one of its starting points as above */
+  medium(){one(()=>visible(()=>{window.__sur=1;let L=kindDeck.filter(k=>k!==S.kind);if(!L.length)L=[...new Set(Object.values(PRESETS).map(p=>p.kind||'glyphs'))].filter(k=>k!==S.kind);const kd=pick(L);kindDeck=L.filter(k=>k!==kd);tmSave();const p=deal(kd);presetApply(p);S.kind=kd;family(p);S.seed=randSeed();T=0;finish()},false,fresher));keepLook()}}})();

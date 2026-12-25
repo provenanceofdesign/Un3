@@ -300,6 +300,8 @@ const ELM=[[0,'Street'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elName=v=>
  function refresh(){if(!on6())return;const m=MT[S.kind];refreshRows(m.L.rows,S,open);refreshRows(m.M.rows,S,open)}
  /* the settings that cannot act right now: Randomize asks before it rolls, because the roll itself changes what they depend on */
  window.__krOff=()=>{if(!on6())return[];const off=new Set(),live=new Set();for(const r of [...LAYOUT[S.kind],...MARKS[S.kind]]){if(r.h||r.hide&&r.hide())continue;for(const c of r.ctl)if(!(c.hide&&c.hide()))(c.dis&&c.dis()?off:live).add(c.k)}return[...off].filter(q=>!live.has(q))};
+ /* choices a roll never makes: City or miniature is a decision, not a variation */
+ window.__krNodice=k=>on6()&&[...LAYOUT[S.kind],...MARKS[S.kind]].some(r=>r.ctl.some(c=>c.k===k&&c.nodice));
  window.__krRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.krWrap'))soon()});
  [pL,pM].forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
