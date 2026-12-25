@@ -168,6 +168,7 @@ exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize w
 exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
 exec(open('palette_rp.py').read())  # creative review 12-25: Aurora and Diagram on every palette
+exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
 exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
@@ -278,7 +279,7 @@ out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;"+_p)
 # v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
 # Both renderer versions sit before 2026-12-25.palette (palette_rp.py), which stays the newest.
 _r="'2026-12-21.sems','2026-12-25.palette'];";assert out.count(_r)==1
-out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette'];")
+out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.score'];")
 _g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
 out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
 # Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
