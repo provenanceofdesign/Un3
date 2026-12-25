@@ -285,6 +285,10 @@ out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left
 _g="  ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;"
 assert out.count(_g)==1
 out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}\n"+_g)
+# Burst, Formula and Chart round (12-25): the newest renderer version. Burst Forms are placed once at any pixel density (bu_engine.js); Chart text can be read on narrow frames and mid-tone grounds.
+_r="'2026-12-25.palette'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.palette','2026-12-25.starts'];")
+_r="const RVER='2026-12-25.palette';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")
+exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
