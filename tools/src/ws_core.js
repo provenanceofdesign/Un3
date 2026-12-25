@@ -59,7 +59,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
    if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
   /* one part of the piece draws again and the rest stays: 'place' keeps the marks, 'marks' keeps where they are, 'colour' keeps both (Glyphs and Score) */
-  part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks;diceMod('colour',true);S.sparks=k/* accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
+  part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks,ct=S.contrast,p=palBase();diceMod('colour',true);glowFit(p,palBase());S.sparks=k;S.contrast=ct/* contrast picks letters by their tone, and accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
    const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'',''],from=copy(S),l0=__VARY.look(S).px;
    one(()=>{visible(()=>{const n=p.slice();n[q==='place'?1:2]=randSeed();S.sdPin=n;T=0},false,L=>L.px!==l0);if(lastLook&&lastLook.px===l0){for(const k of Object.keys(S))delete S[k];Object.assign(S,from);try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}}})},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */

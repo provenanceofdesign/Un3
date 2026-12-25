@@ -6352,7 +6352,7 @@ function palUI(){const pe=$('palette');if(!pe)return;const base=PAL[S.pwBase]?S.
   requestAnimationFrame(()=>{const r=pe.querySelector('.pmood'),b=r&&r.querySelector('[aria-pressed=true]');if(!b)return;const l=b.offsetLeft-r.offsetLeft,w=b.offsetWidth;if(l<r.scrollLeft||l+w>r.scrollLeft+r.clientWidth)r.scrollLeft=l-(r.clientWidth-w)/2})}
  else pe.querySelectorAll('.pmood .sw[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===base));
  palHead()}
-function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=rverAtLeast('2026-12-25.palette')?S.rver:'2026-12-25.palette';if(S.kind==='glyphs'||S.kind==='score'){const a=glowOf(S.kind,S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette),b=glowOf(S.kind,k);if(a>b&&+S.bloom===a){S.bloom=b;pickMood.put=a}else{if(b>a){if(pickMood.put&&!+S.bloom)S.bloom=b;pickMood.put=0}}}S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
+function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=rverAtLeast('2026-12-25.palette')?S.rver:'2026-12-25.palette';glowFit(palBase(),k);S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
 $('palette').addEventListener('click',e=>{const pw=e.target.closest('[data-pw]');if(pw){if(pw.dataset.pw==='reset'){pwReset();S.palette=S.pwBase;sync();req();record();toast('Back to '+((PAL[S.pwBase]||{}).n||'the mood')+'. Undo goes back')}else{openPal(true);try{$('peName').value=((PAL[S.pwBase]||{n:'My'}).n+' '+(S.pwVar&&S.pwVar!=='base'?PWV[S.pwVar].toLowerCase():'edit')).slice(0,30)}catch(_){}}return}
  const v=e.target.closest('#pwVars button');if(v){S.pwVar=v.dataset.v;if(S.palette!=='__w'&&S.pwBase!==S.palette)S.pwBase=S.palette;pwSync();sync();req();record();return}
  const b=e.target.closest('.sw');if(!b)return;if(b.dataset.new){openPal(true);return}if(b.dataset.k){if(b.dataset.k===S.pwBase&&S.palette!=='__w')return;pickMood(b.dataset.k)}});
@@ -8974,6 +8974,10 @@ function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bg
    it only thins the ink, black notes turn grey and halftone dots lose their edge, so it starts off. City paints its whole frame, and there it bleaches the walls: off on both.
    Aurora is light itself and keeps it. Only a starting value: the slider is the person's from then on */
 function glowOf(kind,pal){if(kind==='city')return 0;if(kind==='aurora')return .6;const p=PAL[pal];return p&&hexOk(p.bg)&&relL(hex(p.bg))>.35?0:.6}
+/* the palette a piece is on, under any edits, and the Glow that goes with it when that palette changes (Glyphs and Score): a pale ground puts away the Glow the piece came with, a dark one brings it back. A Glow set by hand stays */
+const palBase=()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette;
+function glowFit(from,to){if(S.kind!=='glyphs'&&S.kind!=='score')return;const a=glowOf(S.kind,from),b=glowOf(S.kind,to),g=+S.bloom||0;
+ if(a>b&&g===a){S.bloom=b;glowFit.put=1;return}if(b>a&&glowFit.put&&!g)S.bloom=b;if(a>b||b)glowFit.put=0}
 
 /* ===== Diagram node arrangements (six mediums pass 12-12). Structure (which nodes exist, where, which connect, which way)
    comes only from its own seed stream (hr on sid, salt 'dgS'); appearance controls (connection style, arrowheads, nodes,
@@ -11822,7 +11826,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
    if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
   /* one part of the piece draws again and the rest stays: 'place' keeps the marks, 'marks' keeps where they are, 'colour' keeps both (Glyphs and Score) */
-  part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks;diceMod('colour',true);S.sparks=k/* accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
+  part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks,ct=S.contrast,p=palBase();diceMod('colour',true);glowFit(p,palBase());S.sparks=k;S.contrast=ct/* contrast picks letters by their tone, and accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
    const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'',''],from=copy(S),l0=__VARY.look(S).px;
    one(()=>{visible(()=>{const n=p.slice();n[q==='place'?1:2]=randSeed();S.sdPin=n;T=0},false,L=>L.px!==l0);if(lastLook&&lastLook.px===l0){for(const k of Object.keys(S))delete S[k];Object.assign(S,from);try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}}})},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */

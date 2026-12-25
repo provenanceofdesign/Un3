@@ -313,6 +313,16 @@ test('Glyphs: the original starting points stand beside the recomposed ones, and
   assert.equal(new Set(n).size, n.length); assert.ok(!n.some(q => /\b(old|new|original|version|v?\d)\b/i.test(q)));
 });
 
+test('Glyphs: a new colour keeps every letter and every place, on dark and pale palettes', async () => {
+  const p = page;
+  const bad = await p.evaluate(() => {
+    const T = __T, o = [], g = () => { const q = T.compute(900, 640, 0); return q.C.join('|') + JSON.stringify((q.B || []).map(b => b.slice(0, 4))); };
+    for (const k of ['tongues', 'spill', 'scripture', 'caravan']) for (let i = 0; i < 4; i++) { T.presetApply(k); T.S.kind = 'glyphs'; T.S.seed = 'c4d009'; T.sync(); const a = g(), was = T.S.palette; __WS.part('colour'); if (g() !== a || T.S.palette === was) o.push(k + ' ' + T.S.palette); }
+    return o;
+  });
+  assert.deepEqual(bad, []);
+});
+
 test('Glyphs and Score: a pale palette puts away the Glow a dark start came with, and leaves a Glow set by hand', async () => {
   const p = page;
   const r = await p.evaluate(() => {
