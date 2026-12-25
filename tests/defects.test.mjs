@@ -141,6 +141,8 @@ test('Formula shows on every palette: light on a pale ground is drawn as ink and
   const p = await page(1100, 760); const see = (k, pal, rver) => p.evaluate(([k, pal, rver]) => { __T.presetApply(k); Object.assign(__T.S, { kind: 'formula', palette: pal, pwBase: pal }); if (rver) __T.S.rver = rver; return [__VARY.seen(__T.S), __T.S.fmBlend]; }, [k, pal, rver]);
   for (const [k, pal, blend] of [['fs0', 'paper', 'screen'], ['fs2', 'bauhaus', 'screen'], ['fs3', 'paper', 'screen'], ['fs5', 'ink', 'multiply'], ['fs5', 'neon', 'multiply']]) {
     const now = await see(k, pal), old = await see(k, pal, '2026-12-21.sems'); assert.ok(now[0] >= .003, `${k} on ${pal}: ${now[0]}`); assert.ok(old[0] < .003, `${k} on ${pal} was ${old[0]}`); assert.equal(now[1], blend, 'the choice itself stays'); }
+  await p.setViewportSize({ width: 1470, height: 900 }); await p.evaluate(() => { __UNO.startFrom('fs0', 'a1'); __T.S.palette = __T.S.pwBase = 'paper'; __T.sync(); __T.req(); }); await wait(p, 400);
+  await p.locator('button:visible', { hasText: /^Flair$/ }).first().click(); await wait(p, 400); assert.equal(await p.locator('.why.fall:visible').textContent(), 'Drawn as Multiply on this light background, so the marks show.');
   await p.context().close();
 });
 
@@ -149,4 +151,11 @@ test('Surprise shows every starting point of a medium before one comes back, and
     __UNO.startFrom(L[0], 'q'); const o = []; for (let i = 0; i < L.length * 2; i++) { __WS.piece(); o.push(form(__T.S)); } return [L.length, o]; }, kd);
     assert.equal(new Set(r[1].slice(0, r[0] - 1)).size, r[0] - 1, kd); for (let i = 1; i < r[1].length; i++) assert.notEqual(r[1][i], r[1][i - 1], kd); }
   await p.context().close();
+});
+
+test('Glow leaves the ground in the palette\'s own colour; pieces from before keep the lighter one', async () => {
+  const p = await page(1100, 760); const off = (pal, rver) => p.evaluate(([pal, rver]) => { __T.presetApply('rain'); Object.assign(__T.S, { kind: 'glyphs', palette: pal, pwBase: pal, seed: 'a1', bloom: .6, sparsity: .95 }); if (rver) __T.S.rver = rver;
+    const c = document.createElement('canvas'); c.width = 220; c.height = 147; const x = c.getContext('2d'); __T.G = __T.compute(1100, 733, 0); __T.draw(x, 1100, 733, .2); const d = x.getImageData(0, 0, 220, 147).data, n = {}; for (let i = 0; i < d.length; i += 4) { const k = [d[i], d[i + 1], d[i + 2]].join(); n[k] = (n[k] || 0) + 1; }
+    const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number), bg = __T.PAL[pal].bg; return Math.max(...top.map((v, i) => Math.abs(v - parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16)))); }, [pal, rver]);
+  for (const pal of ['fog', 'dusk', 'terra', 'neon', 'paper']) assert.ok(await off(pal) <= 2, pal); assert.ok(await off('fog', '2026-12-25.glmask') > 40, 'old pieces keep theirs'); await p.context().close();
 });
