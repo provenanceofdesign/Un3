@@ -3646,6 +3646,8 @@ body.ws.dfW .dfwUR,body.ws .dfFloat{display:none!important}
 .wsMi{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--df-pri);text-align:left;cursor:pointer}
 .wsMi span{display:flex;flex-direction:column;gap:3px}.wsMi b{font:600 13px/1.2 var(--df-font)}.wsMi em{font:400 12px/1.2 var(--df-font);font-style:normal;color:var(--df-sec)}
 .wsMi:hover,.wsMi:focus-visible{background:var(--df-surf)}
+/* nothing to draw again: grey, and the reason stays readable */
+.wsMi[aria-disabled=true]{cursor:default}.wsMi[aria-disabled=true] b,.wsMi[aria-disabled=true] svg{color:var(--df-dis)}
 .wsOnly{display:flex;align-items:center;gap:2px;padding:0 4px 6px 40px}.wsOnly em{font:400 12px/1 var(--df-font);color:var(--df-sec);margin-right:2px;white-space:nowrap}
 .wsOn{min-height:44px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--df-pri);font:500 12px/1 var(--df-font);cursor:pointer;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--df-bord);text-underline-offset:4px}.wsOn:hover,.wsOn:focus-visible{background:var(--df-surf)}
 
@@ -4072,7 +4074,7 @@ body.dfW .hyDock{position:absolute;left:0;right:0;bottom:0;z-index:9;border-top:
 .hyAm .hySc[aria-pressed=true]{background:none!important;color:var(--df-pri)!important;box-shadow:inset 0 -2px 0 var(--df-pri)}
 .hySay{display:none;font:400 13px/1.2 var(--df-font);color:var(--df-sec);margin:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}body.hyTry .hySay{display:block}
 .hyBt{display:flex!important;align-items:center;gap:6px;height:32px;padding:0 9px!important;font:500 14px/1 var(--df-font)!important;white-space:nowrap;flex:none}
-.hyBt:disabled{color:var(--df-dis)!important;cursor:default}
+.hyBt:disabled,.hyBt[aria-disabled=true]{color:var(--df-dis)!important;cursor:default}
 @media (hover:hover){.hyBt:not(:disabled):hover,.hyOpen:hover,.hySc:not([aria-pressed=true]):hover{background:var(--df-surf)}}
 body:not(.hyTry) :is(.hyMore,.hyBack){display:none!important}
 .hyStat{display:flex;align-items:center;margin-left:auto;gap:2px}body.hyTry .hyStat :is(.hySeed,.hySeed+.hyBt){display:none!important}body.hyTry .hyStat{margin-left:0}
@@ -8059,7 +8061,7 @@ const FM=(()=>{const TAU=Math.PI*2;
     pushed every one of them out again before the next frame, so a drag of a width or a colour worked out half a million points each time. About 60 MB at most */
  /* worked-out lines, kept by what was asked for. Counted in bytes; the least recently used go first, so a piece you come back to is still there.
     Touch devices keep less, and nothing is kept while the app is in the background */
- const cache=new Map(),KEEP=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?20:48)*1e6,bytesOf=r=>{let q=64;if(r&&typeof r==='object')for(const a of ArrayBuffer.isView(r)?[r]:Object.values(r))if(a)q+=a.byteLength||(a.length||0)*8;return q};let held=0;
+ const cache=new Map(),KEEP=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?14:24)*1e6,bytesOf=r=>{let q=64;if(r&&typeof r==='object')for(const a of ArrayBuffer.isView(r)?[r]:Object.values(r))if(a)q+=a.byteLength||(a.length||0)*8;return q};let held=0;
  const cget=(k,f)=>{let r=cache.get(k);if(r!==undefined){cache.delete(k);cache.set(k,r);return r}r=f();const w=bytesOf(r);while(cache.size&&held+w>KEEP){const q=cache.keys().next().value;held-=bytesOf(cache.get(q));cache.delete(q)}held+=w;cache.set(k,r);return r};
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden){cache.clear();held=0}});
  function curveInfo(st,v){const d=dom(v,st.s),cl=!!st.per,T=cl?st.per:TAU,span=cl?d.len*T:d.turns*TAU,t0=d.start*T,m=mk(v,'curve');return{cl,T,span,t0,d,m}}
@@ -12112,7 +12114,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  let held=null;const tmpPal=()=>Object.fromEntries(Object.entries(PAL).filter(([k,v])=>k.startsWith('__')||v&&v.temp));
  /* the open medium's rows, brought up to date now instead of at its next pause */
  const rows=()=>{const f=window[{score:'__svRefresh',formula:'__fmRefresh',burst:'__buRefresh',glyphs:'__glRefresh'}[S.kind]||'__krRefresh'];try{f&&f()}catch(e){console.warn(e)}};
- let kindDeck=[];const pick=a=>a[Math.floor(Math.random()*a.length)];
+ let chK='',chV=true;let kindDeck=[];const pick=a=>a[Math.floor(Math.random()*a.length)];
  /* Surprise me never hands over an empty picture: a roll with next to nothing to see (colours that match their ground) is rolled again, at most five times, and the clearest one is kept.
     PAL's temporary palettes and the medium memory belong to a roll, so they are kept with it */
  let lastLook=null;const visible=(roll,fresh/* the randomizer reads the controls, so they have to show the piece it starts from */,ok/* a second rule a roll has to pass, asked with its look */)=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null,i=0;for(;i<6;i++){if(i)put(from);if(fresh){sync();rows()/* now, not at their next pause: a roll must not press a choice this piece no longer has */}roll();let v=1,m=true;try{const L=lastLook=__VARY.look(S);v=L.seen;if(ok)m=ok(L)}catch(e){console.warn(e)}const q=(v>=.003?1:0)+(m?.5:0)+Math.min(v,.4);if(!best||q>best.q)best={q,i,L:lastLook,S:copy(S),P:copy(tmpPal())};if(v>=.003&&m)break}
@@ -12169,6 +12171,9 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
      false = nothing to draw again */
   version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
    if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
+  /* would a new seed change this picture? Asked by the menu and the seed line, so "Draw it again" can say no before it is pressed. Remembered per piece.
+     To undo the greying: return true here */
+  chance(){const {seed,preset,...v}=S,k=JSON.stringify(v)+__VARY.frame();if(k!==chK){chK=k;try{chV=!__VARY.same(copy(S),{...copy(S),seed:randSeed()})}catch(_){chV=true}}return chV},
   /* one part of the piece draws again and the rest stays: 'place' keeps the marks, 'marks' keeps where they are, 'colour' keeps both (Glyphs and Score) */
   part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks,ct=S.contrast,p=palBase();diceMod('colour',true);glowFit(p,palBase());S.sparks=k;S.contrast=ct/* contrast picks letters by their tone, and accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
    const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'',''],from=copy(S),l0=__VARY.look(S).px;
@@ -13151,7 +13156,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  for(const [q,t] of [['place','Placement'],['marks',''],['colour','Colour']]){const b=btn('wsOn',t,'');b.setAttribute('role','menuitem');b.dataset.q=q;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS.part(q);setTimeout(tidy,80)};only.append(b)}
  menu.firstChild.after(only);
  B.append(menu);
- function menuShow(on,at){menu.hidden=!on;newB.setAttribute('aria-expanded',on);if(!on)return;{const w=PARTS[kind()];only.style.display=w?'':'none';if(w){const b=only.querySelector('[data-q=marks]');b.textContent=w;for(const [q,t] of [['place','Placement, keep the '+w.toLowerCase()],['marks',w+', keep the placement'],['colour','Colour, keep both']])only.querySelector(`[data-q=${q}]`).setAttribute('aria-label','Draw again only: '+t)}}menu.querySelector('[data-f=piece] b').textContent='Another '+kname(kind())+' piece';const r=(at||newB).getBoundingClientRect(),m=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,r.right-m.width))+'px';const up=r.bottom+m.height+8>innerHeight;menu.style.top=(up?r.top-m.height-6:r.bottom+6)+'px';menu.querySelector('.wsMi').focus({preventScroll:true})}
+ function menuShow(on,at){menu.hidden=!on;newB.setAttribute('aria-expanded',on);if(!on)return;{const w=PARTS[kind()];only.style.display=w?'':'none';if(w){const b=only.querySelector('[data-q=marks]');b.textContent=w;for(const [q,t] of [['place','Placement, keep the '+w.toLowerCase()],['marks',w+', keep the placement'],['colour','Colour, keep both']])only.querySelector(`[data-q=${q}]`).setAttribute('aria-label','Draw again only: '+t)}}menu.querySelector('[data-f=piece] b').textContent='Another '+kname(kind())+' piece';{const v=menu.querySelector('[data-f=version]'),ok=__WS.chance();v.setAttribute('aria-disabled',!ok);v.querySelector('em').textContent=ok?'Same settings, new chance':'Nothing in this piece is left to chance'}const r=(at||newB).getBoundingClientRect(),m=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,r.right-m.width))+'px';const up=r.bottom+m.height+8>innerHeight;menu.style.top=(up?r.top-m.height-6:r.bottom+6)+'px';menu.querySelector('.wsMi').focus({preventScroll:true})}
  newB.onclick=e=>{e.stopPropagation();menuShow(menu.hidden)};
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.wsMenu,.wsNew'))menuShow(false)},true);
  menu.addEventListener('keydown',e=>{const L=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent),i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();menuShow(false);newB.focus()}else if(/^Arrow/.test(e.key)){e.preventDefault();L[(i+(/Down|Right/.test(e.key)?1:-1)+L.length)%L.length].focus()}});
@@ -13322,6 +13327,7 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  /* ---------- where things live ---------- */
  /* the art makes room without being drawn again: the frame is scaled, never resized */
  const stat=mk('div','hyStat');const seedB=mk('label','hySeed','<span>Seed</span>'),seedI=mk('input');seedI.type='text';seedI.spellcheck=false;seedI.autocomplete='off';seedI.setAttribute('aria-label','Seed');seedB.append(seedI);const again=btn('hyBt',ic(MORE)+'<span>Draw again</span>','Draw it again with another seed');again.title='Same settings, another seed';again.onclick=()=>__WS.version();
+ /* asked once the piece has been still for a moment */let agT=0,agK='';const agSay=()=>{const {seed,preset,...v}=__WS.S,k=JSON.stringify(v);if(k===agK)return;agK=k;clearTimeout(agT);agT=setTimeout(function f(){if(window.UW_SCRUB||window.UW_DRAFT||D.hidden){agT=setTimeout(f,500);return}const ok=__WS.chance();again.setAttribute('aria-disabled',!ok);again.title=ok?'Same settings, another seed':'Nothing in this piece is left to chance'},900)};
  seedI.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')seedI.blur();else if(e.key==='Escape'){seedI.value=__WS.S.seed;seedI.blur()}});seedI.addEventListener('change',()=>{const v=seedI.value.trim();if(v&&v!==String(__WS.S.seed))__WS.apply({...__WS.now(),seed:v})});seedI.addEventListener('focus',()=>seedI.select());
  const zm=mk('div','hyZoom');zm.setAttribute('role','group');zm.setAttribute('aria-label','View');const zO=btn('hyBt',ic('<path d="M5 12h14"/>'),'Further away'),zT=btn('hyBt hyZt','100%','Show the whole piece'),zI=btn('hyBt',ic('<path d="M5 12h14"/><path d="M12 5v14"/>'),'Closer');zm.append(zO,zT,zI);zO.onclick=()=>UWVIEW.by(1/1.25);zI.onclick=()=>UWVIEW.by(1.25);zT.onclick=()=>UWVIEW.reset(true);stat.append(seedB,again,zm);
  const rx=D.createElement('canvas'),ry=D.createElement('canvas');rx.className='hyRx';ry.className='hyRy';for(const c of [rx,ry])c.setAttribute('aria-hidden','true');let mx=null,my=null,rq=0;
@@ -13341,7 +13347,7 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  /* 100% = the whole piece as large as this window allows. The number is always the size you see, also while the drawer has made the art smaller */
  function zoomSay(){const z=UWVIEW.z||1,p=Math.round(z*sc*100)+'%',whole=z<=1.001,t=whole?'Fit '+p:p;if(zT.textContent!==t){zT.textContent=t;rulers()}const l=whole?sc<.995?'The whole piece, at '+p+' while the drawer is open':'The whole piece, as large as it fits':'Shown at '+p+'. Show the whole piece';if(zT.title!==l){zT.title=l;zT.setAttribute('aria-label',l)}zO.disabled=whole}
  let lk='';function home(){const w=wide(),k=w?'w':B.classList.contains('dfUI')?'p':'';if(!k)return;const wall=$('main.wall'),b=$('.wsBar');if(w&&wall){if(dock.parentNode!==wall)wall.append(rx,ry,dock);if(stat.parentNode!==bar)bar.append(stat)}else if(b&&dock.parentNode!==b){b.prepend(dock);if(stat.parentNode)stat.remove()}if(k!==lk){lk=k;if(on)setTimeout(fill,60);fit()}
-  if(D.activeElement!==seedI&&seedI.value!==String(__WS.S.seed))seedI.value=__WS.S.seed;zoomSay();const wa=UWWS.picking()||!w&&!!UWWS.active()&&UWWS.active()!=='motion';if(!wa)leaving=0;if(on&&wa&&!(leaving&&performance.now()-leaving<1500&&!UWWS.picking()))show(false);if(dock._p!==UWWS.picking()){dock._p=UWWS.picking();fit()}}
+  if(D.activeElement!==seedI&&seedI.value!==String(__WS.S.seed))seedI.value=__WS.S.seed;agSay();zoomSay();const wa=UWWS.picking()||!w&&!!UWWS.active()&&UWWS.active()!=='motion';if(!wa)leaving=0;if(on&&wa&&!(leaving&&performance.now()-leaving<1500&&!UWWS.picking()))show(false);if(dock._p!==UWWS.picking()){dock._p=UWWS.picking();fit()}}
  uwBeat(home,250);setTimeout(home,30);new MutationObserver(()=>setTimeout(home,0)).observe(B,{attributes:true,attributeFilter:['class','data-kind']});addEventListener('resize',()=>{setTimeout(()=>{fit();if(on)later()},120);/* turning a phone settles in steps */if(on||UWWS.picking())for(const t of [450,900])setTimeout(fit,t)});
  D.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.dfSetR'))e.target.closest('.dfTop').querySelector('.dfwGear,.dfTopSet').click()});
  /* the menu's way back to the three questions */

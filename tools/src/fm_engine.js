@@ -94,7 +94,7 @@ const FM=(()=>{const TAU=Math.PI*2;
     pushed every one of them out again before the next frame, so a drag of a width or a colour worked out half a million points each time. About 60 MB at most */
  /* worked-out lines, kept by what was asked for. Counted in bytes; the least recently used go first, so a piece you come back to is still there.
     Touch devices keep less, and nothing is kept while the app is in the background */
- const cache=new Map(),KEEP=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?20:48)*1e6,bytesOf=r=>{let q=64;if(r&&typeof r==='object')for(const a of ArrayBuffer.isView(r)?[r]:Object.values(r))if(a)q+=a.byteLength||(a.length||0)*8;return q};let held=0;
+ const cache=new Map(),KEEP=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?14:24)*1e6,bytesOf=r=>{let q=64;if(r&&typeof r==='object')for(const a of ArrayBuffer.isView(r)?[r]:Object.values(r))if(a)q+=a.byteLength||(a.length||0)*8;return q};let held=0;
  const cget=(k,f)=>{let r=cache.get(k);if(r!==undefined){cache.delete(k);cache.set(k,r);return r}r=f();const w=bytesOf(r);while(cache.size&&held+w>KEEP){const q=cache.keys().next().value;held-=bytesOf(cache.get(q));cache.delete(q)}held+=w;cache.set(k,r);return r};
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden){cache.clear();held=0}});
  function curveInfo(st,v){const d=dom(v,st.s),cl=!!st.per,T=cl?st.per:TAU,span=cl?d.len*T:d.turns*TAU,t0=d.start*T,m=mk(v,'curve');return{cl,T,span,t0,d,m}}

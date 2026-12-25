@@ -71,6 +71,8 @@ body.ws.dfW .dfwUR,body.ws .dfFloat{display:none!important}
 .wsMi{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--df-pri);text-align:left;cursor:pointer}
 .wsMi span{display:flex;flex-direction:column;gap:3px}.wsMi b{font:600 13px/1.2 var(--df-font)}.wsMi em{font:400 12px/1.2 var(--df-font);font-style:normal;color:var(--df-sec)}
 .wsMi:hover,.wsMi:focus-visible{background:var(--df-surf)}
+/* nothing to draw again: grey, and the reason stays readable */
+.wsMi[aria-disabled=true]{cursor:default}.wsMi[aria-disabled=true] b,.wsMi[aria-disabled=true] svg{color:var(--df-dis)}
 .wsOnly{display:flex;align-items:center;gap:2px;padding:0 4px 6px 40px}.wsOnly em{font:400 12px/1 var(--df-font);color:var(--df-sec);margin-right:2px;white-space:nowrap}
 .wsOn{min-height:44px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--df-pri);font:500 12px/1 var(--df-font);cursor:pointer;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--df-bord);text-underline-offset:4px}.wsOn:hover,.wsOn:focus-visible{background:var(--df-surf)}
 

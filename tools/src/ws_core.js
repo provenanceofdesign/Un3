@@ -6,7 +6,7 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  let held=null;const tmpPal=()=>Object.fromEntries(Object.entries(PAL).filter(([k,v])=>k.startsWith('__')||v&&v.temp));
  /* the open medium's rows, brought up to date now instead of at its next pause */
  const rows=()=>{const f=window[{score:'__svRefresh',formula:'__fmRefresh',burst:'__buRefresh',glyphs:'__glRefresh'}[S.kind]||'__krRefresh'];try{f&&f()}catch(e){console.warn(e)}};
- let kindDeck=[];const pick=a=>a[Math.floor(Math.random()*a.length)];
+ let chK='',chV=true;let kindDeck=[];const pick=a=>a[Math.floor(Math.random()*a.length)];
  /* Surprise me never hands over an empty picture: a roll with next to nothing to see (colours that match their ground) is rolled again, at most five times, and the clearest one is kept.
     PAL's temporary palettes and the medium memory belong to a roll, so they are kept with it */
  let lastLook=null;const visible=(roll,fresh/* the randomizer reads the controls, so they have to show the piece it starts from */,ok/* a second rule a roll has to pass, asked with its look */)=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null,i=0;for(;i<6;i++){if(i)put(from);if(fresh){sync();rows()/* now, not at their next pause: a roll must not press a choice this piece no longer has */}roll();let v=1,m=true;try{const L=lastLook=__VARY.look(S);v=L.seen;if(ok)m=ok(L)}catch(e){console.warn(e)}const q=(v>=.003?1:0)+(m?.5:0)+Math.min(v,.4);if(!best||q>best.q)best={q,i,L:lastLook,S:copy(S),P:copy(tmpPal())};if(v>=.003&&m)break}
@@ -63,6 +63,9 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
      false = nothing to draw again */
   version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
    if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
+  /* would a new seed change this picture? Asked by the menu and the seed line, so "Draw it again" can say no before it is pressed. Remembered per piece.
+     To undo the greying: return true here */
+  chance(){const {seed,preset,...v}=S,k=JSON.stringify(v)+__VARY.frame();if(k!==chK){chK=k;try{chV=!__VARY.same(copy(S),{...copy(S),seed:randSeed()})}catch(_){chV=true}}return chV},
   /* one part of the piece draws again and the rest stays: 'place' keeps the marks, 'marks' keeps where they are, 'colour' keeps both (Glyphs and Score) */
   part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks,ct=S.contrast,p=palBase();diceMod('colour',true);glowFit(p,palBase());S.sparks=k;S.contrast=ct/* contrast picks letters by their tone, and accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
    const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'',''],from=copy(S),l0=__VARY.look(S).px;
