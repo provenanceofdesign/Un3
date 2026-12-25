@@ -56,7 +56,8 @@ body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;wid
 .lbl input.uwTy{font:inherit;font-weight:600;font-size:15px;width:6.5em;min-height:32px;padding:3px 8px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel,#fff);color:var(--ink);text-align:right;margin-left:auto}
 /* 12-12 1:30 PM review: families, input-type inspectors, frame */
 .fmSn{display:block;font-size:12.5px;opacity:.7;font-weight:500;margin:1px 0 2px}
-.eqT.cx{white-space:nowrap}.eqT.cx span[data-fmkey]{font:inherit}
+.eqT.cx{white-space:nowrap}/* the Fourier sum and Julia's c are not .num, .fn or .ch: without this they kept the browser's own light button behind light text */
+.eqT.cx{background:rgba(70,110,255,.13)}html body:is(.dfUI,.dfW) .eq .eqT.cx:not(#_){height:auto;background:var(--df-ctrl)!important;color:var(--df-pri)!important;font-size:18px!important;padding:0 7px!important}html body:is(.dfUI,.dfW) .eq .eqT.cx.on:not(#_){background:var(--df-sel)!important;color:var(--df-onsel)!important}.eqT.cx span[data-fmkey]{font:inherit}
 .eqT .eqTn{font-size:.72em;opacity:.7;margin-left:4px;font-style:normal}
 .eqSr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .fmPad{margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.15);background:rgba(127,127,127,.06)}
