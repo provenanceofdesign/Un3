@@ -266,11 +266,22 @@ out=out.replace(_d,"const UW_START='"+START+"';{let had=null;try{had=UWStore.lsG
 # someone who opened the app before v141 and never made anything has the old first piece stored: give them the new one, keeping the seed
 assert out.count("function uwHydrate(st){")==1
 out=out.replace("function uwHydrate(st){","""/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own */
-function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
+function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||k==='rver'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
 function uwNewStart(){if(!uwUntouched())return;presetApply(UW_START);S.preset=UW_START;S.font='clean';const nr=window.__noRec;window.__noRec=1;try{pwSync();sync()}finally{window.__noRec=nr}/* it takes the first step's place instead of adding one */hist=hist.length?[snap()]:hist;if(hist.length){HM[0].pr=S.preset;delete HM[0].th;hmSave(0)}save();req()}
 function uwHydrate(st){""",1)
 _e=" try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}\nUWStore.ready.then(uwHydrate)";assert out.count(_e)==1
 out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"+_e)
+# v142: a starting point brings its whole look. One colour, glow and accents used to stay from the last piece, so after Newsprint every medium came out in one colour.
+_p="Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();";assert out.count(_p)==1
+# Orbit and Mycelium bring their own word topic. It leaves with them; a topic the person picked stays
+out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;{const w=t.lexWas;if(w&&t.lex===w[0]){if(w[1]==null)delete t.lex;else t.lex=w[1]}if(p.lex)t.lexWas=[p.lex,t.lex==null?null:t.lex];else delete t.lexWas}"+_p)
+# v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
+_r="const RVER='2026-12-21.sems';";assert out.count(_r)==1
+out=out.replace(_r,"const RVER='2026-12-25.glmask';")
+_r="'2026-12-21.sems'];";assert out.count(_r)==1
+out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask'];")
+_g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
+out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
