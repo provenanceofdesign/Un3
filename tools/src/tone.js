@@ -29,3 +29,7 @@ function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bg
    it only thins the ink, black notes turn grey and halftone dots lose their edge, so it starts off. City paints its whole frame, and there it bleaches the walls: off on both.
    Aurora is light itself and keeps it. Only a starting value: the slider is the person's from then on */
 function glowOf(kind,pal){if(kind==='city')return 0;if(kind==='aurora')return .6;const p=PAL[pal];return p&&hexOk(p.bg)&&relL(hex(p.bg))>.35?0:.6}
+/* the palette a piece is on, under any edits, and the Glow that goes with it when that palette changes (Glyphs and Score): a pale ground puts away the Glow the piece came with, a dark one brings it back. A Glow set by hand stays */
+const palBase=()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette;
+function glowFit(from,to){if(S.kind!=='glyphs'&&S.kind!=='score')return;const a=glowOf(S.kind,from),b=glowOf(S.kind,to),g=+S.bloom||0;
+ if(a>b&&g===a){S.bloom=b;glowFit.put=1;return}if(b>a&&glowFit.put&&!g)S.bloom=b;if(a>b||b)glowFit.put=0}

@@ -123,11 +123,22 @@ test('A starting point brings its whole look: one colour and glow do not stay fr
 
 test('The big letter in Glyphs stands in the middle; pieces made before v142 keep theirs where it was', async () => {
   const p = await page(1100, 760); const at = rver => p.evaluate(rver => {
-    const mid = []; for (const k of ['sigil', 'hymn']) for (let i = 0; i < 8; i++) { __T.presetApply(k); Object.assign(__T.S, { kind: 'glyphs', seed: (i * 7919 + 4096).toString(16).padStart(6, '0'), rver, bloom: 0, palette: 'ink', pwBase: 'ink' });
+    const mid = []; for (const k of ['sigil', 'hymn']) for (let i = 0; i < 8; i++) { __T.presetApply(k); Object.assign(__T.S, { ...(k === 'sigil' ? { scripts: ['runic', 'geo', 'math', 'box'], mix: 'layers', field: 'waves', scale: 2.2, warp: .6, contrast: 1.3, sparsity: .2, cell: 11 } : { scripts: ['latin', 'greek'], mix: 'zones', field: 'rings', scale: 1.8, warp: .9, contrast: 1.7, sparsity: .25, cell: 15 }), mask: 'glyph', gShare: null, gBig: 0, gPick: 'ink', kind: 'glyphs', seed: (i * 7919 + 4096).toString(16).padStart(6, '0'), rver, bloom: 0, palette: 'ink', pwBase: 'ink' });
       const c = document.createElement('canvas'); c.width = 300; c.height = 218; const x = c.getContext('2d', { willReadFrequently: true }); __T.G = __T.compute(1100, 800, 0); __T.draw(x, 1100, 800, 300 / 1100);
       const d = x.getImageData(0, 0, 300, 218).data; let a = 300, b = 0; for (let q = 0; q < d.length; q += 4) if (d[q] > 60) { const X = q / 4 % 300; a = Math.min(a, X); b = Math.max(b, X); } mid.push((a + b) / 600); }
     return mid.sort((a, b) => a - b)[8]; }, rver);
   const now = await at('2026-12-25.glmask'), old = await at('2026-12-21.sems'); assert.ok(Math.abs(now - .5) < .05, `centre ${now}`); assert.ok(old < .4, `old pieces stay at ${old}`); await p.context().close();
+});
+
+test('Score: beamed groups have two, three or four notes; pieces from before keep their four', async () => {
+  const p = await page(1100, 760); const counts = rver => p.evaluate(rver => { const seen = new Set(), S0 = __T.S; for (let i = 0; i < 12; i++) { __T.PRESETS.score5 = UW_RETIRED.score5; __T.presetApply('score5'); delete __T.PRESETS.score5; Object.assign(__T.S, { kind: 'score', seed: 'b' + i, rver, svNot: ['notes'], svDen: 1, svEmpty: 0 }); const scene = [], x = document.createElement('canvas').getContext('2d'); __T.SV.draw(x, 900, 650, { ink: '#000', acc: '#f00' }, { sid: 1000 + i }, null, { still: 1, scene }); for (const m of scene) if (m.notes) seen.add(m.notes); } return [...seen].sort(); }, rver);
+  assert.deepEqual(await counts('2026-12-25.score'), [2, 3, 4]); assert.deepEqual(await counts('2026-12-25.palette'), [4]); await p.context().close();
+});
+
+test('Score: motifs, focal marks, Columns and the two seeds change the picture and can be undone by their defaults', async () => {
+  const p = await page(1100, 760); const r = await p.evaluate(() => { const pic = ch => { __T.presetApply('score2'); Object.assign(__T.S, { kind: 'score', seed: 'demo', rver: __T.RVER }, ch); const c = document.createElement('canvas'); c.width = 400; c.height = 300; __T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); };
+    const base = pic({}); return { same: pic({ svMot: 0, svDev: .9, svFocus: 0, sdPin: null }) === base, diff: new Set([base, ...[{ svMot: 2 }, { svFocus: 1 }, { svArr: 'columns' }, { sdPin: ['demo', 'x', ''] }, { sdPin: ['demo', '', 'x'] }].map(pic)]).size }; });
+  assert.deepEqual(r, { same: true, diff: 6 }); await p.context().close();
 });
 
 test('Draw again adds no step when nothing in the piece is random; Randomize is one step and never empty', async () => {

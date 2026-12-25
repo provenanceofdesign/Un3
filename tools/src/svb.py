@@ -168,6 +168,8 @@ exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize w
 exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
 exec(open('palette_rp.py').read())  # creative review 12-25: Aurora and Diagram on every palette
+exec(open('gl25_rp.py').read())  # Glyphs recomposition 12-25 (proposal): overlapping giant letters, their size
+exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
 exec(open('dgframe_rp.py').read())  # creative review 12-25: Diagram keeps its proportions at every canvas size
 exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
@@ -182,7 +184,7 @@ ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) el
 # UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
 LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'
 # fl_src.js comes before everything that draws Flow (kr_draw, kr_ui): the panel asks for the field's centre while it is being built (v129)
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('tone.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/pigment.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('starts_1225.js').read()+'\n'+open('family_bfc.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('tone.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/pigment.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('gs_starts.js').read()+'\n'+open('family_gs.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('starts_1225.js').read()+'\n'+open('family_bfc.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 RP("function record(){","function record(){uwBeat.wake();")  # a change to the artwork wakes the interface checks (beat.js)
 for _m,_p in MODULES.items():
@@ -287,6 +289,9 @@ out=out.replace(_n,"const RVER='2026-12-25.hold';")
 _r="'2026-12-21.sems','2026-12-25.palette'];";assert out.count(_r)==1
 out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold'];")
 out=DGFRAME(out)  # renderer version 2026-12-25.dgframe: Diagram measured against its canvas
+# 2026-12-25.score (score25_rp.py). Beamed groups, time signatures and Jeongganbo names in Score
+_s="const RVER='2026-12-25.dgframe';";assert out.count(_s)==1;out=out.replace(_s,"const RVER='2026-12-25.score';")
+_s="'2026-12-25.dgframe'];";assert out.count(_s)==1;out=out.replace(_s,"'2026-12-25.dgframe','2026-12-25.score'];")
 _g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
 out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
 # Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
@@ -294,8 +299,8 @@ _g="  ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ct
 assert out.count(_g)==1
 out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}\n"+_g)
 # Burst, Formula and Chart round (12-25): the newest renderer version. Burst Forms are placed once at any pixel density (bu_engine.js); Chart text can be read on narrow frames and mid-tone grounds.
-_r="'2026-12-25.dgframe'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.dgframe','2026-12-25.starts'];")
-_r="const RVER='2026-12-25.dgframe';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")
+_r="'2026-12-25.score'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.score','2026-12-25.starts'];")
+_r="const RVER='2026-12-25.score';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.
 _p="if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=";assert out.count(_p)==1

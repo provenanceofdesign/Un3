@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v145';
+<script>window.UW_BUILD='v146';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -3619,10 +3619,12 @@ body.ws.dfW .dfwUR,body.ws .dfFloat{display:none!important}
 :root body.ws.dfW.wsPicking .bench>.wsFoot{display:flex!important;grid-area:4/1/5/3}
 
 /* menu: what is random, in words */
-.wsMenu{position:fixed;z-index:70;width:244px;padding:6px;border-radius:12px;background:var(--df-bg);box-shadow:0 0 0 1px var(--df-bord),0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column}
+.wsMenu{position:fixed;z-index:70;width:284px;padding:6px;border-radius:12px;background:var(--df-bg);box-shadow:0 0 0 1px var(--df-bord),0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column}
 .wsMi{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--df-pri);text-align:left;cursor:pointer}
 .wsMi span{display:flex;flex-direction:column;gap:3px}.wsMi b{font:600 13px/1.2 var(--df-font)}.wsMi em{font:400 12px/1.2 var(--df-font);font-style:normal;color:var(--df-sec)}
 .wsMi:hover,.wsMi:focus-visible{background:var(--df-surf)}
+.wsOnly{display:flex;align-items:center;gap:2px;padding:0 4px 6px 40px}.wsOnly em{font:400 12px/1 var(--df-font);color:var(--df-sec);margin-right:2px;white-space:nowrap}
+.wsOn{min-height:44px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--df-pri);font:500 12px/1 var(--df-font);cursor:pointer;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--df-bord);text-underline-offset:4px}.wsOn:hover,.wsOn:focus-visible{background:var(--df-surf)}
 
 /* ---------- property lines ---------- */
 html body.ws .crows:not(#_):not(#_){display:flex;flex-direction:column;gap:0}
@@ -4699,7 +4701,7 @@ const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join('
 let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
 const RVER='2026-12-25.starts';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.starts'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -4854,11 +4856,11 @@ function cmColourer(m,P,ink,bg){const by=m.by,out=m.out==='disc'?'disc':'cont',m
  return{ord(u){u=Math.max(0,Math.min(1,shape(Math.max(0,Math.min(1,u)))));if(mono)return monoC(u);if(out==='disc'){const n=L.length;return L[Math.min(n-1,Math.floor(u*n))]}return lut[Math.round(u*255)]},
   cat(i,n){if(mono)return monoC(n>1?(i%n)/(n-1):1);return L[((i%L.length)+L.length)%L.length]},list:L,mono,lut}}
 /* Score mapping: missing choice keeps the colouring saved pieces were made with (Random, or By voice for Voices) */
-function svMapAvail(v){const L=[];if((v.svAbs||[]).length)L.push('material');if(v.svArr==='voices')L.push('voice');L.push('position','random','function');return L}
-function svMapper(v,P,ink,bg,W,H,ABSK){const m=S.cmScore||{},av=svMapAvail(v),d=v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:(av.includes(d)?d:'random');const col=cmColourer({...m,by,monoBy:m.monoBy||'none'},P,ink,bg);
+function svMapAvail(v){const L=[];if((v.svAbs||[]).length)L.push('material');if(v.svArr==='voices')L.push('voice');L.push('position','random','function');if(v.svMot>0)L.unshift('motif');return L}
+function svMapper(v,P,ink,bg,W,H,ABSK){const m=S.cmScore||{},av=svMapAvail(v),d=v.svMot>0?'motif':v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:(av.includes(d)?d:'random');const col=cmColourer({...m,by,monoBy:m.monoBy||'none'},P,ink,bg);
  const ord=(px,py)=>col.ord(by==='function'&&m.fin==='y'?1-py/H:px/W);
- return{by,n(a,px,py,h,pr){if(by==='voice'&&a.voice!=null)return col.cat(a.voice,P.length);if(by==='position'||by==='function')return ord(px,py);return pr?P[(h*P.length)|0]:ink},
-  a(a,kk,px,py,ci){if(by==='voice')return col.cat(a.voice!=null?a.voice:ci,P.length);if(by==='material')return col.cat(ABSK.indexOf(kk),ABSK.length);if(by==='position'||by==='function')return ord(px,py);return col.cat(ci,P.length)}}}
+ return{by,n(a,px,py,h,pr){if(by==='motif')return a.role==='head'||pr?col.cat(a.mo||0,P.length):ink;if(by==='voice'&&a.voice!=null)return col.cat(a.voice,P.length);if(by==='position'||by==='function')return ord(px,py);return pr?P[(h*P.length)|0]:ink},
+  a(a,kk,px,py,ci){if(by==='motif')return col.cat(a.mo||0,P.length);if(by==='voice')return col.cat(a.voice!=null?a.voice:ci,P.length);if(by==='material')return col.cat(ABSK.indexOf(kk),ABSK.length);if(by==='position'||by==='function')return ord(px,py);return col.cat(ci,P.length)}}}
 
 /* stored form: exactly what was entered, in a structured ASCII spelling ("7/2", "pi/2", "degrees(90)"); numbers are recomputed from it */
 function exStore(t){let s=String(t==null?'':t).trim().replace(/−|–/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/φ/g,'phi').replace(/√/g,'sqrt').replace(/\s+/g,'');
@@ -5085,7 +5087,7 @@ let G=null,T=0;
 function compute(W,H,t){{const _cn=+S.cell;if(!isFinite(_cn)||_cn<1)S.cell=Math.min(64,Math.max(5,+DV.cell||12))}const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}
 function compute0(W,H,t){
  const cw=S.cell*GLS.track(),ch=Math.round(S.cell*1.12*GLS.lead()),cols=Math.max(4,Math.floor(W/cw)),rows=Math.max(4,Math.floor(H/ch));
- const base=hash(S.seed),r=rng(base),n=makeNoise(rng(base^0x9e3779b9)),nz=makeNoise(rng(base^0x51ed27));
+ const base=hash(sdA()),mbase=hash(sdM()),mown=glOn()&&sdM()!==S.seed,r=rng(base),n=makeNoise(rng(base^0x9e3779b9)),nz=makeNoise(rng(base^0x51ed27));
  const asp=(cols*cw)/(rows*ch),sc=S.scale,wp=S.warp;
  const fbm=(x,y,z,o=4)=>{let a=1,s=0,nn=0;for(let i=0;i<o;i++){s+=a*n(x,y,z+i*7.3);nn+=a;a*=0.5;x*=2.02;y*=2.02}return s/nn};
  const ctr=[0,1,2].map(()=>[(r()-0.5)*asp*0.8,(r()-0.5)*0.8]);
@@ -5107,12 +5109,20 @@ function compute0(W,H,t){
  let gm=null;
  if(S.mask==='glyph'){
   const pool=S.scripts.flatMap(k=>SETS[k].ramp.slice(-Math.ceil(SETS[k].ramp.length*0.4))).filter(c=>GL[c]&&GL[c].w>0.3);
-  const gch=pool[Math.floor(rng(base^0xabc)()*pool.length)]||'永';
+  const gch=pool[Math.floor(rng(mbase^0xabc)()*pool.length)]||'永',giN=Math.max(1,Math.min(6,Math.round(+S.gGiN||1))),giS=+S.gGiS||1;
+  if(giN>1||giS!==1){/* each letter is measured and placed on its own; where two overlap the tone turns over, so both outlines stay readable */
+   const R=rng(base^0x61a),W0=cols*cw,H0=rows*ch,r0=rng(mbase^0xabc),RM=rng(mbase^0x61a);gm=new Float32Array(cols*rows);const at=[];
+   for(let q=0;q<giN;q++){if(q)R();const c=pool[Math.floor((q?RM():r0())*pool.length)]||'永',g=GL[c]||GL[pool[0]],mc=document.createElement('canvas');mc.width=cols;mc.height=rows;const m=mc.getContext('2d'),Fz=H0*.82,f=fit(g,Fz,W0*.86,H0*.86)*giS*(giN>1?.62+.5*R():1),turn=giN>1?(R()-.5)*.5:0;
+    let x=.5,y=.5;if(giN>1){let bd=-1;for(let t=0;t<12;t++){const a=.2+.6*R(),b=.22+.56*R(),d=at.length?Math.min(...at.map(p=>Math.abs(Math.hypot((p[0]-a)*W0/H0,p[1]-b)-.42))):0;if(bd<0||d<bd){bd=d;x=a;y=b}}at.push([x,y])}
+    for(let t=0;t<26;t++)RM();/* the letters' own chance keeps step with the placement's */
+    m.scale(1/cw,1/ch);m.font=`${Fz}px ${CHSTACK?CHSTACK(c):STACK}`;m.textAlign='left';m.fillStyle='#fff';m.translate(x*W0,y*H0);m.rotate(turn);m.scale(f,f);m.fillText(c,-g.cx*Fz,-g.cy*Fz);
+    const d=UWB.blur(mc,.8).getContext('2d').getImageData(0,0,cols,rows).data;for(let i=0;i<gm.length;i++){const a=d[i*4+3]/255;gm[i]=gm[i]+a-2*gm[i]*a*.82}}
+  }else{
   const mc=document.createElement('canvas');mc.width=cols;mc.height=rows;const m=mc.getContext('2d');
   const g=GL[gch];const Fz=rows*ch*0.82;const f=fit(g,Fz,cols*cw*0.86,rows*ch*0.86);
   m.scale(1/cw,1/ch);if(!uwDif())m.filter='blur(0.8px)';m.font=`${Fz}px ${CHSTACK?CHSTACK(gch):STACK}`;m.textAlign=rverAtLeast('2026-12-25.glmask')?'left':'center';m.fillStyle='#fff';
   m.translate(cols*cw/2-g.cx*Fz*f,rows*ch/2-g.cy*Fz*f);m.scale(f,f);m.fillText(gch,0,0);
-  const d=(uwDif()?UWB.blur(mc,.8).getContext('2d'):m).getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;
+  const d=(uwDif()?UWB.blur(mc,.8).getContext('2d'):m).getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;}
  }
  const _ge=S.gEdge==null||(S.kind&&S.kind!=='glyphs')?null:+S.gEdge,_gc=typeof glCaseFn==='function'?glCaseFn():null;
  const V=new Float32Array(cols*rows),V0=new Float32Array(cols*rows),MM=new Float32Array(cols*rows),Z=new Float32Array(cols*rows);
@@ -5127,15 +5137,15 @@ function compute0(W,H,t){
   else if(S.mask==='vignette')m=1-sstep(0.25,0.75,Math.hypot(X/asp*1.2,Y));
   else if(S.mask==='horizon'){const hy=0.1+0.05*nz(X*2,0,t);m=Math.max(sstep(hy-0.02,hy+0.32,Y),1-sstep(0.1,0.13,Math.hypot(X-orb[0],Y-hy+0.17)))}
   else if(S.mask==='glyph')m=gm[j*cols+i];
-  if(S.mask!=='none'||_ge>0)v=S.mask==='glyph'?v*(0.06+0.94*m)+0.22*m:v*(0.05+0.95*clamp(m));
+  if(S.mask!=='none'||_ge>0)v=S.mask==='glyph'?+S.gGiN>1||S.gGiS&&+S.gGiS!==1?v*.4*m+.66*m:v*(0.06+0.94*m)+0.22*m:v*(0.05+0.95*clamp(m));
   V[j*cols+i]=clamp(v);MM[j*cols+i]=clamp(m);
   Z[j*cols+i]=clamp(0.9*nz(fX*0.75+3.1,fY*0.75-7.7,t*0.3)*1.5+0.5);
  }
  const _cut=GLS.field(V,V0,MM,cols,rows,cw,ch,S.sparsity);
- const order=S.scripts.slice().sort((a,b)=>hash(a+S.seed)-hash(b+S.seed));
+ const order=S.scripts.slice().sort((a,b)=>hash(a+sdM())-hash(b+sdM()));
  const merged=[...new Set(order.flatMap(s=>SETS[s].ramp))].sort((a,b)=>GL[a].cov-GL[b].cov);
  const C=new Array(cols*rows).fill(''),K=new Float32Array(cols*rows),A=new Float32Array(cols*rows),Q=new Uint8Array(cols*rows);
- const jr=rng(base^0x77),cellR=(a,b)=>{let h=(Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^base)|0;h=Math.imul(h^(h>>>15),0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)/4294967296};const sp=S.sparsity,L=S.contours;
+ const jr=rng(base^0x77),cellR=(a,b,bs=base)=>{let h=(Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^bs)|0;h=Math.imul(h^(h>>>15),0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)/4294967296};const sp=S.sparsity,L=S.contours;
  const lines=['─','╲','│','╱'];
  let B=V0;if(L>0)for(let pass=0;pass<3;pass++){const N=new Float32Array(B.length);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let s=0,c=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const y=j+dj,x=i+di;if(x>=0&&y>=0&&x<cols&&y<rows){s+=B[y*cols+x];c++}}N[j*cols+i]=s/c}B=N}
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
@@ -5153,7 +5163,7 @@ function compute0(W,H,t){
   if(S.mix==='zones')ramp=SETS[order[Math.min(k-1,Math.floor(clamp(z+(jit-0.5)*0.06)*k))]].ramp;
   else if(S.mix==='layers')ramp=SETS[order[Math.min(k-1,Math.floor(clamp(u+(jit-0.5)*0.08)*k))]].ramp;
   else ramp=merged;
-  const idx=S.gPick==='random'&&(!S.kind||S.kind==='glyphs')?Math.min(ramp.length-1,Math.floor(cellR(i+oi+7,j+oj+3)*ramp.length)):Math.max(0,Math.min(ramp.length-1,Math.round(u*(ramp.length-1)+(jit-0.5)*ramp.length*0.12)));
+  const idx=S.gPick==='random'&&(!S.kind||S.kind==='glyphs')?Math.min(ramp.length-1,Math.floor(cellR(i+oi+7,j+oj+3,mbase)*ramp.length)):Math.max(0,Math.min(ramp.length-1,Math.round(u*(ramp.length-1)+((mown?cellR(i+oi+7,j+oj+3,mbase):jit)-0.5)*ramp.length*(mown?.3:.12))));
   C[p]=ramp[idx];if(_gc)C[p]=_gc(C[p]);
   K[p]=S.mix==='zones'?clamp(u*0.72+z*0.28):clamp(u*0.85+z*0.15);
   A[p]=0.42+0.58*Math.pow(u,0.7);
@@ -6350,7 +6360,7 @@ function palUI(){const pe=$('palette');if(!pe)return;const base=PAL[S.pwBase]?S.
   requestAnimationFrame(()=>{const r=pe.querySelector('.pmood'),b=r&&r.querySelector('[aria-pressed=true]');if(!b)return;const l=b.offsetLeft-r.offsetLeft,w=b.offsetWidth;if(l<r.scrollLeft||l+w>r.scrollLeft+r.clientWidth)r.scrollLeft=l-(r.clientWidth-w)/2})}
  else pe.querySelectorAll('.pmood .sw[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===base));
  palHead()}
-function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=rverAtLeast('2026-12-25.palette')?S.rver:'2026-12-25.palette';S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
+function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=rverAtLeast('2026-12-25.palette')?S.rver:'2026-12-25.palette';glowFit(palBase(),k);S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
 $('palette').addEventListener('click',e=>{const pw=e.target.closest('[data-pw]');if(pw){if(pw.dataset.pw==='reset'){pwReset();S.palette=S.pwBase;sync();req();record();toast('Back to '+((PAL[S.pwBase]||{}).n||'the mood')+'. Undo goes back')}else{openPal(true);try{$('peName').value=((PAL[S.pwBase]||{n:'My'}).n+' '+(S.pwVar&&S.pwVar!=='base'?PWV[S.pwVar].toLowerCase():'edit')).slice(0,30)}catch(_){}}return}
  const v=e.target.closest('#pwVars button');if(v){S.pwVar=v.dataset.v;if(S.palette!=='__w'&&S.pwBase!==S.palette)S.pwBase=S.palette;pwSync();sync();req();record();return}
  const b=e.target.closest('.sw');if(!b)return;if(b.dataset.new){openPal(true);return}if(b.dataset.k){if(b.dataset.k===S.pwBase&&S.palette!=='__w')return;pickMood(b.dataset.k)}});
@@ -7324,7 +7334,9 @@ function drawPv0(r,c){const x=c.getContext('2d'),W=c.width,H=c.height,p=PALE()||
 
 /* ===== Score v2 engine: Rin's composition model (specs/type-score.md, 12-11) ===== */
 const SV=(()=>{const TAU=Math.PI*2;
-const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'independent',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased',svAsp:0,svPropVar:0,svLvT:'uniform',svLvN:'uniform',svLvA:'uniform',svPoolT:['clean','outline'],svPoolN:['standard','outline'],svPoolA:['flat','outline'],svPerN:{},svPerA:{},svPaths:'drawn',svTeth:'drawn',svFill:'solid',svFillDir:'along',svFillOn:'all',svFillLn:'off',svSoft:0};
+const SVD={svSys:'modern',svNot:['notes','rests','clefs','accidentals','dynamics'],svAbs:['circles','bars','semicircles'],svApCfg:'independent',svApT:'clean',svApN:'standard',svApA:'flat',svSzN:.5,svSzA:.5,svVar:'some',svBal:.6,svLn:'solid',svLnW:1,svLnA:.45,svForm:'none',svFormC:'both',svArr:'rows',svScf:'staff',svSP:{},svPl:'on',svAtt:.6,svOrN:'upright',svOrA:'upright',svEmpty:.2,svDen:.55,svPhr:'phrased',svAsp:0,svPropVar:0,svLvT:'uniform',svLvN:'uniform',svLvA:'uniform',svPoolT:['clean','outline'],svPoolN:['standard','outline'],svPoolA:['flat','outline'],svPerN:{},svPerA:{},svPaths:'drawn',svTeth:'drawn',svFill:'solid',svFillDir:'along',svFillOn:'all',svFillLn:'off',svSoft:0,
+/* 12-25 recomposition (Rin): phrases built from repeated motifs, focal marks, and separate seeds for arrangement and marks. The defaults draw exactly as before. */
+svMot:0,svDev:.4,svFocus:0};
 const FILLS={solid:'Solid',lighter:'Lighter',fade:'Fade',next:'Next colour',piece:'Across the piece'},FDIR={along:'Along mark',across:'Across mark'},FON={all:'Every mark',n:'Notation',a:'Shapes'};
 const PROP={'-2':'1:4','-1':'1:2','0':'1:1','1':'2:1','2':'4:1'},ASPF=q=>{const a=Math.pow(2,q);return a>=1?(Math.round(a*10)/10)+':1':'1:'+(Math.round(10/a)/10)},STRETCH=new Set(['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds']),LVL={uniform:'Uniform',mixed:'Mixed',per:'Per material'};
 const SYS={modern:{n:'Modern',d:'Today’s staff notation'},medieval:{n:'Medieval',d:'Square chant notes on four red lines'},mensural:{n:'Mensural',d:'Renaissance diamond notes'},graphic:{n:'Graphic',d:'Clusters, glissandi and gestures'},pianoroll:{n:'Piano roll',d:'Notes as bars on pitch lanes'},jeong:{n:'Jeongganbo',d:'Korean pitch names in columns of squares'}};
@@ -7352,7 +7364,7 @@ const ABS={circles:'Circles',semicircles:'Semicircles',bars:'Bars',triangles:'Tr
 const APT={clean:'Clean',outline:'Outline',hand:'Hand-drawn'},APN={standard:'Standard',light:'Light',heavy:'Heavy',hand:'Hand-drawn',outline:'Outline'},APA={flat:'Flat',outline:'Outline',soft:'Soft',hand:'Hand-drawn',hatched:'Hatched'};
 const PATHV={drawn:'Drawn',faint:'Faint',hidden:'Hidden'},TETHV={drawn:'Drawn',faint:'Faint',hidden:'Hidden',perch:'Perched'},VARS={even:'Even',some:'Some variety',dramatic:'Dramatic'},LNS={solid:'Solid',dashed:'Dashed',dotted:'Dotted',sketch:'Sketch',double:'Double',invisible:'Invisible'};
 const FORMS={none:'None',rect:'Rectangle',circle:'Circle',arch:'Arch',diamond:'Diamond',organic:'Organic'},FORMC={marks:'Marks only',scaffold:'Scaffolding only',both:'Both'};
-const ARR={rows:['Rows','Long horizontal phrases with wide gaps'],scattered:['Scattered','Marks float freely across the page'],lifeline:['Lifeline','One drawn line with marks hanging off it'],grid:['Grid','A strict lattice, one mark per cell'],cascade:['Cascade','Short phrases stepping down like stairs'],radial:['Radial','Phrases radiating out from a centre'],diagonal:['Diagonal','Parallel phrases on a slant'],voices:['Voices','Several coloured strands that cross']};
+const ARR={rows:['Rows','Long horizontal phrases with wide gaps'],scattered:['Scattered','Marks float freely across the page'],lifeline:['Lifeline','One drawn line with marks hanging off it'],grid:['Grid','A strict lattice, one mark per cell'],cascade:['Cascade','Short phrases stepping down like stairs'],radial:['Radial','Phrases radiating out from a centre'],diagonal:['Diagonal','Parallel phrases on a slant'],voices:['Voices','Several coloured strands that cross'],columns:['Columns','Read down the page, from right to left']};
 const PHR={even:'Even',phrased:'Phrased',clustered:'Clustered',accel:'Accelerating',decel:'Decelerating',offbeat:'Offbeat'};
 const PL={on:'On',between:'Between',free:'Free',mixed:'Mixed'},OR={upright:'Upright',follow:'Follow scaffold',random:'Random'};
 const N=(l,mn,mx,st,v,f)=>({l,mn,mx,st,v,f:f||(q=>String(Math.round(q)))}),O=(l,o,v)=>({l,o,v}),X=q=>q.toFixed(1)+'×',PC=q=>Math.round(q*100)+'%';
@@ -7371,7 +7383,7 @@ const SCF={
  none:{n:'None',p:{}}};
 const LINEY=new Set(['staff','wave','bend','slant','contour','fragmented']);
 const PLL=sc=>sc==='grid'||sc==='dotgrid'?{on:'Intersections',between:'Inside cells'}:sc==='rings'?{on:'On rings',between:'Between rings'}:sc==='spiral'?{on:'On the spiral',between:'Between turns'}:sc==='fan'?{on:'On rays',between:'Between rays'}:{on:'On lines',between:'Between lines'};
-const ARRNO={lifeline:['rings','fan','spiral'],radial:['staff','slant'],grid:['rings','fan','spiral']},ARRFB={lifeline:'staff',radial:'rings',grid:'grid'};
+const ARRNO={lifeline:['rings','fan','spiral'],radial:['staff','slant'],grid:['rings','fan','spiral'],columns:['rings','fan','spiral']},ARRFB={lifeline:'staff',radial:'rings',grid:'grid',columns:'grid'};
 const cfg=ov=>{const v={};for(const k in SVD){const q=S[k];v[k]=q==null?SVD[k]:q}if(ov)Object.assign(v,ov);if(!Array.isArray(v.svNot))v.svNot=[];if(!Array.isArray(v.svAbs))v.svAbs=[];return v};
 const effScf=v=>{if(v.svSys==='jeong'&&v.svScf!=='none'&&v.svScf!=='grid')return'grid';const no=ARRNO[v.svArr];return no&&no.includes(v.svScf)?ARRFB[v.svArr]:v.svScf};
 const spv=(v,sc)=>{const d=SCF[sc].p,st=(v.svSP||{})[sc]||{},o={};for(const k in d)o[k]=st[k]==null?d[k].v:st[k];if(sc==='staff'&&v.svSys==='medieval')o.lines=4;return o};
@@ -7415,7 +7427,7 @@ function scaffold(v,sc,W,H,box,o){const P=spv(v,sc),[x0,y0,x1,y1]=box,bw=x1-x0,b
   if(sc==='grid'){for(let j=0;j<=R;j++){const y=gy0+j*ch;G.lines.push({pts:samp(t=>[gx0+t*gw,y],ns)})}for(let i=0;i<=Cc;i++){const xx=gx0+i*cw;G.lines.push({pts:samp(t=>[xx,gy0+t*gh],Math.round(ns*gh/gw)+4)})}}
   else G.dots=[];
   for(let j=0;j<=R;j++)for(let i=0;i<=Cc;i++){G.on.push([gx0+i*cw,gy0+j*ch,0]);if(G.dots)G.dots.push([gx0+i*cw,gy0+j*ch])}
-  for(let j=0;j<R;j++)for(let i=0;i<Cc;i++)G.btw.push([gx0+(i+.5)*cw,gy0+(j+.5)*ch,0]);G.unit=Math.max(3*u,Math.min(22*u,Math.min(cw,ch)*.3));G.cell=Math.min(cw,ch)}
+  for(let j=0;j<R;j++)for(let i=0;i<Cc;i++)G.btw.push([gx0+(i+.5)*cw,gy0+(j+.5)*ch,0]);G.unit=Math.max(3*u,Math.min(22*u,Math.min(cw,ch)*.3));G.cell=Math.min(cw,ch);G.gr={x:gx0,y:gy0,w:gw,h:gh,cols:Cc,rows:R}}
  return G}
 function bucket(pts,cs){const m=new Map();for(const p of pts){const k=((p[0]/cs)|0)+','+((p[1]/cs)|0);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(p)}return{m,cs}}
 function nearest(B,x,y){const {m,cs}=B,ci=(x/cs)|0,cj=(y/cs)|0;let best=null,bd=1e18;for(let r=0;r<40;r++){for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++){if(r&&Math.abs(i-ci)<r&&Math.abs(j-cj)<r)continue;const a=m.get(i+','+j);if(!a)continue;for(const p of a){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;best=p}}}if(best&&Math.sqrt(bd)<r*cs)break}return best}
@@ -7429,23 +7441,62 @@ function beats(L,b,phr,pi){const out=[];
  return out}
 function polyLen(P){const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return c}
 function along(P,c,s0){let i=1;while(i<P.length-1&&c[i]<s0)i++;const a=P[i-1],b=P[i],t=Math.max(0,Math.min(1,(s0-c[i-1])/Math.max(1e-6,c[i]-c[i-1])));return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]}
+/* ---------- motifs: a few short groups of marks that return, changed, through the piece ---------- */
+const HEADY=['notes','alt','_sys'],PASSY=['notes','rests','alt','_sys','orn','gest'];
+function motifs(v,sid,nl,al){const n=Math.max(1,Math.min(4,v.svMot|0)),f=fams(v),bal=+v.svBal,out=[],R=(m,i,q)=>hr(sid,m*131+i,900+q),durs=[1,.5,.5,2];
+ const pass=nl.filter(k=>PASSY.includes(k)),cats=pass.length?pass:nl,sum=cats.reduce((a,k)=>a+(NOTC[k]?NOTC[k].w:3),0),pickC=h=>{let t=h*sum;for(const k of cats){t-=NOTC[k]?NOTC[k].w:3;if(t<=0)return k}return cats[cats.length-1]},lead=HEADY.find(k=>cats.includes(k))||cats[0];
+ for(let m=0;m<n;m++){const L=3+(R(m,0,1)*4|0),peak=1+(R(m,0,2)*(L-2)|0),mA=pool(al,R(m,0,3)),mB=pool(al,R(m,0,4)),ev=[];let st=0;
+  for(let i=0;i<L;i++){const role=i===0?'head':i===L-1&&R(m,i,6)<.6?'hold':'pass',d=role==='hold'?2:role==='head'?(R(m,i,7)<.5?1:1.5):durs[(R(m,i,8)*4)|0];
+   if(i)st+=(i<=peak?1:-1)*(1+(R(m,i,9)*2|0))*(R(m,i,10)<.2?-1:1);
+   const fam=f.n&&f.a?(R(m,i,11)<(role==='pass'?Math.min(1,bal*1.25):bal*.8)?'n':'a'):f.n?'n':'a';
+   ev.push({d,st,role,fam,cat:cats.length?(role==='pass'?pickC(R(m,i,14)):lead):null,kk:role==='head'||R(m,i,16)>=.7?mA:mB,g:R(m,i,15),h:R(m,i,17)})}
+  const mid=Math.round((Math.min(...ev.map(e=>e.st))+Math.max(...ev.map(e=>e.st)))/2);for(const e of ev)e.st-=mid;out.push(ev)}
+ return out}
+/* Development: how often a returning motif is moved, turned over, reversed, stretched or cut short */
+function develop(mo,dev,sid,pi,j){const h=q=>hr(sid,pi*577+j*31,950+q),ev=mo.map(e=>({...e}));if(!j||h(0)>=dev)return ev;const r=h(1);
+ if(r<.3){const t=(h(2)<.5?-1:1)*(2+(h(3)*3|0));for(const e of ev)e.st+=t;return ev}
+ if(r<.5){for(const e of ev)e.st=-e.st;return ev}
+ if(r<.65)return[ev[0],...ev.slice(1).reverse()];
+ if(r<.8){for(const e of ev)e.d*=1.6;return ev}
+ return ev.slice(0,Math.max(2,ev.length-1-(h(4)*2|0)))}
+const lenOf=ev=>ev.reduce((a,e)=>a+e.d,0);
+/* how loud a phrase is at t along its line, lt within the motif */
+const swell=(phr,t,lt)=>phr==='accel'?t:phr==='decel'?1-t:phr==='phrased'||phr==='clustered'?.55*Math.sin(Math.PI*Math.max(0,Math.min(1,t)))+.45*Math.sin(Math.PI*Math.max(0,Math.min(1,lt))):.6;
 /* ---------- arrangement → anchors ---------- */
-function arrange(v,W,H,box,G,sid,o){const [x0,y0,x1,y1]=box,bw=x1-x0,bh=y1-y0,mx=(x0+x1)/2,my=(y0+y1)/2,s=Math.min(W,H),b=s*.034,A=[],deco=[];const phr=v.svPhr,arr=v.svArr;
- const path=(P,pi,jit,voice)=>{const c=polyLen(P),L=c[c.length-1];for(const q of beats(L,b,phr,pi)){if(q.s>L)continue;const [px,py,a]=along(P,c,q.s),j=(hr(sid,pi*997+q.k,640)-.5)*jit;A.push({x:px-Math.sin(a)*j,y:py+Math.cos(a)*j,a,pi,k:q.k,e:q.e,acc:q.acc,voice,t:q.s/L})}};
+function arrange(v,W,H,box,G,sid,o){const [x0,y0,x1,y1]=box,bw=x1-x0,bh=y1-y0,mx=(x0+x1)/2,my=(y0+y1)/2,s=Math.min(W,H),b=s*.034,A=[],deco=[],inst=[];const phr=v.svPhr,arr=v.svArr,MO=o.MO||null,emp=+v.svEmpty||0;
+ const stepU=G&&G.unit?G.unit*.5:s*.007,hole=MO&&emp>.12&&arr!=='grid'&&arr!=='columns'?[x0+bw*(hr(sid,1,968)<.5?.27:.73),y0+bh*(hr(sid,2,968)<.5?.3:.7),bw*(.12+.42*emp),bh*(.08+.3*emp)]:null;
+ /* one line of music: motifs laid end to end with rests between them */
+ const mpath=(P,pi,voice,b0,off0,sk,even)=>{const c=polyLen(P),L=c[c.length-1],bb=b0||b,vo=voice||0,lat=even||voice!=null,end=L*(lat?1:hr(sid,pi,966)<.4?.62+.3*hr(sid,pi,967):1);
+  let s0=(off0||0)*bb+(even?0:(hr(sid,pi,960)*.6+(voice==null?(pi%3)*1.5*hr(sid,pi,964)+(hr(sid,pi,965)<.35?3:0):0))*bb);
+  for(let j=0;s0<end&&j<200;j++){const m=voice!=null?voice%MO.length:(pi+(j%4===3?1:0))%MO.length,ev=develop(MO[m],+v.svDev||0,o.sidM,pi*7+vo,j),D=lenOf(ev),mid=along(P,c,Math.min(L,s0+D*bb/2));
+   const still=hole&&Math.hypot((mid[0]-hole[0])/hole[2],(mid[1]-hole[1])/hole[3])<1||(arr==='voices'?j%3!==voice%3&&hr(sid,pi*59+j,969)>.3:j>0&&hr(sid,pi*53+j,961)<emp*.35);
+   if(!still){let cum=0;const pts=[];ev.forEach((e,i)=>{const at=s0+cum*bb;cum+=e.d;if(at>L)return;const [px,py,a]=along(P,c,at),off=-e.st*stepU*(sk==null?1:sk),an={x:px-Math.sin(a)*off,y:py+Math.cos(a)*off,a,pi,k:j*50+i,e:1,t:at/L,lt:(at-s0)/Math.max(1,D*bb),mo:m,ev:e,inst:j,voice,on:[px,py,a]};A.push(an);pts.push(an)});if(pts.length)inst.push({pi,j,pts,P,c,end:s0+D*bb})}
+   s0+=(D+(arr==='voices'?2:1)+Math.round(emp*5*hr(sid,pi*41+j,962))+(hr(sid,pi*43+j,963)<.25?2:0))*bb}};
+ const path=(P,pi,jit,voice)=>{if(MO){mpath(P,pi,voice,null,voice?voice*2.5:0,arr==='voices'?1.6:1);return}const c=polyLen(P),L=c[c.length-1];for(const q of beats(L,b,phr,pi)){if(q.s>L)continue;const [px,py,a]=along(P,c,q.s),j=(hr(sid,pi*997+q.k,640)-.5)*jit;A.push({x:px-Math.sin(a)*j,y:py+Math.cos(a)*j,a,pi,k:q.k,e:q.e,acc:q.acc,voice,t:q.s/L})}};
  const line=(ax,ay,bx,by)=>samp(t=>[ax+(bx-ax)*t,ay+(by-ay)*t],40).map(p=>[p[0],p[1]]);
  if(arr==='rows'){const bands=G&&G.bands&&G.bands.length&&G.bands.length<=8?G.bands:(()=>{const n=bh>bw*1.25?4:3;return[...Array(n)].map((_,i)=>y0+bh*(i+.5)/n)})(),sp=bands.length>1?Math.abs(bands[1]-bands[0]):bh/3;bands.forEach((y,i)=>path(line(x0,y,x1,y),i,Math.min(sp*.62,G&&G.unit?G.unit*7:s*.09)))}
+ else if(arr==='columns'){const g=G&&G.gr,wide=b*2.5,nc=g?g.cols:Math.max(3,Math.round(bw/wide)),nr=g?g.rows:Math.max(3,Math.round(bh/(b*1.7))),gx=g?g.x:x0,gy=g?g.y:y0,cw=(g?g.w:bw)/nc,ch=(g?g.h:bh)/nr,cell=Math.min(cw,ch),half=g&&v.svPl==='on'?0:.5,rows=half?nr:nr+1,cols=half?nc:nc+1,jeong=v.svSys==='jeong';
+  for(let q=0;q<cols;q++){const pi=q,px=gx+(cols-1-q+half)*cw,P=line(px,gy+half*ch,px,gy+(rows-1+half)*ch);
+   if(MO){const n0=A.length;mpath(P,pi,null,ch,0,0,1);for(let i=n0;i<A.length;i++){const an=A[i];an.y=gy+(Math.round((an.y-gy)/ch-half)+half)*ch;an.a=0;an.cell=cell;an.fix=1}continue}
+   for(const bt of beats((rows-1)*ch+ch*.5,ch,phr==='accel'||phr==='decel'||phr==='offbeat'?'even':phr,pi)){if(bt.k>=rows)continue;const t=bt.k/Math.max(1,rows-1),e=phr==='accel'?.15+.85*t:phr==='decel'?1-.85*t:bt.e;
+    /* Jeongganbo: one square is one beat, and up to three notes stacked in it divide that beat */
+    const hq=hr(sid,pi*61+bt.k,697),n=jeong&&half&&hq<.34?(hq<.12?3:2):1;for(let i=0;i<n;i++)A.push({x:px,y:gy+(bt.k+half+(i-(n-1)/2)/n*.92)*ch,a:0,pi,k:bt.k+i*200,e,acc:phr==='offbeat'&&bt.k%2===0,t,cell:n>1?cell*(n===2?.52:.38):cell,fix:1})}}}
+ else if(arr==='scattered'&&MO){const n=3+Math.round((+v.svDen)*6),C=[],vx=x0+bw*(hr(sid,1,970)<.5?.22:.78),vy=y0+bh*(hr(sid,2,970)<.5?.25:.75),vr=Math.min(bw,bh)*(.12+.4*emp);
+  for(let i=0;i<n;i++){let best=null,bd=-1;for(let t=0;t<24;t++){const px=x0+bw*(.1+.8*hr(sid,i*40+t,971)),py=y0+bh*(.1+.8*hr(sid,i*40+t,972));if(Math.hypot(px-vx,py-vy)<vr)continue;const d=C.reduce((q,c)=>Math.min(q,Math.hypot(c[0]-px,c[1]-py)),1e9);if(d>bd){bd=d;best=[px,py]}}if(best)C.push(best)}
+  const turn=v.svOrA==='random'||v.svOrN==='random';C.forEach((c,i)=>{const m=i%MO.length,ev=develop(MO[m],+v.svDev||0,o.sidM,i,i),big=i===0?1.5:hr(sid,i,973)<.35?.7:1,D=lenOf(ev),rot=turn?(hr(sid,i,974)-.5)*1.2:0,pts=[];let cum=-D/2;
+   ev.forEach((e,q)=>{const lx=cum*b*1.25*big,ly=-e.st*s*.012*big;cum+=e.d;const an={x:c[0]+lx*Math.cos(rot)-ly*Math.sin(rot),y:c[1]+lx*Math.sin(rot)+ly*Math.cos(rot),a:rot,pi:i,k:q,e:1,t:(c[0]+lx-x0)/bw,lt:(cum-e.d/2+D/2)/D,mo:m,ev:e,inst:i,big};A.push(an);pts.push(an)});inst.push({pi:i,j:i,pts})})}
  else if(arr==='scattered'){const cs=b*1.5;let k=0;const nc=3+(hr(sid,0,650)*3|0),C=[...Array(nc)].map((_,i)=>[x0+bw*(.12+.76*hr(sid,i,651)),y0+bh*(.12+.76*hr(sid,i,652))]);
   for(let y=y0+cs/2;y<y1;y+=cs)for(let xx=x0+cs/2;xx<x1;xx+=cs){k++;const px=xx+(hr(sid,k,653)-.5)*cs*.9,py=y+(hr(sid,k,654)-.5)*cs*.9,t=(px-x0)/bw;let e=1,acc=false;
    if(phr==='phrased')e=Math.sin(t*TAU*2.5+hr(sid,1,655)*6)>-.1?1:0;else if(phr==='clustered')e=Math.min(...C.map(c=>Math.hypot(c[0]-px,c[1]-py)))<s*.13?1:.03;else if(phr==='accel')e=.1+.9*t*t;else if(phr==='decel')e=.1+.9*(1-t)*(1-t);else if(phr==='offbeat')acc=k%2===0;
    A.push({x:px,y:py,a:0,pi:0,k,e,acc,t})}}
- else if(arr==='lifeline'){const amp=bh*.12,f1=1.5+hr(sid,1,660)*1.5,f2=4+hr(sid,2,660)*4,ph=hr(sid,3,660)*TAU,tt=o&&o.live?o.t*.15:0,LY=t=>my+Math.sin(t*f1*TAU*.5+ph+tt)*amp+Math.sin(t*f2*TAU*.5+ph*2-tt*1.3)*amp*.35,P=samp(t=>[x0+t*bw,LY(t)],120).map(p=>[p[0],p[1]]);deco.push({type:'life',pts:P});
+ else if(arr==='lifeline'){const amp=bh*.12,f1=1.5+hr(sid,1,660)*1.5,f2=4+hr(sid,2,660)*4,ph=hr(sid,3,660)*TAU,tt=o&&o.live?o.t*.15:0,LY=t=>my+Math.sin(t*f1*TAU*.5+ph+tt)*amp+Math.sin(t*f2*TAU*.5+ph*2-tt*1.3)*amp*.35,P=samp(t=>[x0+t*bw,LY(t)],120).map(p=>[p[0],p[1]]);deco.push({type:'life',pts:P});if(MO){mpath(P,0,null,b*1.3,.7,4,1);for(const an of A)if(v.svTeth==='perch'||Math.abs(an.ev.st)>=2)an.teth=an.on;return{A,deco,inst}}
   const c=polyLen(P),L=c[c.length-1];for(const q of beats(L,b*1.15,phr,0)){const [px,py,a]=along(P,c,q.s),h=hr(sid,q.k,661),off=h<.45?0:(hr(sid,q.k,662)<.5?-1:1)*bh*(.05+.3*hr(sid,q.k,663));A.push({x:px-Math.sin(a)*off,y:py+Math.cos(a)*off,a:0,pi:0,k:q.k,e:q.e,acc:q.acc,t:q.s/L,teth:off?[px,py,a]:null})}}
- else if(arr==='grid'){const cs=b*2.1,cols=Math.max(2,Math.round(bw/cs)),rows=Math.max(2,Math.round(bh/cs)),cw=bw/cols,ch=bh/rows;for(let j=0;j<rows;j++){const P=line(x0+cw/2,y0+(j+.5)*ch,x1-cw/2,y0+(j+.5)*ch);const c=polyLen(P),L=c[c.length-1],bb=cols>1?L/(cols-1):L;for(const q of beats(L+bb*.5,bb,phr==='accel'||phr==='decel'||phr==='offbeat'?'even':phr,j)){const [px,py]=along(P,c,Math.min(q.s,L));let e=q.e;const t=q.s/L;if(phr==='accel')e=.15+.85*t;if(phr==='decel')e=1-.85*t;A.push({x:px+(phr==='offbeat'?cw/2*(j%2?1:0):0),y:py,a:0,pi:j,k:q.k,e,acc:phr==='offbeat'&&q.k%2===0,t,cell:Math.min(cw,ch)})}}}
+ else if(arr==='grid'){const cs=b*2.1,cols=Math.max(2,Math.round(bw/cs)),rows=Math.max(2,Math.round(bh/cs)),cw=bw/cols,ch=bh/rows;for(let j=0;j<rows;j++){const P=line(x0+cw/2,y0+(j+.5)*ch,x1-cw/2,y0+(j+.5)*ch);if(MO){const n0=A.length;mpath(P,j,null,cw,0,0,1);for(let i=n0;i<A.length;i++){A[i].x=x0+cw/2+Math.round((A[i].x-x0-cw/2)/cw)*cw;A[i].cell=Math.min(cw,ch)}continue}const c=polyLen(P),L=c[c.length-1],bb=cols>1?L/(cols-1):L;for(const q of beats(L+bb*.5,bb,phr==='accel'||phr==='decel'||phr==='offbeat'?'even':phr,j)){const [px,py]=along(P,c,Math.min(q.s,L));let e=q.e;const t=q.s/L;if(phr==='accel')e=.15+.85*t;if(phr==='decel')e=1-.85*t;A.push({x:px+(phr==='offbeat'?cw/2*(j%2?1:0):0),y:py,a:0,pi:j,k:q.k,e,acc:phr==='offbeat'&&q.k%2===0,t,cell:Math.min(cw,ch)})}}}
  else if(arr==='cascade'){const n=5+(hr(sid,1,670)*3|0),sw=bw*.36;for(let i=0;i<n;i++){const t=i/(n-1),sx=x0+t*(bw-sw),sy=y0+bh*(.08+.84*t);path(line(sx,sy,sx+sw,sy),i,bh/n*.55)}}
  else if(arr==='radial'){const C=G&&G.center?G.center:[mx,my],n=9+(hr(sid,1,680)*6|0),R=Math.min(bw,bh)*.5,a0=hr(sid,2,680)*TAU;for(let i=0;i<n;i++){const a=a0+i/n*TAU;path(line(C[0]+Math.cos(a)*R*.14,C[1]+Math.sin(a)*R*.14,C[0]+Math.cos(a)*R*1.15,C[1]+Math.sin(a)*R*1.15),i,b*.5)}}
  else if(arr==='diagonal'){const a=-.55,gap=b*3.6,D=Math.hypot(bw,bh);for(let i=-12,pi=0;i<=12;i++,pi++){const off=i*gap,cx=mx-Math.sin(a)*off,cy=my+Math.cos(a)*off,P=line(cx-Math.cos(a)*D/2,cy-Math.sin(a)*D/2,cx+Math.cos(a)*D/2,cy+Math.sin(a)*D/2).filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1);if(P.length>2)path(P,pi,b*.6)}}
  else if(arr==='voices'){const nv=3,tt=o&&o.live?o.t*.1:0;for(let i=0;i<nv;i++){const f=.8+i*.55+hr(sid,i,690)*.4,ph=hr(sid,i,691)*TAU,P=samp(t=>[x0+t*bw,my+Math.sin(t*f*TAU+ph+tt*(i+1))*bh*.3+Math.sin(t*f*2.7*TAU+ph*2)*bh*.05],140).map(p=>[p[0],p[1]]);deco.push({type:'voice',pts:P,voice:i});path(P,i,b*.35,i)}}
- return{A,deco}}
+ return{A,deco,inst}}
 /* ---------- empty-space field (same seed → recalculated) ---------- */
 function emptyField(v,W,H,sid){const ph=[0,1,2,3,4,5].map(i=>hr(sid,i,700)*TAU),s=Math.min(W,H),f=TAU/(s*.55),F=(x,y)=>Math.sin(x*f+ph[0])*Math.sin(y*f*1.1+ph[1])+.6*Math.sin((x*.7-y)*f*1.6+ph[2])+.35*Math.sin((x+y*.4)*f*2.7+ph[3]);
  if(v.svEmpty<=0)return()=>true;const vals=[];for(let j=0;j<24;j++)for(let i=0;i<24;i++)vals.push(F(W*(i+.5)/24,H*(j+.5)/24));vals.sort((a,b)=>a-b);const th=vals[Math.min(vals.length-1,Math.floor(v.svEmpty*vals.length))];return(x,y)=>F(x,y)>=th}
@@ -7526,7 +7577,7 @@ function nbox(mk,F0){if(mk.name[0]==='@')return procBox(mk.name,F0,mk.h,mk.h2);c
 let SOFTC=null,_svcf=null;function svCanFilter(){if(_svcf!==null)return _svcf;try{const t=document.createElement('canvas');t.width=t.height=5;const q=t.getContext('2d');q.fillStyle='#000';q.fillRect(0,0,5,5);q.filter='blur(1px)';q.fillStyle='#fff';q.fillRect(2,2,1,1);q.filter='none';_svcf=q.getImageData(0,2,1,1).data[0]>0||q.getImageData(1,2,1,1).data[0]>0}catch(e){_svcf=false}return _svcf}
 function svBlur(c,r){const w=c.width,h=c.height,f=Math.max(1,r/1.6),sw=Math.max(1,Math.round(w/f)),sh=Math.max(1,Math.round(h/f)),cn=(W,H)=>{const e=document.createElement('canvas');e.width=W;e.height=H;const q=e.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';return[e,q]};const [a,qa]=cn(sw,sh);qa.drawImage(c,0,0,sw,sh);const [b,qb]=cn(sw,sh);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){qb.globalAlpha=.25;qb.drawImage(a,dx,dy)}const [o,qo]=cn(w,h);qo.drawImage(b,0,0,w,h);return o}
 /* ---------- main draw ---------- */
-function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.min(W,H),u=s/1000;const pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},bgc=hex(pp.bg);let P=[...pp.s.slice(1),pp.a].filter(c=>c&&c[0]==='#'&&cRatio(hex(c),bgc)>1.25);P=[...new Set(P)];if(P.length<2)P=[...new Set([...pp.s,pp.a])].filter(c=>c&&c!==pp.bg);if(S.mono)P=[C.ink];
+function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid0=o.sid||1,sid=sdA()!==S.seed?hash(sdA()):sid0,sidM=sdM()!==S.seed?hash(sdM()):sid0;if(sid!==sid0)o={...o,sid};const own=rverAtLeast('2026-12-25.score'),s=Math.min(W,H),u=s/1000;const pp=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},bgc=hex(pp.bg);let P=[...pp.s.slice(1),pp.a].filter(c=>c&&c[0]==='#'&&cRatio(hex(c),bgc)>1.25);P=[...new Set(P)];if(P.length<2)P=[...new Set([...pp.s,pp.a])].filter(c=>c&&c!==pp.bg);if(S.mono)P=[C.ink];
  const SVM=svMapper(v,P,C.ink,pp.bg,W,H,Object.keys(ABS));const ink=C.ink,acc=C.acc,bg=pp.bg,fm=formOf(v,W,H,sid),fc=v.svFormC,m=s*.07,full=[m,m*1.1,W-m,H-m*1.1],sc=effScf(v),scl=x.getTransform().a||1;
  /* Fill (Rin approved 12-13): gradients on every mark and, optionally, the lines. Solid draws exactly as before. */
  const FL=FILLS[v.svFill]?v.svFill:'solid',FO=v.svFillOn||'all',FD=v.svFillDir==='across'?'across':'along',fOn=f=>FL!=='solid'&&(FO==='all'||FO===f),LON=FL!=='solid'&&v.svFillLn==='on';
@@ -7543,8 +7594,8 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
  // scaffold
  if(!opt.noScaffold&&sc!=='none'){x.save();if(fm&&(fc==='scaffold'||fc==='both'))x.clip(fm.p);{const lc=v.svSys==='medieval'&&sc==='staff'?acc:ink;drawLines(x,G,v,lc,u*(opt.lineBoost||1),sid,LON?(pts,li)=>LPc(x,lc,li,pts):null)}x.restore()}
  if(opt.noMarks)return;
- const F=fams(v),nl0=effNot(v),nl=[...Object.keys(NOTC),'_sys'].filter(k=>nl0.includes(k)),al=Object.keys(ABS).filter(k=>v.svAbs.includes(k)),ap=effAp(v),pvar=+v.svPropVar||0;if(!F.n&&!F.a)return;
- const {A,deco}=arrange(v,W,H,mbox,G,sid,o),keepE=emptyField(v,W,H,sid),thr=.08+.92*Math.max(0,Math.min(1,+v.svDen));
+ const F=fams(v),nl0=effNot(v),nl=[...Object.keys(NOTC),'_sys'].filter(k=>nl0.includes(k)),al=Object.keys(ABS).filter(k=>v.svAbs.includes(k)),ap=effAp(v),pvar=+v.svPropVar||0;if(!F.n&&!F.a)return;const mot=v.svMot>0;if(mot)o={...o,sidM,MO:motifs(v,sidM,nl,al)};
+ const {A,deco,inst}=arrange(v,W,H,mbox,G,sid,o),keepE=emptyField(v,W,H,sid),thr=.08+.92*Math.max(0,Math.min(1,+v.svDen));
  // decorations: lifeline, voice strands
  /* Paths (Rin 12-14, round 2 C): the lifeline and voice strands can be Drawn, Faint or Hidden. Placement never changes. */
  const pv0=v.svPaths||'drawn';for(const d of (pv0==='hidden'?[]:deco)){x.save();if(pv0==='faint')x.globalAlpha*=.3;x.lineCap='round';x.lineJoin='round';if(d.type==='life'){x.strokeStyle=LPc(x,ink,0,d.pts);x.lineWidth=Math.max(1.2,4.2*u);const hand=ap.a==='hand'||ap.n==='hand';x.beginPath();d.pts.forEach((p,i)=>{const j=hand?(hr(sid,i,720)-.5)*2.2*u:0;i?x.lineTo(p[0],p[1]+j):x.moveTo(p[0],p[1]+j)});x.stroke()}else{x.strokeStyle=LPc(x,P[d.voice%P.length],d.voice,d.pts);x.globalAlpha=.42*(pv0==='faint'?.3:1);x.lineWidth=Math.max(1,2.4*u);x.beginPath();d.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}x.restore()}
@@ -7553,31 +7604,66 @@ function draw(x,W,H,C,o,ov,opt){opt=opt||{};const v=cfg(ov),sid=o.sid||1,s=Math.
  const nW=nl.reduce((a,k)=>a+(NOTC[k]?NOTC[k].w:1),0),pickN=h=>{let t=h*nW;for(const k of nl){t-=NOTC[k]?NOTC[k].w:1;if(t<=0)return k}return nl[nl.length-1]};
  const varF=(h,h2,amt)=>v.svVar==='even'?1:v.svVar==='some'?Math.pow(2,(h-.5)*1.3*amt):Math.pow(2,(h-.5)*3.1*amt)*(h2<.08?2.3:1);
  const unitN=G.unit||s*.014,marks=[];let idx=0;
- for(const a of A){idx++;const key=a.pi*1009+a.k,rank=hr(sid,key,730);if(rank>=thr*a.e)continue;if(a.x<0||a.y<0||a.x>W||a.y>H)continue;if(fm&&(fc==='marks'||fc==='both')&&!fm.inside(a.x,a.y))continue;if(!keepE(a.x,a.y))continue;
-  const fam=F.n&&F.a?(hr(sid,key,731)<+v.svBal?'n':'a'):F.n?'n':'a';let px=a.x,py=a.y,ang=0,att=false;
+ const SYSL={graphic:['@cluster','@gliss','@feather','@scribble','@box','@dotline'],jeong:['@yul','@yul','@yul','@yul','@yul','@rest','@hold'],pianoroll:['@roll']},base=Math.pow(2,(+v.svSzN-.5)*1.7),tier=v.svVar==='even'?{head:1,hold:1,pass:1}:v.svVar==='some'?{head:1.35,hold:1.1,pass:.72}:{head:1.8,hold:1.25,pass:.6};
+ /* marks of a piece built from motifs. Heads are large, passing marks small; signs that belong to a note stay beside it. */
+ const phrases=()=>{for(const a of A){idx++;const e=a.ev,key=a.pi*1009+a.k+(a.voice||0)*100003;let px=a.x,py=a.y,ang=a.a||0;
+  if((pl==='on'||pl==='between')&&sc!=='staff'&&Bon&&!a.fix){const q=nearest(pl==='between'&&Bbt?Bbt:Bon,px,py);if(q){px=q[0];py=q[1];if(sc!=='grid'&&sc!=='dotgrid')ang=q[2]||ang}}
+  if(px<0||py<0||px>W||py>H||fm&&(fc==='marks'||fc==='both')&&!fm.inside(px,py)||e.role==='pass'&&hr(sid,key,730)>=Math.min(1,thr*1.15))continue;
+  const env=swell(v.svPhr,a.t,a.lt),grow=tier[e.role]*(v.svPhr==='even'?1:.78+.5*env)*(a.big||1)*(1+(hr(sidM,key,744)-.5)*.12),orient=e.fam==='n'?v.svOrN:v.svOrA;let rot=orient==='follow'&&sc!=='none'?ang:orient==='random'?(e.h-.5)*TAU*(e.fam==='n'?.25:.5):0;if(e.fam==='n'){while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI}
+  const an={mo:a.mo,voice:a.voice,role:e.role},com={k:idx,key,own:key,a:ang,role:e.role,h:e.h,rank:e.role==='head'?1:e.role==='hold'?2:3};
+  if(e.fam==='n'&&e.cat){const cat=e.cat,list=(cat==='_sys'?SYSL[v.svSys]:(SYSG[v.svSys]&&SYSG[v.svSys][cat])||NOTC[cat].g).filter((q,i,L)=>q!=='@beam'||L.indexOf(q)===i);let name=list[(e.g*list.length)|0];if(cat==='notes'&&v.svSys==='modern'){if(e.role==='hold')name='noteHalfUp';else if(e.role==='head')name=e.d>=1.5?'noteQuarterUp':name==='@beam'?name:'note8thUp'}
+   let F0=4*unitN*base*grow;if(a.cell)F0=Math.min(F0,a.cell*1.15);marks.push({...com,fam:'n',px,py,rot,F:F0,name,mode:cat==='_sys'?'box':NOTC[cat].m,ap:apFor(v,'n',cat,e.h),col:SVM.n(an,px,py,e.h,v.svSys==='pianoroll'),h2:hr(sidM,key%50+a.mo*50,745),teth:a.teth});
+   if(cat!=='_sys'&&cat!=='rests'){const U=unitN*base*grow,ca=Math.cos(rot),sa=Math.sin(rot),add=(name,dx,dy,k,mode)=>marks.push({...com,fam:'n',px:px+dx*ca-dy*sa,py:py+dx*sa+dy*ca,rot,F:4*U*k,name,mode:mode||'box',ap:apFor(v,'n','dynamics',e.h),col:ink,h2:e.g,key:key+7,role:'sign',rank:4});
+    if(nl.includes('dynamics')&&e.role==='head'&&a.inst%2===0)add(['dynamicPP','dynamicPiano','dynamicMP','dynamicMF','dynamicForte','dynamicFF'][Math.min(5,Math.min(1,v.svPhr==='phrased'?Math.sin(Math.PI*a.t)*1.1:env)*6|0)],0,U*3.6,.85);
+    if(nl.includes('artic')&&e.role!=='hold')add(e.role==='head'?'articAccentAbove':'articStaccatoAbove',0,U*1.8,.9);
+    if(nl.includes('fermatas')&&e.role==='hold'&&hr(sidM,key,991)<.6)add('fermataAbove',0,-U*4.5,.95);
+    if(nl.includes('accidentals')&&e.role!=='hold'&&hr(sidM,key,992)<.3)add(['accidentalSharp','accidentalFlat','accidentalNatural'][e.h*3|0],-U*2.1,0,.9,'base');
+    if(nl.includes('clefs')&&!a.inst&&a.k===0&&!a.cell&&v.svArr!=='scattered')add((L=>L[hr(sidM,a.pi,993)*L.length|0])((SYSG[v.svSys]&&SYSG[v.svSys].clefs)||['gClef','fClef','cClef']),Math.max(-U*5,mbox[0]+U*1.6-px),0,1.05,'base')}}
+  else if(e.kk){const kk=e.kk,line=kk==='bars'||kk==='waves'||kk==='zigzags';let sz=s*(.016+.1*Math.pow(+v.svSzA,1.35))*grow;if(a.cell)sz=Math.min(sz,a.cell*.8);
+   marks.push({...com,fam:'a',ap:apFor(v,'a',kk,e.h),pv:pvar?e.g*pvar+(1-pvar)*.5:null,asp:kk==='bars'?(+v.svAsp<-.3?+v.svAsp-Math.log2(1+e.d)*.6:Math.log2(1+e.d*1.6)+(+v.svAsp||0)*.5):null,px,py,rot:line&&orient==='upright'?0:rot,sz,kk,col:SVM.a(an,kk,px,py,(e.h*P.length)|0),c2:P[(a.mo+1)%P.length],h2:e.g,teth:a.teth})}}};
+ if(mot)phrases();else for(const a of A){idx++;const key=a.pi*1009+a.k,rank=hr(sid,key,730);if(rank>=thr*a.e)continue;if(a.x<0||a.y<0||a.x>W||a.y>H)continue;if(fm&&(fc==='marks'||fc==='both')&&!fm.inside(a.x,a.y))continue;if(!keepE(a.x,a.y))continue;
+  const fam=F.n&&F.a?(hr(sidM,key,731)<+v.svBal?'n':'a'):F.n?'n':'a';let px=a.x,py=a.y,ang=0,att=false;
   const want=pl==='on'||pl==='between'||(pl==='mixed'&&hr(sid,key,732)<+v.svAtt);
-  if(want&&Bon){const B=pl==='between'&&Bbt?Bbt:pl==='mixed'&&Bbt&&hr(sid,key,733)<.4?Bbt:Bon,q=nearest(B,px,py);if(q){px=q[0];py=q[1];ang=q[2]||0;att=true}}
+  if(a.fix)att=true;else if(want&&Bon){const B=pl==='between'&&Bbt?Bbt:pl==='mixed'&&Bbt&&hr(sid,key,733)<.4?Bbt:Bon,q=nearest(B,px,py);if(q){px=q[0];py=q[1];ang=q[2]||0;att=true}}
   else if(Bon){const q=nearest(Bon,px,py);if(q)ang=q[2]||0}
-  const orient=fam==='n'?v.svOrN:v.svOrA;let rot=0;if(orient==='follow'&&sc!=='none'){rot=ang;if(fam==='n'){while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI}}else if(orient==='random')rot=(hr(sid,key,734)-.5)*TAU*(fam==='n'?.5:1);
-  const h=hr(sid,key,735),h2=hr(sid,key,736),hl=o.hl&&hr(sid,key,737)<.14*(o.hk||1);
+  const orient=fam==='n'?v.svOrN:v.svOrA;let rot=0;if(orient==='follow'&&sc!=='none'){rot=ang;if(fam==='n'){while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI}}else if(orient==='random')rot=(hr(sidM,key,734)-.5)*TAU*(fam==='n'?.5:1);
+  const h=hr(sidM,key,735),h2=hr(sidM,key,736),hl=o.hl&&hr(sidM,key,737)<.14*(o.hk||1);
   if(fam==='n'){const cat=pickN(h),list=cat==='_sys'?(v.svSys==='graphic'?['@cluster','@gliss','@feather','@scribble','@box','@dotline']:v.svSys==='jeong'?['@yul','@yul','@yul','@yul','@yul','@rest','@hold']:['@roll']):(SYSG[v.svSys]&&SYSG[v.svSys][cat])||NOTC[cat].g,name=list[(h2*list.length)|0],mode=cat==='_sys'?'box':NOTC[cat].m;
-   let F0=4*(att||sc==='staff'?unitN:s*.014)*Math.pow(2,(+v.svSzN-.5)*1.7)*varF(hr(sid,key,738),h2,.55)*(a.acc?1.3:1);if(att)F0=Math.min(F0,unitN*4*2.2);if(a.cell)F0=Math.min(F0,a.cell*1.1);
-   marks.push({fam,hl,px,py,rot,F:F0,name,mode,ap:apFor(v,'n',cat,hr(sid,key,741)),col:hl?acc:SVM.n(a,px,py,h,v.svSys==='pianoroll'),h,h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
-  else{const kk=al[(h*al.length)|0];let sz=s*(.016+.1*Math.pow(+v.svSzA,1.35))*varF(hr(sid,key,739),h2,1)*(a.acc?1.3:1);if(att&&G.unit)sz=Math.min(sz,G.unit*7);if(a.cell)sz=Math.min(sz,a.cell*.8);
-   const ci=(hr(sid,key,740)*P.length)|0;marks.push({fam,hl,ap:apFor(v,'a',kk,hr(sid,key,742)),pv:pvar?hr(sid,key,743)*pvar+(1-pvar)*.5:null,px,py,rot:(kk==='bars'||kk==='waves'||kk==='zigzags')&&orient==='upright'?0:rot,sz,kk,col:hl?acc:SVM.a(a,kk,px,py,ci),c2:P[(ci+1+(h2*(P.length-1)|0))%P.length],h,h2,k:idx,teth:a.teth,key,a:a.a})}}
+   let F0=4*(att||sc==='staff'?unitN:s*.014)*Math.pow(2,(+v.svSzN-.5)*1.7)*varF(hr(sidM,key,738),h2,.55)*(a.acc?1.3:1);if(att)F0=Math.min(F0,unitN*4*2.2);if(a.cell)F0=Math.min(F0,a.cell*1.1);
+   marks.push({fam,hl,px,py,rot,F:F0,name,mode,ap:apFor(v,'n',cat,hr(sidM,key,741)),col:hl?acc:SVM.n(a,px,py,h,v.svSys==='pianoroll'),h,h2:own?hr(sidM,key,745):h2,k:idx,teth:a.teth,key,ax:a.x,ay:a.y,a:a.a,acc:a.acc})}
+  else{const kk=al[(h*al.length)|0];let sz=s*(.016+.1*Math.pow(+v.svSzA,1.35))*varF(hr(sidM,key,739),h2,1)*(a.acc?1.3:1);if(att&&G.unit)sz=Math.min(sz,G.unit*7);if(a.cell)sz=Math.min(sz,a.cell*.8);
+   const ci=(hr(sidM,key,740)*P.length)|0;marks.push({fam,hl,ap:apFor(v,'a',kk,hr(sidM,key,742)),pv:pvar?hr(sidM,key,743)*pvar+(1-pvar)*.5:null,px,py,rot:(kk==='bars'||kk==='waves'||kk==='zigzags')&&orient==='upright'?0:rot,sz,kk,col:hl?acc:SVM.a(a,kk,px,py,ci),c2:P[(ci+1+(h2*(P.length-1)|0))%P.length],h,h2,k:idx,teth:a.teth,key,a:a.a})}}
  /* Hanging marks: Perched sits each lifeline mark on the line instead of hanging it from a tether (Rin 12-13: keep marks perched on the lifeline, like fruit on a branch). */
  const tv=v.svTeth||'drawn';if(tv==='perch')for(const mk of marks)if(mk.teth){const [lx,ly,la]=mk.teth,nx=-Math.sin(la||0),ny=Math.cos(la||0),d=mk.fam==='a'?mk.sz*.5+s*.004:-mk.F*.02;mk.px=lx+nx*d;mk.py=ly+ny*d;mk.teth=null}
+ /* Focal marks: up to three marks near strong points of the page grow and take the accent, and the space around them clears. */
+ const shBox=mk=>{const b=[1e9,1e9,-1e9,-1e9];for(const q of shape(mk.kk,mk.sz,mk.h,mk.asp!=null?mk.asp:v.svAsp,mk.pv))for(const p of q.pts){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}return b},
+  boxOf=mk=>{if(mk.box)return mk.box;const b=mk.fam==='a'?shBox(mk):nbox(mk,mk.F),c=Math.cos(mk.rot),n=Math.sin(mk.rot),X=[],Y=[];for(const [qx,qy] of [[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]]){X.push(mk.px+qx*c-qy*n);Y.push(mk.py+qx*n+qy*c)}return mk.box=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+ if(+v.svFocus>0&&marks.length){const spots=[[.36,.38],[.64,.6],[.66,.34],[.34,.66],[.5,.45],[.24,.5],[.76,.5]].map((p,i)=>[p,hr(sid,i,980)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]),thin=new Set(['stripes','waves','zigzags','crosses','bars']),solid=['circles','arches','semicircles','triangles','squares','diamonds'].filter(k=>al.includes(k)),used=[];
+  const lead=!F.a||!solid.length||+v.svBal>.8||+v.svBal>=.2&&hr(sidM,8,983)<+v.svBal?'n':'a',can=mk=>mk.fam==='n'?F.n&&mk.role!=='sign'&&!/^(rest|barline|@hold|@rest|dynamic.*Hairpin|@tie|@slur)/.test(mk.name)&&(mk.name[0]!=='@'||mk.name==='@yul'||v.svSys==='graphic'||v.svSys==='pianoroll'):true;
+  for(let i=0;i<Math.min(3,v.svFocus|0);i++){const [tx,ty]=[W*spots[i][0],H*spots[i][1]];let best=null,bd=1e18;for(const mk of marks){if(used.includes(mk)||!can(mk))continue;const d=((mk.px-tx)**2+(mk.py-ty)**2)*(mk.fam===(i%2?(lead==='a'?'n':'a'):lead)?1:9)*(mk.role&&mk.role!=='head'?2:1);if(d<bd){bd=d;best=mk}}if(!best)break;
+   used.push(best);best.rank=0;best.col=acc;best.hl=false;const big=[1,.62,.42][i]*(.8+.5*hr(sid,i,981));
+   if(best.fam==='a'){if(thin.has(best.kk)&&solid.length)best.kk=solid[(hr(sidM,i,982)*solid.length)|0];best.asp=null;best.sz=Math.max(best.sz*1.3,s*.36*big*Math.pow(2,(+v.svSzA-.5)*.9));best.ap=best.ap==='hatched'?'hatched':best.ap}
+   else{best.F=1;const b=nbox(best,1),hgt=Math.max(b[3]-b[1],(b[2]-b[0])*.8);best.F=s*.42*big*Math.pow(2,(+v.svSzN-.5)*.9)/hgt;best.focal=true}
+   const b=best.fam==='a'?shBox(best):nbox(best,best.F),pad=s*.04;best.px=Math.max(pad-b[0],Math.min(W-pad-b[2],best.px));best.py=Math.max(pad-b[1],Math.min(H-pad-b[3],best.py));best.teth=null;best.box=null;const B=boxOf(best),g=s*.012;
+   for(const mk of marks)if(!used.includes(mk)){const q=boxOf(mk);if(q[0]<B[2]+g&&q[2]>B[0]-g&&q[1]<B[3]+g&&q[3]>B[1]-g)mk.drop=true}else if(mk!==best){const q=boxOf(mk);if(q[0]<B[2]&&q[2]>B[0]&&q[1]<B[3]&&q[3]>B[1])best.drop=true}}
+  const live0=marks.filter(m=>!m.drop);marks.length=0;marks.push(...live0.sort((p,q)=>(p.rank===0?0:1)-(q.rank===0?0:1)));for(const mk of marks)mk.box=null}
+ if(mot){marks.sort((p,q)=>p.rank-q.rank);const ok=[];for(const mk of marks){const q=boxOf(mk),w=(q[2]-q[0])*.12,h=(q[3]-q[1])*.12;if(ok.some(m=>{if(m.own===mk.own)return false;const r=m.box;return q[0]+w<r[2]&&q[2]-w>r[0]&&q[1]+h<r[3]&&q[3]-h>r[1]}))continue;ok.push(mk)}
+  const has=new Set(ok.filter(m=>m.role!=='sign').map(m=>m.own));marks.length=0;marks.push(...ok.filter(m=>m.role!=='sign'||has.has(m.own)))}
  // collision: keep earlier ranks, drop overlaps
- const kept=[],cs2=Math.max(6,s*.03),grid=new Map(),rad=mk=>mk.fam==='n'?mk.F*.16:mk.sz*(mk.kk==='bars'?.35:.45);
- for(const mk of marks){const r=rad(mk),ci=(mk.px/cs2)|0,cj=(mk.py/cs2)|0,R=Math.ceil((r*2+1)/cs2)+1;let hit=false;for(let i=ci-R;i<=ci+R&&!hit;i++)for(let j=cj-R;j<=cj+R&&!hit;j++){const L=grid.get(i+','+j);if(L)for(const q of L){if(Math.hypot(q.px-mk.px,q.py-mk.py)<(r+rad(q))*.92){hit=true;break}}}if(hit)continue;kept.push(mk);const k2=ci+','+cj;let L=grid.get(k2);if(!L)grid.set(k2,L=[]);L.push(mk)}
+ const kept=mot?marks:[],cs2=Math.max(6,s*.03),grid=new Map(),rad=mk=>mk.fam==='n'?mk.F*.16:mk.sz*(mk.kk==='bars'?.35:.45);
+ if(!mot)for(const mk of marks){const r=rad(mk),ci=(mk.px/cs2)|0,cj=(mk.py/cs2)|0,R=Math.ceil((r*2+1)/cs2)+1;let hit=false;for(let i=ci-R;i<=ci+R&&!hit;i++)for(let j=cj-R;j<=cj+R&&!hit;j++){const L=grid.get(i+','+j);if(L)for(const q of L){if(Math.hypot(q.px-mk.px,q.py-mk.py)<(r+rad(q))*.92){hit=true;break}}}if(hit)continue;kept.push(mk);const k2=ci+','+cj;let L=grid.get(k2);if(!L)grid.set(k2,L=[]);L.push(mk)}
+ /* with motifs, a curve joins a whole phrase and a barline closes it */
+ if(mot&&(nl.includes('curves')||nl.includes('barlines'))){const U=unitN*base,live1=new Set(kept.map(m=>m.own));x.save();x.strokeStyle=x.fillStyle=ink;x.lineCap='round';for(const I of inst){const pts=I.pts.filter(p=>live1.has(p.pi*1009+p.k+(p.voice||0)*100003));if(pts.length<2)continue;const p=pts[0],q=pts[pts.length-1],dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1;let nx=dy/L,ny=-dx/L;if(ny>0||ny===0&&nx<0){nx=-nx;ny=-ny}
+   if(nl.includes('curves')&&hr(sid,I.pi*31+I.j,995)<.75){const top=Math.max(...pts.map(z=>(z.x-p.x)*nx+(z.y-p.y)*ny)),up=U*3.4,ht=top+up+U*(1.2+.4*pts.length),A0=[p.x+nx*up,p.y+ny*up],A1=[q.x+nx*up,q.y+ny*up],M=[(p.x+q.x)/2+nx*ht*1.25,(p.y+q.y)/2+ny*ht*1.25],th=U*.3;x.beginPath();x.moveTo(...A0);x.quadraticCurveTo(...M,...A1);x.quadraticCurveTo(M[0]-nx*th*2,M[1]-ny*th*2,...A0);x.fill()}
+   if(nl.includes('barlines')&&I.P&&sc==='staff'){const [bx,by]=along(I.P,I.c,Math.min(I.c[I.c.length-1],I.end+U)),band=G.bands.reduce((m,z)=>Math.abs(z-by)<Math.abs(m-by)?z:m,G.bands[0]),hh=(spv(v,'staff').lines-1)*G.unit/2;x.lineWidth=Math.max(.8,U*.14);x.beginPath();x.moveTo(bx,band-hh);x.lineTo(bx,band+hh);x.stroke()}}x.restore()}
  // draw tethers, shapes, then notation
  const live=o.live?o.t:0;for(const mk of (tv==='hidden'?[]:kept))if(mk.teth){x.save();x.strokeStyle=LPc(x,ink,0,[mk.teth,[mk.px,mk.py]]);x.globalAlpha=tv==='faint'?.18:.55;x.lineWidth=Math.max(.7,1.3*u);x.beginPath();x.moveTo(mk.teth[0],mk.teth[1]);x.lineTo(mk.px,mk.py);x.stroke();x.restore()}
  const mov=(mk)=>{const d=live?Math.sin(live*.12+(mk.key%97)*1.7)*s*.012:0,ca=Math.cos(mk.a||0),sa=Math.sin(mk.a||0);return[mk.px+ca*d,mk.py+sa*d,1+(o.br||0)*.35*Math.sin((o.ph||0)+mk.k),(o.sw||0)*.5*Math.sin((o.ph||0)+mk.k*.7)]};
- if(opt.scene)for(const mk of kept)opt.scene.push({fam:mk.fam,mat:mk.fam==='a'?mk.kk:mk.name,x:+mk.px.toFixed(2),y:+mk.py.toFixed(2),size:+(mk.fam==='a'?mk.sz:mk.F).toFixed(2),ratio:mk.fam==='a'&&STRETCH.has(mk.kk)?+Math.pow(2,(+v.svAsp||0)+(mk.pv==null?0:(mk.pv-.5)*2.6)).toFixed(3):1,rot:+mk.rot.toFixed(3),ap:mk.ap,col:mk.col});
+ if(opt.scene)for(const mk of kept)opt.scene.push({fam:mk.fam,mat:mk.fam==='a'?mk.kk:mk.name,...(mk.name==='@beam'?{notes:2+(mk.h2*3|0)}:{}),x:+mk.px.toFixed(2),y:+mk.py.toFixed(2),size:+(mk.fam==='a'?mk.sz:mk.F).toFixed(2),ratio:mk.fam==='a'&&STRETCH.has(mk.kk)?+Math.pow(2,(+v.svAsp||0)+(mk.pv==null?0:(mk.pv-.5)*2.6)).toFixed(3):1,rot:+mk.rot.toFixed(3),ap:mk.ap,col:mk.col});
  /* Soft focus (Flair): marks are drawn on their own layer, then blurred onto the canvas. 0 draws straight onto the canvas as before. */
  const SOFT=Math.max(0,Math.min(1,+v.svSoft||0));let X=x,oc=null;if(SOFT>0&&x.canvas&&x.canvas.width&&typeof document!=='undefined'){oc=SOFTC||(SOFTC=document.createElement('canvas'));if(oc.width!==x.canvas.width||oc.height!==x.canvas.height){oc.width=x.canvas.width;oc.height=x.canvas.height}X=oc.getContext('2d');X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.filter='none';X.clearRect(0,0,oc.width,oc.height);X.setTransform(x.getTransform());X.globalAlpha=x.globalAlpha}
  const pk=(f,mk,th,px,py,boxF)=>fOn(f)&&!(FL==='piece'&&mk.hl)?boxF(b=>paint(X,mk.col,b,px,py,th)):mk.col;
- for(const mk of kept)if(mk.fam==='a'){const [px,py,bs,sr]=mov(mk);X.save();X.translate(px,py);X.rotate(mk.rot+sr);drawShape(X,mk.kk,mk.sz*bs,pk('a',mk,mk.rot+sr,px,py,f=>f),mk.c2,mk.ap,bg,mk.h,mk.key,scl,v.svAsp,mk.pv);X.restore()}
+ for(const mk of kept)if(mk.fam==='a'){const [px,py,bs,sr]=mov(mk);X.save();X.translate(px,py);X.rotate(mk.rot+sr);drawShape(X,mk.kk,mk.sz*bs,pk('a',mk,mk.rot+sr,px,py,f=>f),mk.c2,mk.ap,bg,mk.h,mk.key,scl,mk.asp!=null?mk.asp:v.svAsp,mk.pv);X.restore()}
  const NF=typeof noteFX==='function'&&!opt.still;
  for(const mk of kept)if(mk.fam==='n'){const [px,py,bs,sr]=mov(mk),fn=()=>{X.rotate(mk.rot+sr);const F0=mk.F*bs,pc=pk('n',mk,mk.rot+sr,px,py,f=>f(nbox(mk,F0)));if(mk.name[0]==='@')procN(X,mk.name,F0,pc,mk.ap,bg,mk.h,mk.h2,v);else glyph(X,mk.name,F0,mk.mode,pc,mk.ap,bg,mk.h)};
   if(NF)noteFX(mk.k,sid,px,py,mk.F*.3,mk.col,fn,X,H);else{X.save();X.translate(px,py);fn();X.restore()}}
@@ -7784,6 +7870,11 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
     const G4=grp(b,'Orientation · Abstract marks');R.orA=chipset(G4,'svOrA',V.OR,{pv:opv,get:()=>{const v=g();return NOFOL.has(V.effScf(v))&&v.svOrA==='follow'?'upright':v.svOrA},set:k=>{S.svOrA=k},hide:k=>k==='follow'&&NOFOL.has(V.effScf(g()))});R.orAG=G4},
    up(v){const e=V.effScf(v),f=V.fams(v),L=V.PLL(e);tg(R.plG,e!=='none');R.pl.refresh({on:L.on,between:L.between});tg(R.attG,e!=='none'&&v.svPl==='mixed');R.att.refresh();tg(R.orNG,f.n);tg(R.orAG,f.a);R.orN.refresh();R.orA.refresh();
     R.plG.querySelector('.why').textContent=v.svPl==='free'&&(v.svOrN==='follow'||v.svOrA==='follow')?'Free marks don’t attach, but marks set to Follow scaffold take the angle of the nearest line.':'';R.orAG.querySelector('.why').textContent=''}},
+  {id:'mot',n:'Motifs',q:'Do short phrases return through the piece?',tags:v=>[+v.svMot?v.svMot+(+v.svMot===1?' motif':' motifs'):'No motifs',...(+v.svFocus?[v.svFocus+(+v.svFocus===1?' focal mark':' focal marks')]:[])],pv:v=>eng({svMot:v.svMot,svFocus:v.svFocus,svArr:'rows',svScf:'none',svForm:'none',svNot:[],svAbs:['circles','semicircles'],svApCfg:'independent',svApA:'flat',svSzA:.2,svVar:'dramatic',svDen:.9,svEmpty:0}),
+   build(b){const G=grp(b,null);R.mot=tuner(G,'svMot','Motifs',0,4,1,q=>q?String(Math.round(q)):'None',()=>+g().svMot,q=>{S.svMot=Math.round(q)});R.motG=G;
+    const D=grp(b,null);R.dev=tuner(D,'svDev','How much they change',0,1,.01,q=>q?Math.round(q*100)+'%':'They repeat',()=>+g().svDev,q=>{S.svDev=q});D.querySelector('.why').textContent='A motif can come back higher, upside down, backwards, slower or cut short.';R.devG=D;
+    const F=grp(b,null);R.foc=tuner(F,'svFocus','Focal marks',0,3,1,q=>q?String(Math.round(q)):'None',()=>+g().svFocus,q=>{S.svFocus=Math.round(q)});F.querySelector('.why').textContent='Marks that grow large in the accent colour and clear the space around them.'},
+   up(v){R.mot.refresh();R.dev.refresh();R.foc.refresh();tg(R.devG,+v.svMot>0);R.motG.querySelector('.why').textContent=+v.svMot?'A few short groups of marks return through the whole piece.':'Every mark is placed on its own.'}},
   {h:'Distribution'},
   {id:'dist',n:'Distribution',q:'How is it spread across the canvas?',tags:v=>[Math.round(v.svEmpty*100)+'% empty',(v.svDen<.34?'Sparse':v.svDen<.67?'Medium':'Dense')+' density',V.PHR[v.svPhr]],pv:v=>eng({svScf:'none',svForm:'none',svNot:[],svAbs:['circles'],svApCfg:'independent',svApA:'flat',svSzA:.12,svVar:'even'}),
    build(b){const G=grp(b,null);R.emp=tuner(G,'svEmpty','Empty space',0,.9,.01,q=>Math.round(q*100)+'%',()=>g().svEmpty,q=>{S.svEmpty=q});G.querySelector('.why').textContent='How much of the area stays unoccupied.';
@@ -7809,12 +7900,20 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
 (()=>{const base={kind:'score'};
  const P={
  score0:{n:'Smear',palette:'pastel',svNot:['notes'],svAbs:['bars'],svAsp:2.5,svPropVar:.3,svApCfg:'independent',svApN:'standard',svApA:'soft',svBal:.22,svSzA:.42,svSzN:.4,svVar:'dramatic',svArr:'rows',svScf:'staff',svSP:{staff:{count:5,lines:5,lsp:.8}},svLnA:.3,svPl:'mixed',svAtt:.55,svPhr:'phrased',svDen:.7,svEmpty:.12},
- score1:{n:'Ink',palette:'paper',svNot:['notes','rests','curves'],svAbs:['circles','triangles','stripes'],svApCfg:'independent',svApN:'hand',svApA:'hand',svBal:.55,svSzA:.38,svVar:'some',svArr:'lifeline',svScf:'staff',svSP:{staff:{count:2,lines:5,lsp:.9}},svLnA:.5,svLn:'sketch',svPl:'free',svPhr:'clustered',svDen:.6,svEmpty:.1},
+ /* 12-25 (Rin): no tethers; marks sit on the line, phrases return, one mark leads */
+ score1:{n:'Ink',palette:'paper',bloom:0,svNot:['notes','rests','curves'],svAbs:['circles','triangles'],svApCfg:'independent',svApN:'hand',svApA:'hand',svBal:.75,svSzN:.75,svSzA:.45,svVar:'dramatic',svArr:'lifeline',svTeth:'perch',svScf:'none',svPl:'free',svPhr:'clustered',svDen:.6,svEmpty:.15,svMot:2,svDev:.6,svFocus:1},
  score2:{n:'Poster',palette:'bauhaus',svNot:['notes','clefs','dynamics'],svAbs:['circles','semicircles','bars','arches','squares','stripes','triangles'],svPropVar:.25,svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.22,svSzA:.85,svSzN:.6,svVar:'dramatic',svArr:'grid',svScf:'staff',svSP:{staff:{count:4,lines:5,lsp:.9}},svLnA:.2,svPl:'free',svPhr:'phrased',svDen:.55,svEmpty:.15},
  score3:{n:'Pulse',palette:'news',svNot:['notes','artic'],svAbs:['bars'],svAsp:-2,svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.5,svSzA:.3,svVar:'even',svArr:'rows',svScf:'dotgrid',svSP:{dotgrid:{rows:7,cols:16,sp:.9}},svLnA:.6,svPl:'on',svPhr:'offbeat',svDen:.85,svEmpty:.05},
  score4:{n:'Silence',palette:'paper',svNot:['notes','rests','fermatas'],svAbs:['circles'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.75,svSzA:.3,svSzN:.55,svVar:'some',svArr:'scattered',svScf:'staff',svSP:{staff:{count:3,lines:5,lsp:.8}},svLnA:.22,svPl:'on',svPhr:'phrased',svDen:.22,svEmpty:.55},
- score5:{n:'Polyphony',palette:'tide',svNot:['notes','curves','accidentals'],svAbs:['waves','circles'],svApCfg:'independent',svApN:'standard',svApA:'outline',svBal:.65,svSzA:.35,svVar:'some',svArr:'voices',svScf:'staff',svSP:{staff:{count:3,lines:5}},svLnA:.3,svPl:'mixed',svAtt:.5,svOrN:'upright',svOrA:'upright',svPhr:'phrased',svDen:.45,svEmpty:.1}};
- const ks=Object.keys(PRESETS),out={};let done=false;for(const k of ks){if(/^score\d/.test(k)){if(!done){for(const q in P)out[q]={...base,...P[q]};done=true}continue}out[k]=PRESETS[k]}
+ score5:{n:'Polyphony',palette:'tide',svNot:['notes','curves','accidentals'],svAbs:['waves','circles'],svApCfg:'independent',svApN:'standard',svApA:'outline',svBal:.65,svSzA:.35,svVar:'some',svArr:'voices',svScf:'staff',svSP:{staff:{count:3,lines:5}},svLnA:.3,svPl:'mixed',svAtt:.5,svOrN:'upright',svOrA:'upright',svPhr:'phrased',svDen:.45,svEmpty:.1},
+ /* 12-25 candidates (Rin's brief, section 05) */
+ score6:{n:'Geometric orchestration',palette:'bauhaus',bloom:0,svNot:['notes','curves'],svAbs:['circles','semicircles','triangles','arches','stripes'],svApCfg:'independent',svApN:'standard',svApA:'flat',svPropVar:.25,svBal:.4,svSzN:.6,svSzA:.7,svVar:'dramatic',svArr:'diagonal',svScf:'slant',svSP:{slant:{n:7,sp:1.4,ang:-32}},svLnA:.55,svLnW:1.4,svPl:'free',svPhr:'phrased',svDen:.6,svEmpty:.35,svMot:3,svDev:.6,svFocus:2},
+ score7:{n:'Step strip',palette:'bauhaus',bloom:0,svNot:['notes','clefs','dynamics'],svAbs:['circles','semicircles','bars','arches','squares','stripes','triangles'],svApCfg:'independent',svApN:'standard',svApA:'flat',svPropVar:.25,svBal:.35,svSzN:.6,svSzA:.85,svVar:'some',svArr:'rows',svScf:'staff',svSP:{staff:{count:4,lines:5,lsp:1.1}},svLnA:.3,svPl:'free',svPhr:'phrased',svDen:.55,svEmpty:.1,svMot:3,svDev:.6,svFocus:2},
+ score8:{n:'Jeongganbo',palette:'news',bloom:0,svSys:'jeong',svNot:['notes'],svAbs:['bars','semicircles','triangles','arches','stripes','diamonds'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.84,svSzN:.62,svSzA:.5,svVar:'even',svArr:'columns',svScf:'grid',svSP:{grid:{rows:6,cols:8}},svLnA:.6,svPl:'between',svPhr:'even',svDen:.92,svEmpty:.22,svFocus:1},
+ score9:{n:'Chant',palette:'news',bloom:0,svSys:'medieval',svNot:['notes','clefs','barlines'],svAbs:[],svApCfg:'independent',svApN:'standard',svSzN:.7,svVar:'some',svArr:'rows',svScf:'staff',svSP:{staff:{count:3,lsp:1.7}},svLnA:.7,svPl:'on',svPhr:'phrased',svDen:.9,svEmpty:.1,svMot:2,svDev:.7,svFocus:1},
+ score10:{n:'Gesture',palette:'paper',bloom:0,svSys:'graphic',svNot:['notes'],svAbs:['circles','bars'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.75,svSzN:.6,svSzA:.5,svVar:'dramatic',svArr:'rows',svScf:'staff',svSP:{staff:{count:3,lines:1}},svLnA:.5,svPl:'free',svPhr:'phrased',svDen:.6,svEmpty:.4,svMot:3,svDev:.8,svFocus:2},
+ score11:{n:'Nocturne',palette:'tide',bloom:0,svNot:['notes'],svAbs:['circles','arches'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.5,svSzN:.8,svSzA:.55,svVar:'dramatic',svArr:'voices',svPaths:'hidden',svScf:'none',svPl:'free',svPhr:'phrased',svDen:.9,svEmpty:.1,svMot:3,svDev:.3,svFocus:1}};
+ const ks=Object.keys(PRESETS),out={};let done=false;for(const k of ks){if(/^score\d+$/.test(k)){if(!done){for(const q in P)out[q]={...base,...P[q]};done=true}continue}out[k]=PRESETS[k]}
  for(const k of Object.keys(PRESETS))delete PRESETS[k];Object.assign(PRESETS,out);
  /* starting points are configuration: drop values no control of that medium can reach (they had no effect on the art) */
  for(const k in PRESETS){const p=PRESETS[k],kd=p.kind||'glyphs';delete p.flStyle;if(kd!=='glyphs')['scripts','mix','field','mask'].forEach(q=>delete p[q]);if(['burst','city','aurora','chart'].includes(kd))delete p.marks;if(kd==='diagram')delete p.sparsity}
@@ -8896,6 +8995,10 @@ function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bg
    it only thins the ink, black notes turn grey and halftone dots lose their edge, so it starts off. City paints its whole frame, and there it bleaches the walls: off on both.
    Aurora is light itself and keeps it. Only a starting value: the slider is the person's from then on */
 function glowOf(kind,pal){if(kind==='city')return 0;if(kind==='aurora')return .6;const p=PAL[pal];return p&&hexOk(p.bg)&&relL(hex(p.bg))>.35?0:.6}
+/* the palette a piece is on, under any edits, and the Glow that goes with it when that palette changes (Glyphs and Score): a pale ground puts away the Glow the piece came with, a dark one brings it back. A Glow set by hand stays */
+const palBase=()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette;
+function glowFit(from,to){if(S.kind!=='glyphs'&&S.kind!=='score')return;const a=glowOf(S.kind,from),b=glowOf(S.kind,to),g=+S.bloom||0;
+ if(a>b&&g===a){S.bloom=b;glowFit.put=1;return}if(b>a&&glowFit.put&&!g)S.bloom=b;if(a>b||b)glowFit.put=0}
 
 /* ===== Diagram node arrangements (six mediums pass 12-12). Structure (which nodes exist, where, which connect, which way)
    comes only from its own seed stream (hr on sid, salt 'dgS'); appearance controls (connection style, arrowheads, nodes,
@@ -10006,7 +10109,7 @@ const GLS=(()=>{const cl=(v,a,b)=>v<a?a:v>b?b:v,T={gather:'Gather',clear:'Clear'
  /* the other way: the cut-off that gives what is on screen, which then follows the pattern */
  function loose(){if(on()&&keep()&&G&&G.cut)S.sparsity=+cl(G.cut.q,0,.95).toFixed(2);S.gShare='follow'}
  const bigOn=()=>on()&&S.gGrid!=='radial'&&(+S.gBig>0||put().some(p=>p[0]==='large'));
- function big(g){if(!bigOn())return null;const {cols,rows,cw,ch,C,K,A,Q,V}=g,N=Math.max(2,Math.min(12,Math.round(+S.gBigN||4))),LP=put().filter(p=>p[0]==='large'),W=cols*cw,H=rows*ch,D=Math.sqrt(W*H),h=hash(S.seed+'|big'),used=new Uint8Array(cols*rows),out=[];
+ function big(g){if(!bigOn())return null;const {cols,rows,cw,ch,C,K,A,Q,V}=g,N=Math.max(2,Math.min(24,Math.round(+S.gBigN||4))),LP=put().filter(p=>p[0]==='large'),W=cols*cw,H=rows*ch,D=Math.sqrt(W*H),h=hash(sdA()+'|big'),used=new Uint8Array(cols*rows),out=[];
   const ord=n=>{const o=[];for(let j=0;j+n<=rows;j++)for(let i=0;i+n<=cols;i++)o.push([glH(i,j,h^n*7919),i,j]);return o.sort((a,b)=>a[0]-b[0])};
   const take=(i,j,n)=>{let full=0,best=-1,bv=-1;for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p])return false;if(C[p]){full++;const v=V[p]+(x===i+(n>>1)&&y===j+(n>>1)?.05:0);if(v>bv&&Q[p]!==2){bv=v;best=p}}}
    if(best<0||full<n*n*.6)return false;out.push([i,j,n,C[best],K[best],A[best],Q[best]]);for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++)used[y*cols+x]=1;return true};
@@ -10022,6 +10125,9 @@ const GLS=(()=>{const cl=(v,a,b)=>v<a?a:v>b?b:v,T={gather:'Gather',clear:'Clear'
    Rin: "Rotation is measured from Direction and adds to it, never overrides it." Warp and Follow field share one field.
    Every new key defaults to today's drawing, so saved pieces and starting points look exactly as before. ===== */
 const glOn=()=>!S.kind||S.kind==='glyphs';
+/* Placement and characters each have their own chance (Rin 12-25 20:56 UTC): S.sdPin = [the piece's seed, seed for placement, seed for the marks]. An empty place means the piece's own seed.
+   It only counts while the piece still has the seed it was made for, so a new seed, however it arrives, changes everything together again. Glyphs and Score read it. */
+const sdPart=q=>{const p=S.sdPin;return Array.isArray(p)&&p[0]===S.seed&&p[q]?p[q]:S.seed},sdA=()=>sdPart(1),sdM=()=>sdPart(2);
 const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^salt)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;return((v^v>>>16)>>>0)/4294967296};
 /* Grid style decides what Direction can mean: Radial has Around, Outward and Follow field; Irregular has no rows, so it follows the field.
    The choice you made for the other grids is kept and comes back. */
@@ -10029,16 +10135,16 @@ const glGridK=()=>['staggered','radial','irregular'].includes(S.gGrid)?S.gGrid:'
 const GLDIRS={regular:['rows','field','circles'],staggered:['rows','field','circles'],radial:['circles','out','field'],irregular:['field']};
 const glDir=()=>{const L=GLDIRS[glGridK()],d=S.gDir||'rows';return L.includes(d)?d:L[0]};
 /* Bend the grid: moves the cells themselves along a slow wave (Warp only bends the pattern they show) */
-function glBendFn(W,H){const A=+S.gBend||0;if(!A)return null;const h=hash(S.seed+'|bend'),M=Math.min(W,H),L=M*.42,amp=M*.16*A,s=t=>t*t*(3-2*t);
+function glBendFn(W,H){const A=+S.gBend||0;if(!A)return null;const h=hash(sdA()+'|bend'),M=Math.min(W,H),L=M*.42,amp=M*.16*A,s=t=>t*t*(3-2*t);
  const N=(x,y,q)=>{const i=Math.floor(x),j=Math.floor(y),u=s(x-i),v=s(y-j),g=(a,b)=>glH(a+50,b+50,h^q);return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v-.5};
  return(x,y)=>[x+amp*2*N(x/L,y/L,7),y+amp*2*N(x/L+3.7,y/L+1.9,91)]}
 /* cells of the Radial and Irregular grids, and of any bent one: [i, j, x, y], where i,j is the pattern cell shown there. null = the plain grid */
 function glCells(g,W,H){if(!glOn())return null;const k=glGridK(),b=glBendFn(W,H);if(!b&&(k==='regular'||k==='staggered'))return null;const ox=(W-g.cols*g.cw)/2,oy=(H-g.rows*g.ch)/2,out=[];
  if(k==='radial'){const R=Math.hypot(W,H)/2+g.ch;for(let r=0,ri=0;r<R;r+=g.ch,ri++){const n=ri?Math.max(6,Math.round(6.283185*r/g.cw)):1,a0=(ri&1)?Math.PI/n:0;for(let q=0;q<n;q++){const a=a0+q/n*6.283185,x=W/2+r*Math.cos(a),y=H/2+r*Math.sin(a),i=Math.floor((x-ox)/g.cw),j=Math.floor((y-oy)/g.ch);if(i>=0&&j>=0&&i<g.cols&&j<g.rows)out.push([i,j,x,y])}}}
- else{const h=hash(S.seed+'|irr'),ir=k==='irregular',st=k==='staggered';for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){let x=ox+(i+.5+(st&&(j&1)?.5:0))*g.cw-(st?g.cw*.25:0),y=oy+(j+.5)*g.ch;if(ir){x+=(glH(i,j,h)-.5)*g.cw*.95;y+=(glH(i,j,h^5077)-.5)*g.ch*.95}out.push([i,j,x,y])}}
+ else{const h=hash(sdA()+'|irr'),ir=k==='irregular',st=k==='staggered';for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){let x=ox+(i+.5+(st&&(j&1)?.5:0))*g.cw-(st?g.cw*.25:0),y=oy+(j+.5)*g.ch;if(ir){x+=(glH(i,j,h)-.5)*g.cw*.95;y+=(glH(i,j,h^5077)-.5)*g.ch*.95}out.push([i,j,x,y])}}
  if(b)for(const c of out){const q=b(c[2],c[3]);c[2]=q[0];c[3]=q[1]}return out}
 function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=glDir();const A=S.gRotA==null?.5:+S.gRotA;
- const h=hash(S.seed+'|rot');let off=null;
+ const h=hash(sdA()+'|rot');let off=null;
  if(m==='tilted'&&A){const a=(h&1?1:-1)*A*Math.PI/6;off=()=>a}
  else if(m==='scattered'&&A)off=(i,j)=>(glH(i,j,h)*2-1)*A*Math.PI;
  let base=null;
@@ -10047,12 +10153,12 @@ function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=glDir
  else if(d==='out')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2);
  else if(d==='circles')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2)+Math.PI/2;
  if(!off&&!base)return null;return(i,j,x,y)=>(base?base(i,j,x,y):0)+(off?off(i,j):0)}
-function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;const h=hash(S.seed+'|size');return(i,j)=>1-A*.7*glH(i,j,h)}
+function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;const h=hash(sdA()+'|size');return(i,j)=>1-A*.7*glH(i,j,h)}
 function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')return null;
  return c=>{const u=m==='upper'?c.toUpperCase():c.toLowerCase();if(u===c||[...u].length!==1)return c;if(!GL[u])try{ensureGL(u)}catch(_){return c}return u}}
 (()=>{const {mk,grp,chipset,tuner,mount,refreshRows}=UWR,TAU=Math.PI*2;
- const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null,gShare:null,gPut:[],gTrk:null,gLead:null,gBig:0,gBigN:4,gBigAt:'any'};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness',gShare:'Empty space',gPut:'Places',gTrk:'Letter spacing',gLead:'Line spacing',gBig:'Large letters',gBigN:'Largest letter',gBigAt:'Where large letters go'})}catch(_){}},0);
+ const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null,gShare:null,gPut:[],gTrk:null,gLead:null,gBig:0,gBigN:4,gBigAt:'any',gGiN:1,gGiS:1,sdPin:null};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
+ setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness',gShare:'Empty space',gPut:'Places',gTrk:'Letter spacing',gLead:'Line spacing',gBig:'Large letters',gBigN:'Largest letter',gBigAt:'Where large letters go',gGiN:'Giant letters',gGiS:'Giant letter size'})}catch(_){}},0);
  /* Rin 12-11 3:31 PM starting-point captions (the "X-led" labels stay internal) */
  const CAP={babel:'A collision of scripts',scripture:'Rhythms of written text',sigil:'Characters within a character',static:'Fine-grained visual noise',rain:'Falling streams of letters',neon:'Luminous typography'};
  const pM=document.querySelector('.panel[data-panel="marks"]'),pL=document.querySelector('.panel[data-panel="layout"]');if(!pM||!pL)return;
@@ -10084,7 +10190,7 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
   {id:'gspc',n:'Spacing',q:'How much air between letters and lines?',hide:()=>!glOn(),tags:()=>S.gTrk==null&&S.gLead==null?['Normal']:['Letters '+times(GLS.track()),'Lines '+times(GLS.lead())],pv:()=>pvSpc(GLS.track(),GLS.lead()),
    build(b){R.tk=tuner(grp(b,null),'gTrk','Between letters',.7,3,.05,times,()=>GLS.track(),q=>set('gTrk',q===1?null:q),commit);const G=grp(b,null);R.ld=tuner(G,'gLead','Between lines',.7,3,.05,times,()=>GLS.lead(),q=>set('gLead',q===1?null:q),commit);G.querySelector('.why').textContent='The letters keep their size. Only the space around them changes.'},up(){R.tk.refresh();R.ld.refresh()}},
   {id:'gbig',n:'Large letters',q:'Do some characters stand out in size?',hide:()=>!glOn(),tags:()=>S.gGrid==='radial'?['Not on a radial grid']:[+S.gBig?pct(+S.gBig):GLS.put().some(p=>p[0]==='large')?'Where you placed them':'None',...(GLS.bigOn()?['Up to '+num('gBigN')+' lines tall']:[])],pv:()=>pvBig(GLS.bigOn(),num('gBigN')),
-   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,12,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},()=>null);R.baG=H},
+   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,24,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},()=>null);R.baG=H},
    up(){const rd=S.gGrid==='radial';R.bg.L.hidden=rd;const t=R.bg.inp.nextElementSibling;if(t&&t.classList.contains('tuner'))t.style.display=rd?'none':'';R.bnG.hidden=!GLS.bigOn();R.bnG.style.display=GLS.bigOn()?'':'none';const w=!rd&&+S.gBig>0;R.baG.hidden=!w;R.baG.style.display=w?'':'none';if(!rd)R.bg.refresh();R.bn.refresh();R.ba.refresh();
     R.bgW.querySelector('.why').textContent=rd?'Large letters need a grid with rows. Pick another Grid style and they come back.':'One character takes the space of several, so nothing overlaps. To choose the spot yourself, use Places in Composition.'}},
   {id:'gvar',n:'Size variety',q:'Do the characters vary in size?',hide:()=>!glOn(),tags:()=>[+S.gVar?pct(+S.gVar):'Even'],pv:()=>pvVar(+S.gVar||0),
@@ -10101,7 +10207,9 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  const GN={regular:'Regular',staggered:'Staggered',radial:'Radial',irregular:'Irregular'},dirN=()=>({rows:'Rows',field:'Follow field',out:'Outward',circles:glGridK()==='radial'?'Around':'Circles'});
  const moveRow={id:'gmove',n:'Pattern position',q:'Which part of the pattern do you see?',hide:()=>!glOn(),tags:()=>[(+S.panX||+S.panY)?'Moved':'Centred'],pv:()=>pvGrid('regular'),
    build(b){const G=grp(b,null);R.px=tuner(G,'panX','Across',-2,2,.01,pct,()=>+S.panX||0,q=>set('panX',+q),commit);R.py=tuner(G,'panY','Down',-2,2,.01,pct,()=>+S.panY||0,q=>set('panY',+q),commit)},up(){R.px.refresh();R.py.refresh()}};
- const comp=[moveRow,edgeRow,{h:'Spatial organization'},
+ const giantRow={id:'ggiant',n:'Giant letters',q:'How many letters shape the picture, and how big?',hide:()=>!glOn()||S.mask!=='glyph',tags:()=>[num('gGiN')===1?'One letter':num('gGiN')+' letters',...(num('gGiS')!==1?[times(num('gGiS'))]:[])],pv:()=>pvBig(true,5),
+   build(b){const G=grp(b,null);R.gn=tuner(G,'gGiN','How many',1,6,1,q=>String(Math.round(q)),()=>num('gGiN'),q=>set('gGiN',Math.round(q)),commit);G.querySelector('.why').textContent='Where two letters overlap the tone turns over, so both stay readable.';R.gs=tuner(grp(b,null),'gGiS','Size',.6,2.2,.05,times,()=>num('gGiS'),q=>set('gGiS',+q),commit)},up(){R.gn.refresh();R.gs.refresh()}};
+ const comp=[moveRow,edgeRow,giantRow,{h:'Spatial organization'},
   {id:'ggrid',n:'Grid style',q:'How are the cells laid out?',hide:()=>!glOn(),tags:()=>[GN[glGridK()],...(+S.gBend?['Bent '+pct(+S.gBend)]:[])],pv:()=>pvGrid(S.gGrid||'regular'),
    build(b){const G=grp(b,null);R.gg=ch(G,'gGrid',GN,k=>pvGrid(k));R.gb=tuner(grp(b,null),'gBend','Bend the grid',0,1,.01,q=>q?pct(q):'None',()=>+S.gBend||0,q=>set('gBend',q),commit)},up(){R.gg.refresh();R.gb.refresh()}},
   {id:'gdir',n:'Direction',q:'Which way do the characters face?',hide:()=>!glOn(),tags:()=>[dirN()[glDir()]],pv:()=>pvDir(glDir()),
@@ -10168,6 +10276,110 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
    for(const k in TYPES)if(glCan(k,s)){const o=mk('option');o.value=k;o.textContent=TYPES[k].n;sel.appendChild(o)}sel.value=v;sel.dataset.script=s;sel.setAttribute('aria-label',SETS[s].n+' font');sel.onchange=()=>{S.gFonts={...(S.gFonts||{}),[s]:sel.value};done()};r.appendChild(sel);list.appendChild(r)}}
  window.__glFontRefresh=refresh;window.__glFontRoll=()=>{if(S.gFont!=='each')return;const m={...(S.gFonts||{})};for(const s of (S.scripts||[]).filter(q=>!SYMSET.has(q))){const ks=Object.keys(TYPES).filter(k=>glCan(k,s));m[s]=ks[Math.floor(Math.random()*ks.length)]}S.gFonts=m};
  const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,40)};document.addEventListener('click',soon);try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}setTimeout(refresh,300)})();
+
+/* Glyphs starting points added 12-25 (Rin, briefs of 20:12 and 20:56 UTC). The originals stay exactly as they were, in kr_presets and the base; everything here stands beside them.
+   Each one is only settings the visible controls reach. The order puts related compositions next to each other. */
+(()=>{const keep={kind:'glyphs',marks:'',scComp:false,contours:0,gShare:'keep',mask:'none'};
+ /* approved by Rin 12-25 20:56 UTC */
+ const A={
+ tongues:{n:'Many tongues',scripts:['arabic','hebrew','devanagari','georgian'],mix:'zones',field:'strata',scale:1.2,warp:.6,contrast:1.2,sparsity:.36,cell:11,palette:'gilt',font:'book',gPick:'random',gBig:.45,gBigN:12,gBigAt:'heavy'},
+ biolum:{n:'Bioluminescence',scripts:['braille','geo'],mix:'blend',field:'flow',scale:1,warp:1.8,contrast:1.5,sparsity:.4,cell:9,palette:'tide',font:'clean',gGrid:'irregular',gPick:'ink',gBig:.12,gBigN:12,gBigAt:'heavy'},
+ sirocco:{n:'Sirocco',scripts:['arabic'],mix:'blend',field:'strata',scale:3,warp:1.2,contrast:.8,sparsity:.2,cell:10,palette:'ember',font:'book',gDir:'field',gPick:'ink',gVar:.2,gBig:.08,gBigN:12,gBigAt:'any'},
+ caravan:{n:'Caravan',scripts:['arabic'],mix:'blend',field:'strata',scale:1.1,warp:1.5,contrast:1.2,sparsity:.5,cell:9,palette:'ember',font:'book',gDir:'field',gPick:'ink',gVar:.2,gBig:.09,gBigN:13,gBigAt:'heavy'},
+ runestone:{n:'Rune stone',scripts:['runic','geo'],mix:'zones',field:'cells',scale:.7,warp:.6,contrast:1.2,sparsity:.42,cell:8,palette:'ultra',font:'clean',gPick:'random',gBig:.45,gBigN:12,gBigAt:'any'},
+ standing:{n:'Standing stones',scripts:['runic'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:8,palette:'ultra',font:'clean',gPick:'random',gBig:.25,gBigN:10,gBigAt:'any',gGiN:3,gGiS:1.5},
+ broadside:{n:'Broadside',scripts:['latin'],mix:'blend',field:'rings',scale:.9,warp:.8,contrast:1.4,sparsity:.35,cell:16,palette:'gilt',font:'gothic',gPick:'ink',gBig:1,gBigN:12,gBigAt:'any'},
+ illumined:{n:'Illuminated letters',scripts:['latin'],mix:'blend',field:'rings',scale:.7,warp:.8,contrast:1.2,sparsity:.3,cell:11,palette:'gilt',font:'gothic',gPick:'ink',gBig:.9,gBigN:24,gBigAt:'any'},
+ spill:{n:'Spill',scripts:['latin','hangul','cjk','greek'],mix:'zones',field:'flow',scale:.9,warp:1.2,contrast:1.5,sparsity:.5,cell:15,palette:'ember',font:'clean',gGrid:'irregular',gRot:'scattered',gRotA:.35,gVar:.5,gPick:'random',gBig:.7,gBigN:9,gBigAt:'heavy'},
+ palimpsest:{n:'Palimpsest',scripts:['cjk','kana'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:10,palette:'neon',font:'brush',gPick:'ink',gGiN:2,gGiS:1.9}};
+ /* candidates from "how far can Glyphs go" (section 03), waiting for Rin */
+ const B={
+ moonlit:{n:'Moonlit',scripts:['cjk'],mix:'blend',field:'rings',scale:.6,warp:1.2,contrast:1,sparsity:.9,cell:12,palette:'klein',font:'brush',gPick:'random',gBig:.12,gBigN:24,gBigAt:'heavy'},
+ stepping:{n:'Stepping stones',scripts:['cjk'],mix:'blend',field:'flow',scale:1,warp:1.2,contrast:1,sparsity:.8,cell:14,palette:'bleach',font:'brush',gPick:'random',gBig:.8,gBigN:24,gBigAt:'heavy'},
+ scrolls:{n:'Hanging scrolls',scripts:['cjk','kana'],mix:'blend',field:'ridges',scale:1.2,warp:.5,contrast:1.4,sparsity:.45,cell:15,palette:'paper',font:'brush',gTrk:2.2,gLead:.8,gPick:'ink',gBig:.12,gBigN:3},
+ marble:{n:'Marble',scripts:['greek'],mix:'blend',field:'waves',scale:1,warp:0,contrast:1.4,sparsity:.3,cell:11,palette:'news',font:'book',gCase:'upper',gTrk:.85,gLead:1.8,gPick:'ink',gBig:.1,gBigN:6},
+ procession:{n:'Procession',scripts:['devanagari'],mix:'blend',field:'strata',scale:.9,warp:.6,contrast:1.3,sparsity:.35,cell:14,palette:'ember_3',font:'clean',gTrk:.8,gLead:2.4,gPick:'random',gBig:.3,gBigN:3},
+ gate:{n:'Hangul gate',scripts:['hangul'],mix:'blend',field:'strata',scale:.6,warp:.3,contrast:1,sparsity:.1,mask:'glyph',cell:12,palette:'bauhaus',font:'clean',gGiS:2,gPick:'random',gBig:.5,gBigN:5},
+ theatre:{n:'Amphitheatre',scripts:['hangul'],mix:'blend',field:'cells',scale:1.2,warp:.3,contrast:1.6,sparsity:.3,cell:24,palette:'neon_4',font:'round',gGrid:'radial',gDir:'circles',gPick:'random',gVar:.5},
+ veil:{n:'Veil',scripts:['thai','georgian'],mix:'blend',field:'flow',scale:1.8,warp:1.6,contrast:1.3,sparsity:.35,cell:9,palette:'sakura_3',font:'clean',gGrid:'staggered',gBend:1,gTrk:.7,gLead:1.4,gPick:'ink'},
+ woven:{n:'Woven',scripts:['thai','georgian'],mix:'layers',field:'waves',scale:2.2,warp:.3,contrast:1.3,sparsity:0,cell:12,palette:'sakura',font:'clean',gGrid:'staggered',gTrk:.75,gLead:.75,gPick:'ink',gBend:.35},
+ switchboard:{n:'Switchboard',scripts:['box','blocks'],mix:'layers',field:'cells',scale:1.6,warp:.1,contrast:1.6,sparsity:.3,cell:12,palette:'moss',font:'clean',gPick:'random',gBig:.4,gBigN:8},
+ storm:{n:'Equation storm',scripts:['greek','math'],mix:'zones',field:'ridges',scale:1.1,warp:1.6,contrast:1.6,sparsity:.45,cell:12,palette:'ink',font:'clean',gRot:'tilted',gRotA:.8,gPick:'random',gBig:.4,gBigN:14,gBigAt:'heavy',gVar:.3},
+ soup:{n:'Alphabet soup',scripts:['latin','kana','devanagari','thai','geo'],mix:'blend',field:'cells',scale:.8,warp:1,contrast:1.4,sparsity:.1,cell:13,palette:'pastel',font:'round',gGrid:'irregular',gRot:'scattered',gRotA:1,gPick:'random',gBig:.6,gBigN:8,gVar:.6},
+ market:{n:'Market street',scripts:['latin','cjk','hangul','thai'],mix:'zones',field:'cells',scale:1.1,warp:.4,contrast:1.6,sparsity:0,cell:12,palette:'process',font:'round',gPick:'random',gBig:1,gBigN:16,gTrk:.85,gLead:.9}};
+ const N={...A,...B},after={scripture:['tongues','scrolls'],deep:['biolum'],desert:['sirocco','caravan'],sigil:['runestone','standing'],hymn:['broadside','illumined']};
+ const old={...PRESETS},put=k=>{PRESETS[k]={...keep,...N[k]}};for(const k in PRESETS)delete PRESETS[k];
+ let glyphsDone=0;const rest=Object.keys(N).filter(k=>!Object.values(after).flat().includes(k));
+ for(const k in old){const g=(old[k].kind||'glyphs')==='glyphs';if(!g&&!glyphsDone){glyphsDone=1;rest.forEach(put)}PRESETS[k]=old[k];(after[k]||[]).forEach(put)}
+ if(!glyphsDone)rest.forEach(put);
+ /* Nocturne stands in for Polyphony in the gallery (Rin). Voices, waves and outlines are all still there, and saved pieces carry their own settings */
+ if(PRESETS.score5){window.UW_RETIRED=Object.assign(window.UW_RETIRED||{},{score5:PRESETS.score5});delete PRESETS.score5}
+})();
+
+/* Glyphs and Score: how far each starting point may wander and still be itself (Rin 12-25: "Surprise another" stays close to the starting point but varies its structure).
+   r() gives 0 to 1. Only settings the visible controls reach; no palette, seed or effects. Read by the randomizer in ws_core.js. */
+window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
+ const f=(r,a,b)=>+(a+(b-a)*r()).toFixed(2),n=(r,a,b)=>a+Math.floor(r()*(b-a+1)),one=(r,L)=>L[Math.floor(r()*L.length)],some=(r,L,k)=>{const P=L.slice(),o=[];while(o.length<k&&P.length)o.push(P.splice(Math.floor(r()*P.length),1)[0]);return L.filter(q=>o.includes(q))};
+ return{
+  /* the five originals: one of a few arrangements each, always in their own scripts, type and darkness */
+  scripture:r=>({cell:n(r,11,15),scale:f(r,1.3,2.2),...one(r,[
+    ()=>({mask:'orb',field:one(r,['rings','rings','strata']),sparsity:f(r,.25,.42)}),/* a circular inscription */
+    ()=>({mask:'vignette',field:'ridges',gTrk:f(r,1.8,2.6),gLead:.85,gShare:'keep',sparsity:f(r,.4,.6)}),/* columns */
+    ()=>({mask:'none',field:'flow',scale:f(r,.9,1.6),gShare:'keep',sparsity:f(r,.62,.76)}),/* a page in fragments */
+    ()=>({mask:'vignette',field:'strata',gShare:'keep',sparsity:f(r,.1,.25),gLead:f(r,1,1.5)}),/* a dense passage */
+    ()=>({mask:'none',field:'strata',gShare:'keep',sparsity:f(r,.86,.93),gPut:[['gather',f(r,.25,.75),f(r,.25,.75),f(r,.2,.34),1]]})/* one passage alone */])()}),
+  deep:r=>({cell:n(r,9,13),warp:f(r,1.1,1.9),...one(r,[
+    ()=>({mask:'none',field:'cells',scale:f(r,.8,1.4),gGrid:'irregular',gShare:'keep',sparsity:f(r,.66,.8)}),/* drifting clusters */
+    ()=>({mask:'none',field:'flow',gShare:'keep',sparsity:f(r,.9,.95),gPut:Array.from({length:n(r,1,3)},()=>['gather',f(r,.15,.85),f(r,.2,.8),f(r,.12,.24),1])}),/* lights on their own */
+    ()=>({mask:'vignette',field:'strata',scale:f(r,1,1.8),gDir:'field',gGrid:one(r,['regular','irregular']),gShare:'keep',sparsity:f(r,.5,.68)}),/* a current */
+    ()=>({mask:'horizon',scale:f(r,1,1.9),sparsity:f(r,.25,.5)})/* the empty deep */])()}),
+  desert:r=>({cell:n(r,10,16),...one(r,[
+    ()=>({mask:'horizon',scale:f(r,.9,2),warp:f(r,.8,1.7),sparsity:f(r,.25,.42)}),/* low dunes */
+    ()=>({mask:'none',field:'strata',scale:f(r,.7,1.2),warp:f(r,1,1.7),gShare:'keep',sparsity:f(r,.6,.76)}),/* ridge after ridge */
+    ()=>({mask:'vignette',field:'ridges',gLead:f(r,1.5,2),gBend:f(r,.5,.9),gShare:'keep',sparsity:f(r,.45,.65)}),/* wind lines */
+    ()=>{const a=f(r,.2,.8),b=f(r,.55,.8),d=a<.5?.16:-.16;return{mask:'none',field:'waves',gShare:'keep',sparsity:f(r,.88,.94),gPut:[0,1,2].map(q=>['gather',+(a+d*q).toFixed(2),+(b-.13*q).toFixed(2),+(.17-.04*q).toFixed(2),1])}}/* tracks going off */])()}),
+  sigil:r=>({cell:n(r,8,12),scale:f(r,1.4,2.6),...one(r,[
+    ()=>({mask:'glyph',gGiN:1,gGiS:one(r,[1,1,1.5]),sparsity:f(r,.15,.3)}),/* one great sign */
+    ()=>({mask:'glyph',gGiN:n(r,3,6),gGiS:f(r,.6,.9),gShare:'keep',sparsity:f(r,.15,.35)}),/* several */
+    ()=>({mask:'glyph',gGiN:2,gGiS:f(r,1.3,2),gShare:'keep',sparsity:f(r,.15,.35)}),/* one inside another */
+    ()=>({mask:'glyph',gGiN:n(r,1,2),gGiS:f(r,1.1,1.6),field:'cells',scale:f(r,1,1.8),gShare:'keep',sparsity:f(r,.45,.62)})/* worn to fragments */])()}),
+  hymn:r=>({cell:n(r,11,16),...one(r,[
+    ()=>({mask:'glyph',gGiS:one(r,[1,1,1.4]),sparsity:f(r,.2,.32)}),/* one letter made of many */
+    ()=>({mask:'none',scripts:['latin'],field:'strata',cell:n(r,9,11),gLead:f(r,1.2,1.6),gShare:'keep',sparsity:f(r,.3,.5),gPut:[['large',f(r,.14,.34),f(r,.22,.4),.14,1]],gBigN:n(r,14,20)}),/* an illuminated initial */
+    ()=>({mask:one(r,['orb','vignette']),field:'rings',cell:n(r,16,22),gGrid:'radial',gDir:'circles',gVar:f(r,.2,.5),gShare:'keep',sparsity:f(r,.2,.4)}),/* ornament */
+    ()=>({mask:'none',scripts:['latin'],field:'cells',gPick:'ink',gBig:f(r,.8,1),gBigN:n(r,7,12),gShare:'keep',sparsity:f(r,.12,.3)}),/* a dense broadside */
+    ()=>({mask:'none',scripts:['latin'],field:'flow',scale:f(r,.8,1.3),gPick:'random',gBig:f(r,.5,.8),gBigN:n(r,12,20),gBigAt:'heavy',gShare:'keep',sparsity:f(r,.8,.9)})/* a few letters alone */])()}),
+  tongues:r=>({field:one(r,['strata','strata','flow','ridges']),scale:f(r,.9,2),warp:f(r,.3,1.3),cell:n(r,9,13),gBig:f(r,.25,.65),gBigN:n(r,7,16),scripts:some(r,['arabic','hebrew','devanagari','georgian'],n(r,3,4))}),
+  biolum:r=>({field:one(r,['flow','flow','ridges','rings']),scale:f(r,.7,1.6),warp:f(r,1.2,2),cell:n(r,8,11),gBig:f(r,.05,.25),gBigAt:one(r,['heavy','heavy','any'])}),
+  sirocco:r=>({field:one(r,['strata','strata','ridges','waves']),scale:f(r,1.6,3.6),warp:f(r,.8,1.8),cell:n(r,8,12),gBig:f(r,.03,.16),gBend:one(r,[0,0,.5,.9])}),
+  caravan:r=>({field:one(r,['strata','strata','waves','ridges']),scale:f(r,.6,1.5),warp:f(r,.8,1.9),cell:n(r,8,11),gGrid:one(r,['regular','regular','irregular']),sparsity:f(r,.42,.72),gBig:f(r,.05,.14),gBigN:n(r,8,18)}),
+  runestone:r=>({field:one(r,['cells','cells','ridges']),scale:f(r,.5,1.3),cell:n(r,7,11),gBig:f(r,.15,.5),gPut:[['large',f(r,.25,.75),f(r,.3,.7),f(r,.2,.45),1]],scripts:one(r,[['runic','geo'],['runic'],['runic','math']])}),
+  standing:r=>({gGiN:n(r,1,5),gGiS:f(r,1.1,2.1),cell:n(r,7,11),sparsity:f(r,.2,.45),gBig:f(r,.1,.4),field:one(r,['waves','cells','strata'])}),
+  broadside:r=>({field:one(r,['rings','strata','flow']),scale:f(r,.6,1.4),cell:n(r,11,18),gBig:f(r,.65,1),sparsity:f(r,.28,.45)}),
+  illumined:r=>({field:one(r,['rings','cells','flow']),scale:f(r,.5,1.2),cell:n(r,9,13),gBig:f(r,.5,1),gBigN:n(r,18,24),sparsity:f(r,.2,.6)}),
+  spill:r=>({field:one(r,['flow','cells','rings']),scale:f(r,.6,1.5),cell:n(r,11,18),gRotA:f(r,.2,.7),gBig:f(r,.45,.85),scripts:some(r,['latin','hangul','cjk','greek','cyrillic'],n(r,2,4))}),
+  palimpsest:r=>({gGiN:n(r,2,3),gGiS:f(r,1.4,2.2),cell:n(r,9,12),field:one(r,['waves','flow','strata']),scripts:one(r,[['cjk','kana'],['cjk'],['kana'],['hangul','cjk']])}),
+  moonlit:r=>({sparsity:f(r,.84,.905),scale:f(r,.6,.9),warp:f(r,.8,1.8),field:one(r,['rings','rings','cells','waves']),gBig:f(r,.1,.3),gBigN:n(r,17,24)}),
+  stepping:r=>({field:one(r,['flow','ridges','cells']),scale:f(r,.7,1.5),sparsity:f(r,.72,.88),gBig:f(r,.6,.95),gBigN:n(r,12,24),cell:n(r,11,16)}),
+  scrolls:r=>({gTrk:f(r,1.6,2.8),cell:n(r,12,20),field:one(r,['ridges','cells','flow']),scale:f(r,.8,1.8),sparsity:f(r,.25,.7),gBig:f(r,0,.3),gBigN:n(r,2,6)}),
+  marble:r=>({field:one(r,['waves','strata','cells']),scale:f(r,.6,1.5),cell:n(r,9,14),gLead:f(r,1.4,2.2),sparsity:f(r,.15,.55),gBig:f(r,.05,.3),gBigN:n(r,4,12)}),
+  procession:r=>({field:one(r,['strata','flow','ridges']),scale:f(r,.6,1.4),warp:f(r,.3,1.4),cell:n(r,11,18),gLead:f(r,1.8,2.8),sparsity:f(r,.25,.6),gBig:f(r,.15,.45),gBend:one(r,[0,0,.4,.8])}),
+  gate:r=>({gGiN:one(r,[1,1,1,2]),gGiS:f(r,1.2,2.2),cell:n(r,9,15),gBig:f(r,.25,.8),gBigN:n(r,3,8)}),
+  theatre:r=>({field:one(r,['cells','rings','ridges']),scale:f(r,.7,2),cell:n(r,16,30),sparsity:f(r,.15,.6),gVar:f(r,.2,.7),gDir:one(r,['circles','circles','out'])}),
+  veil:r=>({field:one(r,['flow','ridges','waves']),scale:f(r,1.1,2.4),warp:f(r,.8,2),gBend:f(r,.6,1),gLead:f(r,1.1,1.8),cell:n(r,8,12),sparsity:f(r,.2,.55)}),
+  woven:r=>({field:one(r,['waves','cells','rings','strata']),scale:f(r,1.2,3),gBend:f(r,0,.6),cell:n(r,9,15),mix:one(r,['layers','layers','zones'])}),
+  switchboard:r=>({scale:f(r,.9,2.4),cell:n(r,9,15),sparsity:f(r,.1,.55),gBig:f(r,.15,.7),gBigN:n(r,4,14),field:one(r,['cells','cells','strata'])}),
+  storm:r=>({field:one(r,['ridges','flow','waves']),scale:f(r,.7,1.8),gRotA:f(r,.4,1),sparsity:f(r,.3,.65),gBig:f(r,.2,.6),gBigN:n(r,8,20),cell:n(r,9,14)}),
+  soup:r=>({field:one(r,['cells','flow','rings']),sparsity:f(r,.05,.55),cell:n(r,11,18),gBig:f(r,.3,.8),gBigN:n(r,5,14),scripts:some(r,['latin','kana','devanagari','thai','geo','greek'],n(r,3,5))}),
+  market:r=>({field:one(r,['cells','flow','strata']),scale:f(r,.8,1.8),cell:n(r,9,14),gBigN:n(r,8,24),gBig:f(r,.7,1),sparsity:f(r,0,.25),scripts:some(r,['latin','cjk','hangul','thai','cyrillic','arabic'],n(r,2,4))}),
+  score1:r=>({svMot:n(r,1,3),svDev:f(r,.4,.9),svAbs:some(r,['circles','triangles','semicircles','stripes'],2),svSzN:f(r,.6,.9),svBal:f(r,.5,.9),svFocus:n(r,1,2)}),
+  score6:r=>({svArr:one(r,['diagonal','diagonal','cascade','scattered']),svAbs:some(r,['circles','semicircles','triangles','arches','stripes','squares'],n(r,3,5)),svSP:{slant:{n:n(r,5,9),sp:1.4,ang:one(r,[-32,-32,-20,-45])}},svMot:n(r,2,4),svFocus:n(r,1,3),svBal:f(r,.2,.55),svEmpty:f(r,.25,.5)}),
+  score7:r=>({svSP:{staff:{count:n(r,3,6),lines:5,lsp:f(r,.8,1.2)}},svAbs:some(r,['circles','semicircles','bars','arches','squares','stripes','triangles'],n(r,3,6)),svMot:n(r,2,4),svFocus:n(r,1,3),svBal:f(r,.2,.5),svSzA:f(r,.7,.95)}),
+  score8:r=>({svSP:{grid:{rows:n(r,5,9),cols:n(r,6,11)}},svAbs:some(r,['bars','semicircles','triangles','arches','stripes','diamonds','circles'],n(r,2,5)),svBal:f(r,.75,.95),svEmpty:f(r,.1,.45),svFocus:one(r,[1,1,1,2]),svPhr:one(r,['even','even','phrased','accel'])}),
+  score9:r=>({svSP:{staff:{count:n(r,2,4),lsp:f(r,1.3,2.4)}},svMot:n(r,1,3),svDev:f(r,.4,.95),svSzN:f(r,.55,.8),svVar:one(r,['some','some','dramatic'])}),
+  score10:r=>({svSP:{staff:{count:n(r,2,4),lines:1}},svArr:one(r,['rows','rows','cascade','scattered']),svMot:n(r,2,4),svDev:f(r,.6,1),svFocus:n(r,1,3),svEmpty:f(r,.25,.55),svBal:f(r,.6,.95)}),
+  score11:r=>({svAbs:some(r,['circles','arches','semicircles','diamonds'],2),svMot:n(r,2,4),svDev:f(r,.2,.6),svEmpty:f(r,.05,.35),svBal:f(r,.35,.7),svSzA:f(r,.45,.75)})}
+})());
 
 /* ===== Randomize this tab (v123): one scope for every medium =====
    The button changes only what this tab shows for the current medium, records one step, and never writes another medium's settings.
@@ -10468,11 +10680,11 @@ CT.init();
   check:(id,t)=>exParse(t),
   set:(id,val,o)=>{MAPK[S.kind].set({[id]:exStore(val)});S.preset='';try{save()}catch(_){}req();if(o&&(o.scrub||o.typing))return;try{recordSoon(o&&o.record!=null?o.record:400)}catch(_){}clearTimeout(fnModel._t);fnModel._t=setTimeout(refresh,60)},
   sentence:()=>{const M=MAPK[S.kind];if(!M)return'';const e=M.eff();const F=M.fins();return`Input u = ${(F[e.fin]||'').toLowerCase()}, from 0 to 1. The wave picks a place in the palette for each value. Inputs you can use: ${Object.values(F).join(', ').toLowerCase()}.`}};
- const SCMAP={material:{n:'By abstract material',d:'Each kind of shape keeps one palette colour.',lv:2},voice:{n:'By voice',d:'Each voice takes its own colour.',lv:3},position:{n:'By position',d:'Colour runs across the canvas from left to right.',ord:1,lv:1},random:{n:'Random',d:'Each mark takes a palette colour picked by the seed.',lv:1},function:{n:'By function',d:'A wave decides where each colour goes. You choose what feeds it.',ord:1,lv:1}};
+ const SCMAP={motif:{n:'By motif',d:'Each motif keeps its own colour wherever it returns.',lv:1},material:{n:'By abstract material',d:'Each kind of shape keeps one palette colour.',lv:2},voice:{n:'By voice',d:'Each voice takes its own colour.',lv:3},position:{n:'By position',d:'Colour runs across the canvas from left to right.',ord:1,lv:1},random:{n:'Random',d:'Each mark takes a palette colour picked by the seed.',lv:1},function:{n:'By function',d:'A wave decides where each colour goes. You choose what feeds it.',ord:1,lv:1}};
  const MAPK={
   formula:{key:'cmFormula',monoDef:'light',opts:()=>FM.MAPS,avail:()=>FM.mapAvail(FM.cfg()),eff:()=>FM.mapOf(FM.cfg()),pref:()=>(S.cmFormula||{}).by,fins:()=>FM.FIN[FM.state(FM.cfg()).D.geo],ordered:by=>!!(FM.MAPS[by]&&FM.MAPS[by].ord),set:o=>{S.cmFormula={...(S.cmFormula||{}),...o}},
    pv:(x,W,H,C)=>FM.draw(x,W,H,C,{sid:7,t:0,ph:0})},
-  score:{key:'cmScore',monoDef:'none',opts:()=>SCMAP,avail:()=>svMapAvail(SV.cfg()),eff:()=>{const v=SV.cfg(),m=S.cmScore||{},av=svMapAvail(v),d=v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:av.includes(d)?d:av[0];return{...m,by,fin:m.fin==='y'?'y':'x',out:m.out||'cont'}},pref:()=>(S.cmScore||{}).by,fins:()=>({x:'Horizontal position (time)',y:'Vertical position (pitch)'}),ordered:by=>!!(SCMAP[by]&&SCMAP[by].ord),set:o=>{S.cmScore={...(S.cmScore||{}),...o}},
+  score:{key:'cmScore',monoDef:'none',opts:()=>SCMAP,avail:()=>svMapAvail(SV.cfg()),eff:()=>{const v=SV.cfg(),m=S.cmScore||{},av=svMapAvail(v),d=v.svMot>0?'motif':v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:av.includes(d)?d:av[0];return{...m,by,fin:m.fin==='y'?'y':'x',out:m.out||'cont'}},pref:()=>(S.cmScore||{}).by,fins:()=>({x:'Horizontal position (time)',y:'Vertical position (pitch)'}),ordered:by=>!!(SCMAP[by]&&SCMAP[by].ord),set:o=>{S.cmScore={...(S.cmScore||{}),...o}},
    pv:(x,W,H,C)=>SV.draw(x,W,H,C,{sid:hash(S.seed+'|k'),t:0,ph:0},null,{still:1})},
   burst:{key:'cmBurst',monoDef:'light',hidden:()=>BU.legacy(),opts:()=>BU.MAPS,avail:()=>{const v=BU.cfg();return Object.keys(BU.MAPS).filter(k=>k!=='source'||BU.usesSrc(v)||!BU.v4(v))},eff:()=>BU.mapEff(BU.cfg()),pref:()=>(S.cmBurst||{}).by,fins:()=>({i:'Intensity',x:'Horizontal position',y:'Vertical position',r:'Distance from centre',a:'Angle around centre'}),ordered:by=>!!(BU.MAPS[by]&&BU.MAPS[by].ord),set:o=>{S.cmBurst={...(S.cmBurst||{}),...o}},
    pv:(x,W,H,C)=>BU.draw(x,W,H,C,{sid:7,still:1},null,{still:1})}};
@@ -11761,6 +11973,10 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
      false = nothing to draw again */
   version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
    if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
+  /* one part of the piece draws again and the rest stays: 'place' keeps the marks, 'marks' keeps where they are, 'colour' keeps both (Glyphs and Score) */
+  part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks,ct=S.contrast,p=palBase();diceMod('colour',true);glowFit(p,palBase());S.sparks=k;S.contrast=ct/* contrast picks letters by their tone, and accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
+   const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'',''],from=copy(S),l0=__VARY.look(S).px;
+   one(()=>{visible(()=>{const n=p.slice();n[q==='place'?1:2]=randSeed();S.sdPin=n;T=0},false,L=>L.px!==l0);if(lastLook&&lastLook.px===l0){for(const k of Object.keys(S))delete S[k];Object.assign(S,from);try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}}})},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
   piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const p=deal(kd,was);if(p){presetApply(p);S.kind=kd;family(p)}S.seed=randSeed();T=0;finish()},false,fresher));keepLook()},
   /* another medium: each one once before any comes back, then one of its starting points as above */
@@ -12397,12 +12613,12 @@ const WS_ICON={
 const WS_SEC={
  glyphs:[['write','Writing','languages','marks',['ws','sym','mix','gpick','gcase']],
   ['letters','Letters','text','marks',['font','size','gvar','gbig','gspc','grot']],
-  ['form','Shape','shapes','layout',['out','gedge','arr','gmove','dist','gput']],
+  ['form','Shape','shapes','layout',['out','ggiant','gedge','arr','gmove','dist','gput']],
   ['grid','Grid','grid','layout',['ggrid','gdir']]],
  score:[['symbols','Symbols','music','marks',['svsys','svnot','svabs','svbal','svacc']],
   ['draw','Drawing','pen','marks',['svapp','svsize','svline']],
   ['staff','Staff','lines','layout',['svscf','svaln']],
-  ['arrange','Spread','spread','layout',['svform','svarr','svdist']]],
+  ['arrange','Spread','spread','layout',['svform','svarr','svmot','svdist']]],
  contours:[['land','Land','mountain','layout',['kr_ctLand','kr_ctTer','kr_ctSrcR']],
   ['water','Water','water','layout',['kr_ctSea','kr_ctWat']],
   ['lines','Lines','spline','marks',['kr_ctLv','kr_ctW']],
@@ -12439,7 +12655,7 @@ const WS_MOVE=[['kr_dgSz','Nodes','kr_dgNode'],['kr_dgSz','Arrowheads','kr_dgArr
  ['kr_cyProp','Overall height','kr_cySky'],['kr_ctRel','Water','kr_ctSea']];
 /* names that say what changes in the picture. Row id or 'row/label' */
 const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'Empty space and detail',ggrid:'Grid',grot:'Rotation of each letter',gdir:'Direction of the lines',gpick:'Which letter goes where',
- svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
+ svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svmot:'Motifs and focal marks',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
  kr_ctTer:'Relief of the land',kr_ctSrcR:'Peaks and valleys',kr_ctLv:'Contour lines','kr_ctSrcR/Background land':'Land around them',kr_ctAcc:'Labels in the accent colour',kr_ctTr:'Summits and trails',
  kr_cyWorld:'City or miniature',kr_cyArr:'Position in the frame',kr_cyPut:'Placed by you',kr_cySky:'Building heights',kr_cyProg:'Where the tall ones stand',kr_cyDen:'Built-up area',kr_cyMass:'Buildings per block',kr_cyRep:'Drawn as',kr_cyTone:'Colour by',kr_cyAcc:'Buildings in the accent colour',
  'kr_cyProg/Order':'How strictly','kr_cyProg/Emphasis':'Extra height at the peak',
@@ -12725,11 +12941,15 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const menu=mk('div','wsMenu');menu.setAttribute('role','menu');menu.hidden=true;
  const MI=[['version','redraw','Draw it again','Same settings, a new version'],['piece','image','','New settings and colours'],['medium','layers','Another medium','Start somewhere else']];
  for(const [f,i,t,d] of MI){const b=btn('wsMi',ic(i)+`<span><b>${t}</b><em>${d}</em></span>`);b.setAttribute('role','menuitem');b.dataset.f=f;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS[f]();setTimeout(tidy,80)};menu.append(b)}
+ /* Draw only part of it again (Rin 12-25 20:56 UTC): lives inside this menu, only for the mediums that keep their marks and their placement apart. No button of its own on the workspace */
+ const PARTS={glyphs:'Characters',score:'Marks'},only=mk('div','wsOnly','<em>or only</em>');only.setAttribute('role','group');only.setAttribute('aria-label','Draw only one part again');
+ for(const [q,t] of [['place','Placement'],['marks',''],['colour','Colour']]){const b=btn('wsOn',t,'');b.setAttribute('role','menuitem');b.dataset.q=q;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS.part(q);setTimeout(tidy,80)};only.append(b)}
+ menu.firstChild.after(only);
  B.append(menu);
- function menuShow(on,at){menu.hidden=!on;newB.setAttribute('aria-expanded',on);if(!on)return;menu.querySelector('[data-f=piece] b').textContent='Another '+kname(kind())+' piece';const r=(at||newB).getBoundingClientRect(),m=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,r.right-m.width))+'px';const up=r.bottom+m.height+8>innerHeight;menu.style.top=(up?r.top-m.height-6:r.bottom+6)+'px';menu.querySelector('.wsMi').focus({preventScroll:true})}
+ function menuShow(on,at){menu.hidden=!on;newB.setAttribute('aria-expanded',on);if(!on)return;{const w=PARTS[kind()];only.style.display=w?'':'none';if(w){const b=only.querySelector('[data-q=marks]');b.textContent=w;for(const [q,t] of [['place','Placement, keep the '+w.toLowerCase()],['marks',w+', keep the placement'],['colour','Colour, keep both']])only.querySelector(`[data-q=${q}]`).setAttribute('aria-label','Draw again only: '+t)}}menu.querySelector('[data-f=piece] b').textContent='Another '+kname(kind())+' piece';const r=(at||newB).getBoundingClientRect(),m=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,r.right-m.width))+'px';const up=r.bottom+m.height+8>innerHeight;menu.style.top=(up?r.top-m.height-6:r.bottom+6)+'px';menu.querySelector('.wsMi').focus({preventScroll:true})}
  newB.onclick=e=>{e.stopPropagation();menuShow(menu.hidden)};
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.wsMenu,.wsNew'))menuShow(false)},true);
- menu.addEventListener('keydown',e=>{const L=[...menu.children],i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();menuShow(false);newB.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}});
+ menu.addEventListener('keydown',e=>{const L=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent),i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();menuShow(false);newB.focus()}else if(/^Arrow/.test(e.key)){e.preventDefault();L[(i+(/Down|Right/.test(e.key)?1:-1)+L.length)%L.length].focus()}});
  function medUp(){const n=kname(kind()),S=__WS.S,q=__WS.PRESETS[S.preset],p=q&&(q.kind||'glyphs')===kind()?q.n:'',e=$('.wsMedN',med),f=$('.wsMedS',med);if(e.textContent!==n)e.textContent=n;if(f.textContent!==p)f.textContent=p;med.setAttribute('aria-label',n+(p?', '+p:'')+'. Change medium or starting point');med.setAttribute('aria-expanded',picking());
   /* the artwork says what it is: the frozen page called every medium glyph art */const cv=$('#cv'),a=n+' artwork'+(p?', '+p:'');if(cv&&cv.getAttribute('aria-label')!==a){cv.setAttribute('role','img');cv.setAttribute('aria-label',a)}}
  /* ---------- 6. picker: mediums in one horizontal strip, this medium's starting points beside it. Everything previews live; Use keeps it, Cancel brings back what you had ---------- */
