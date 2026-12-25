@@ -7,6 +7,10 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  /* the open medium's rows, brought up to date now instead of at its next pause */
  const rows=()=>{const f=window[{score:'__svRefresh',formula:'__fmRefresh',burst:'__buRefresh',glyphs:'__glRefresh'}[S.kind]||'__krRefresh'];try{f&&f()}catch(e){console.warn(e)}};
  const pick=a=>a[Math.floor(Math.random()*a.length)];
+ /* Surprise me never hands over an empty picture: a roll with next to nothing to see (colours that match their ground) is rolled again, at most five times, and the clearest one is kept.
+    PAL's temporary palettes and the medium memory belong to a roll, so they are kept with it */
+ const visible=roll=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null;for(let i=0;i<6;i++){if(i)put(from);roll();let v=1;try{v=__VARY.seen(S)}catch(e){console.warn(e)}if(!best||v>best.v)best={v,S:copy(S),P:copy(tmpPal())};if(v>=.003)break}
+  if(best.v<.003){put(best.S);for(const k in tmpPal())delete PAL[k];Object.assign(PAL,best.P)}};
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
   section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
@@ -35,6 +39,6 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   /* same settings, drawn again */
   version(){one(()=>{S.seed=randSeed();T=0})},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
-  piece(){const kd=S.kind;one(()=>{const L=kinds(kd).filter(p=>p!==S.preset);if(L.length)presetApply(pick(L));S.kind=kd;S.seed=randSeed();T=0;try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}})},
+  piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const L=kinds(kd).filter(p=>p!==was);if(L.length)presetApply(pick(L));S.kind=kd;S.seed=randSeed();T=0;try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}}))},
   /* another medium */
-  medium(){one(()=>surpriseAll())}}})();
+  medium(){one(()=>visible(()=>surpriseAll()))}}})();

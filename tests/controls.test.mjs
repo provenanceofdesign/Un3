@@ -272,3 +272,16 @@ test('A slider shows the value the piece has, in every starting point', { timeou
     for (const [i, key] of [...document.querySelectorAll('.krWrap.kr-' + T.S.kind + ' input[type=range]')].map(i => [i, i.dataset.key || i.id])) { if (i.hidden || i.closest('.crow').hidden || i.dataset.inv != null || typeof T.S[key] !== 'number') continue; const v = T.S[key]; if (v >= +i.min && v <= +i.max && Math.abs(+i.value - v) > 1e-9) out.push(`${k} ${key}: ${v} shown as ${i.value}`); } } return [...new Set(out)]; });
   assert.deepEqual(off, []);
 });
+
+// Up to v138 about 1 in 14 Formula surprises was an empty or almost empty picture: lines in the colour of their ground.
+test('Surprise me never hands over an empty picture, stays one step, and leaves the other mediums alone', { timeout: 120000 }, async () => {
+  for (const [k, n] of [['fs3', 24], ['aur1', 10], ['sigil', 10]]) {
+    await preset(k); await page.waitForTimeout(400);
+    const r = await page.evaluate(async n => { const kind = __T.S.kind, out = []; for (let i = 0; i < n; i++) { const a = __T.hist.length; __WS.piece(); out.push([__VARY.seen(__T.S), __T.hist.length - a, __T.S.kind === kind]); await new Promise(r => setTimeout(r, 10)); } return out; }, n);
+    assert.ok(r.every(x => x[2]), 'same medium'); assert.ok(r.every(x => x[1] <= 1), 'one step each'); assert.ok(r.every(x => x[0] >= .003), `${k}: ${r.map(x => x[0].toFixed(4)).join(' ')}`);
+  }
+  /* what a medium remembers is the piece you left there, not a roll that was thrown away */
+  await preset('fs3'); await page.evaluate(() => { __T.S.seed = 'mine01'; __WS.medium(); });
+  assert.equal(await page.evaluate(() => JSON.parse(UWStore.lsGet('glyphloom-typemem')).formula.__seed), 'mine01');
+  assert.deepEqual(page.errors, []);
+});
