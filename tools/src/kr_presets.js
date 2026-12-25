@@ -55,7 +55,7 @@
  const RECOMP={
   aur0:{"auCur":"1","auHz":0.24,"auRef":"on","auRay":2,"auW":3,"auGap":0.1},
   aur1:{"auCur":"3","auRay":0.7,"auW":3,"auGap":0,"auStr":0.12,"auMoon":"on","auMPh":0.98,"auMSz":0.085,"auMHalo":0.7,"auMX":0.7,"auMY":0.16,"auCld":"layered","auCldAmt":0.55,"auCldY":0.84,"auSky":["glints"],"warp":1.6,"scale":4,"auCurP":[[0,0.45,1],[0,0.62,1],[0,0.78,1]]},
-  aur2:{"auCur":"1","auRay":3,"auW":3,"auStr":1,"auGap":0.1,"scale":6,"warp":0.3,"auCurP":[[0,0.93,1.3]],"auStars":0.9,"auFH":3.5},
+  aur2:{"auCur":"1","auRay":3,"auW":3,"auStr":1,"auGap":0.1,"scale":6,"warp":0.3,"auCurP":[[0,0.93,0.85]],"auStars":0.9},
   aur3:{"auStN":720,"auCur":"1","auW":3,"auRay":0.6,"auGap":0.1,"auHz":0.1,"auCurP":[[0,0.9,0.9]],"auStSz":0.6},
   aur4:{"auCur":"2","auCurP":[[0,0.42,1.1],[0,0.95,1.1]],"warp":2,"scale":1.4,"auW":3,"auGap":0,"auRay":1.9,"auHz":0},
   dia5:{"dgNodes":11,"dgN":17,"cell":14,"dgTxt":1.25,"dgLw":1.7,"chWt":"bold"},

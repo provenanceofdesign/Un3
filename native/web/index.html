@@ -9476,7 +9476,7 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
    if(seen()&&I.length)CM.show();else CM.hide()}
   /* what the visible controls can say about these objects: kinds from the Add buttons, every number put through its slider's range and step. The starting-point audit reads this */
   const read=()=>{const I=L().slice(0,cfg.max).filter(q=>!cfg.types||cfg.types[q[0]]).map(q=>{q=JSON.parse(JSON.stringify(q));for(const t of cfg.tuners||[]){if(t.hide&&t.hide(q))continue;const v=Math.max(t.mn,Math.min(t.mx,t.get(q)));q=t.set(q,+(t.mn+Math.round((v-t.mn)/t.st)*t.st).toFixed(6))}return q});return cfg.fixed?I[0]:I};
-  const E={cfg,rf,open,read:cfg.stored?read:null,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
+  const E={cfg,rf,open,read:cfg.stored?read:cfg.read||null,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
  /* ---- pressing an object on the art ---- */
  /* never while picking a medium, in Motion, or when something else covers the art */
  const busy=()=>!!(window.UWWS&&UWWS.picking&&UWWS.picking())||B.dataset.dfwMode==='motion'||B.dataset.dfMode==='motion'||B.classList.contains('bu-edit');
@@ -9701,6 +9701,8 @@ const ELM=[[0,'Street'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elName=v=>
   /* a curtain is held along its height, not only at the dot on its base */hit:(c,x,y,W,H,p)=>{const d=Math.hypot((x-c.x)*W,(y-Math.min(c.y,Math.max(c.y-c.h,y)))*H);return d<=p+8?d+4:null},
   write:oWrite('auCurP',I=>{const HZ=AUO.hz(),now=AUO.curtains(),P=Array.isArray(S.auCurP)?S.auCurP.slice():[];I.forEach((c,i)=>{const o=now[i];if(!o||Math.abs(o.x-c.x)+Math.abs(o.y-c.y)+Math.abs(o.h-c.h)<1e-5)return;while(P.length<=c.c)P.push(null);P[c.c]=[+(c.x-c.u0).toFixed(4),+(c.y/(1-HZ)).toFixed(4),+(c.h/c.unit).toFixed(3)]});S.auCurP=P.some(Boolean)?P:null}),
   tuners:[{id:'x',l:'Across',mn:-.5,mx:1.5,st:.01,f:pct,get:c=>c.x,set:(c,v)=>({...c,x:v})},{id:'y',l:'Base height',mn:0,mx:.95,st:.01,f:pct,get:c=>1-c.y,set:(c,v)=>({...c,y:1-v})},{id:'h',l:'Height of this curtain',mn:.1,mx:4,st:.05,f:v=>v.toFixed(2)+'×',get:c=>c.h/c.unit,set:(c,v)=>({...c,h:c.unit*v})}],
+  key:'auCurP',/* for the starting-point audit: where each curtain stands when its three sliders are set by hand, each value on its slider's own steps. A curtain that was not moved across stays where the seed puts it */
+  read:()=>{const HZ=AUO.hz(),st=(v,mn,mx,s)=>mn+Math.round((Math.max(mn,Math.min(mx,v))-mn)/s)*s;return AUO.curtains().map(c=>AUO.placed(c.c)?[c.dx?+(st(c.x,-.5,1.5,.01)-c.u0).toFixed(4):0,+((1-st(1-c.y,0,.95,.01))/(1-HZ)).toFixed(4),+st(c.k,.1,4,.05).toFixed(3)]:null)},
   acts:[{n:'Put back',show:()=>Array.isArray(S.auCurP),run:()=>{S.auCurP=null;commit('auCurP',0)}}]});
  const auMoonEd=(G,a)=>UWOBJ.make(G,a,{id:'auMoon',kind:'aurora',row:'kr_auMoon',fixed:1,max:1,ghost:1,rmin:.005,rmax:.6,off:()=>!moonOn(),items:()=>moonOn()?[[+val('auMX'),+val('auMY'),+val('auMSz')]]:[],name:()=>'Moon',
   shape:m=>({x:m[0],y:m[1],r:m[2]*mnR()}),apply:(m,q)=>[q.x!=null?cl(q.x,0,1):m[0],q.y!=null?cl(q.y,0,1):m[1],q.r!=null?cl(q.r/mnR(),.02,.5):m[2]],write:oWrite('auMX',([m])=>{if(m){S.auMX=m[0];S.auMY=m[1];S.auMSz=m[2]}}),hit:(m,x,y,W,H,p)=>near(x,y,W,H,m[0],m[1],m[2]*Math.min(W,H),p)});
@@ -11226,7 +11228,7 @@ window.RT_REFL={"babel":"GhITJxwZKiAcJB0cKR0aIhUVGRIUFRASFRASHhYVMywpKB0bJRsZFRA
  const RECOMP={
   aur0:{"auCur":"1","auHz":0.24,"auRef":"on","auRay":2,"auW":3,"auGap":0.1},
   aur1:{"auCur":"3","auRay":0.7,"auW":3,"auGap":0,"auStr":0.12,"auMoon":"on","auMPh":0.98,"auMSz":0.085,"auMHalo":0.7,"auMX":0.7,"auMY":0.16,"auCld":"layered","auCldAmt":0.55,"auCldY":0.84,"auSky":["glints"],"warp":1.6,"scale":4,"auCurP":[[0,0.45,1],[0,0.62,1],[0,0.78,1]]},
-  aur2:{"auCur":"1","auRay":3,"auW":3,"auStr":1,"auGap":0.1,"scale":6,"warp":0.3,"auCurP":[[0,0.93,1.3]],"auStars":0.9,"auFH":3.5},
+  aur2:{"auCur":"1","auRay":3,"auW":3,"auStr":1,"auGap":0.1,"scale":6,"warp":0.3,"auCurP":[[0,0.93,0.85]],"auStars":0.9},
   aur3:{"auStN":720,"auCur":"1","auW":3,"auRay":0.6,"auGap":0.1,"auHz":0.1,"auCurP":[[0,0.9,0.9]],"auStSz":0.6},
   aur4:{"auCur":"2","auCurP":[[0,0.42,1.1],[0,0.95,1.1]],"warp":2,"scale":1.4,"auW":3,"auGap":0,"auRay":1.9,"auHz":0},
   dia5:{"dgNodes":11,"dgN":17,"cell":14,"dgTxt":1.25,"dgLw":1.7,"chWt":"bold"},
@@ -11395,7 +11397,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
    pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)});
    pn.querySelectorAll('[data-xykey]')/* a placement pad sets two values at once */.forEach(b=>{if(vis(b,pn)&&b.dataset.xy){const v=JSON.parse(b.dataset.xy);b.dataset.xykey.split(',').forEach((k,i)=>{if(v[i]!=null)rd[k]=v[i]})}});
    pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,/^[\[{]/.test(b.dataset.val)?JSON.parse(b.dataset.val):b.dataset.val)})}
-  if(window.UWOBJ)for(const E of UWOBJ.reg)if(E.read&&E.cfg.kind===(S.kind||'glyphs')&&S[E.cfg.id]!=null&&E.L().length){const row=document.querySelector(`[data-row="${E.cfg.row}"]`);if(row)rd[E.cfg.id]=E.read()}/* objects placed on the art */
+  if(window.UWOBJ)for(const E of UWOBJ.reg)if(E.read&&E.cfg.kind===(S.kind||'glyphs')&&S[E.cfg.key||E.cfg.id]!=null&&E.L().length){const row=document.querySelector(`[data-row="${E.cfg.row}"]`);if(row)rd[E.cfg.key||E.cfg.id]=E.read()}/* objects placed on the art */
   PN.forEach((p,i)=>p.hidden=hid[i]);secs.forEach((e,i)=>e.hidden=sHid[i]);window.UWWS&&UWWS.tidy();
   const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}
   for(const k in rd)Bst[k]=typeof rd[k]==='object'&&!Array.isArray(rd[k])?{...(typeof Bst[k]==='object'?Bst[k]:{}),...rd[k]}:rd[k];Bst.seed=$('seed').value||A.seed;
