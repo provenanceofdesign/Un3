@@ -19,6 +19,7 @@ _CH("Math.max(2.6,fs*.3)","Math.max(2.6,fs/TU*.3)")
 _CH("tf(cs(XL[1]),X0+PW/2,ty);","const tw3=TU>1&&S.chCoord!=='polar'?x.measureText(cs(XL[1])+(XL[0]||'')+(XL[2]||'')+'← → mm').width:0,tU=tw3>PW?fs*1.45:0;tf(cs(XL[1]),X0+PW/2,ty-tU);")
 # a toned mark on a bright cloud goes darker than the cloud, whatever the ground (it went white on cream)
 _CH("shadeC(near(px,py),light?.55:1.35)","shadeC(near(px,py),light||V7&&chLum(near(px,py))>.4?.55:1.35)")
+_CH("x.translate(X0-fs*4.4,","x.translate(X0-fs*(TU>1&&AXM==='hidden'?3:4.4),")
 # labels pick the dark or the light by the contrast it gives, not by a fixed halfway point
 _CH("dk=lb>.48,","dk=lb>(V7?.42:.48),")
 _i=out.index("function drawKind(x,W,H)")
