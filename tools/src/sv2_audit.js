@@ -24,6 +24,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
    pn.querySelectorAll('.chips[id]:not(.ddwrap),.chips[data-key]').forEach(c=>{const id=c.id,k=c.dataset.key||MAPID[id]||id;if(!k||SKIP.has(id)||!vis(c,pn))return;const on=[...c.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.k);if(MULTI.has(id)){rd[k]=on.filter(q=>q!=='_none');return}if(on.length)setP(rd,k,on[0])});
    pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)});
    pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,/^[\[{]/.test(b.dataset.val)?JSON.parse(b.dataset.val):b.dataset.val)})}
+  if(window.UWOBJ)for(const E of UWOBJ.reg)if(E.read&&E.cfg.kind===(S.kind||'glyphs')&&S[E.cfg.id]!=null&&E.L().length){const row=document.querySelector(`[data-row="${E.cfg.row}"]`);if(row)rd[E.cfg.id]=E.read()}/* objects placed on the art */
   PN.forEach((p,i)=>p.hidden=hid[i]);secs.forEach((e,i)=>e.hidden=sHid[i]);window.UWWS&&UWWS.tidy();
   const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}
   for(const k in rd)Bst[k]=typeof rd[k]==='object'&&!Array.isArray(rd[k])?{...(typeof Bst[k]==='object'?Bst[k]:{}),...rd[k]}:rd[k];Bst.seed=$('seed').value||A.seed;
