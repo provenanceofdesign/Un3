@@ -3,8 +3,12 @@
  delete PRESETS.flow2;delete PRESETS.dia2;
  Object.assign(PRESETS,{
   flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,flW:1.1},
-  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,flW:1.1},
-  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2},
+  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'diverge',flConv:.6,flCtr:[.5,-.05],flGrid:'off',palette:'moss',sparsity:.15,scale:2,warp:.7,flW:1.1},
+  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'waves',flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:0,scale:2,warp:1.2},
+  cont4:{n:'Caldera',kind:'contours',marks:'digits',ctSh:[],ctTr:0,palette:'blueprint_3',sparsity:.75,scale:2.4,warp:.8,cell:12,ctLv:16,ctW:1,ctSrc:[['island',.5,.52,.3,.75,0,0,'cone',1],['crater',.5,.5,.1,.8,0,0,'smooth',2],['spine',.36,.66,.07,.3,140,.2,'smooth',3],['island',.82,.3,.06,.4,0,0,'dome',4],['island',.16,.24,.045,.35,0,0,'dome',5]],ctBase:.1,ctRough:.6,ctSeaH:.5,ctDepth:'bands',ctRelief:'shade',ctFurn:['coords','compass','scale']},
+  cont6:{n:'Dune sea',kind:'contours',marks:'none',ctSh:[],ctTr:0,palette:'bauhaus_4',scale:1.2,warp:.6,ctLand:'dunes',ctLv:30,ctW:1.6},
+  cont7:{n:'Moonscape',kind:'contours',marks:'none',ctSh:[],ctTr:0,palette:'tide_3',scale:2,warp:.8,ctLand:'crater',ctLv:14,ctW:.5,ctRelief:'shade'},
+  cont9:{n:'Lone hill',kind:'contours',marks:'none',ctSh:[],ctTr:0,palette:'paper_3',scale:1.2,warp:.5,ctLv:14,ctW:1.4,ctSrc:[['peak',.62,.58,.2,.55,0,0,'smooth',1]],ctBase:0,ctRough:.5},
   dia3:{n:'Orbit',kind:'diagram',rver:SIX,dgLay:'radial',dgNodes:11,dgN:16,dgDir:'cycles',dgNode:'dots',dgArr:'curve',dgHead:'filled',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'drafting',scale:2,warp:.3,cell:13},
   dia4:{n:'Lineage',kind:'diagram',rver:SIX,dgLay:'tree',dgNodes:10,dgDir:'up',dgNode:'boxes',dgArr:'elbow',dgHead:'open',dgHatch:'slant',dgGuide:0,dgDim:'total',palette:'paper',scale:2.4,warp:.3,cell:12},
   dia7:{n:'Constellation',kind:'diagram',rver:RVER,dgLay:'network',dgNodes:14,dgN:16,dgDir:'mixed',dgNode:'dots',dgArr:'straight',dgHead:'none',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'klein',scale:2,warp:.3,cell:10,chType:'hand',chWt:'light',chCase:'as',lex:'space'},
@@ -22,7 +26,7 @@
  /* Every Diagram starting point sets its own word topic, so the picker preview always matches the result (lex otherwise carries over from the previous piece). */
  for(const k in PRESETS)if(PRESETS[k].kind==='diagram'&&!PRESETS[k].lex)PRESETS[k].lex='field';
  /* Flow audit F1 (12-14): Flow starting points carry their own Highlights (sparks), the value they were verified with in v60, instead of inheriting the previous piece's. */
- for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['score','aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
+ for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['score','aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;/* 12-25: lines only, so Glow greyed the inks on pale grounds. These four start without it (Glow is still in Flair); Drain says its own, or it would open with whatever the piece before had */PRESETS.flow3.bloom=.6;for(const k of ['flow4','flow5','cont1','cont2'])PRESETS[k].bloom=0;Object.assign(PRESETS.cont2,{scale:1.8,warp:.7,ctSeaH:.45,ctDepth:'bands'});/* 12-25, approved by Rin: four new landscapes, plus the values the four refined starts had up to v141 (unlisted, for old pieces that name them) */for(const k of ['cont4','cont6','cont7','cont9']){PRESETS[k].sparks=0;PRESETS[k].bloom=0}Object.assign(UW_RETIRED,{flow4_v141:{...PRESETS.flow4,bloom:.6,flField:'converge',flEnds:'arrows',flCtr:null,sparsity:.3},flow5_v141:{...PRESETS.flow5,bloom:.6,flField:'turb',flSeed:'random',flLen:.3,sparsity:.15,scale:2.4},cont1_v141:{...PRESETS.cont1,bloom:.6},cont2_v141:{...PRESETS.cont2,bloom:.6,scale:3.5,warp:1.2,ctSeaH:null,ctDepth:'flat'}});
 })();
 /* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
    window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */
@@ -46,4 +50,18 @@
  'chart-field-trend':{b:'chart0',chField:'bands',chRel:'trend',chBand:'1'}};
  window.UW_REVIEW=RV;
  window.__uwReview=id=>{const c=RV[id];if(!c)return false;const {b,...o}=c;presetApply(b);Object.assign(S,JSON.parse(JSON.stringify(o)));if(typeof record==='function')record();if(typeof sync==='function')sync();if(typeof req==='function')req();return true};
- const h=(location.hash||'').match(/review=([\w-]+)/);if(h)setTimeout(()=>window.__uwReview(h[1]),600)})();
+ const h=(location.hash||'').match(/review=([\w-]+)/);if(h)setTimeout(()=>window.__uwReview(h[1]),600) /* 12-25 (Rin's ten-medium review, section 09): each Aurora start now has its own structure instead of the same drifting curtain, and Diagram's starts have words and lines that carry the frame.
+    Values only, all of them visible controls. Proposal: waits for Rin's review. Saved pieces hold their own values and don't change. */
+ const RECOMP={
+  aur0:{"auCur":"1","auHz":0.24,"auRef":"on","auRay":2,"auW":3,"auGap":0.1},
+  aur1:{"auCur":"3","auRay":0.7,"auW":3,"auGap":0,"auStr":0.12,"auMoon":"on","auMPh":0.98,"auMSz":0.085,"auMHalo":0.7,"auMX":0.7,"auMY":0.16,"auCld":"layered","auCldAmt":0.55,"auCldY":0.84,"auSky":["glints"],"warp":1.6,"scale":4,"auCurP":[[0,0.45,1],[0,0.62,1],[0,0.78,1]]},
+  aur2:{"auCur":"1","auRay":3,"auW":3,"auStr":1,"auGap":0.1,"scale":6,"warp":0.3,"auCurP":[[0,0.93,1.3]],"auStars":0.9,"auFH":3.5},
+  aur3:{"auStN":720,"auCur":"1","auW":3,"auRay":0.6,"auGap":0.1,"auHz":0.1,"auCurP":[[0,0.9,0.9]],"auStSz":0.6},
+  aur4:{"auCur":"2","auCurP":[[0,0.42,1.1],[0,0.95,1.1]],"warp":2,"scale":1.4,"auW":3,"auGap":0,"auRay":1.9,"auHz":0},
+  dia5:{"dgNodes":11,"dgN":17,"cell":14,"dgTxt":1.25,"dgLw":1.7,"chWt":"bold"},
+  dia3:{"dgNodes":14,"dgN":19,"cell":13,"dgNs":1.9,"dgLw":1.6,"dgAh":1.2,"dgTxt":1.1},
+  dia4:{"dgNodes":9,"cell":13,"dgTxt":1.1,"dgLw":1.6,"scale":5},
+  dia7:{"dgNodes":12,"dgN":13,"cell":13,"dgTxt":1.4,"dgNs":1.8,"dgLw":1.5},
+  dia8:{"dgNodes":18,"dgN":28,"cell":12,"dgLw":1.4,"dgNs":1.7,"warp":1.4,"dgTxt":1}};
+ for(const k in RECOMP)if(PRESETS[k]){UW_RETIRED[k]={...PRESETS[k]};Object.assign(PRESETS[k],RECOMP[k]);if(PRESETS[k].kind==='aurora')delete PRESETS[k].sparsity}
+})();

@@ -148,6 +148,11 @@ test('Draw again adds no step when nothing in the piece is random; Randomize is 
   for (const [n, ok] of r) { assert.ok(n <= 1, 'one step'); assert.ok(ok, 'something to see'); } await p.context().close();
 });
 
+test('A word topic that comes with a starting point leaves with it; one the person picked stays', async () => {
+  const p = await page(1470, 900); const r = await p.evaluate(() => { const T = __T, go = k => { T.presetApply(k); return T.S.lex ?? null; }; delete T.S.lex; delete T.S.lexWas; const a = [go('dia8'), go('chart0'), go('dia3'), go('dia8'), go('chart2')]; T.S.lex = 'food'; return [...a, go('chart0'), go('dia8'), go('chart1')]; });
+  assert.deepEqual([r[0], r[1], r[4], r[5], r[6], r[7]], ['mood', null, null, 'food', 'mood', 'food']); await p.context().close();
+});
+
 test('Formula shows on every palette: light on a pale ground is drawn as ink and the other way round; pieces from before keep theirs', async () => {
   const p = await page(1100, 760); const see = (k, pal, rver) => p.evaluate(([k, pal, rver]) => { __T.presetApply(k); Object.assign(__T.S, { kind: 'formula', palette: pal, pwBase: pal }); if (rver) __T.S.rver = rver; return [__VARY.seen(__T.S), __T.S.fmBlend]; }, [k, pal, rver]);
   for (const [k, pal, blend] of [['fs0', 'paper', 'screen'], ['fs2', 'bauhaus', 'screen'], ['fs3', 'paper', 'screen'], ['fs5', 'ink', 'multiply'], ['fs5', 'neon', 'multiply']]) {
@@ -169,4 +174,30 @@ test('Glow leaves the ground in the palette\'s own colour; pieces from before ke
     const c = document.createElement('canvas'); c.width = 220; c.height = 147; const x = c.getContext('2d'); __T.G = __T.compute(1100, 733, 0); __T.draw(x, 1100, 733, .2); const d = x.getImageData(0, 0, 220, 147).data, n = {}; for (let i = 0; i < d.length; i += 4) { const k = [d[i], d[i + 1], d[i + 2]].join(); n[k] = (n[k] || 0) + 1; }
     const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number), bg = __T.PAL[pal].bg; return Math.max(...top.map((v, i) => Math.abs(v - parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16)))); }, [pal, rver]);
   for (const pal of ['fog', 'dusk', 'terra', 'neon', 'paper']) assert.ok(await off(pal) <= 2, pal); assert.ok(await off('fog', '2026-12-25.glmask') > 40, 'old pieces keep theirs'); await p.context().close();
+});
+
+test('Randomize where the part has no say in the picture changes nothing, adds no step and says so; elsewhere every press shows', async () => {
+  const p = await page(1470, 900);
+  const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), P = Object.keys(__T.PRESETS), city = P.find(k => __T.PRESETS[k].kind === 'city'); let told = 0; addEventListener('uw:nothingrandom', () => told++);
+    for (const [k, extra, n] of [[city, {}, 10], [city, { cyLay: 'abstract' }, 6], ['fs6', {}, 8], ['bx0', {}, 6]]) { __UNO.startFrom(k, 'n1'); Object.assign(__T.S, extra); __T.sync(); __T.record(); await w(60); const L = UWWS.secs();
+      for (let i = 0; i < n; i++) { UWWS.go(L[i % L.length][0], true); await w(5); const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told; const b = [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize'); if (!b) continue; b.click(); await w(5);
+        o.push({ k, s: L[i % L.length][0], step: __T.hist.length - h, same: __VARY.same(was, __T.S), kept: JSON.stringify(was) === JSON.stringify(__T.S), told: told - t0 }); } } return o; });
+  assert.ok(r.length > 20); for (const e of r) { if (e.same) { assert.equal(e.step, 0, JSON.stringify(e)); assert.ok(e.kept, JSON.stringify(e)); assert.equal(e.told, 1, JSON.stringify(e)); } else { assert.equal(e.step, 1, JSON.stringify(e)); assert.equal(e.told, 0); } }
+  await p.context().close();
+});
+
+test('Glow starts off where it only thins the ink: pale grounds and City; dark grounds and Aurora keep it, and a start that brings its own keeps that', async () => {
+  const p = await page(1100, 760); const g = await p.evaluate(() => Object.fromEntries(Object.keys(__T.PRESETS).map(k => { __T.S.bloom = .33; __T.presetApply(k); const q = __T.PAL[__T.S.palette].bg; return [k, [__T.PRESETS[k].kind || 'glyphs', __T.S.bloom, __T.PRESETS[k].bloom, relL(hex(q)) > .35]]; })));
+  for (const [k, [kind, now, own, pale]] of Object.entries(g)) assert.equal(now, own != null ? own : kind === 'aurora' ? .6 : kind === 'city' || pale ? 0 : .6, k); await p.context().close();
+});
+
+test('Formula: a palette close to its ground steps away from it; one that stands off is drawn as before, and so are older pieces', async () => {
+  const p = await page(1100, 760); const see = (k, pal, rver) => p.evaluate(([k, pal, rver]) => { __T.presetApply(k); Object.assign(__T.S, { kind: 'formula', palette: pal, pwBase: pal, seed: 'h' }); if (rver) __T.S.rver = rver; const L = __VARY.look(__T.S); return [L.seen, L.px]; }, [k, pal, rver]);
+  for (const k of ['fs1', 'fs7']) { const now = await see(k, 'pastel'), old = await see(k, 'pastel', '2026-12-25.palette'); assert.ok(now[0] > old[0] * 2, `${k}: ${old[0]} to ${now[0]}`); }
+  for (const [k, pal] of [['fs3', 'ink'], ['fs0', 'neon'], ['fs5', 'paper'], ['fs6', 'pastel']]) assert.equal((await see(k, pal))[1], (await see(k, pal, '2026-12-25.palette'))[1], `${k} on ${pal}`); await p.context().close();
+});
+
+test('Surprise me: every medium gives something to see in one step, stays with its starting points\' own identity and does not repeat itself', async () => {
+  const p = await page(1100, 760); const r = await p.evaluate(async () => { const P = __T.PRESETS, o = []; for (const kd of [...new Set(Object.values(P).map(q => q.kind || 'glyphs'))]) { __UNO.startFrom(Object.keys(P).find(k => (P[k].kind || 'glyphs') === kd), 'q'); let prev = null; for (let i = 0; i < 5; i++) { const h = __T.hist.length; __WS.piece(); await new Promise(r => setTimeout(r, 5)); const L = __VARY.look(__T.S); o.push([kd, __T.S.kind, __T.hist.length - h, L.seen >= .003, !!prev && prev.px === L.px]); prev = L; } } return o; });
+  assert.equal(r.length, 50); for (const [kd, now, n, ok, same] of r) { assert.equal(now, kd); assert.equal(n, 1, kd); assert.ok(ok, kd + ' has something to see'); assert.ok(!same, kd + ' repeats'); } await p.context().close();
 });

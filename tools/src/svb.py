@@ -170,6 +170,7 @@ exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing f
 exec(open('palette_rp.py').read())  # creative review 12-25: Aurora and Diagram on every palette
 exec(open('gl25_rp.py').read())  # Glyphs recomposition 12-25 (proposal): overlapping giant letters, their size
 exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
+exec(open('dgframe_rp.py').read())  # creative review 12-25: Diagram keeps its proportions at every canvas size
 exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
@@ -276,11 +277,21 @@ _e=" try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}\nUWStore.r
 out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"+_e)
 # v142: a starting point brings its whole look. One colour, glow and accents used to stay from the last piece, so after Newsprint every medium came out in one colour.
 _p="Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();";assert out.count(_p)==1
-out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;"+_p)
+# Orbit and Mycelium bring their own word topic. It leaves with them; a topic the person picked stays
+out=out.replace(_p,"t.mono=false;delete t.bloom;t.sparks=.5;{const w=t.lexWas;if(w&&t.lex===w[0]){if(w[1]==null)delete t.lex;else t.lex=w[1]}if(p.lex)t.lexWas=[p.lex,t.lex==null?null:t.lex];else delete t.lexWas}"+_p)
+# Each medium's own Glow, for a starting point that doesn't bring one (glowOf, tone.js). Asked last, when its palette is known
+_q="t.palCur=b0}}return t}";assert out.count(_q)==1
+out=out.replace(_q,"t.palCur=b0}}if(t.bloom==null)t.bloom=glowOf(p.kind||'glyphs',t.palette);return t}")
 # v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
-# Both renderer versions sit before 2026-12-25.palette (palette_rp.py), which stays the newest.
+# glmask and glow sit before 2026-12-25.palette (palette_rp.py). hold (Formula on a palette close to its ground, fm_engine.js holdP) comes after it.
+_n="const RVER='2026-12-25.palette';";assert out.count(_n)==1
+out=out.replace(_n,"const RVER='2026-12-25.hold';")
 _r="'2026-12-21.sems','2026-12-25.palette'];";assert out.count(_r)==1
-out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.score'];")
+out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold'];")
+out=DGFRAME(out)  # the newest renderer version, 2026-12-25.dgframe: Diagram measured against its canvas
+# 2026-12-25.score (score25_rp.py): newest. Beamed groups, time signatures and Jeongganbo names in Score
+_s="const RVER='2026-12-25.dgframe';";assert out.count(_s)==1;out=out.replace(_s,"const RVER='2026-12-25.score';")
+_s="'2026-12-25.dgframe'];";assert out.count(_s)==1;out=out.replace(_s,"'2026-12-25.dgframe','2026-12-25.score'];")
 _g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
 out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
 # Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
@@ -292,5 +303,5 @@ out = out.replace('No masterpieces yet. Make something you love in the studio an
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')
-s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},get G(){return G},set G(v){G=v},compute:(...a)=>compute(...a),RVER,draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,pickMood,tone:{dgTones,tnHold,cRatio,hex},get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
+s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},get G(){return G},set G(v){G=v},compute:(...a)=>compute(...a),RVER,draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,pickMood,tone:{auPigCols,auPigPick,dgTones,tnHold,cRatio,hex},get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
 open(os.environ.get('UW_TEST_OUT','sv_test.html'),'w').write(s)

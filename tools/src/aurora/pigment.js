@@ -3,11 +3,25 @@
    Here the same curtains, in the same places, are laid down as pigment: the palette's colours cover the sky instead of brightening it, and
    where rays overlap they deepen in their own hue. The colours are the palette's own, strongest at the foot and nearest the sky at the tips. ===== */
 /* null = dark sky, light adds up · 'pale' = pigment · 'mid' = body colour on a coloured ground (Klein, Dusk, Fog), where the light colours carry it */
-function auGround(){if(S.kind!=='aurora'||!tnNew())return null;const L=relL(hex(PALE().bg));return L>.3?'pale':L>.05?'mid':null}
+let AUGF;/* the ground being painted right now, while a sky between two ways of painting is drawn both ways */
+function auGround(){if(S.kind!=='aurora'||!tnNew())return null;if(AUGF!==undefined)return AUGF;const [q,g,k]=auMix(relL(hex(PALE().bg)));return k<.5?q:g}
+/* [ground, next ground, how far between them]. A background that sits between two of them is painted both ways and mixed, so a small change of background
+   is always a small change of picture. Every built-in palette sits clear of the two mixing ranges */
+function auMix(L){return L<.18?[null,'mid',sstep(.038,.066,L)]:['mid','pale',sstep(.3,.44,L)]}
+/* the glow that goes with it: [does it add light, its strength] */
+function auHalo(L){const u=L<.18?0:auMix(L)[2],m=L<.18?auMix(L)[2]:1;return u<.5?[true,(.42-.16*m)*(1-2*u)]:[false,.6*(2*u-1)]}
+let AUBC=null;
+function auBoth(x,W,H,r,C,o,q,g,k){const tape=[];let i=0;AUGF=q;try{auroraDraw(x,W,H,()=>{const v=r();tape.push(v);return v},C,o);
+  const cw=x.canvas.width,ch=x.canvas.height;if(!AUBC)AUBC=document.createElement('canvas');if(AUBC.width!==cw||AUBC.height!==ch){AUBC.width=cw;AUBC.height=ch}const y=AUBC.getContext('2d');y.setTransform(1,0,0,1,0,0);y.globalAlpha=1;y.globalCompositeOperation='source-over';y.clearRect(0,0,cw,ch);y.setTransform(x.getTransform());
+  AUGF=g;auroraDraw(y,W,H,()=>i<tape.length?tape[i++]:r(),C,o);x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=k;x.drawImage(AUBC,0,0);x.restore()}finally{AUGF=undefined}}
 /* [foot, middle, tip] for curtain c. Near-black stays with the stars and the land while the palette has anything else to paint with */
 /* the palette without its near-blacks, unless that is all it has */
 function auSoft(L){const M=L.filter(h=>relL(hex(h))>.06);return M.length?M:L}
-function auPigCols(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);if(M.length>1)L=M}
+/* which colour goes where depends on which are lighter than the sky and which stand out most. Read a little to each side of the chosen background and averaged,
+   so a colour that changes place does it gradually. Palettes that are not near such a change get exactly their own colours */
+function auPigCols(p,c,hi){const [l,ch,h]=toLCh(p.bg),R=[-1,-.67,-.33,0,.33,.67,1].map(d=>auPigPick(d?{...p,bg:fromLCh(Math.max(0,Math.min(1,l+d*.025)),ch,h)}:p,c,hi)),W=[1,2,3,4,3,2,1];
+ return[0,1,2].map(i=>{if(R.every(q=>q[i]===R[3][i]))return R[3][i];const q=[0,0,0];R.forEach((r,j)=>hex(r[i]).forEach((v,z)=>q[z]+=v*W[j]/16));return'#'+q.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')})}
+function auPigPick(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);if(M.length>1)L=M}
  if(L.length<2&&hexOk(p.a)&&tnGap(p.a,p.bg)>.05&&!L.includes(p.a))L.push(p.a);
  /* on a coloured ground the light stays light: the colours on the other side of the ground wait for the land and the accent */
  if(auGround()==='mid'){const b=relL(hex(p.bg)),M=L.filter(h=>relL(hex(h))>b);if(M.length>1)L=M}
@@ -15,7 +29,9 @@ function auPigCols(p,c,hi){let L=tnList(p,.05);if(L.length>2){const M=auSoft(L);
  const hues=L.filter(h=>toLCh(h)[1]>.035),many=hues.length>2,G=many?hues:L,n=G.length,f=many?c%n:Math.min(c%2,n-1);
  const foot=hi&&hexOk(p.a)?p.a:G[f],rest=G.filter(h=>h!==foot).sort((a,b)=>tnGap(a,foot)-tnGap(b,foot));
  const mid=many?rest[0]:G[Math.min(n-1,f+1)],tip=many?rest[1]||rest[0]:G[Math.min(n-1,f+2)];return[foot,mid||foot,tip||mid||foot]}
-function auPigSky(x,W,H,p,g){const L=tnList(p,.05),soft=L[L.length-1],b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
+/* the palette's colour nearest the sky, for the glow low over the horizon. Where two are equally near they are mixed, so it never jumps from one to the other */
+function auPigNear(p){const L=tnList(p,.05),d=L.map(h=>tnGap(h,p.bg)),m=Math.min(...d),q=[0,0,0];let n=0;L.forEach((h,i)=>{const w=Math.exp((m-d[i])/.012)*(L.length>1?.001+sstep(.05,.062,d[i]):1);n+=w;hex(h).forEach((v,j)=>q[j]+=v*w)});return'#'+q.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')}
+function auPigSky(x,W,H,p,g){const soft=auPigNear(p),b=x.createLinearGradient(0,0,0,H),at=k=>pwMixHex(p.bg,soft,k);
  b.addColorStop(0,p.bg);b.addColorStop(.5,p.bg);b.addColorStop(1,at(g==='pale'?.3:.38));x.fillStyle=b;x.fillRect(0,0,W,H)}
 function auPigCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba,g,ex}=F,{c,x,base,tall,col}=K,
  grad=(s)=>{const q=a.createLinearGradient(0,.1,0,-1);q.addColorStop(0,rgba(col[0],0));q.addColorStop(.05,rgba(col[0],.3));q.addColorStop(.1,rgba(col[0],1));q.addColorStop(.24,rgba(col[0],.72));q.addColorStop(.5,rgba(col[1],.52*s));q.addColorStop(.78,rgba(col[2],.26*s));q.addColorStop(1,rgba(col[2],0));return q},body=grad(1),R=[];
@@ -26,7 +42,7 @@ function auPigCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few
  a.fillStyle=body;const ray=(q,al,w)=>{if(al<.012)return;a.globalAlpha=Math.min(1,al);a.save();a.translate(q[0],q[1]);a.scale(1,q[2]);a.fillRect(-w/2,-1,w,1.1);a.restore()};
  /* an even wash first, so a pale colour covers the sky in its own value; then the rays. A pale colour deepens where they gather, a strong one is already strong */
  a.globalCompositeOperation='source-over';for(const q of R)ray(q,(.1+.34*q[4])*q[3],rw);
- a.globalCompositeOperation=g==='pale'&&tnGap(col[0],PALE().bg)<.36?'multiply':'source-over';for(const q of R)ray(q,(.02+.5*q[4])*q[3],rw);a.globalCompositeOperation='source-over'}
+ const mu=g==='pale'?1-sstep(.33,.39,tnGap(col[0],PALE().bg)):0;for(const [op,k] of [['multiply',mu],['source-over',1-mu]])if(k>.004){a.globalCompositeOperation=op;for(const q of R)ray(q,(.02+.5*q[4])*q[3]*k,rw)}a.globalCompositeOperation='source-over'}
 /* the strongest colour that is darker than the sky, or the sky's own colour in shade when the palette only goes lighter */
 function auPigDeep(p){const b=relL(hex(p.bg)),L=tnList(p,.12).filter(h=>relL(hex(h))<b*.8);if(L.length)return L[0];const [l,c,h]=toLCh(p.bg);return fromLCh(l*.55,c*.9,h)}
 function auPigLand(x,a,W,H,HZ,p,g){const Hy=H*(1-HZ),k=a.getTransform().a||1,cw=a.canvas.width,ch=a.canvas.height,hp=Math.round(Hy*k),deep=auPigDeep(p),q=x.createLinearGradient(0,Hy,0,H);
