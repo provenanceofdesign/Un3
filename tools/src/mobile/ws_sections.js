@@ -41,12 +41,12 @@ const WS_ICON={
 const WS_SEC={
  glyphs:[['write','Writing','languages','marks',['ws','sym','mix','gpick','gcase']],
   ['letters','Letters','text','marks',['font','size','gvar','gbig','gspc','grot']],
-  ['form','Shape','shapes','layout',['out','gedge','arr','gmove','dist','gput']],
+  ['form','Shape','shapes','layout',['out','ggiant','gedge','arr','gmove','dist','gput']],
   ['grid','Grid','grid','layout',['ggrid','gdir']]],
  score:[['symbols','Symbols','music','marks',['svsys','svnot','svabs','svbal','svacc']],
   ['draw','Drawing','pen','marks',['svapp','svsize','svline']],
   ['staff','Staff','lines','layout',['svscf','svaln']],
-  ['arrange','Spread','spread','layout',['svform','svarr','svdist']]],
+  ['arrange','Spread','spread','layout',['svform','svarr','svmot','svdist']]],
  contours:[['land','Land','mountain','layout',['kr_ctLand','kr_ctTer','kr_ctSrcR']],
   ['water','Water','water','layout',['kr_ctSea','kr_ctWat']],
   ['lines','Lines','spline','marks',['kr_ctLv','kr_ctW']],
@@ -83,7 +83,7 @@ const WS_MOVE=[['kr_dgSz','Nodes','kr_dgNode'],['kr_dgSz','Arrowheads','kr_dgArr
  ['kr_cyProp','Overall height','kr_cySky'],['kr_ctRel','Water','kr_ctSea']];
 /* names that say what changes in the picture. Row id or 'row/label' */
 const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'Empty space and detail',ggrid:'Grid',grot:'Rotation of each letter',gdir:'Direction of the lines',gpick:'Which letter goes where',
- svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
+ svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svmot:'Motifs and focal marks',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
  kr_ctTer:'Relief of the land',kr_ctSrcR:'Peaks and valleys',kr_ctLv:'Contour lines','kr_ctSrcR/Background land':'Land around them',kr_ctAcc:'Labels in the accent colour',kr_ctTr:'Summits and trails',
  kr_cyWorld:'City or miniature',kr_cyArr:'Position in the frame',kr_cyPut:'Placed by you',kr_cySky:'Building heights',kr_cyProg:'Where the tall ones stand',kr_cyDen:'Built-up area',kr_cyMass:'Buildings per block',kr_cyRep:'Drawn as',kr_cyTone:'Colour by',kr_cyAcc:'Buildings in the accent colour',
  'kr_cyProg/Order':'How strictly','kr_cyProg/Emphasis':'Extra height at the peak',

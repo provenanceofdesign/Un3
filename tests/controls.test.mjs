@@ -153,7 +153,7 @@ test('Accents come from the starting point, not from the piece before', async ()
 });
 
 test('Glyphs: Empty space is the share of the form that is blank, whatever the arrangement', async () => {
-  const blank = (k, ch) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: 'glyphs', seed: 'demo', rver: T.RVER, contours: 0 }, ch); T.S = A; const g = T.compute(800, 600, 0); let a = 0, b = 0; g.C.forEach((c, i) => { if (g.MM[i] > .5) { a++; if (!c) b++; } }); return b / a; } finally { T.S = S0; } }, [k, ch]);
+  const blank = (k, ch) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: 'glyphs', seed: 'demo', rver: T.RVER, contours: 0, gBig: 0 }, ch); T.S = A; const g = T.compute(800, 600, 0); let a = 0, b = 0; g.C.forEach((c, i) => { if (g.MM[i] > .5) { a++; if (!c) b++; } }); return b / a; } finally { T.S = S0; } }, [k, ch]);
   for (const k of ['babel', 'sigil', 'bloom']) for (const field of ['flow', 'cells', 'rings', 'strata']) for (const sparsity of [.2, .6]) {
     const v = await blank(k, { field, sparsity, gShare: 'keep' }); assert.ok(Math.abs(v - sparsity) < .02, `${k} ${field}: asked ${sparsity}, got ${v}`);
   }

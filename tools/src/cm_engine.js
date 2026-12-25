@@ -75,11 +75,11 @@ function cmColourer(m,P,ink,bg){const by=m.by,out=m.out==='disc'?'disc':'cont',m
  return{ord(u){u=Math.max(0,Math.min(1,shape(Math.max(0,Math.min(1,u)))));if(mono)return monoC(u);if(out==='disc'){const n=L.length;return L[Math.min(n-1,Math.floor(u*n))]}return lut[Math.round(u*255)]},
   cat(i,n){if(mono)return monoC(n>1?(i%n)/(n-1):1);return L[((i%L.length)+L.length)%L.length]},list:L,mono,lut}}
 /* Score mapping: missing choice keeps the colouring saved pieces were made with (Random, or By voice for Voices) */
-function svMapAvail(v){const L=[];if((v.svAbs||[]).length)L.push('material');if(v.svArr==='voices')L.push('voice');L.push('position','random','function');return L}
-function svMapper(v,P,ink,bg,W,H,ABSK){const m=S.cmScore||{},av=svMapAvail(v),d=v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:(av.includes(d)?d:'random');const col=cmColourer({...m,by,monoBy:m.monoBy||'none'},P,ink,bg);
+function svMapAvail(v){const L=[];if((v.svAbs||[]).length)L.push('material');if(v.svArr==='voices')L.push('voice');L.push('position','random','function');if(v.svMot>0)L.unshift('motif');return L}
+function svMapper(v,P,ink,bg,W,H,ABSK){const m=S.cmScore||{},av=svMapAvail(v),d=v.svMot>0?'motif':v.svArr==='voices'?'voice':'random';const by=m.by&&av.includes(m.by)?m.by:(av.includes(d)?d:'random');const col=cmColourer({...m,by,monoBy:m.monoBy||'none'},P,ink,bg);
  const ord=(px,py)=>col.ord(by==='function'&&m.fin==='y'?1-py/H:px/W);
- return{by,n(a,px,py,h,pr){if(by==='voice'&&a.voice!=null)return col.cat(a.voice,P.length);if(by==='position'||by==='function')return ord(px,py);return pr?P[(h*P.length)|0]:ink},
-  a(a,kk,px,py,ci){if(by==='voice')return col.cat(a.voice!=null?a.voice:ci,P.length);if(by==='material')return col.cat(ABSK.indexOf(kk),ABSK.length);if(by==='position'||by==='function')return ord(px,py);return col.cat(ci,P.length)}}}
+ return{by,n(a,px,py,h,pr){if(by==='motif')return a.role==='head'||pr?col.cat(a.mo||0,P.length):ink;if(by==='voice'&&a.voice!=null)return col.cat(a.voice,P.length);if(by==='position'||by==='function')return ord(px,py);return pr?P[(h*P.length)|0]:ink},
+  a(a,kk,px,py,ci){if(by==='motif')return col.cat(a.mo||0,P.length);if(by==='voice')return col.cat(a.voice!=null?a.voice:ci,P.length);if(by==='material')return col.cat(ABSK.indexOf(kk),ABSK.length);if(by==='position'||by==='function')return ord(px,py);return col.cat(ci,P.length)}}}
 
 /* stored form: exactly what was entered, in a structured ASCII spelling ("7/2", "pi/2", "degrees(90)"); numbers are recomputed from it */
 function exStore(t){let s=String(t==null?'':t).trim().replace(/−|–/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/φ/g,'phi').replace(/√/g,'sqrt').replace(/\s+/g,'');
