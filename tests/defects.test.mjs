@@ -136,3 +136,17 @@ test('Draw again adds no step when nothing in the piece is random; Randomize is 
   const r = await p.evaluate(async () => { const o = []; for (let i = 0; i < 12; i++) { __UNO.startFrom(i % 2 ? 'bx5' : 'bx0', 's' + i); const L = UWWS.secs(); UWWS.go(L[i % L.length][0], true); await new Promise(r => setTimeout(r, 40)); const h = __T.hist.length; [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); o.push([__T.hist.length - h, __VARY.seen(__T.S) >= .003]); } return o; });
   for (const [n, ok] of r) { assert.ok(n <= 1, 'one step'); assert.ok(ok, 'something to see'); } await p.context().close();
 });
+
+test('Formula shows on every palette: light on a pale ground is drawn as ink and the other way round; pieces from before keep theirs', async () => {
+  const p = await page(1100, 760); const see = (k, pal, rver) => p.evaluate(([k, pal, rver]) => { __T.presetApply(k); Object.assign(__T.S, { kind: 'formula', palette: pal, pwBase: pal }); if (rver) __T.S.rver = rver; return [__VARY.seen(__T.S), __T.S.fmBlend]; }, [k, pal, rver]);
+  for (const [k, pal, blend] of [['fs0', 'paper', 'screen'], ['fs2', 'bauhaus', 'screen'], ['fs3', 'paper', 'screen'], ['fs5', 'ink', 'multiply'], ['fs5', 'neon', 'multiply']]) {
+    const now = await see(k, pal), old = await see(k, pal, '2026-12-21.sems'); assert.ok(now[0] >= .003, `${k} on ${pal}: ${now[0]}`); assert.ok(old[0] < .003, `${k} on ${pal} was ${old[0]}`); assert.equal(now[1], blend, 'the choice itself stays'); }
+  await p.context().close();
+});
+
+test('Surprise shows every starting point of a medium before one comes back, and never the same one twice in a row', async () => {
+  const p = await page(1470, 900); for (const kd of ['chart', 'burst']) { const r = await p.evaluate(kd => { const L = Object.keys(__WS.PRESETS).filter(k => __WS.PRESETS[k].kind === kd), form = S => JSON.stringify(Object.keys(S).filter(k => /^(bx|ch)[A-Z]/.test(k)).sort().map(k => [k, S[k]]));
+    __UNO.startFrom(L[0], 'q'); const o = []; for (let i = 0; i < L.length * 2; i++) { __WS.piece(); o.push(form(__T.S)); } return [L.length, o]; }, kd);
+    assert.equal(new Set(r[1].slice(0, r[0] - 1)).size, r[0] - 1, kd); for (let i = 1; i < r[1].length; i++) assert.notEqual(r[1][i], r[1][i - 1], kd); }
+  await p.context().close();
+});
