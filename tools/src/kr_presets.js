@@ -50,4 +50,18 @@
  'chart-field-trend':{b:'chart0',chField:'bands',chRel:'trend',chBand:'1'}};
  window.UW_REVIEW=RV;
  window.__uwReview=id=>{const c=RV[id];if(!c)return false;const {b,...o}=c;presetApply(b);Object.assign(S,JSON.parse(JSON.stringify(o)));if(typeof record==='function')record();if(typeof sync==='function')sync();if(typeof req==='function')req();return true};
- const h=(location.hash||'').match(/review=([\w-]+)/);if(h)setTimeout(()=>window.__uwReview(h[1]),600)})();
+ const h=(location.hash||'').match(/review=([\w-]+)/);if(h)setTimeout(()=>window.__uwReview(h[1]),600) /* 12-25 (Rin's ten-medium review, section 09): each Aurora start now has its own structure instead of the same drifting curtain, and Diagram's starts have words and lines that carry the frame.
+    Values only, all of them visible controls. Proposal: waits for Rin's review. Saved pieces hold their own values and don't change. */
+ const RECOMP={
+  aur0:{"auCur":"1","auHz":0.24,"auRef":"on","auRay":2,"auW":3,"auGap":0.1},
+  aur1:{"auCur":"3","auRay":0.7,"auW":3,"auGap":0,"auStr":0.12,"auMoon":"on","auMPh":0.98,"auMSz":0.085,"auMHalo":0.7,"auMX":0.7,"auMY":0.16,"auCld":"layered","auCldAmt":0.55,"auCldY":0.84,"auSky":["glints"],"warp":1.6,"scale":4,"auCurP":[[0,0.45,1],[0,0.62,1],[0,0.78,1]]},
+  aur2:{"auCur":"1","auRay":3,"auW":3,"auStr":1,"auGap":0.1,"scale":6,"warp":0.3,"auCurP":[[0,0.93,1.3]],"auStars":0.9,"auFH":3.5},
+  aur3:{"auStN":720,"auCur":"1","auW":3,"auRay":0.6,"auGap":0.1,"auHz":0.1,"auCurP":[[0,0.9,0.9]],"auStSz":0.6},
+  aur4:{"auCur":"2","auCurP":[[0,0.42,1.1],[0,0.95,1.1]],"warp":2,"scale":1.4,"auW":3,"auGap":0,"auRay":1.9,"auHz":0},
+  dia5:{"dgNodes":11,"dgN":17,"cell":14,"dgTxt":1.25,"dgLw":1.7,"chWt":"bold"},
+  dia3:{"dgNodes":14,"dgN":19,"cell":13,"dgNs":1.9,"dgLw":1.6,"dgAh":1.2,"dgTxt":1.1},
+  dia4:{"dgNodes":9,"cell":13,"dgTxt":1.1,"dgLw":1.6,"scale":5},
+  dia7:{"dgNodes":12,"dgN":13,"cell":13,"dgTxt":1.4,"dgNs":1.8,"dgLw":1.5},
+  dia8:{"dgNodes":18,"dgN":28,"cell":12,"dgLw":1.4,"dgNs":1.7,"warp":1.4,"dgTxt":1}};
+ for(const k in RECOMP)if(PRESETS[k]){UW_RETIRED[k]={...PRESETS[k]};Object.assign(PRESETS[k],RECOMP[k]);if(PRESETS[k].kind==='aurora')delete PRESETS[k].sparsity}
+})();
