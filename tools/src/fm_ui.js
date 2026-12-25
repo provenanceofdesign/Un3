@@ -61,7 +61,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
   function paintTok(){lines.querySelectorAll('.eqT.num').forEach(b=>{const id=b.dataset.id;b.classList.toggle('bad',!!drafts[id]);b.textContent=exPretty(drafts[id]?drafts[id].txt:M.get(id));b.dataset.val=M.get(id)})}
   function refresh(){build();paint()}
   return{refresh,box,get sel(){return sel},select}}
- return{mk,pal,cv,grp,chipset,tuner,mount,refreshRows,EQ,fmtStep,wIcon}})();
+ return{mk,pal,cv,grp,chipset,tuner,mount,refreshRows,EQ,fmtStep,piStr,wIcon}})();
 
 /* ===== Formula rows: Composition (system card, Equation, Domain, Repetition) + Marks (adapt to output geometry) ===== */
 (()=>{const B=document.body,{mk,cv,grp,chipset,tuner,mount,refreshRows,EQ}=UWR,TAU=Math.PI*2;
@@ -177,7 +177,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
     duplicate:l=>{const L=list().map(p=>p.slice()),n=L.length;for(const i of l)if(L.length<Math.min(40,P().max))L.push([+(L[i][0]+.04).toFixed(4),+(L[i][1]+.04).toFixed(4),nid(L)]);if(L.length===n)return;write(L,false);CM.select(L.slice(n).map((_,k)=>n+k))}});
    UWOBJ.reg.push({cfg:{id:'fmPts',kind:'formula',row:'eq',off},rf:show,open:row,get CM(){return CM},L:list})};
   window.__fmShare=()=>{start();if(CM)show()}}
- window.__fmAPI={frz,fitNow,termOp,ped,pts,setPts,toCustom,get pSel(){return pSel},set pSel(v){pSel=v}};
+ let eqc=null;window.__fmAPI={pickEq(id){if(eqc&&model.spec(id)){eqc.select(id);const b=eqc.box.querySelector('.eqT.on');if(b)try{b.focus({preventScroll:true})}catch(_){}}},frz,fitNow,termOp,ped,pts,setPts,toCustom,get pSel(){return pSel},set pSel(v){pSel=v}};
  /* ---------- system card + Change sheet ---------- */
  const card=mk('div','fmSys');card.innerHTML=`<canvas width="176" height="132" aria-hidden="true"></canvas><div class="fmSysT"><span class="fmSysK">Mathematical family</span><b></b><small class="fmSn"></small><span class="fmSysD"></span><span class="fmSysG"></span></div><button type="button" class="fmChg">Change</button>`;
  const strip=mk('div','fmAdapt');strip.innerHTML=`<span>Marks adapt to <b></b></span><button type="button" class="fmChg">Change</button>`;
@@ -185,10 +185,12 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const openSheet=on=>{sheet.hidden=!on;if(on){const L=sheet.querySelector('.fmShL');L.innerHTML='';let last='';for(const k of FM.ORDER){const D=FM.SYS[k];if(D.geo!==last){last=D.geo;L.appendChild(mk('div','fmShG',esc(FM.GEO[D.geo].n)))}const b=mk('button','fmShI');b.type='button';b.setAttribute('aria-pressed',g().fmSys===k);b.innerHTML=`<canvas width="132" height="100"></canvas><span><b>${esc(D.n)}</b><small class="fmSn">${esc(D.sn||'')}</small><span>${esc(D.d)}</span></span>`;b.onclick=e=>{e.stopPropagation();S.fmSys=k;S.rver=RVER;frz();commit(0);openSheet(false)};L.appendChild(b);setTimeout(()=>cv(b.querySelector('canvas'),sysPv(k)),0)}}};
  sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('.fmDone'))openSheet(false)});card.querySelector('.fmChg').onclick=strip.querySelector('.fmChg').onclick=e=>{e.stopPropagation();openSheet(true)};
  /* ---------- rows ---------- */
- const R={};let eqc=null;
+ const R={};eqc=null;
  const curveOnly=v=>FM.state(v).D.geo!=='curve',ptsCurve=v=>!['curve','points'].includes(FM.state(v).D.geo);
  const pct=q=>Math.round(q*100)+'%';
  const layout=[{node:card,up(v){const S0=FM.state(v);card.dataset.fmkey='fmSys';card.dataset.val=v.fmSys;card.querySelector('b').textContent=S0.D.n;card.querySelector('.fmSn').textContent=S0.D.sn||'';card.querySelector('.fmSysD').textContent=S0.D.d;card.querySelector('.fmSysG').textContent=FM.GEO[S0.D.geo].n;const c=card.querySelector('canvas'),sig=JSON.stringify(v)+S.palette+S.seed+JSON.stringify(S.cmFormula||{})+(S.cBg||'');if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,eng({}))}}},
+  /* Formula by picture: the same numbers, chosen by looking (fm_pic.js) */
+  {id:'pic',n:'Picture',q:'What does it look like?',tags:()=>[],build(b){UWFMPIC.build(b,commit)},up(v){UWFMPIC.up(S)}},
   {h:'Relationship'},
   {id:'eq',n:'Equation',q:'What relationship makes it?',tags:v=>{const S0=FM.state(v);return Object.keys(S0.D.P).slice(0,3).map(k=>`${S0.D.P[k].sym} = ${exPretty(S0.V[k].s)}`)},pv:()=>eng({}),build(b){eqc=EQ(b,model)},
    up(v){eqc.refresh()}},

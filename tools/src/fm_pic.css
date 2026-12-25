@@ -1,0 +1,21 @@
+/* Formula by picture (fm_pic.js). The pictures use the app's own picture row; only their shape and the equation line are set here */
+.fmpP canvas{width:100%!important;height:auto!important;aspect-ratio:var(--fmp,1.38)!important;display:block;object-fit:cover}
+html body.ws .crows:not(#_):not(#_) #fmpMore.fmpP:not(#_)>.chip.pv:not([hidden]){padding:0!important;min-height:0!important}
+/* where only words are shown (Compose), six unnamed variations would be six empty boxes: here the pictures stay */
+html body.ws.loC .crows:not(#_):not(#_) #fmpMore.fmpP:not(#_)>.chip:not(#_)>canvas{display:block!important}
+.fmpY{font:italic 400 1em 'STIX Two Text',serif;opacity:.6;margin-left:7px}
+.fmpEq{font:400 18px/1.7 'STIX Two Text',serif;color:var(--df-pri,inherit);overflow-wrap:anywhere}
+.fmpEq sup,.fmpEq sub{font-size:.72em;line-height:1}
+.fmpEq .fmpS{font-size:16px;color:var(--df-sec,inherit)}
+.fmpEq .fmpN:not(#_):not(#_){font:inherit!important;color:inherit!important;background:none!important;border:0!important;margin:0!important;padding:0 1px!important;min-height:0!important;min-width:0!important;border-radius:0!important;cursor:pointer;position:relative;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.fmpEq .fmpN::after{content:'';position:absolute;inset:-7px -5px}
+@media (hover:hover){.fmpEq .fmpN:not(#_):not(#_):hover{text-decoration-color:currentColor}}
+.fmpEq .fmpN:focus-visible{outline:2px solid var(--df-pri,currentColor);outline-offset:2px}
+/* a number that a picture or a slider just changed */
+@media (prefers-reduced-motion:no-preference){.fmpEq .fmpN.new:not(#_):not(#_){animation:fmpNew 1.6s ease-out}}
+@keyframes fmpNew{0%,35%{background-color:var(--df-ctrl,#e8e8e8);box-shadow:0 0 0 3px var(--df-ctrl,#e8e8e8)}to{background-color:transparent;box-shadow:0 0 0 3px transparent}}
+.fmpAgain:not(#_):not(#_){font:500 14px/20px var(--df-font)!important;color:var(--df-pri)!important;background:none!important;border:0!important;padding:12px 0!important;min-height:44px!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
+/* on a phone each set of pictures is one row that slides sideways, so the curve, the layers and the art are on screen together */
+html body.ws.ph2:not(.loC) .crows:not(#_):not(#_) .fmpP.chips.pvs:not(#_):not(#_):not(.wsSw):not([hidden]){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:calc(var(--fmp-bleed,16px)*-1)!important}
+html body.ws.ph2:not(.loC) .fmpP::-webkit-scrollbar{display:none}
+html body.ws.ph2:not(.loC) .crows:not(#_):not(#_) .fmpP.chips.pvs:not(#_):not(#_):not(#_)>.chip.pv:not(#_):not([hidden]){flex:0 0 31%;border-width:0 1px 1px 0!important}

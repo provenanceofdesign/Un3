@@ -63,7 +63,8 @@ const WS_SEC={
   ['points','Points','dot','marks',['kr_chDot','kr_chCon','kr_chAcc']],
   ['back','Backdrop','layers','marks',['kr_chField','kr_chAxes']],
   ['words','Words','text','marks',['kr_chLab','kr_chWords','kr_chType']]],
- formula:[['eq','Equation','sigma','layout',['.fmSys','eq','dom','frm']],
+ formula:[['pic','Picture','image','layout',['pic']],/* Formula by picture, review prototype: delete this line to take it out */
+  ['eq','Equation','sigma','layout',['.fmSys','eq','dom','frm']],
   ['layers','Layers','layers','layout',['lay','disp']],
   ['draw','Drawing','pen','marks',['.fmAdapt','mrep','mscale','mapp','msamp','mvar']]],
  burst:[['pattern','Pattern','burst','layout',['bpat','bsrc','bform']],
@@ -99,4 +100,4 @@ const WS_FOLD=new Set(['ws','sym','gput','svnot','svabs','svapp','kr_ctSrcR','kr
 const WS_MULTI=['scripts','marks','svNot','svAbs','bxShape','kr_ctSh_ctSh','kr_ctFurn_ctFurn','kr_cyForms_cyShape','kr_cyRep_cyRep','kr_auSym_auSym','kr_auSky_auSky','svPoolN','svPoolA','kr_cyDet_cyLife'];
 
 /* settings whose controls don't carry their key: row > keys (used by a section's Randomize) */
-const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};
+const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],pic:['fmSys','fmP','fmEv','fmD','fmFrame','fmCopies','fmL','fmTurn','fmShrink','fmDisp'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};
