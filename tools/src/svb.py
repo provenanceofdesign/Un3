@@ -236,13 +236,15 @@ i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n<
 # bridge into the app's main scope (same place the test hook goes), then data + flubber (MIT) + the opening module at the end of <body>
 _i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+open('ws_core.js').read()+'\n'+open('vary.js').read()+'\n'+out[_i:]
 _sp="(()=>{const sp=$('splash');let seen=false;";assert out.count(_sp)==1
-out=out.replace(_sp,"(()=>{$('splash')&&$('splash').remove();return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;")
+out=out.replace(_sp,"(()=>{return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;")
 _oj=open('opening/opening.js').read().replace('/*GLYPHS*/',open('opening/glyphs.json').read().strip()).replace('/*RINLOGO*/',open('opening/logo.json').read().strip())
 assert '/*GLYPHS*/' not in _oj and '/*RINLOGO*/' not in _oj
 i=out.rfind('</style>');out=out[:i]+'\n/* Un³ = opening */\n'+open('opening/opening.css').read()+'\n'+out[i:]
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('opening/flubber.min.js').read()+'\n;</script>\n<script>\n'+_oj+'\n;</script>\n'+out[i:]
 assert out.count('<head>')==1
 out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n'+open('report.js').read()+'\n</script>',1)
+# first thing in the page: the opening's dark ground, from the first paint until the opening itself is there
+out=out.replace('<head>','<head>\n'+open('opening/wait.html').read().strip(),1)
 # Public product name. Preserve the three-word opening and storage identifiers.
 for old, new, count in [
     ["content=\"Unwritten. is a","content=\"Un³ is a",1],
@@ -253,6 +255,22 @@ for old, new, count in [
 ]:
     assert out.count(old) == count, old
     out = out.replace(old, new)
+# v141: the retired splash's markup is gone too. It was painted while the page was still arriving, then the workspace showed, and only then the opening.
+_sa=out.index('<div class="splash" id="splash"');_sb=out.index('<div class="studio">',_sa);assert _sb-_sa<4000;out=out[:_sa]+out[_sb:]
+# v141: a new visitor's first piece is START, not Babel in Ember. Anything saved still loads over the old base, so it draws exactly as before.
+START='rain'
+# It starts in the 'clean' letters, not the preset's brush: pictures drawn off screen (Studio, opening tiles, restore) use the letter
+# measurements of the font the app started with, so another first font would redraw people's saved Glyphs pieces slightly differently.
+_d="Object.assign(S,PRESETS.babel);\n";assert out.count(_d)==1
+out=out.replace(_d,"const UW_START='"+START+"';{let had=null;try{had=UWStore.lsGet('glyphloom')}catch(e){}Object.assign(S,PRESETS[had?'babel':UW_START],had?{preset:'babel'}:{preset:UW_START,font:'clean'})}\n")
+# someone who opened the app before v141 and never made anything has the old first piece stored: give them the new one, keeping the seed
+assert out.count("function uwHydrate(st){")==1
+out=out.replace("function uwHydrate(st){","""/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own */
+function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
+function uwNewStart(){if(!uwUntouched())return;presetApply(UW_START);S.preset=UW_START;S.font='clean';const nr=window.__noRec;window.__noRec=1;try{pwSync();sync()}finally{window.__noRec=nr}/* it takes the first step's place instead of adding one */hist=hist.length?[snap()]:hist;if(hist.length){HM[0].pr=S.preset;delete HM[0].th;hmSave(0)}save();req()}
+function uwHydrate(st){""",1)
+_e=" try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}\nUWStore.ready.then(uwHydrate)";assert out.count(_e)==1
+out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"+_e)
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)

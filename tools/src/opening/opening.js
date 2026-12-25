@@ -9,6 +9,8 @@ const G=/*GLYPHS*/;const LOGO=/*RINLOGO*/; // Rin's Un³ (Figma, "The Becoming o
 const CAP=G.cap,adv=s=>[...s].reduce((a,c)=>a+G.g[c].adv,0),SP=G.g[' '].adv,X=G.g['×'].adv;
 const ORDER=['glyphs','score','burst','contours','city','flow','aurora','chart','diagram','formula']; // all ten, Rin's order (12-21)
 const keysOf=k=>Object.keys(OB().PRESETS).filter(p=>(OB().PRESETS[p].kind||'glyphs')===k);
+/* the opening's own tiles: Babel and Desert script stay in the app, but not as the first thing you see (their brown Ember colours, Rin 12-25) */
+const firstKeys=k=>keysOf(k).filter(p=>k!=='glyphs'||OB().PRESETS[p].palette!=='ember');
 const pName=k=>{const P=OB().PRESETS[k];return P?(P.n||k).replace(/([a-z])([A-Z][a-z].*)$/,'$1'):''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,o:t=>1-Math.pow(1-t,3),i:t=>t*t*t,x:t=>t<.5?(t==0?0:Math.pow(2,20*t-10)/2):(t==1?1:(2-Math.pow(2,-20*t+10))/2),l:t=>t};
@@ -28,7 +30,7 @@ function build(){
  if(root)root.remove();timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(raf);cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];skipped=false;full=CFG.anim==='full';
  root=D.createElement('div');root.id='eq';root.setAttribute('role','dialog');root.setAttribute('aria-label','Un³ equals: pick an artwork to begin');
  root.innerHTML=`<svg class="eqS" viewBox="0 0 ${VW} ${VH}" fill="currentColor" aria-hidden="true"></svg><p class="eqId" aria-live="polite"></p><div class="eqSug"></div><div class="eqStrip lay-${CFG.lay}"><div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div></div><div class="eqNav" hidden></div><p class="eqHint" aria-live="polite"></p><div class="eqStage" hidden></div><div class="eqQ" hidden role="group" aria-label="Where are you starting from?"></div><button class="eqBack" type="button" hidden>Back</button><button class="eqSkip" type="button">Skip</button>`;
- D.body.appendChild(root);svg=root.querySelector('svg');root.classList.toggle('narrow',narrow);
+ D.body.appendChild(root);D.documentElement.classList.remove('eq-wait');svg=root.querySelector('svg');root.classList.toggle('narrow',narrow);
  const words=['Unwritten','Undefined','Unfinished'];
  const lineU=adv(words.join(''))+2*(2*SP+X), s0=narrow?820/adv('× Unfinished'):1440/lineU;
  const midU=3*adv('Un')+2*(2*SP+X), s1=(narrow?900:1000)/midU;
@@ -126,7 +128,7 @@ function build(){
  function gallery(mode,opt){mode=mode||'open';opt=opt||{};stage=mode;
   const ready=()=>OB()&&$('#kindk .chip')&&$('#presets .chip');
   if(!ready()){timers.push(setTimeout(()=>gallery(mode,opt),200));return}
-  if(!SEEDS||!ORDER.every(k=>SEEDS[k])){const r=srand(Math.random()*4e9);SEEDS={swap:Math.floor(r()*4e9)};ORDER.forEach(k=>{const ks=keysOf(k);SEEDS[k]={k:ks[Math.floor(r()*ks.length)],seed:Math.floor(r()*0xffffff).toString(16).padStart(6,'0')}});try{sessionStorage.setItem(SK,JSON.stringify(SEEDS))}catch(_){}}
+  if(!SEEDS||!ORDER.every(k=>SEEDS[k])){const r=srand(Math.random()*4e9);SEEDS={swap:Math.floor(r()*4e9)};ORDER.forEach(k=>{const ks=firstKeys(k);SEEDS[k]={k:ks[Math.floor(r()*ks.length)],seed:Math.floor(r()*0xffffff).toString(16).padStart(6,'0')}});try{sessionStorage.setItem(SK,JSON.stringify(SEEDS))}catch(_){}}
   const RET=CFG.ret||OB().hasWork();                          // history or Collection loads after startup, so ask again here
   const RS=srand(SEEDS.swap);                                   // the turnover sequence is the same in every layout too
   const lay=CFG.lay,strip=root.querySelector('.eqStrip'),track=root.querySelector('.eqTrack'),hint=root.querySelector('.eqHint'),idEl=root.querySelector('.eqId'),sug=root.querySelector('.eqSug');
@@ -210,7 +212,7 @@ function build(){
   /* --- living previews: one visible, unfocused tile at a time; nothing turns over while you are interacting --- */
   if(CFG.live&&!reduce&&mode==='open')timers.push(setTimeout(()=>{timers.push(setInterval(()=>{if(busyNow()||Q.length)return;
    const cand=tiles.filter((t,i)=>!t.sp&&vis.has(t)&&i!==focus);if(!cand.length)return;const t=cand[Math.floor(RS()*cand.length)];
-   const ks=keysOf(t.kind),k=ks[Math.floor(RS()*ks.length)],seed=Math.floor(RS()*0xffffff).toString(16).padStart(6,'0');
+   const ks=firstKeys(t.kind),k=ks[Math.floor(RS()*ks.length)],seed=Math.floor(RS()*0xffffff).toString(16).padStart(6,'0');
    const f=t.querySelector('canvas:not(.off)'),b=t.querySelector('canvas.off');
    enq(()=>{if(!t.isConnected)return;OB().thumb(k,b,seed);if(busyNow()&&tiles[focus]===t)return;   // never swap what you are looking at
     b.classList.remove('off');f.classList.add('off');t._k=k;t._seed=seed})},2600))},4000));
@@ -311,7 +313,7 @@ function show(mode){if(root&&!root.classList.contains('out'))return;let prof={};
  CFG.anim=mode||(prof.n?'short':'full');CFG.ret=OB().hasWork()/* a second visit alone is not work: it used to offer the untouched default piece as yours, beside the Glyphs tile */;prof.n=(prof.n|0)+1;prof.t=Date.now();ls.set(PK,JSON.stringify(prof));ss.set('uw-opening','1');
  (D.fonts&&D.fonts.load?Promise.race([D.fonts.load('500 40px "DM Sans"').catch(()=>{}),new Promise(r=>setTimeout(r,600))]):Promise.resolve()).then(build)}
 window.UN3_OPENING={show:()=>show('short')};
-function start(){if(!OB())return;
+function start(){if(!OB()){D.documentElement.classList.remove('eq-wait');return}
  const brand=$('.top .brand');if(brand){brand.style.cursor='pointer';brand.setAttribute('role','button');brand.setAttribute('tabindex','0');brand.setAttribute('aria-label','Show the Un³ opening');brand.addEventListener('click',()=>show('short'));brand.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('short')}})}
  if(/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash)||ss.get('uw-opening'))return;show()}
 if(D.readyState==='complete')start();else addEventListener('load',start);

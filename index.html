@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v140';
+<style>html.eq-wait{background:#111}html.eq-wait::before{content:"";position:fixed;inset:0;z-index:299;background:#111}</style>
+<script>/* The page takes a moment to arrive and the workspace is built before the opening. Until the opening covers it, show only its ground (same rules as start() in opening.js).
+   opening.js takes the cover off; if it never runs, the cover goes 4 s after loading so nobody is left with a dark page. */
+(d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
+if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
+d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
+<script>window.UW_BUILD='v141';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4379,7 +4385,6 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
 </style>
 </head>
 <body>
-<div class="splash" id="splash" role="presentation"><div class="sp-in"><div class="sp-name" aria-label="Un³"><svg class="unLogo" viewBox="0 0 136 127" aria-hidden="true"><path fill="currentColor" d="M55.0909 32H80.3636V91.6364C80.3636 98.7273 78.6667 104.864 75.2727 110.045C71.9091 115.197 67.2121 119.182 61.1818 122C55.1515 124.788 48.1515 126.182 40.1818 126.182C32.1515 126.182 25.1212 124.788 19.0909 122C13.0606 119.182 8.36364 115.197 5 110.045C1.66667 104.864 2.08616e-06 98.7273 2.08616e-06 91.6364L0 21.8182L25.2727 0V89.4545C25.2727 92.3333 25.9091 94.9091 27.1818 97.1818C28.4545 99.4242 30.2121 101.182 32.4546 102.455C34.7273 103.727 37.303 104.364 40.1818 104.364C43.0909 104.364 45.6667 103.727 47.9091 102.455C50.1515 101.182 51.9091 99.4242 53.1818 97.1818C54.4546 94.9091 55.0909 92.3333 55.0909 89.4545V32Z"/><path fill="currentColor" d="M80.2841 94.1818H55.0114L55.0114 34.5455C55.0114 27.4545 56.7083 21.3182 60.1023 16.1364C63.4659 10.9848 68.1629 7 74.1932 4.18182C80.2235 1.39394 87.2235 -6.96733e-07 95.1932 0C103.223 7.02032e-07 110.254 1.39394 116.284 4.18182C122.314 7 127.011 10.9849 130.375 16.1364C133.708 21.3182 135.375 27.4545 135.375 34.5455V104.364L110.102 126.182L110.102 36.7273C110.102 33.8485 109.466 31.2727 108.193 29C106.92 26.7576 105.163 25 102.92 23.7273C100.648 22.4545 98.072 21.8182 95.1932 21.8182C92.2841 21.8182 89.7083 22.4545 87.4659 23.7273C85.2235 25 83.4659 26.7576 82.1932 29C80.9205 31.2727 80.2841 33.8485 80.2841 36.7273L80.2841 94.1818Z"/></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Un³</span></div><div class="sp-tag" id="spTag" aria-label="&amp; undefined"></div></div><p class="sp-skip">Tap to skip</p></div>
 <div class="studio">
  <header class="top">
   <div class="brand"><span class="bname"><svg class="unLogo" viewBox="0 0 136 127" aria-hidden="true"><path fill="currentColor" d="M55.0909 32H80.3636V91.6364C80.3636 98.7273 78.6667 104.864 75.2727 110.045C71.9091 115.197 67.2121 119.182 61.1818 122C55.1515 124.788 48.1515 126.182 40.1818 126.182C32.1515 126.182 25.1212 124.788 19.0909 122C13.0606 119.182 8.36364 115.197 5 110.045C1.66667 104.864 2.08616e-06 98.7273 2.08616e-06 91.6364L0 21.8182L25.2727 0V89.4545C25.2727 92.3333 25.9091 94.9091 27.1818 97.1818C28.4545 99.4242 30.2121 101.182 32.4546 102.455C34.7273 103.727 37.303 104.364 40.1818 104.364C43.0909 104.364 45.6667 103.727 47.9091 102.455C50.1515 101.182 51.9091 99.4242 53.1818 97.1818C54.4546 94.9091 55.0909 92.3333 55.0909 89.4545V32Z"/><path fill="currentColor" d="M80.2841 94.1818H55.0114L55.0114 34.5455C55.0114 27.4545 56.7083 21.3182 60.1023 16.1364C63.4659 10.9848 68.1629 7 74.1932 4.18182C80.2235 1.39394 87.2235 -6.96733e-07 95.1932 0C103.223 7.02032e-07 110.254 1.39394 116.284 4.18182C122.314 7 127.011 10.9849 130.375 16.1364C133.708 21.3182 135.375 27.4545 135.375 34.5455V104.364L110.102 126.182L110.102 36.7273C110.102 33.8485 109.466 31.2727 108.193 29C106.92 26.7576 105.163 25 102.92 23.7273C100.648 22.4545 98.072 21.8182 95.1932 21.8182C92.2841 21.8182 89.7083 22.4545 87.4659 23.7273C85.2235 25 83.4659 26.7576 82.1932 29C80.9205 31.2727 80.2841 33.8485 80.2841 36.7273L80.2841 94.1818Z"/></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Un³</span></span> <svg class="mascot" viewBox="0 0 16 14" aria-hidden="true" shape-rendering="crispEdges"><path fill="#34265f" d="M1 0h2v1h1v1h1v1h6V2h1V1h1V0h2v9h-1v2h-1v1h-2v1H5v-1H3v-1H2V9H1z"/><path fill="#fff" d="M2 2h1v1h1v1h8V3h1V2h1v7h-1v1h-1v1h-2v1H6v-1H4v-1H3V9H2z"/><path fill="#34265f" d="M5 6h1v2H5zM10 6h1v2h-1zM7 9h2v1H7z"/><path fill="#ffb3d1" d="M3 8h1v1H3zM12 8h1v1h-1z"/></svg> <small id="skinName">Concrete studio</small></div>
@@ -4949,7 +4954,7 @@ PRESETS.score0={n:'Smear score',kind:'score',scStyle:'smear',marks:'mixed',palet
 for(const k in PRESETS)if(!('scComp' in PRESETS[k]))PRESETS[k].scComp=false;for(const k in PRESETS)if(!('flStyle' in PRESETS[k]))PRESETS[k].flStyle='lines';
 for(const k in PRESETS)if(!PRESETS[k].kind){PRESETS[k].kind='glyphs';PRESETS[k].marks=''}
 let S={kind:'glyphs',marks:'',font:'clean',seed:'',scripts:[],mix:'zones',field:'flow',scale:2.4,warp:0.9,contrast:1.4,sparsity:0.22,mask:'none',contours:0,cell:14,palette:'ember',mono:false,bloom:true,sparks:true,drift:false,speed:1,skin:'concrete',preset:'babel'};
-Object.assign(S,PRESETS.babel);
+const UW_START='rain';{let had=null;try{had=UWStore.lsGet('glyphloom')}catch(e){}Object.assign(S,PRESETS[had?'babel':UW_START],had?{preset:'babel'}:{preset:UW_START,font:'clean'})}
 try{const sv=JSON.parse(UWStore.lsGet('glyphloom')||'null');if(sv&&typeof sv==='object')Object.assign(S,sv)}catch(e){}
 S.drift=false;S.scripts=(S.scripts||[]).filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
 const PLS='glyphloom-pals';let pals=[];
@@ -6448,7 +6453,7 @@ function openAlbum(on){$('album').hidden=!on;document.body.classList.toggle('alb
  if(on){renderFavs();$('album').scrollTop=0}}
 
 /* ---------- opening splash: "& undefined" engraving ---------- */
-(()=>{$('splash')&&$('splash').remove();return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;try{seen=sessionStorage.getItem('uw-splash')==='1';sessionStorage.setItem('uw-splash','1')}catch(e){}
+(()=>{return;/* retired 12-21: the Un³ = ▏ opening (opening/opening.js) replaces this splash */const sp=$('splash');let seen=false;try{seen=sessionStorage.getItem('uw-splash')==='1';sessionStorage.setItem('uw-splash','1')}catch(e){}
  if(seen||/[?&]nosplash/.test(location.search)){sp.remove();return}
  const word='& undefined',tag=$('spTag'),pool=Object.values(SETS).flatMap(x=>Array.from(x.c)).filter(c=>c.trim()),rnd=()=>pool[Math.floor(Math.random()*pool.length)];
  tag.innerHTML=Array.from(word).map(c=>`<b class="${c===' '?'':'scr'}">${c===' '?'&nbsp;':esc(rnd())}</b>`).join('');
@@ -6881,6 +6886,9 @@ $('favs').addEventListener('change',e=>{const card=e.target.closest('.fav');if(!
 $('favs').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key==='Enter')e.target.blur()});
 favs=[];renderFavs();$('favState').textContent='Saved on this device';
 /* ---------- storage arrives (UWStore.ready): Collection, palettes and history fill in ---------- */
+/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own */
+function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
+function uwNewStart(){if(!uwUntouched())return;presetApply(UW_START);S.preset=UW_START;S.font='clean';const nr=window.__noRec;window.__noRec=1;try{pwSync();sync()}finally{window.__noRec=nr}/* it takes the first step's place instead of adding one */hist=hist.length?[snap()]:hist;if(hist.length){HM[0].pr=S.preset;delete HM[0].th;hmSave(0)}save();req()}
 function uwHydrate(st){
  {const pre=favs;favs=st.pieces.slice();for(const f of pre)if(!favs.some(x=>x.id===f.id))favs.unshift(f);renderFavs()}
  {const ids=new Set(st.palettes.map(d=>d.id)),extra=pals.filter(d=>!ids.has(d.id)&&!((st.tombstones.palettes||{})[d.id]));was=pals.map(d=>d.id).join();pals=[...extra,...st.palettes.filter(d=>d&&d.id&&palOk(d.pal))].sort((a,b)=>(b.created||0)-(a.created||0));uwReady=true;
@@ -6895,6 +6903,7 @@ function uwHydrate(st){
   if(sh.length)nhi=shi>=skip?n0+shi-skip:lhi;
   if(nh.length>300){const k=nh.length-300;nh=nh.slice(k);nq=nq.slice(k);nm=nm.slice(k).map(m=>({...m,p:m.p-k<0?-1:m.p-k}));nhi=Math.max(0,nhi-k);for(let i=0;i<fresh.length;i++)fresh[i]-=k}
   hist=nh;HM=nm;HQ=nq;hi=nhi;hReady=true;const F=fresh.filter(i=>i>=0);if(F.length)UWStore.hist.put(F.map(hEnt),HQ[hi]);if(HQ.length&&L.length&&HQ[0]>L[0].q)UWStore.hist.trim(HQ[0],null);histUI()}
+ try{uwNewStart()}catch(e){console.error('uwNewStart',e)}
  try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}
 UWStore.ready.then(uwHydrate).catch(e=>console.error('uwHydrate',e));
 /* used after a restore: take the store's lists again */
@@ -12743,6 +12752,8 @@ const G={"upm": 1000, "cap": 700, "g": {"\u00d7": {"d": "M148 100 89 159 220 291
 const CAP=G.cap,adv=s=>[...s].reduce((a,c)=>a+G.g[c].adv,0),SP=G.g[' '].adv,X=G.g['×'].adv;
 const ORDER=['glyphs','score','burst','contours','city','flow','aurora','chart','diagram','formula']; // all ten, Rin's order (12-21)
 const keysOf=k=>Object.keys(OB().PRESETS).filter(p=>(OB().PRESETS[p].kind||'glyphs')===k);
+/* the opening's own tiles: Babel and Desert script stay in the app, but not as the first thing you see (their brown Ember colours, Rin 12-25) */
+const firstKeys=k=>keysOf(k).filter(p=>k!=='glyphs'||OB().PRESETS[p].palette!=='ember');
 const pName=k=>{const P=OB().PRESETS[k];return P?(P.n||k).replace(/([a-z])([A-Z][a-z].*)$/,'$1'):''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,o:t=>1-Math.pow(1-t,3),i:t=>t*t*t,x:t=>t<.5?(t==0?0:Math.pow(2,20*t-10)/2):(t==1?1:(2-Math.pow(2,-20*t+10))/2),l:t=>t};
@@ -12762,7 +12773,7 @@ function build(){
  if(root)root.remove();timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];cancelAnimationFrame(raf);cancelAnimationFrame(orbitRaf);if(keyH)removeEventListener('keydown',keyH,true);keyH=null;offs.forEach(f=>f());offs=[];skipped=false;full=CFG.anim==='full';
  root=D.createElement('div');root.id='eq';root.setAttribute('role','dialog');root.setAttribute('aria-label','Un³ equals: pick an artwork to begin');
  root.innerHTML=`<svg class="eqS" viewBox="0 0 ${VW} ${VH}" fill="currentColor" aria-hidden="true"></svg><p class="eqId" aria-live="polite"></p><div class="eqSug"></div><div class="eqStrip lay-${CFG.lay}"><div class="eqTrack" role="listbox" aria-label="Artworks" aria-orientation="horizontal"></div></div><div class="eqNav" hidden></div><p class="eqHint" aria-live="polite"></p><div class="eqStage" hidden></div><div class="eqQ" hidden role="group" aria-label="Where are you starting from?"></div><button class="eqBack" type="button" hidden>Back</button><button class="eqSkip" type="button">Skip</button>`;
- D.body.appendChild(root);svg=root.querySelector('svg');root.classList.toggle('narrow',narrow);
+ D.body.appendChild(root);D.documentElement.classList.remove('eq-wait');svg=root.querySelector('svg');root.classList.toggle('narrow',narrow);
  const words=['Unwritten','Undefined','Unfinished'];
  const lineU=adv(words.join(''))+2*(2*SP+X), s0=narrow?820/adv('× Unfinished'):1440/lineU;
  const midU=3*adv('Un')+2*(2*SP+X), s1=(narrow?900:1000)/midU;
@@ -12860,7 +12871,7 @@ function build(){
  function gallery(mode,opt){mode=mode||'open';opt=opt||{};stage=mode;
   const ready=()=>OB()&&$('#kindk .chip')&&$('#presets .chip');
   if(!ready()){timers.push(setTimeout(()=>gallery(mode,opt),200));return}
-  if(!SEEDS||!ORDER.every(k=>SEEDS[k])){const r=srand(Math.random()*4e9);SEEDS={swap:Math.floor(r()*4e9)};ORDER.forEach(k=>{const ks=keysOf(k);SEEDS[k]={k:ks[Math.floor(r()*ks.length)],seed:Math.floor(r()*0xffffff).toString(16).padStart(6,'0')}});try{sessionStorage.setItem(SK,JSON.stringify(SEEDS))}catch(_){}}
+  if(!SEEDS||!ORDER.every(k=>SEEDS[k])){const r=srand(Math.random()*4e9);SEEDS={swap:Math.floor(r()*4e9)};ORDER.forEach(k=>{const ks=firstKeys(k);SEEDS[k]={k:ks[Math.floor(r()*ks.length)],seed:Math.floor(r()*0xffffff).toString(16).padStart(6,'0')}});try{sessionStorage.setItem(SK,JSON.stringify(SEEDS))}catch(_){}}
   const RET=CFG.ret||OB().hasWork();                          // history or Collection loads after startup, so ask again here
   const RS=srand(SEEDS.swap);                                   // the turnover sequence is the same in every layout too
   const lay=CFG.lay,strip=root.querySelector('.eqStrip'),track=root.querySelector('.eqTrack'),hint=root.querySelector('.eqHint'),idEl=root.querySelector('.eqId'),sug=root.querySelector('.eqSug');
@@ -12944,7 +12955,7 @@ function build(){
   /* --- living previews: one visible, unfocused tile at a time; nothing turns over while you are interacting --- */
   if(CFG.live&&!reduce&&mode==='open')timers.push(setTimeout(()=>{timers.push(setInterval(()=>{if(busyNow()||Q.length)return;
    const cand=tiles.filter((t,i)=>!t.sp&&vis.has(t)&&i!==focus);if(!cand.length)return;const t=cand[Math.floor(RS()*cand.length)];
-   const ks=keysOf(t.kind),k=ks[Math.floor(RS()*ks.length)],seed=Math.floor(RS()*0xffffff).toString(16).padStart(6,'0');
+   const ks=firstKeys(t.kind),k=ks[Math.floor(RS()*ks.length)],seed=Math.floor(RS()*0xffffff).toString(16).padStart(6,'0');
    const f=t.querySelector('canvas:not(.off)'),b=t.querySelector('canvas.off');
    enq(()=>{if(!t.isConnected)return;OB().thumb(k,b,seed);if(busyNow()&&tiles[focus]===t)return;   // never swap what you are looking at
     b.classList.remove('off');f.classList.add('off');t._k=k;t._seed=seed})},2600))},4000));
@@ -13045,7 +13056,7 @@ function show(mode){if(root&&!root.classList.contains('out'))return;let prof={};
  CFG.anim=mode||(prof.n?'short':'full');CFG.ret=OB().hasWork()/* a second visit alone is not work: it used to offer the untouched default piece as yours, beside the Glyphs tile */;prof.n=(prof.n|0)+1;prof.t=Date.now();ls.set(PK,JSON.stringify(prof));ss.set('uw-opening','1');
  (D.fonts&&D.fonts.load?Promise.race([D.fonts.load('500 40px "DM Sans"').catch(()=>{}),new Promise(r=>setTimeout(r,600))]):Promise.resolve()).then(build)}
 window.UN3_OPENING={show:()=>show('short')};
-function start(){if(!OB())return;
+function start(){if(!OB()){D.documentElement.classList.remove('eq-wait');return}
  const brand=$('.top .brand');if(brand){brand.style.cursor='pointer';brand.setAttribute('role','button');brand.setAttribute('tabindex','0');brand.setAttribute('aria-label','Show the Un³ opening');brand.addEventListener('click',()=>show('short'));brand.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('short')}})}
  if(/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash)||ss.get('uw-opening'))return;show()}
 if(D.readyState==='complete')start();else addEventListener('load',start);
