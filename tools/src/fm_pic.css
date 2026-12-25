@@ -16,6 +16,6 @@ html body.ws.loC .crows:not(#_):not(#_) #fmpMore.fmpP:not(#_)>.chip:not(#_)>canv
 @keyframes fmpNew{0%,35%{background-color:var(--df-ctrl,#e8e8e8);box-shadow:0 0 0 3px var(--df-ctrl,#e8e8e8)}to{background-color:transparent;box-shadow:0 0 0 3px transparent}}
 .fmpAgain:not(#_):not(#_){font:500 14px/20px var(--df-font)!important;color:var(--df-pri)!important;background:none!important;border:0!important;padding:12px 0!important;min-height:44px!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
 /* on a phone each set of pictures is one row that slides sideways, so the curve, the layers and the art are on screen together */
-html body.ws.ph2:not(.loC) .crows:not(#_):not(#_) .fmpP.chips.pvs:not(#_):not(#_):not(.wsSw):not([hidden]){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:calc(var(--fmp-bleed,16px)*-1)!important}
+html body.ws.ph2:not(.loC) .crows:not(#_):not(#_) .fmpP.chips.pvs:not(#_):not(#_):not(.wsSw):not([hidden]){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:calc(var(--fmp-bleed,16px)*-1)!important}
 html body.ws.ph2:not(.loC) .fmpP::-webkit-scrollbar{display:none}
 html body.ws.ph2:not(.loC) .crows:not(#_):not(#_) .fmpP.chips.pvs:not(#_):not(#_):not(#_)>.chip.pv:not(#_):not([hidden]){flex:0 0 31%;border-width:0 1px 1px 0!important}
