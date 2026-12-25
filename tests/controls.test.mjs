@@ -285,3 +285,30 @@ test('Surprise me never hands over an empty picture, stays one step, and leaves 
   assert.equal(await page.evaluate(() => JSON.parse(UWStore.lsGet('glyphloom-typemem')).formula.__seed), 'mine01');
   assert.deepEqual(page.errors, []);
 });
+
+test('Glyphs and Score: placement, marks and colour can each be drawn again alone, and a new seed changes everything together', async () => {
+  const p = page;
+  const out = await p.evaluate(() => {
+    const T = __T, r = {}, N = JSON.stringify;
+    const g = () => { const q = T.compute(900, 640, 0); return { blank: q.C.map(c => c ? 1 : 0).join(''), v: N([...q.V].map(x => +x.toFixed(4))), chars: q.C.join('|') + N((q.B || []).map(b => b[3])), order: N((q.B || []).map(b => b.slice(0, 3))) }; };
+    for (const k of ['tongues', 'biolum', 'palimpsest', 'scripture', 'moonlit']) {
+      T.presetApply(k); const S = T.S; S.kind = 'glyphs'; S.seed = 'c4d009'; S.sparks = 0; S.sdPin = null; const a = g();
+      S.sdPin = ['c4d009', '', 'aa11bb']; const m = g(); S.sdPin = ['c4d009', 'bb22cc', '']; const pl = g(); S.sdPin = ['c4d009', '', '']; const same = g(); S.sdPin = ['old', 'x1', 'x2']; const stale = g();
+      r[k] = { marksKeepPlace: m.chars !== a.chars && (k === 'palimpsest' || m.v === a.v), placeMoves: pl.v !== a.v, same: N(same) === N(a), stale: N(stale) === N(a) };
+    }
+    return r;
+  });
+  for (const [k, v] of Object.entries(out)) assert.deepEqual(v, { marksKeepPlace: true, placeMoves: true, same: true, stale: true }, k);
+  // from the menu: one step in History each, the pieces that should stay do
+  const ui = await p.evaluate(() => {
+    const T = __T; T.presetApply('score8'); T.S.kind = 'score'; T.S.seed = 'c4d009'; T.sync(); const h = T.hist.length; __WS.part('place'); const a = T.S.sdPin.slice(); __WS.part('marks'); const b = T.S.sdPin.slice(); const pin = JSON.stringify(b); __WS.part('colour'); return { h: T.hist.length - h, a: a[1] !== '' && a[2] === '', b: b[1] === a[1] && b[2] !== '', kept: JSON.stringify(T.S.sdPin) === pin && T.S.seed === 'c4d009' };
+  });
+  assert.deepEqual(ui, { h: 3, a: true, b: true, kept: true });
+});
+
+test('Glyphs: the original starting points stand beside the recomposed ones, and none is called old, new or version', async () => {
+  const p = page;
+  const L = await p.evaluate(() => Object.entries(__T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === 'glyphs').map(([k, v]) => [k, v.n]));
+  const n = L.map(q => q[1]); for (const q of ['Manuscript', 'Deep sea', 'Desert script', 'Sigil', 'Blackletter hymn']) assert.ok(n.includes(q), q);
+  assert.equal(new Set(n).size, n.length); assert.ok(!n.some(q => /\b(old|new|original|version|v?\d)\b/i.test(q)));
+});
