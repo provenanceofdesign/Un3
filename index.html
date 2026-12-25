@@ -9294,7 +9294,9 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
    list.hidden=!list.children.length;const ca=!cfg.canAdd||cfg.canAdd();add.hidden=!cfg.types||!ca||I.length>=cfg.max;bDup.hidden=!s.length||I.length>=cfg.max;bDel.hidden=!s.length;bSnap.hidden=!I.length||cfg.fixed&&!s.length;bSnap.setAttribute('aria-pressed',snap);for(const [b,x] of extra)b.hidden=!x.show();act.hidden=![...act.children].some(c=>!c.hidden);
    for(const t of T){const h=p<0||!I[p]||(t.t.hide&&t.t.hide(I[p]));t.g.hidden=h;t.g.style.display=h?'none':'';if(!h)t.api.refresh()}ed.hidden=T.every(t=>t.g.hidden);
    if(seen()&&I.length)CM.show();else CM.hide()}
-  const E={cfg,rf,open,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
+  /* what the visible controls can say about these objects: kinds from the Add buttons, every number put through its slider's range and step. The starting-point audit reads this */
+  const read=()=>{const I=L().slice(0,cfg.max).filter(q=>!cfg.types||cfg.types[q[0]]).map(q=>{q=JSON.parse(JSON.stringify(q));for(const t of cfg.tuners||[]){if(t.hide&&t.hide(q))continue;const v=Math.max(t.mn,Math.min(t.mx,t.get(q)));q=t.set(q,+(t.mn+Math.round((v-t.mn)/t.st)*t.st).toFixed(6))}return q});return cfg.fixed?I[0]:I};
+  const E={cfg,rf,open,read:cfg.stored?read:null,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
  /* ---- pressing an object on the art ---- */
  /* never while picking a medium, in Motion, or when something else covers the art */
  const busy=()=>!!(window.UWWS&&UWWS.picking&&UWWS.picking())||B.dataset.dfwMode==='motion'||B.dataset.dfMode==='motion'||B.classList.contains('bu-edit');
@@ -9362,11 +9364,11 @@ window.UWOBJ=UWOBJ;
  /* ---- Flow: Field = which direction; Seeding = where paths start; Path length = how far; Spacing = how close; Path overlap = may paths merge ---- */
  const flCen=()=>['vortex','converge','diverge'].includes(S.flField),c4=(v,a,b)=>+Math.max(a,Math.min(b,v)).toFixed(4),FLT={whirl:'Whirl right',whirlL:'Whirl left',pull:'Pull',push:'Push',stream:'Stream'},flSrcL=()=>Array.isArray(S.flSrc)?S.flSrc.filter(v=>Array.isArray(v)&&FLT[v[0]]):[];
  const wr=(k,put)=>(I,live)=>{put(I);if(live)commit(k,700,true);else{window.UW_SCRUB=0;commit(k,0)}},inR=(x,y,W,H,px,py)=>{const d=Math.hypot((x-px)*W,(y-py)*H);return d<=24?d:null};
- const flCtrEd=(G,a)=>UWOBJ.make(G,a,{id:'flCtr',kind:'flow',row:'kr_flField',fixed:1,max:1,off:()=>!flCen(),items:()=>flCen()?[FLO.centre()]:[],name:()=>'Centre',glyph:()=>'+',shape:c=>({x:c[0],y:c[1]}),apply:(c,q)=>[q.x!=null?c4(q.x,-.3,1.3):c[0],q.y!=null?c4(q.y,-.3,1.3):c[1]],write:wr('flCtr',([c])=>{if(c)S.flCtr=[+c[0].toFixed(4),+c[1].toFixed(4)]}),
+ const flCtrEd=(G,a)=>UWOBJ.make(G,a,{id:'flCtr',stored:1,kind:'flow',row:'kr_flField',fixed:1,max:1,off:()=>!flCen(),items:()=>flCen()?[FLO.centre()]:[],name:()=>'Centre',glyph:()=>'+',shape:c=>({x:c[0],y:c[1]}),apply:(c,q)=>[q.x!=null?c4(q.x,-.3,1.3):c[0],q.y!=null?c4(q.y,-.3,1.3):c[1]],write:wr('flCtr',([c])=>{if(c)S.flCtr=[+c[0].toFixed(4),+c[1].toFixed(4)]}),
   hit:(c,x,y,W,H)=>inR(x,y,W,H,c[0],c[1]),tuners:[{id:'x',l:'Centre across',mn:-.3,mx:1.3,st:.01,f:pct,get:c=>c[0],set:(c,v)=>[v,c[1]]},{id:'y',l:'Centre height',mn:-.3,mx:1.3,st:.01,f:pct,get:c=>1-c[1],set:(c,v)=>[c[0],+(1-v).toFixed(4)]}],
   acts:[{n:'Put back',show:()=>!!S.flCtr,run:()=>{S.flCtr=null;commit('flCtr',0)}}]});
  /* [type, x, y, reach, strength, direction]: x, y in frame fractions, reach in units of sqrt(W*H) */
- const flSrcEd=(G,a)=>UWOBJ.make(G,a,{id:'flSrc',kind:'flow',row:'kr_flSrc',label:'Sources',max:8,types:FLT,items:flSrcL,name:(i,s)=>(i+1)+' · '+FLT[s[0]],make:(k,[x,y])=>[k,c4(x,0,1),c4(y,0,1),.22,.85,k==='stream'?-30:0],
+ const flSrcEd=(G,a)=>UWOBJ.make(G,a,{id:'flSrc',stored:1,kind:'flow',row:'kr_flSrc',label:'Sources',max:8,types:FLT,items:flSrcL,name:(i,s)=>(i+1)+' · '+FLT[s[0]],make:(k,[x,y])=>[k,c4(x,0,1),c4(y,0,1),.22,.85,k==='stream'?-30:0],
   shape:s=>({x:s[1],y:s[2],r:s[3],...(s[0]==='stream'?{line:1,ang:s[5],len:s[3]*1.2}:{})}),apply:(s,q)=>{s=s.slice();if(q.x!=null)s[1]=c4(q.x,-.3,1.3);if(q.y!=null)s[2]=c4(q.y,-.3,1.3);if(q.r!=null)s[3]=c4(q.r,.04,.8);if(q.ang!=null)s[5]=q.ang;return s},rmin:.04,rmax:.8,write:wr('flSrc',I=>{S.flSrc=I.map(s=>s.slice())}),hit:(s,x,y,W,H)=>inR(x,y,W,H,s[1],s[2]),
   tuners:[{id:'str',l:'Strength',mn:0,mx:1,st:.01,f:pct,get:s=>s[4],set:(s,v)=>(s[4]=+(+v).toFixed(3),s)},{id:'r',l:'Reach',mn:.04,mx:.8,st:.005,f:pct,get:s=>s[3],set:(s,v)=>(s[3]=+(+v).toFixed(4),s)},{id:'ang',l:'Direction',mn:-180,mx:180,st:1,f:v=>Math.round(v)+'°',get:s=>s[5]||0,set:(s,v)=>(s[5]=Math.round(v),s),hide:s=>s[0]!=='stream'},{id:'x',l:'Across',mn:-.3,mx:1.3,st:.01,f:pct,get:s=>s[1],set:(s,v)=>(s[1]=+(+v).toFixed(4),s)},{id:'y',l:'Height',mn:-.3,mx:1.3,st:.01,f:pct,get:s=>1-s[2],set:(s,v)=>(s[2]=+(1-v).toFixed(4),s)}]});
  LAYOUT.flow=[
@@ -9588,7 +9590,7 @@ const ELM=[[0,'Street'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elName=v=>
    apply:(s,c)=>{s=s.slice();if(c.x!=null)s[1]=c.x;if(c.y!=null)s[2]=c.y;if(c.r!=null)s[3]=c.r;if(c.ang!=null)s[5]=c.ang;if(c.len!=null)s[6]=c.len;return s},
    name:i=>sNm(i),changed:()=>rf(),remove:sl=>srcRemove(sl),duplicate:sl=>{act.querySelector('[data-a=dup]').click()},
    drawIso:(c,W,H,d,sl)=>{const keep=S.ctSrc;try{S.ctSrc=srcL().filter((_,i)=>sl.includes(i));const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);draw(q,W,H,d)}finally{S.ctSrc=keep}}});
-  if(SRCED&&window.UWOBJ&&!UWOBJ.reg.some(E=>E.cfg.id==='ctSrc'))UWOBJ.reg.push({cfg:{id:'ctSrc',kind:'contours',row:'kr_ctSrcR'},rf:()=>rf(),open:rowOpen,get CM(){return SRCED},L:srcL});
+  if(SRCED&&window.UWOBJ&&!UWOBJ.reg.some(E=>E.cfg.id==='ctSrc'))UWOBJ.reg.push({cfg:{id:'ctSrc',kind:'contours',row:'kr_ctSrcR'},rf:()=>rf(),open:rowOpen,/* the same as UWOBJ's read: only what the visible controls can set */read:()=>srcL().slice(0,SRCMAX).filter(s=>EDGE[s[7]]).map(s=>{s=s.slice();const q=(i,mn,mx,st)=>{s[i]=+(mn+Math.round((Math.max(mn,Math.min(mx,+s[i]))-mn)/st)*st).toFixed(4)};q(4,0,1,.01);q(3,.02,.6,.005);if(isLine(s[0])){q(6,0,1.4,.01);q(5,-180,180,1)}q(1,-.5,1.5,.005);q(2,-.5,1.5,.005);return s}),get CM(){return SRCED},L:srcL});
   function rf(){const L=srcL(),sl=selN(),p=prim();
    list.innerHTML='';L.forEach((s,i)=>{const b=mk('button','chip');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',sl.includes(i));b.setAttribute('aria-pressed',sl.includes(i));b.innerHTML=`<span>${esc(sNm(i))}</span>`;b.onclick=e=>{e.stopPropagation();if(!SRCED)return;if(e.shiftKey||e.metaKey||e.ctrlKey){const n=new Set(sl);n.has(i)?n.delete(i):n.add(i);SRCED.select([...n],n.has(i)?i:null)}else SRCED.select(sl.length===1&&sl[0]===i?[]:[i],i)};list.appendChild(b)});
    list.hidden=!L.length;add.querySelectorAll('.chip').forEach(b=>b.hidden=L.length>=SRCMAX);
@@ -10989,8 +10991,8 @@ window.RT_REFL={"babel":"GhITJxwZKiAcJB0cKR0aIhUVGRIUFRASFRASHhYVMywpKB0bJRsZFRA
  delete PRESETS.flow2;delete PRESETS.dia2;
  Object.assign(PRESETS,{
   flow3:{n:'Drain',kind:'flow',marks:'plain',flField:'vortex',flTaper:'tip',flGrid:'off',palette:'ink',sparsity:.32,scale:1.6,warp:.5,flW:1.1},
-  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'converge',flConv:.6,flEnds:'arrows',flGrid:'off',palette:'moss',sparsity:.3,scale:2,warp:.7,flW:1.1},
-  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'turb',flSeed:'random',flLen:.3,flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:.15,scale:2.4,warp:1.2},
+  flow4:{n:'Delta',kind:'flow',marks:'plain',flField:'diverge',flConv:.6,flCtr:[.5,-.05],flGrid:'off',palette:'moss',sparsity:.15,scale:2,warp:.7,flW:1.1},
+  flow5:{n:'Marbling',kind:'flow',marks:'plain',flField:'waves',flTaper:'tip',flW:1.6,flGrid:'off',palette:'pastel',sparsity:0,scale:2,warp:1.2},
   dia3:{n:'Orbit',kind:'diagram',rver:SIX,dgLay:'radial',dgNodes:11,dgN:16,dgDir:'cycles',dgNode:'dots',dgArr:'curve',dgHead:'filled',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'drafting',scale:2,warp:.3,cell:13},
   dia4:{n:'Lineage',kind:'diagram',rver:SIX,dgLay:'tree',dgNodes:10,dgDir:'up',dgNode:'boxes',dgArr:'elbow',dgHead:'open',dgHatch:'slant',dgGuide:0,dgDim:'total',palette:'paper',scale:2.4,warp:.3,cell:12},
   dia7:{n:'Constellation',kind:'diagram',rver:RVER,dgLay:'network',dgNodes:14,dgN:16,dgDir:'mixed',dgNode:'dots',dgArr:'straight',dgHead:'none',dgHatch:'none',dgGuide:0,dgDim:'none',palette:'klein',scale:2,warp:.3,cell:10,chType:'hand',chWt:'light',chCase:'as',lex:'space'},
@@ -11008,7 +11010,7 @@ window.RT_REFL={"babel":"GhITJxwZKiAcJB0cKR0aIhUVGRIUFRASFRASHhYVMywpKB0bJRsZFRA
  /* Every Diagram starting point sets its own word topic, so the picker preview always matches the result (lex otherwise carries over from the previous piece). */
  for(const k in PRESETS)if(PRESETS[k].kind==='diagram'&&!PRESETS[k].lex)PRESETS[k].lex='field';
  /* Flow audit F1 (12-14): Flow starting points carry their own Highlights (sparks), the value they were verified with in v60, instead of inheriting the previous piece's. */
- for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['score','aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;
+ for(const k of ['flow3','flow4','flow5'])if(PRESETS[k])PRESETS[k].sparks=.5;/* v124: the same for every medium that draws accents; they came over unseen from the piece before */for(const k in PRESETS)if(['score','aurora','chart','city','contours','diagram'].includes(PRESETS[k].kind)&&PRESETS[k].sparks==null)PRESETS[k].sparks=.5;UW_RETIRED.flow1.sparks=.5;/* 12-25: lines only, so Glow greyed the inks on pale grounds. These four start without it (Glow is still in Flair); Drain says its own, or it would open with whatever the piece before had */PRESETS.flow3.bloom=.6;for(const k of ['flow4','flow5','cont1','cont2'])PRESETS[k].bloom=0;Object.assign(PRESETS.cont2,{scale:1.8,warp:.7,ctSeaH:.45,ctDepth:'bands'});
 })();
 /* 12-12 refinement: hidden REVIEW configs for the design check. Not in PRESETS, not shown anywhere.
    window.__uwReview(id) applies one exactly like a starting point (DV first, then the base preset, then the config); #review=<id> on load does the same. */
@@ -11067,6 +11069,7 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
    pn.querySelectorAll('.chips[id]:not(.ddwrap),.chips[data-key]').forEach(c=>{const id=c.id,k=c.dataset.key||MAPID[id]||id;if(!k||SKIP.has(id)||!vis(c,pn))return;const on=[...c.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.k);if(MULTI.has(id)){rd[k]=on.filter(q=>q!=='_none');return}if(on.length)setP(rd,k,on[0])});
    pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)});
    pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,/^[\[{]/.test(b.dataset.val)?JSON.parse(b.dataset.val):b.dataset.val)})}
+  if(window.UWOBJ)for(const E of UWOBJ.reg)if(E.read&&E.cfg.kind===(S.kind||'glyphs')&&S[E.cfg.id]!=null&&E.L().length){const row=document.querySelector(`[data-row="${E.cfg.row}"]`);if(row)rd[E.cfg.id]=E.read()}/* objects placed on the art */
   PN.forEach((p,i)=>p.hidden=hid[i]);secs.forEach((e,i)=>e.hidden=sHid[i]);window.UWWS&&UWWS.tidy();
   const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}
   for(const k in rd)Bst[k]=typeof rd[k]==='object'&&!Array.isArray(rd[k])?{...(typeof Bst[k]==='object'?Bst[k]:{}),...rd[k]}:rd[k];Bst.seed=$('seed').value||A.seed;

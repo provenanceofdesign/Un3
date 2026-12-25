@@ -28,7 +28,9 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
    list.hidden=!list.children.length;const ca=!cfg.canAdd||cfg.canAdd();add.hidden=!cfg.types||!ca||I.length>=cfg.max;bDup.hidden=!s.length||I.length>=cfg.max;bDel.hidden=!s.length;bSnap.hidden=!I.length||cfg.fixed&&!s.length;bSnap.setAttribute('aria-pressed',snap);for(const [b,x] of extra)b.hidden=!x.show();act.hidden=![...act.children].some(c=>!c.hidden);
    for(const t of T){const h=p<0||!I[p]||(t.t.hide&&t.t.hide(I[p]));t.g.hidden=h;t.g.style.display=h?'none':'';if(!h)t.api.refresh()}ed.hidden=T.every(t=>t.g.hidden);
    if(seen()&&I.length)CM.show();else CM.hide()}
-  const E={cfg,rf,open,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
+  /* what the visible controls can say about these objects: kinds from the Add buttons, every number put through its slider's range and step. The starting-point audit reads this */
+  const read=()=>{const I=L().slice(0,cfg.max).filter(q=>!cfg.types||cfg.types[q[0]]).map(q=>{q=JSON.parse(JSON.stringify(q));for(const t of cfg.tuners||[]){if(t.hide&&t.hide(q))continue;const v=Math.max(t.mn,Math.min(t.mx,t.get(q)));q=t.set(q,+(t.mn+Math.round((v-t.mn)/t.st)*t.st).toFixed(6))}return q});return cfg.fixed?I[0]:I};
+  const E={cfg,rf,open,read:cfg.stored?read:null,get CM(){return CM},L};reg.push(E);return{box,refresh:rf}}
  /* ---- pressing an object on the art ---- */
  /* never while picking a medium, in Motion, or when something else covers the art */
  const busy=()=>!!(window.UWWS&&UWWS.picking&&UWWS.picking())||B.dataset.dfwMode==='motion'||B.dataset.dfMode==='motion'||B.classList.contains('bu-edit');
