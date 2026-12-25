@@ -134,7 +134,7 @@ function build(){
   const items=mode==='var'?keysOf(K).sort(()=>Math.random()-.5).concat(keysOf(K)).slice(0,6).map(k=>({kind:K,k,seed:rs(),st:1})).concat([{sp:'more',kind:K}])
    :[...(RET?[{sp:'cont'}]:[]),...ORDER.map(k=>({kind:k,k:SEEDS[k].k,seed:SEEDS[k].seed})),{sp:'rand'}];
   track.innerHTML=items.map((it,i)=>{const lab=it.sp?({cont:'Continue your piece',rand:'Random: anything',more:'More like this'})[it.sp]:it.st?`${OB().KD[it.kind].n}: ${pName(it.k)}`:`${OB().KD[it.kind].n}: ${OB().KD[it.kind].d}`;
-   return `<button class="eqT${it.sp?' sp-'+it.sp:''}" type="button" role="option" aria-selected="false" tabindex="${i?-1:0}" data-i="${i}" aria-label="${esc(lab)}"><span class="art">${it.sp==='rand'?'<span class="q">?</span>':it.sp==='more'?'<span class="q m">More like this</span>':'<canvas class="a"></canvas><canvas class="b off"></canvas>'}</span></button>`}).join('');
+   return `<button class="eqT${it.sp?' sp-'+it.sp:''}" type="button" role="option" aria-selected="false" tabindex="${i?-1:0}" data-i="${i}" aria-label="${esc(lab)}"><span class="art">${it.sp==='rand'?'<span class="q">?</span>':it.sp==='more'?'<span class="q m">More like this</span>':'<canvas class="a"></canvas><canvas class="b off"></canvas>'+(it.sp==='cont'?'<span class="k">Continue</span>':'')}</span></button>`}).join('');
   const tiles=[...track.children];tiles.forEach((t,i)=>{Object.assign(t,items[i]);t._k=items[i].k;t._seed=items[i].seed;t._s=1;t._x=0});
   /* --- sizing: never tiny. A fits if it can (else scrolls), B the same with a tighter gap, C is bigger and always scrolls --- */
   let tw=0,gap=0;
@@ -308,7 +308,7 @@ const PK='un3-opening';
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(_){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(_){}}};
 const ls={get(k){try{return (window.UWStore?UWStore.lsGet(k):localStorage.getItem(k))}catch(_){return null}},set(k,v){try{window.UWStore?UWStore.lsSet(k,v):localStorage.setItem(k,v)}catch(_){}}};
 function show(mode){if(root&&!root.classList.contains('out'))return;let prof={};try{prof=JSON.parse(ls.get(PK)||'{}')||{}}catch(_){}
- CFG.anim=mode||(prof.n?'short':'full');CFG.ret=!!prof.n||OB().hasWork();prof.n=(prof.n|0)+1;prof.t=Date.now();ls.set(PK,JSON.stringify(prof));ss.set('uw-opening','1');
+ CFG.anim=mode||(prof.n?'short':'full');CFG.ret=OB().hasWork()/* a second visit alone is not work: it used to offer the untouched default piece as yours, beside the Glyphs tile */;prof.n=(prof.n|0)+1;prof.t=Date.now();ls.set(PK,JSON.stringify(prof));ss.set('uw-opening','1');
  (D.fonts&&D.fonts.load?Promise.race([D.fonts.load('500 40px "DM Sans"').catch(()=>{}),new Promise(r=>setTimeout(r,600))]):Promise.resolve()).then(build)}
 window.UN3_OPENING={show:()=>show('short')};
 function start(){if(!OB())return;

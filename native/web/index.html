@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.UW_BUILD='v139';
+<script>window.UW_BUILD='v140';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4333,7 +4333,7 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
 #eq .eqT.sp-rand .art{background:transparent;border:1.5px dashed #4a4a4a;display:grid;place-items:center;box-sizing:border-box}
 #eq .eqT.sp-rand .q{font:500 calc(var(--tw)*.36)/1 "Un3 UI",system-ui,sans-serif;color:#8f8b84}
 #eq .eqT.sp-rand.foc .q{color:#f4f2ee}
-#eq .eqT.sp-cont .art::after{content:"";position:absolute;left:8px;bottom:8px;width:8px;height:8px;border-radius:50%;background:#f4f2ee;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+#eq .eqT.sp-cont .k{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font:500 13px/1.2 "Un3 UI",system-ui,sans-serif;color:#f4f2ee;background:#111;text-align:center}
 #eq .eqHint{color:#94908a;font-size:13px;margin:4px 16px 0;min-height:1.3em;text-align:center}
 #eq .eqSkip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:40px;padding:0 14px;border:0;border-radius:20px;background:transparent;color:#8f8b84;font:500 14px "Un3 UI",system-ui,sans-serif;cursor:pointer}
 #eq .eqSkip:hover,#eq .eqSkip:focus-visible{color:#f4f2ee}
@@ -12868,7 +12868,7 @@ function build(){
   const items=mode==='var'?keysOf(K).sort(()=>Math.random()-.5).concat(keysOf(K)).slice(0,6).map(k=>({kind:K,k,seed:rs(),st:1})).concat([{sp:'more',kind:K}])
    :[...(RET?[{sp:'cont'}]:[]),...ORDER.map(k=>({kind:k,k:SEEDS[k].k,seed:SEEDS[k].seed})),{sp:'rand'}];
   track.innerHTML=items.map((it,i)=>{const lab=it.sp?({cont:'Continue your piece',rand:'Random: anything',more:'More like this'})[it.sp]:it.st?`${OB().KD[it.kind].n}: ${pName(it.k)}`:`${OB().KD[it.kind].n}: ${OB().KD[it.kind].d}`;
-   return `<button class="eqT${it.sp?' sp-'+it.sp:''}" type="button" role="option" aria-selected="false" tabindex="${i?-1:0}" data-i="${i}" aria-label="${esc(lab)}"><span class="art">${it.sp==='rand'?'<span class="q">?</span>':it.sp==='more'?'<span class="q m">More like this</span>':'<canvas class="a"></canvas><canvas class="b off"></canvas>'}</span></button>`}).join('');
+   return `<button class="eqT${it.sp?' sp-'+it.sp:''}" type="button" role="option" aria-selected="false" tabindex="${i?-1:0}" data-i="${i}" aria-label="${esc(lab)}"><span class="art">${it.sp==='rand'?'<span class="q">?</span>':it.sp==='more'?'<span class="q m">More like this</span>':'<canvas class="a"></canvas><canvas class="b off"></canvas>'+(it.sp==='cont'?'<span class="k">Continue</span>':'')}</span></button>`}).join('');
   const tiles=[...track.children];tiles.forEach((t,i)=>{Object.assign(t,items[i]);t._k=items[i].k;t._seed=items[i].seed;t._s=1;t._x=0});
   /* --- sizing: never tiny. A fits if it can (else scrolls), B the same with a tighter gap, C is bigger and always scrolls --- */
   let tw=0,gap=0;
@@ -13042,7 +13042,7 @@ const PK='un3-opening';
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(_){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(_){}}};
 const ls={get(k){try{return (window.UWStore?UWStore.lsGet(k):localStorage.getItem(k))}catch(_){return null}},set(k,v){try{window.UWStore?UWStore.lsSet(k,v):localStorage.setItem(k,v)}catch(_){}}};
 function show(mode){if(root&&!root.classList.contains('out'))return;let prof={};try{prof=JSON.parse(ls.get(PK)||'{}')||{}}catch(_){}
- CFG.anim=mode||(prof.n?'short':'full');CFG.ret=!!prof.n||OB().hasWork();prof.n=(prof.n|0)+1;prof.t=Date.now();ls.set(PK,JSON.stringify(prof));ss.set('uw-opening','1');
+ CFG.anim=mode||(prof.n?'short':'full');CFG.ret=OB().hasWork()/* a second visit alone is not work: it used to offer the untouched default piece as yours, beside the Glyphs tile */;prof.n=(prof.n|0)+1;prof.t=Date.now();ls.set(PK,JSON.stringify(prof));ss.set('uw-opening','1');
  (D.fonts&&D.fonts.load?Promise.race([D.fonts.load('500 40px "DM Sans"').catch(()=>{}),new Promise(r=>setTimeout(r,600))]):Promise.resolve()).then(build)}
 window.UN3_OPENING={show:()=>show('short')};
 function start(){if(!OB())return;

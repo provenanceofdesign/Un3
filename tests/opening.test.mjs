@@ -82,9 +82,25 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     await ctx.close();
   });
 
+  await t.test('looking at the opening is not work: a second visit does not offer the untouched default piece', async () => {
+    const ctx = await br.newContext({ viewport: MAC });
+    const first = await go(ctx, srv.origin); await stripReady(first); await first.close();
+    const page = await go(ctx, srv.origin); await stripReady(page);
+    assert.equal(await page.locator('#eq .sp-cont').count(), 0, 'nothing to continue yet');
+    assert.equal(await page.locator('#eq .eqT[aria-label^="Glyphs"]').count(), 1);
+    await page.locator('#eq .eqT').nth(1).click(); await page.waitForFunction(() => !document.getElementById('eq')); await page.waitForTimeout(900); await page.close();
+    const back = await go(ctx, srv.origin); await stripReady(back);
+    assert.equal(await back.locator('#eq .eqT').first().innerText(), 'Continue', 'a real piece says what its tile does');
+    await ctx.close();
+  });
+
   await t.test('returning: short opening, Continue leaves the piece untouched', async () => {
     const ctx = await br.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
     const p1 = await go(ctx, srv.origin);
+    await stripReady(p1);
+    // a piece of their own: only then is there something to continue
+    const own = p1.locator('#eq .eqT').nth(1); await own.tap(); await p1.waitForTimeout(300); await own.tap();
+    await p1.waitForFunction(() => !document.getElementById('eq')); await p1.waitForTimeout(900);
     await p1.close();
     // a new app session (sessionStorage is per tab): open a fresh tab in the same profile
     const page = await go(ctx, srv.origin);
