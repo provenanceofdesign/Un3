@@ -1,7 +1,7 @@
 /* the lab's own screen; the app stays underneath, hidden and untouched */
 body.lab{margin:0!important;overflow:hidden!important;background:#e6e4de!important}
 body.lab>*:not(#lab){display:none!important}
-#lab{--ink:#161513;--soft:#6a675f;--line:#cfccc3;--paper:#f3f1ec;--hot:#d6402b;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:500 14px/1.35 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e6e4de;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#lab{--ink:#161513;--soft:#6a675f;--line:#cfccc3;--paper:#f3f1ec;--hot:#d6402b;position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:500 14px/1.35 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e6e4de;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #lab *{box-sizing:border-box}
 #lab button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:10px;min-height:0;min-width:0;box-shadow:none;letter-spacing:0;text-transform:none}
 #lab button:focus-visible,#lab input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
