@@ -31,7 +31,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  B.classList.add('dfUI');
  /* ---------- header: Menu ... [Collect | Save] ---------- */
  const head=mk('header','dfHead');const mb=btn('dfBtn dfMenu',I.menu,'Menu');const grp=mk('div','dfGrp');
- const cb=btn('dfSeg dfCollect',I.star+'<span>Collect</span>','Collect');const sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');grp.append(cb,sb);head.append(mb,mk('span','dfSp'),grp);B.appendChild(head);
+ const cb=btn('dfSeg dfCollect',I.star+'<span>Collect</span>','Collect');const sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');grp.append(cb,sb);head.append(mb,mk('span','dfSp'),grp);B.insertBefore(head,B.firstElementChild);/* first on the screen, first for the keyboard */
  /* ---------- notifications: one region near the header, replace never stack ---------- */
  const nt=mk('div','dfNote');nt.setAttribute('role','status');B.appendChild(nt);let nT=0;
  const note=(m,u)=>{clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(u){const b=btn('dfNoteU','Undo');b.onclick=()=>{u();nt.classList.remove('on')};nt.append(b)}nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),u?3200:1800)};
