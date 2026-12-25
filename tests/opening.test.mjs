@@ -203,4 +203,51 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     assert.equal(await page.$('#eq'), null);
     await ctx.close();
   });
+
+  await t.test('while the page arrives the screen stays dark: no old splash, no workspace, until the opening is there', async () => {
+    const ctx = await br.newContext({ viewport: PHONE });
+    const page = await ctx.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.addInitScript(() => {
+      window.__seen = [];
+      const look = () => {
+        const h = document.documentElement, st = document.querySelector('.studio');
+        if (h) window.__seen.push({ splash: !!document.getElementById('splash'), bare: !!st && !document.getElementById('eq') && !h.classList.contains('eq-wait') });
+        if (window.__seen.length < 4000) requestAnimationFrame(look);
+      };
+      look();
+      new MutationObserver(look).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(`${srv.origin}/index.html`, { waitUntil: 'load' });
+    await page.waitForSelector('#eq', { timeout: 20000 });
+    const seen = await page.evaluate(() => window.__seen);
+    assert.ok(seen.length > 5, 'the page was watched while it loaded');
+    assert.equal(seen.filter(s => s.splash).length, 0, 'the retired splash is not in the page');
+    assert.equal(seen.filter(s => s.bare).length, 0, 'the workspace never shows before the opening');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('eq-wait')), false, 'the dark ground goes when the opening is there');
+    await page.reload({ waitUntil: 'load' }); // same tab: no opening, so nothing may cover the workspace
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('eq-wait')), false, 'no cover without an opening');
+    await ctx.close();
+  });
+
+  await t.test('the first piece is Ink rain; an untouched old first piece becomes it, and anything made or kept does not change', async () => {
+    const ctx = await br.newContext({ viewport: MAC });
+    let page = await go(ctx, srv.origin, '?nosplash');
+    assert.equal((await state(page)).preset, 'rain');
+    assert.equal(await page.evaluate(() => __UNO.S.font), 'clean', 'the first font decides how saved Glyphs pieces are measured off screen');
+    assert.equal(await page.evaluate(() => __UNO.hasWork()), false);
+    await page.close(); await ctx.close();
+    const OLD = "{\"kind\": \"glyphs\", \"marks\": \"\", \"font\": \"clean\", \"seed\": \"204160\", \"scripts\": [\"latin\", \"cyrillic\", \"cjk\", \"arabic\", \"devanagari\", \"greek\"], \"mix\": \"zones\", \"field\": \"flow\", \"scale\": 2, \"warp\": 1, \"contrast\": 1.8, \"sparsity\": 0.34, \"mask\": \"none\", \"contours\": 0, \"cell\": 14, \"palette\": \"ember\", \"mono\": false, \"bloom\": 0.6, \"sparks\": 0.5, \"drift\": false, \"speed\": 1, \"skin\": \"concrete\", \"preset\": \"babel\", \"n\": \"Babel\", \"scComp\": false, \"flStyle\": \"lines\", \"pwHue\": 0, \"pwWarm\": 0, \"pwViv\": 0, \"pwCon\": 0, \"pwVar\": \"base\", \"pwBase\": \"ember\", \"ctSh\": [], \"auSky\": [\"glints\"], \"chField\": \"clouds\", \"chTrend\": \"down\", \"chN\": 14, \"dgN\": 18, \"dgGuide\": 3, \"chLab\": \"names\", \"chDot\": \"tone\", \"chType\": \"mono\", \"chWt\": \"regular\", \"chCase\": \"as\", \"chGrain\": 0.35, \"buMix\": \"random\", \"buRot\": \"none\", \"ctPatch\": 0.4, \"ctTr\": 0, \"auRay\": 1, \"auGap\": 0.5, \"auStr\": 0.5, \"auStars\": 0.5, \"cyBlock\": 4, \"cyGreen\": 0.35, \"stN\": 5, \"stSp\": 1, \"stW\": 1, \"stA\": 0.5, \"smDen\": 0.35, \"smVar\": 0.55, \"smLay\": \"rows\", \"scVar\": 0.3, \"scLines\": \"5\", \"scCol\": \"random\", \"scLead\": \"\", \"sPhr\": \"even\", \"sStaff\": \"straight\", \"sPlace\": 0.35, \"sPos\": \"centre\", \"sVis\": 0.8, \"sAnim\": \"still\", \"sWhen\": \"always\", \"sFreq\": 0.5, \"move\": \"drift\", \"amt\": 0.5, \"cyDet\": [\"windows\", \"roofs\", \"trees\", \"cars\", \"lines\"], \"scMarks\": [\"dot\", \"bar\", \"stem\", \"wave\", \"slash\", \"chord\", \"arc\"], \"mpal\": {\"gen\": \"chroma\", \"p\": {\"chroma\": {\"h\": \"200\", \"d\": \"137.5\", \"L\": \"0.74\", \"C\": \"0.13\", \"k\": \"5\", \"b\": \"0.15\"}, \"sine\": {\"a\": \"0.5\", \"m\": \"0.5\", \"f\": \"1\", \"d\": \"0\", \"k\": \"5\", \"b\": \"0.12\"}, \"comp\": {\"h\": \"25\", \"s\": \"0\", \"L0\": \"0.5\", \"L1\": \"0.88\", \"C\": \"0.14\", \"k\": \"5\", \"b\": \"0.14\"}, \"geom\": {\"L0\": \"0.95\", \"r\": \"0.82\", \"h\": \"250\", \"d\": \"14\", \"C\": \"0.11\", \"k\": \"6\", \"b\": \"0.13\"}, \"seeded\": {\"seed\": \"7\", \"C\": \"0.13\", \"L0\": \"0.55\", \"L1\": \"0.88\", \"k\": \"5\", \"b\": \"0.14\"}}}, \"cOpa\": 1, \"cBg\": \"solid\", \"rver\": \"2026-12-21.sems\", \"fxPaper\": 0, \"fxGrain\": 0, \"lexV\": 2}"; // what v140 stored for someone who opened the app and made nothing
+    const visit = async raw => {
+      const c = await br.newContext({ viewport: MAC });
+      const blank = await c.newPage(); await blank.goto(`${srv.origin}/sw.js`); await blank.evaluate(v => localStorage.setItem('glyphloom', v), raw); await blank.close();
+      const p = await go(c, srv.origin, '?nosplash'); await p.evaluate(() => UWStore.ready); await p.waitForTimeout(600);
+      const s = await p.evaluate(() => ({ preset: __UNO.S.preset, palette: __UNO.S.palette, seed: __UNO.S.seed, sparsity: __UNO.S.sparsity, work: __UNO.hasWork() }));
+      assert.deepEqual(p.errors, []); await c.close(); return s;
+    };
+    const o = JSON.parse(OLD);
+    assert.deepEqual(await visit(OLD), { preset: 'rain', palette: 'ink', seed: o.seed, sparsity: .35, work: false });
+    const edited = await visit(JSON.stringify({ ...o, sparsity: .5 }));
+    assert.deepEqual([edited.preset, edited.palette, edited.sparsity], ['babel', 'ember', .5], 'a changed piece is left alone');
+  });
 });
