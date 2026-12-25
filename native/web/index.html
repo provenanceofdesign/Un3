@@ -7889,12 +7889,20 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
 (()=>{const base={kind:'score'};
  const P={
  score0:{n:'Smear',palette:'pastel',svNot:['notes'],svAbs:['bars'],svAsp:2.5,svPropVar:.3,svApCfg:'independent',svApN:'standard',svApA:'soft',svBal:.22,svSzA:.42,svSzN:.4,svVar:'dramatic',svArr:'rows',svScf:'staff',svSP:{staff:{count:5,lines:5,lsp:.8}},svLnA:.3,svPl:'mixed',svAtt:.55,svPhr:'phrased',svDen:.7,svEmpty:.12},
- score1:{n:'Ink',palette:'paper',svNot:['notes','rests','curves'],svAbs:['circles','triangles','stripes'],svApCfg:'independent',svApN:'hand',svApA:'hand',svBal:.55,svSzA:.38,svVar:'some',svArr:'lifeline',svScf:'staff',svSP:{staff:{count:2,lines:5,lsp:.9}},svLnA:.5,svLn:'sketch',svPl:'free',svPhr:'clustered',svDen:.6,svEmpty:.1},
+ /* 12-25 (Rin): no tethers; marks sit on the line, phrases return, one mark leads */
+ score1:{n:'Ink',palette:'paper',bloom:0,svNot:['notes','rests','curves'],svAbs:['circles','triangles'],svApCfg:'independent',svApN:'hand',svApA:'hand',svBal:.75,svSzN:.75,svSzA:.45,svVar:'dramatic',svArr:'lifeline',svTeth:'perch',svScf:'none',svPl:'free',svPhr:'clustered',svDen:.6,svEmpty:.15,svMot:2,svDev:.6,svFocus:1},
  score2:{n:'Poster',palette:'bauhaus',svNot:['notes','clefs','dynamics'],svAbs:['circles','semicircles','bars','arches','squares','stripes','triangles'],svPropVar:.25,svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.22,svSzA:.85,svSzN:.6,svVar:'dramatic',svArr:'grid',svScf:'staff',svSP:{staff:{count:4,lines:5,lsp:.9}},svLnA:.2,svPl:'free',svPhr:'phrased',svDen:.55,svEmpty:.15},
  score3:{n:'Pulse',palette:'news',svNot:['notes','artic'],svAbs:['bars'],svAsp:-2,svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.5,svSzA:.3,svVar:'even',svArr:'rows',svScf:'dotgrid',svSP:{dotgrid:{rows:7,cols:16,sp:.9}},svLnA:.6,svPl:'on',svPhr:'offbeat',svDen:.85,svEmpty:.05},
  score4:{n:'Silence',palette:'paper',svNot:['notes','rests','fermatas'],svAbs:['circles'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.75,svSzA:.3,svSzN:.55,svVar:'some',svArr:'scattered',svScf:'staff',svSP:{staff:{count:3,lines:5,lsp:.8}},svLnA:.22,svPl:'on',svPhr:'phrased',svDen:.22,svEmpty:.55},
- score5:{n:'Polyphony',palette:'tide',svNot:['notes','curves','accidentals'],svAbs:['waves','circles'],svApCfg:'independent',svApN:'standard',svApA:'outline',svBal:.65,svSzA:.35,svVar:'some',svArr:'voices',svScf:'staff',svSP:{staff:{count:3,lines:5}},svLnA:.3,svPl:'mixed',svAtt:.5,svOrN:'upright',svOrA:'upright',svPhr:'phrased',svDen:.45,svEmpty:.1}};
- const ks=Object.keys(PRESETS),out={};let done=false;for(const k of ks){if(/^score\d/.test(k)){if(!done){for(const q in P)out[q]={...base,...P[q]};done=true}continue}out[k]=PRESETS[k]}
+ score5:{n:'Polyphony',palette:'tide',svNot:['notes','curves','accidentals'],svAbs:['waves','circles'],svApCfg:'independent',svApN:'standard',svApA:'outline',svBal:.65,svSzA:.35,svVar:'some',svArr:'voices',svScf:'staff',svSP:{staff:{count:3,lines:5}},svLnA:.3,svPl:'mixed',svAtt:.5,svOrN:'upright',svOrA:'upright',svPhr:'phrased',svDen:.45,svEmpty:.1},
+ /* 12-25 candidates (Rin's brief, section 05) */
+ score6:{n:'Geometric orchestration',palette:'bauhaus',bloom:0,svNot:['notes','curves'],svAbs:['circles','semicircles','triangles','arches','stripes'],svApCfg:'independent',svApN:'standard',svApA:'flat',svPropVar:.25,svBal:.4,svSzN:.6,svSzA:.7,svVar:'dramatic',svArr:'diagonal',svScf:'slant',svSP:{slant:{n:7,sp:1.4,ang:-32}},svLnA:.55,svLnW:1.4,svPl:'free',svPhr:'phrased',svDen:.6,svEmpty:.35,svMot:3,svDev:.6,svFocus:2},
+ score7:{n:'Step strip',palette:'bauhaus',bloom:0,svNot:['notes','clefs','dynamics'],svAbs:['circles','semicircles','bars','arches','squares','stripes','triangles'],svApCfg:'independent',svApN:'standard',svApA:'flat',svPropVar:.25,svBal:.35,svSzN:.6,svSzA:.85,svVar:'some',svArr:'rows',svScf:'staff',svSP:{staff:{count:4,lines:5,lsp:1.1}},svLnA:.3,svPl:'free',svPhr:'phrased',svDen:.55,svEmpty:.1,svMot:3,svDev:.6,svFocus:2},
+ score8:{n:'Jeongganbo',palette:'news',bloom:0,svSys:'jeong',svNot:['notes'],svAbs:['bars','semicircles','triangles','arches','stripes','diamonds'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.84,svSzN:.62,svSzA:.5,svVar:'even',svArr:'columns',svScf:'grid',svSP:{grid:{rows:6,cols:8}},svLnA:.6,svPl:'between',svPhr:'even',svDen:.92,svEmpty:.22,svFocus:1},
+ score9:{n:'Chant',palette:'news',bloom:0,svSys:'medieval',svNot:['notes','clefs','barlines'],svAbs:[],svApCfg:'independent',svApN:'standard',svSzN:.7,svVar:'some',svArr:'rows',svScf:'staff',svSP:{staff:{count:3,lsp:1.7}},svLnA:.7,svPl:'on',svPhr:'phrased',svDen:.9,svEmpty:.1,svMot:2,svDev:.7,svFocus:1},
+ score10:{n:'Gesture',palette:'paper',bloom:0,svSys:'graphic',svNot:['notes'],svAbs:['circles','bars'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.75,svSzN:.6,svSzA:.5,svVar:'dramatic',svArr:'rows',svScf:'staff',svSP:{staff:{count:3,lines:1}},svLnA:.5,svPl:'free',svPhr:'phrased',svDen:.6,svEmpty:.4,svMot:3,svDev:.8,svFocus:2},
+ score11:{n:'Nocturne',palette:'tide',bloom:0,svNot:['notes'],svAbs:['circles','arches'],svApCfg:'independent',svApN:'standard',svApA:'flat',svBal:.5,svSzN:.8,svSzA:.55,svVar:'dramatic',svArr:'voices',svPaths:'hidden',svScf:'none',svPl:'free',svPhr:'phrased',svDen:.9,svEmpty:.1,svMot:3,svDev:.3,svFocus:1}};
+ const ks=Object.keys(PRESETS),out={};let done=false;for(const k of ks){if(/^score\d+$/.test(k)){if(!done){for(const q in P)out[q]={...base,...P[q]};done=true}continue}out[k]=PRESETS[k]}
  for(const k of Object.keys(PRESETS))delete PRESETS[k];Object.assign(PRESETS,out);
  /* starting points are configuration: drop values no control of that medium can reach (they had no effect on the art) */
  for(const k in PRESETS){const p=PRESETS[k],kd=p.kind||'glyphs';delete p.flStyle;if(kd!=='glyphs')['scripts','mix','field','mask'].forEach(q=>delete p[q]);if(['burst','city','aurora','chart'].includes(kd))delete p.marks;if(kd==='diagram')delete p.sparsity}
@@ -10201,6 +10209,39 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
    for(const k in TYPES)if(glCan(k,s)){const o=mk('option');o.value=k;o.textContent=TYPES[k].n;sel.appendChild(o)}sel.value=v;sel.dataset.script=s;sel.setAttribute('aria-label',SETS[s].n+' font');sel.onchange=()=>{S.gFonts={...(S.gFonts||{}),[s]:sel.value};done()};r.appendChild(sel);list.appendChild(r)}}
  window.__glFontRefresh=refresh;window.__glFontRoll=()=>{if(S.gFont!=='each')return;const m={...(S.gFonts||{})};for(const s of (S.scripts||[]).filter(q=>!SYMSET.has(q))){const ks=Object.keys(TYPES).filter(k=>glCan(k,s));m[s]=ks[Math.floor(Math.random()*ks.length)]}S.gFonts=m};
  const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,40)};document.addEventListener('click',soon);try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}setTimeout(refresh,300)})();
+
+/* Glyphs starting points, recomposed 12-25 (Rin's brief, section 04). Five keep their names and get a new composition; two are candidates.
+   Everything here is set with the ordinary controls. Palimpsest needs the Giant letters row (a proposal); the others use controls that were already there. */
+(()=>{const keep={kind:'glyphs',marks:'',scComp:false,contours:0,gShare:'keep'},set=(k,o)=>{const p=PRESETS[k]||{};for(const q in p)delete p[q];PRESETS[k]=Object.assign(p,{...keep,...o})};
+ set('scripture',{n:'Manuscript',scripts:['arabic','hebrew','devanagari','georgian'],mix:'zones',field:'strata',scale:1.2,warp:.6,contrast:1.2,sparsity:.36,mask:'none',cell:11,palette:'gilt',font:'book',gPick:'random',gBig:.45,gBigN:12,gBigAt:'heavy'});
+ set('deep',{n:'Deep sea',scripts:['braille','geo'],mix:'blend',field:'flow',scale:1,warp:1.8,contrast:1.5,sparsity:.4,mask:'none',cell:9,palette:'tide',font:'clean',gGrid:'irregular',gPick:'ink',gBig:.12,gBigN:12,gBigAt:'heavy'});
+ set('desert',{n:'Desert script',scripts:['arabic'],mix:'blend',field:'strata',scale:3,warp:1.2,contrast:.8,sparsity:.2,mask:'none',cell:10,palette:'ember',font:'book',gDir:'field',gPick:'ink',gVar:.2,gBig:.08,gBigN:12,gBigAt:'any'});
+ set('sigil',{n:'Sigil',scripts:['runic','geo'],mix:'zones',field:'cells',scale:.7,warp:.6,contrast:1.2,sparsity:.42,mask:'none',cell:8,palette:'ultra',font:'clean',gPick:'random',gBig:.45,gBigN:12,gBigAt:'any'});
+ set('hymn',{n:'Blackletter hymn',scripts:['latin'],mix:'blend',field:'rings',scale:.9,warp:.8,contrast:1.4,sparsity:.35,mask:'none',cell:16,palette:'gilt',font:'gothic',gPick:'ink',gBig:1,gBigN:12,gBigAt:'any'});
+ set('spill',{n:'Spill',scripts:['latin','hangul','cjk','greek'],mix:'zones',field:'flow',scale:.9,warp:1.2,contrast:1.5,sparsity:.5,mask:'none',cell:15,palette:'ember',font:'clean',gGrid:'irregular',gRot:'scattered',gRotA:.35,gVar:.5,gPick:'random',gBig:.7,gBigN:9,gBigAt:'heavy'});
+ set('palimpsest',{n:'Palimpsest',scripts:['cjk','kana'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:10,palette:'neon',font:'brush',gPick:'ink',gGiN:2,gGiS:1.9});
+})();
+
+/* Glyphs and Score: how far each starting point may wander and still be itself (Rin 12-25: "Surprise another" stays close to the starting point but varies its structure).
+   r() gives 0 to 1. Only settings the visible controls reach; no palette, seed or effects. Read by the randomizer in ws_core.js. */
+window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
+ const f=(r,a,b)=>+(a+(b-a)*r()).toFixed(2),n=(r,a,b)=>a+Math.floor(r()*(b-a+1)),one=(r,L)=>L[Math.floor(r()*L.length)],some=(r,L,k)=>{const P=L.slice(),o=[];while(o.length<k&&P.length)o.push(P.splice(Math.floor(r()*P.length),1)[0]);return L.filter(q=>o.includes(q))};
+ return{
+  scripture:r=>({field:one(r,['strata','strata','flow','ridges']),scale:f(r,.9,2),warp:f(r,.3,1.3),cell:n(r,9,13),gBig:f(r,.25,.65),scripts:some(r,['arabic','hebrew','devanagari','georgian'],n(r,2,4))}),
+  deep:r=>({field:one(r,['flow','flow','ridges','rings']),scale:f(r,.7,1.6),warp:f(r,1.2,2),cell:n(r,8,11),gBig:f(r,.05,.25),gBigAt:one(r,['heavy','heavy','any'])}),
+  desert:r=>({field:one(r,['strata','strata','ridges','waves']),scale:f(r,1.6,3.6),warp:f(r,.8,1.8),cell:n(r,8,12),gBig:f(r,.03,.16),scripts:one(r,[['arabic'],['arabic'],['arabic','hebrew']])}),
+  sigil:r=>({field:one(r,['cells','cells','ridges']),scale:f(r,.5,1.3),cell:n(r,7,11),gBig:f(r,.15,.5),gPut:[['large',f(r,.25,.75),f(r,.3,.7),f(r,.2,.45),1]],scripts:one(r,[['runic','geo'],['runic'],['runic','math']])}),
+  hymn:r=>({field:one(r,['rings','strata','flow']),scale:f(r,.6,1.4),cell:n(r,11,18),gBig:f(r,.65,1),sparsity:f(r,.28,.45)}),
+  spill:r=>({field:one(r,['flow','cells','rings']),scale:f(r,.6,1.5),cell:n(r,11,18),gRotA:f(r,.2,.7),gBig:f(r,.45,.85),scripts:some(r,['latin','hangul','cjk','greek','cyrillic'],n(r,2,4))}),
+  palimpsest:r=>({gGiN:n(r,2,3),gGiS:f(r,1.4,2.2),cell:n(r,9,12),field:one(r,['waves','flow','strata']),scripts:one(r,[['cjk','kana'],['cjk'],['kana'],['hangul','cjk']])}),
+  score1:r=>({svMot:n(r,1,3),svDev:f(r,.4,.9),svAbs:some(r,['circles','triangles','semicircles','stripes'],2),svSzN:f(r,.6,.9),svBal:f(r,.5,.9),svFocus:n(r,1,2)}),
+  score6:r=>({svArr:one(r,['diagonal','diagonal','cascade','scattered']),svAbs:some(r,['circles','semicircles','triangles','arches','stripes','squares'],n(r,3,5)),svSP:{slant:{n:n(r,5,9),sp:1.4,ang:one(r,[-32,-32,-20,-45])}},svMot:n(r,2,4),svFocus:n(r,1,3),svBal:f(r,.2,.55),svEmpty:f(r,.25,.5)}),
+  score7:r=>({svSP:{staff:{count:n(r,3,6),lines:5,lsp:f(r,.8,1.2)}},svAbs:some(r,['circles','semicircles','bars','arches','squares','stripes','triangles'],n(r,3,6)),svMot:n(r,2,4),svFocus:n(r,1,3),svBal:f(r,.2,.5),svSzA:f(r,.7,.95)}),
+  score8:r=>({svSP:{grid:{rows:n(r,5,9),cols:n(r,6,11)}},svAbs:some(r,['bars','semicircles','triangles','arches','stripes','diamonds','circles'],n(r,2,5)),svBal:f(r,.75,.95),svEmpty:f(r,.1,.45),svFocus:one(r,[1,1,1,2]),svPhr:one(r,['even','even','phrased','accel'])}),
+  score9:r=>({svSP:{staff:{count:n(r,2,4),lsp:f(r,1.3,2.4)}},svMot:n(r,1,3),svDev:f(r,.4,.95),svSzN:f(r,.55,.8),svVar:one(r,['some','some','dramatic'])}),
+  score10:r=>({svSP:{staff:{count:n(r,2,4),lines:1}},svArr:one(r,['rows','rows','cascade','scattered']),svMot:n(r,2,4),svDev:f(r,.6,1),svFocus:n(r,1,3),svEmpty:f(r,.25,.55),svBal:f(r,.6,.95)}),
+  score11:r=>({svAbs:some(r,['circles','arches','semicircles','diamonds'],2),svMot:n(r,2,4),svDev:f(r,.2,.6),svEmpty:f(r,.05,.35),svBal:f(r,.35,.7),svSzA:f(r,.45,.75)})}
+})());
 
 /* ===== Randomize this tab (v123): one scope for every medium =====
    The button changes only what this tab shows for the current medium, records one step, and never writes another medium's settings.
