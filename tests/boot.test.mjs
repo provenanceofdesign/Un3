@@ -22,3 +22,8 @@ test('boots clean at every layout size', async t => {
     });
   }
 });
+
+test('The Collection has one name, on every size', async t => {
+  const srv = await serve(), br = await launch(); t.after(async () => { await br.close(); await srv.close(); });
+  for (const width of [390, 1470]) { const p = await open(await br.newContext({ viewport: { width, height: 844 } }), srv.origin, 'index.html', { query: '?nosplash' }); assert.match(await p.evaluate(() => document.getElementById('album').textContent), /Collection/); assert.doesNotMatch(await p.evaluate(() => document.getElementById('album').textContent + document.getElementById('album').getAttribute('aria-label')), /masterpiece/i); }
+});
