@@ -40,8 +40,8 @@ test('Diagram words can be read on every palette, and palette colours are kept w
 test('a piece saved by v141 is not redrawn; choosing a palette for it brings the new rendering, and undo takes it back', async () => {
   const old = '2026-12-21.sems', [[, before]] = await all('aur0', ['pastel'], { rver: old }), [[, now]] = await all('aur0', ['pastel']);
   assert.ok(before.strong < now.strong * .8, 'the old version should still be the old, paler drawing');
-  const r = await page.evaluate(async v => { const T = __T; T.presetApply('aur0'); T.S.kind = 'aurora'; T.S.rver = v; T.record(); T.pickMood('pastel'); const a = T.S.rver; document.getElementById('back').click(); await new Promise(f => setTimeout(f, 100)); return [a === T.RVER, T.S.rver] }, old);
-  assert.deepEqual(r, [true, old]) });
+  const r = await page.evaluate(async v => { const T = __T; T.presetApply('aur0'); T.S.kind = 'aurora'; T.S.rver = v; T.record(); T.pickMood('pastel'); const a = T.S.rver; document.getElementById('back').click(); await new Promise(f => setTimeout(f, 100)); return [a, T.S.rver] }, old);
+  assert.deepEqual(r, ['2026-12-25.palette', old]) }); /* no newer than it needs: Diagram's words keep the size they had */
 
 test('on a dark background the lightest colour leads, the rest of the palette can be followed, and mono stays mono', async () => {
   const r = await page.evaluate(() => { const T = __T, { dgTones, cRatio, hex } = T.tone, bad = [], one = []; let n = 0;
@@ -63,3 +63,9 @@ test('Redo brings the new palette and its rendering back', async () => {
       T.presetApply(kind); T.S.kind = T.PRESETS[kind].kind; T.S.rver = '2026-12-21.sems'; T.record(); const a = pic(), pa = T.S.palette; T.pickMood('sakura'); await wait(50); const b = pic(), vb = T.S.rver;
       document.getElementById('back').click(); await wait(100); const u = pic(), pu = T.S.palette; document.getElementById('fwd').click(); await wait(100); return { changed: a !== b, undo: u === a && pu === pa, redo: pic() === b && T.S.palette === 'sakura' && T.S.rver === vb } }, kind);
     assert.deepEqual(r, { changed: true, undo: true, redo: true }, kind) } });
+
+test('Diagram keeps its proportions at every canvas size, and a saved one keeps its sizes', async () => {
+  const at = (w, h, rver) => page.evaluate(([w, h, rver]) => { const T = __T, s0 = T.S, g0 = T.G; try { const A = T.presetApply('dia4', JSON.parse(JSON.stringify(s0))); Object.assign(A, { kind: 'diagram', seed: '5dcec8', rver: rver || T.RVER }); T.S = A;
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); T.G = T.compute(w, h, 0); T.draw(x, w, h, 1); const g = window.__dgGeo; return g.R.slice(0, g.n).reduce((s, r) => s + r[3], 0) / g.n / Math.sqrt(w * h) } finally { T.S = s0; T.G = g0 } }, [w, h, rver]);
+  const [phone, desk, big] = [await at(390, 650), await at(780, 1300), await at(1560, 2600)]; for (const v of [desk, big]) assert.ok(Math.abs(v / phone - 1) < .06, `${v} against ${phone}`);
+  assert.ok(await at(1560, 2600, '2026-12-25.palette') < phone * .4, 'an older piece keeps its fixed sizes') });
