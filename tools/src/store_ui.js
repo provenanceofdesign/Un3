@@ -23,7 +23,7 @@
 .uwWork .uwBox{padding:12px;border-radius:12px;background:var(--df-surf,#f5f5f5);display:flex;flex-direction:column;gap:10px}
 .uwWork .uwBox p{color:var(--df-pri,#111)}
 
-.uwWork .uwVer{font-size:12px;opacity:.7}
+.uwWork .uwVer{font-size:12px}
 .uwWork .uwWarn{color:var(--df-pri,#111);font-weight:500}
 `;
   D.head.appendChild(css);
@@ -112,6 +112,14 @@
         catch (e) { say('The restore did not finish. ' + ((e && e.message) || '') + ' Nothing here was deleted.'); }
         paint();
       };
+    };
+    /* closed beta: a report to paste into a message. It is copied, never sent */
+    const wr = mk('div', 'uwRow'), cp = mk('button', 'uwBtn', 'Copy a report'), wb = mk('div', 'uwBox'); cp.type = 'button'; wr.append(cp); wb.hidden = true; wb.setAttribute('role', 'status');
+    const lb = mk('div', 'lbl', 'Something wrong?'); lb.style.marginTop = '14px'; sec.append(lb, mk('p', '', 'Copy a report and paste it into a message to whoever sent you Un³. It holds the version, your device and any errors. It does not hold your art or anything you wrote.'), wr, wb);
+    cp.onclick = async () => {
+      const t = await UWREPORT.text(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (_) {}
+      wb.hidden = false; wb.textContent = ''; wb.append(mk('p', '', ok ? 'Copied. Paste it into a message and fill in the first three lines.' : 'Un³ could not copy it here. Select the text below and copy it.'));
+      if (!ok) { const ta = mk('textarea'); ta.readOnly = true; ta.value = t; ta.rows = 8; ta.setAttribute('aria-label', 'Problem report'); ta.style.cssText = 'width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;color:inherit;background:var(--df-bg,#fff);border:1px solid var(--df-line,#ccc);padding:8px'; wb.append(ta); ta.focus(); ta.select(); }
     };
     sec.append(mk('p', 'uwVer', 'Un³ ' + (window.UW_BUILD || '')));
     const after = ms.querySelector('.dfSetA'); if (after && after.parentNode === ms) ms.insertBefore(sec, after.nextSibling); else ms.appendChild(sec);

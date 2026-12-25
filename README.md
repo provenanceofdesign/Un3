@@ -2,7 +2,7 @@
 
 & undefined. Generative art, as a web app and as native apps for iPhone, iPad and Mac.
 
-Web version: https://uhhthanks.github.io/unwritten/
+Web version: https://un3.provenanceof.design/
 
 - Build, checks and tests: [docs/BUILDING.md](docs/BUILDING.md)
 - Where work is stored, schema versions, backup and recovery: [docs/DATA.md](docs/DATA.md)

@@ -454,6 +454,30 @@ window.uwBeat = (() => {
   return beat;
 })();
 
+/* ===== A problem report a person can copy (v139, closed beta) =====
+   Nothing is sent anywhere. Un³ keeps the last few errors of this session in memory, and Settings > Something wrong? puts them on the clipboard
+   with the version, the device and the state of storage. It never holds the artwork's message, names of pieces, or anything typed. */
+window.UWREPORT = (() => {
+  'use strict';
+  const errs = [], add = t => { errs.push(new Date().toISOString().slice(11, 19) + ' ' + String(t).replace(/\s+/g, ' ').slice(0, 240)); if (errs.length > 6) errs.shift(); };
+  addEventListener('error', e => { if (e.message) add(e.message + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')); });
+  addEventListener('unhandledrejection', e => add('promise: ' + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
+  addEventListener('uw:savefail', e => add('not saved: ' + ((e.detail || {}).what || '') + ' ' + ((e.detail || {}).code || '')));
+  /* the piece in a few words: what is needed to draw it again, without its message */
+  const piece = () => { const s = window.__WS && window.__WS.S; return s ? [s.kind || 'glyphs', s.preset && 'from ' + s.preset, 'seed ' + s.seed, 'palette ' + (/^__/.test(s.palette) ? 'own' : s.palette)].filter(Boolean).join(', ') : 'unknown'; };
+  async function text() {
+    const U = window.UWStore, n = U ? U.state : null, b = document.body.classList, row = (k, v) => k + ': ' + v, est = U ? await U.estimate().catch(() => ({})) : {};
+    return ['Un³ problem report', '', 'What I did:', 'What I expected:', 'What happened instead:', '', '--- filled in by Un³ ---',
+      row('Version', window.UW_BUILD || 'unknown'), row('When', new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
+      row('Running as', location.protocol === 'file:' ? 'app' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Home Screen web app' : 'browser') + (navigator.onLine === false ? ', offline' : ''),
+      row('Browser', navigator.userAgent), row('Window', innerWidth + ' x ' + innerHeight + ' at ' + devicePixelRatio + 'x, ' + (matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse')),
+      row('Controls', b.contains('loC') ? 'Compose' : 'Hybrid') + ['co-big', 'co-strong', 'co-still'].filter(c => b.contains(c)).map(c => ', ' + { 'co-big': 'larger controls', 'co-strong': 'stronger contrast', 'co-still': 'less movement' }[c]).join(''),
+      row('Piece', piece()), row('Storage', n ? n.mode + ', ' + n.pieces.length + ' collected, ' + n.history.entries.length + ' undo steps' + (U.health.issues.length ? ', ' + U.health.issues.length + ' unreadable' : '') + (est.usage ? ', ' + (est.usage / 1e6).toFixed(1) + ' MB' : '') : 'missing'),
+      row('Errors', errs.length ? '\n  ' + errs.join('\n  ') : 'none')].join('\n');
+  }
+  return { text, errors: errs };
+})();
+
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -4262,6 +4286,8 @@ body.ws.dfUI .dfHead .dfSave.dfSave{position:relative}body.ws.dfUI .dfHead .dfSa
 /* three scripts side by side fit their cell on a phone */
 html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!important;max-width:none!important;width:auto!important;min-width:max-content!important;word-spacing:-.08em}
 @media (max-height:520px) and (min-width:1200px){html body.ws.ws.ws.dfW.hyTry .hyDock.hyDock{width:356px}}
+/* v139: Settings on a touch screen: every choice is at least 44 high */
+@media (pointer:coarse){html body.ws #moreSheet:not(#x) .dfSegB:not(#_){height:44px!important}}
 
 
 /* Un³ = opening */
@@ -4308,7 +4334,7 @@ html body.ws.ph2 .crows:not(#_):not(#_) #fontk .g:not(#_){font-size:16px!importa
 #eq .eqT.sp-rand .q{font:500 calc(var(--tw)*.36)/1 "Un3 UI",system-ui,sans-serif;color:#8f8b84}
 #eq .eqT.sp-rand.foc .q{color:#f4f2ee}
 #eq .eqT.sp-cont .art::after{content:"";position:absolute;left:8px;bottom:8px;width:8px;height:8px;border-radius:50%;background:#f4f2ee;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
-#eq .eqHint{color:#6f6c66;font-size:13px;margin:4px 16px 0;min-height:1.3em;text-align:center}
+#eq .eqHint{color:#94908a;font-size:13px;margin:4px 16px 0;min-height:1.3em;text-align:center}
 #eq .eqSkip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:40px;padding:0 14px;border:0;border-radius:20px;background:transparent;color:#8f8b84;font:500 14px "Un3 UI",system-ui,sans-serif;cursor:pointer}
 #eq .eqSkip:hover,#eq .eqSkip:focus-visible{color:#f4f2ee}
 #eq .eqIn{position:absolute;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;color:transparent;caret-color:transparent;background:transparent;outline:none;clip-path:inset(50%)}
@@ -12590,7 +12616,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
 .uwWork .uwBox{padding:12px;border-radius:12px;background:var(--df-surf,#f5f5f5);display:flex;flex-direction:column;gap:10px}
 .uwWork .uwBox p{color:var(--df-pri,#111)}
 
-.uwWork .uwVer{font-size:12px;opacity:.7}
+.uwWork .uwVer{font-size:12px}
 .uwWork .uwWarn{color:var(--df-pri,#111);font-weight:500}
 `;
   D.head.appendChild(css);
@@ -12679,6 +12705,14 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
         catch (e) { say('The restore did not finish. ' + ((e && e.message) || '') + ' Nothing here was deleted.'); }
         paint();
       };
+    };
+    /* closed beta: a report to paste into a message. It is copied, never sent */
+    const wr = mk('div', 'uwRow'), cp = mk('button', 'uwBtn', 'Copy a report'), wb = mk('div', 'uwBox'); cp.type = 'button'; wr.append(cp); wb.hidden = true; wb.setAttribute('role', 'status');
+    const lb = mk('div', 'lbl', 'Something wrong?'); lb.style.marginTop = '14px'; sec.append(lb, mk('p', '', 'Copy a report and paste it into a message to whoever sent you Un³. It holds the version, your device and any errors. It does not hold your art or anything you wrote.'), wr, wb);
+    cp.onclick = async () => {
+      const t = await UWREPORT.text(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (_) {}
+      wb.hidden = false; wb.textContent = ''; wb.append(mk('p', '', ok ? 'Copied. Paste it into a message and fill in the first three lines.' : 'Un³ could not copy it here. Select the text below and copy it.'));
+      if (!ok) { const ta = mk('textarea'); ta.readOnly = true; ta.value = t; ta.rows = 8; ta.setAttribute('aria-label', 'Problem report'); ta.style.cssText = 'width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;color:inherit;background:var(--df-bg,#fff);border:1px solid var(--df-line,#ccc);padding:8px'; wb.append(ta); ta.focus(); ta.select(); }
     };
     sec.append(mk('p', 'uwVer', 'Un³ ' + (window.UW_BUILD || '')));
     const after = ms.querySelector('.dfSetA'); if (after && after.parentNode === ms) ms.insertBefore(sec, after.nextSibling); else ms.appendChild(sec);

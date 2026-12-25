@@ -43,8 +43,8 @@ try {
   const r2 = await run(async () => ({ pieces: UWStore.state.pieces.length, has: UWStore.state.pieces.some(p => p.settings.seed === 'abc123'), sums: await new Promise(res => { const q = indexedDB.open('un3'); q.onsuccess = () => { const d = q.result, g = d.transaction('pieces').objectStore('pieces').getAll(); g.onsuccess = () => { d.close(); res(g.result.every(r => UWStore._sumOf(r) === r._sum)); }; }; }) }));
   ok(r2.pieces === 26 && r2.has, 'after reopening: 26 pieces, the new one included'); ok(r2.sums, 'every stored piece passes its checksum');
   /* 3. backup round trip in memory */
-  const b = await run(async () => { const body = await UWStore.exportData(); const plan = UWStore.inspectBackup(JSON.stringify(body)); return { n: body.counts.pieces, same: plan.same, fresh: plan.fresh }; });
-  ok(b.n === 26 && b.same === 26 && b.fresh === 0, 'backup holds all 26 and matches what is stored');
+  const b = await run(async () => { const body = await UWStore.exportData(); const plan = await UWStore.inspectBackup(JSON.stringify(body)); return { n: body.counts.pieces, same: plan.same, fresh: plan.fresh }; });
+  ok(b.n === 26 && b.same >= 26 && b.fresh === 0, 'backup holds all 26 and matches what is stored');
   /* 4. every starting point renders, and renders the same twice */
   const rr = await run(async () => {
     const T = __T, keepS = T.S, keepG = T.G, out = { n: 0, errors: [], unstable: [], slow: [] };

@@ -273,3 +273,16 @@ test('wide layout: Collect goes through the naming step and is still confirmed',
   const rows = await idbAll(page, 'pieces'); assert.equal(rows.length, 1); assert.equal(rows[0].settings.seed, 'ad0001'); assert.deepEqual(page.errors, []);
   await ctx.close();
 });
+
+test('Copy a report: version, device and errors are in it, the message and names are not, and nothing is sent', { timeout: 60000 }, async () => {
+  const ctx = await br.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.origin });
+  const p = await open(ctx, srv.origin), asked = []; p.on('request', r => { if (/^https?:/.test(r.url())) asked.push(r.url()); });
+  await p.evaluate(() => { __T.S.secret = 'a private line'; __T.S.seed = 'abc123'; __T.sync(); __T.record(); window.dispatchEvent(new ErrorEvent('error', { message: 'made up fault', lineno: 7 })); __uwStoreUI.build(); });
+  await p.evaluate(() => { [...document.querySelectorAll('.uwWork .uwBtn')].find(b => b.textContent === 'Copy a report').click(); }); await p.waitForTimeout(600);
+  const t = await p.evaluate(() => navigator.clipboard.readText());
+  for (const x of [/^Un³ problem report/, /What I did:/, /Version: v\d+/, /402 x 874/, /touch/, /glyphs/, /seed abc123/, /Storage: idb, 0 collected, \d+ undo steps/, /made up fault @7/]) assert.match(t, x);
+  assert.doesNotMatch(t, /private line|undefined/); assert.deepEqual(asked, []);
+  await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }); [...document.querySelectorAll('.uwWork .uwBtn')].find(b => b.textContent === 'Copy a report').click(); }); await p.waitForTimeout(500);
+  assert.match(await p.evaluate(() => document.querySelector('.uwWork textarea').value), /Un³ problem report/, 'where copying is refused the text is there to select');
+  await ctx.close();
+});

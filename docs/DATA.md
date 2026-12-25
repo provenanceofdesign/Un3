@@ -89,6 +89,7 @@ Studio (v130): Studio keeps its own database and joins backups through `UWStore.
 | A save failed | The banner says why. The artwork is still on screen. Free space, then collect again, or export the image. |
 | Collection looks empty after an update | Settings, Your work shows the storage in use. The pre-schema copy is still in localStorage; reopening the app runs the union again. `UWStore.legacyCopy()` in the console returns it in backup form. |
 | "items could not be read" | Settings, Your work, Export unreadable items. The file holds them exactly as found. |
+| The web address changed | Work stays with the old address. Back up there before the change, Restore at the new one. On 24 Dec 2026 the address became https://un3.provenanceof.design/; work saved only in a browser at the earlier GitHub address can't be reached from the new one. |
 | Moving to another device or browser | Back up on the old one, Restore on the new one. |
 | The browser cleared the site's data | Only a backup file brings it back. Web storage can be cleared by the browser; a Home Screen web app and the native app are treated better, but a backup is the safe copy. |
 

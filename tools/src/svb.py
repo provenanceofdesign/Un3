@@ -242,7 +242,7 @@ assert '/*GLYPHS*/' not in _oj and '/*RINLOGO*/' not in _oj
 i=out.rfind('</style>');out=out[:i]+'\n/* Un³ = opening */\n'+open('opening/opening.css').read()+'\n'+out[i:]
 i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('opening/flubber.min.js').read()+'\n;</script>\n<script>\n'+_oj+'\n;</script>\n'+out[i:]
 assert out.count('<head>')==1
-out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n</script>',1)
+out=out.replace('<head>','<head>\n<script>window.UW_BUILD='+repr(UW_BUILD)+';\n'+open('store.js').read()+'\n'+open('beat.js').read()+'\n'+open('report.js').read()+'\n</script>',1)
 # Public product name. Preserve the three-word opening and storage identifiers.
 for old, new, count in [
     ["content=\"Unwritten. is a","content=\"Un³ is a",1],
