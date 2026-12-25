@@ -20,7 +20,9 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  /* how much of a picture stands out from what is next to it, 0 to 1. Under .003 there is next to nothing to see: lines in the colour of the ground, light on a pale sky */
  const seen=state=>{const [w,h]=frame(),c=draw1({state,W:w,H:h,w:220}),g=document.createElement('canvas');g.width=c.width;g.height=c.height;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);const n=c.width,m=c.height,d=x.getImageData(0,0,n,m).data;let k=0,t=0;
   const far=(a,b)=>Math.abs(d[a]-d[b])>22||Math.abs(d[a+1]-d[b+1])>22||Math.abs(d[a+2]-d[b+2])>22;for(let j=0;j<m-4;j++)for(let i=0;i<n-4;i++){const a=(j*n+i)*4;t+=2;if(far(a,a+16))k++;if(far(a,a+n*16))k++}return t?k/t:1};
- return{st,frame,seen,
+ /* do two states draw the same picture? */
+ const same=(a,b)=>{const [w,h]=frame(),px=state=>{const c=draw1({state,W:w,H:h,w:300}),g=document.createElement('canvas');g.width=c.width;g.height=c.height;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);return x.getImageData(0,0,c.width,c.height).data},A=px(a),B=px(b);for(let i=0;i<A.length;i++)if(Math.abs(A[i]-B[i])>3)return false;return true};
+ return{st,frame,seen,same,
   /* o: {state, w} ; p: smaller is sooner; group: dropped together */
   want(o,p,group,f){const [w,h]=frame();o={state:o.state,w:Math.round(o.w),W:w,H:h};const k=key(o),hit=cache.get(k);if(hit){cache.delete(k);cache.set(k,hit);st.hits++;f(hit);return true}jobs.push({o,k,p,g:group,f});if(!run){run=1;later()}return false},
   drop(group){for(let i=jobs.length;i--;)if(jobs[i].g===group){jobs.splice(i,1);st.dropped++}},

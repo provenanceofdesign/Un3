@@ -147,6 +147,7 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
   if(inC){e.stopImmediatePropagation();e.preventDefault();sock(cb,false);note('Already in Collection');return}
   window.__uwCollectBtn=cb},true);
  /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
+ window.addEventListener('uw:nothingrandom',()=>note('Nothing here is random. Try Randomize.'));
  window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
  uwBeat(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
 })();

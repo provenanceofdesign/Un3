@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v141';
+<script>window.UW_BUILD='v142';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4680,9 +4680,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-21.sems';
+const RVER='2026-12-25.glmask';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -5093,7 +5093,7 @@ function compute0(W,H,t){
   const gch=pool[Math.floor(rng(base^0xabc)()*pool.length)]||'永';
   const mc=document.createElement('canvas');mc.width=cols;mc.height=rows;const m=mc.getContext('2d');
   const g=GL[gch];const Fz=rows*ch*0.82;const f=fit(g,Fz,cols*cw*0.86,rows*ch*0.86);
-  m.scale(1/cw,1/ch);if(!uwDif())m.filter='blur(0.8px)';m.font=`${Fz}px ${CHSTACK?CHSTACK(gch):STACK}`;m.textAlign='center';m.fillStyle='#fff';
+  m.scale(1/cw,1/ch);if(!uwDif())m.filter='blur(0.8px)';m.font=`${Fz}px ${CHSTACK?CHSTACK(gch):STACK}`;m.textAlign=rverAtLeast('2026-12-25.glmask')?'left':'center';m.fillStyle='#fff';
   m.translate(cols*cw/2-g.cx*Fz*f,rows*ch/2-g.cy*Fz*f);m.scale(f,f);m.fillText(gch,0,0);
   const d=(uwDif()?UWB.blur(mc,.8).getContext('2d'):m).getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;
  }
@@ -6680,7 +6680,7 @@ $('scrim').onclick=()=>sheet();document.querySelectorAll('[data-close]').forEach
 const presetMeta=k=>{const p=PRESETS[k];if(!p.scripts)return(KD[p.kind]||{n:''}).n+' starting point';return `${p.scripts.map(x=>SETS[x].n).join(' + ')} · ${FIELDS[p.field]} · ${TYPES[p.font||'clean'].n} type`};
 let crateBuilt='';
 const PRESET_SKIP=new Set(['secret','secretWeave','sPos','sVis','sAnim','sWhen','sFreq','move','amt','wseed','seed','chNames','chXT','chYT','sLook','lex','chXlo','chXhi','chYlo','chYhi','dgSide','dgBot']);
-function presetApply(k,T0){const t=T0||S,p=PRESETS[k];for(const d in DV)if(!PRESET_SKIP.has(d))t[d]=Array.isArray(DV[d])?DV[d].slice():DV[d];for(const q of ['cmBurst','cmFormula','cmScore','cOpa','cBg','cBgI'])if(!(q in DV))delete t[q];Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=t.palette==='__w'?t.pwBase:t.palette;if(b0&&b0!=='__m'&&PAL[b0]){if(PAL[b0].custom)t.palMine=b0;else t.palCur=b0}}return t}
+function presetApply(k,T0){const t=T0||S,p=PRESETS[k];for(const d in DV)if(!PRESET_SKIP.has(d))t[d]=Array.isArray(DV[d])?DV[d].slice():DV[d];for(const q of ['cmBurst','cmFormula','cmScore','cOpa','cBg','cBgI'])if(!(q in DV))delete t[q];t.mono=false;t.bloom=.6;t.sparks=.5;Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=t.palette==='__w'?t.pwBase:t.palette;if(b0&&b0!=='__m'&&PAL[b0]){if(PAL[b0].custom)t.palMine=b0;else t.palCur=b0}}return t}
 function buildCrate(){const el=$('presets');if(!ready||crateBuilt===curFont)return;crateBuilt=curFont;
  el.innerHTML=Object.keys(PRESETS).map(k=>`<button class="chip sty" data-k="${k}" aria-pressed="false" title="${esc(presetMeta(k))}"><canvas width="352" height="224" aria-hidden="true"></canvas><span>${esc(PRESETS[k].n)}</span></button>`).join('');
  const recs=[...el.children];const step=()=>{if(uwBusy()){window.__crRun=setTimeout(step,250);return}const b=recs.find(r=>!r.dataset.dn&&(PRESETS[r.dataset.k].kind||'glyphs')===S.kind);if(!b){window.__crRun=0;return}b.dataset.dn=1;window.__crRun=1;const c=b.querySelector('canvas'),keep=JSON.stringify(S),g0=G,t0=T;
@@ -6887,7 +6887,7 @@ $('favs').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key===
 favs=[];renderFavs();$('favState').textContent='Saved on this device';
 /* ---------- storage arrives (UWStore.ready): Collection, palettes and history fill in ---------- */
 /* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own */
-function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
+function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||k==='rver'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
 function uwNewStart(){if(!uwUntouched())return;presetApply(UW_START);S.preset=UW_START;S.font='clean';const nr=window.__noRec;window.__noRec=1;try{pwSync();sync()}finally{window.__noRec=nr}/* it takes the first step's place instead of adding one */hist=hist.length?[snap()]:hist;if(hist.length){HM[0].pr=S.preset;delete HM[0].th;hmSave(0)}save();req()}
 function uwHydrate(st){
  {const pre=favs;favs=st.pieces.slice();for(const f of pre)if(!favs.some(x=>x.id===f.id))favs.unshift(f);renderFavs()}
@@ -11381,14 +11381,14 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  /* Surprise me never hands over an empty picture: a roll with next to nothing to see (colours that match their ground) is rolled again, at most five times, and the clearest one is kept.
     PAL's temporary palettes and the medium memory belong to a roll, so they are kept with it */
- const visible=roll=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null;for(let i=0;i<6;i++){if(i)put(from);roll();let v=1;try{v=__VARY.seen(S)}catch(e){console.warn(e)}if(!best||v>best.v)best={v,S:copy(S),P:copy(tmpPal())};if(v>=.003)break}
+ const visible=(roll,fresh/* the randomizer reads the controls, so they have to show the piece it starts from */)=>{const from=copy(S),put=o=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,copy(o))};let best=null;for(let i=0;i<6;i++){if(i){put(from);if(fresh)sync()}roll();let v=1;try{v=__VARY.seen(S)}catch(e){console.warn(e)}if(!best||v>best.v)best={v,S:copy(S),P:copy(tmpPal())};if(v>=.003)break}
   if(best.v<.003){put(best.S);for(const k in tmpPal())delete PAL[k];Object.assign(PAL,best.P)}};
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
-  section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
+  section(keys,roll,also){const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>visible(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
     for(const k of new Set([...Object.keys(b),...Object.keys(S)]))if(!K.has(k)){if(k in b)S[k]=copy(b[k]);else delete S[k]}
     if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){if(also)also();S.preset='';S.rver=RVER;return}}
-    if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}})},
+    if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}},true))},
   /* looking at other mediums and starting points is a transaction. While it is open nothing reaches History or storage (record() and save() wait),
      so a full History loses nothing. keep: one step. Otherwise everything the look touched goes back: settings, seed, each medium's memory, temporary palettes, play state */
   look(){if(held)return;if(recT||window.uwRecPend){clearTimeout(recT);record();recT=0;window.uwRecPend=0}try{window.__thNow&&window.__thNow()}catch(_){}
@@ -11407,9 +11407,11 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
    finally{window.__uwMute=0;back();TMEM=h.M;for(const k in tmpPal())delete PAL[k];Object.assign(PAL,h.P);T=h.T;PH=h.PH;restoring=true;try{sync();rows()}finally{restoring=r0}clearTimeout(recT);recT=0;window.uwRecPend=0;window.__noRec--;window.__uwHold=w0;window.__uwQuiet=0}return out},
   now:()=>copy(S),newSeed:()=>randSeed(),PAL,pal(k){pickMood(k)},palNow:()=>S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette,
   commit(){req();try{record()}catch(_){}},
-  tab(k){diceMod(k)},
-  /* same settings, drawn again */
-  version(){one(()=>{S.seed=randSeed();T=0})},
+  tab(k){one(()=>visible(()=>diceMod(k),true))},
+  /* same settings, drawn again. Some patterns and equations have nothing random in them (Misprint, Smoke): then there is no new version, no step in History, and the person is told.
+     false = nothing to draw again */
+  version(){const now=copy(S),next={...copy(S),seed:randSeed()};let same=false;try{same=__VARY.same(now,next)}catch(e){console.warn(e)}
+   if(same){try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}return false}one(()=>{S.seed=next.seed;T=0});return true},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
   piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const L=kinds(kd).filter(p=>p!==was);if(L.length)presetApply(pick(L));S.kind=kd;S.seed=randSeed();T=0;try{diceMod('colour',true)}catch(_){}try{diceMod('effects',true)}catch(_){}}))},
   /* another medium */
@@ -11437,7 +11439,9 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  /* how much of a picture stands out from what is next to it, 0 to 1. Under .003 there is next to nothing to see: lines in the colour of the ground, light on a pale sky */
  const seen=state=>{const [w,h]=frame(),c=draw1({state,W:w,H:h,w:220}),g=document.createElement('canvas');g.width=c.width;g.height=c.height;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);const n=c.width,m=c.height,d=x.getImageData(0,0,n,m).data;let k=0,t=0;
   const far=(a,b)=>Math.abs(d[a]-d[b])>22||Math.abs(d[a+1]-d[b+1])>22||Math.abs(d[a+2]-d[b+2])>22;for(let j=0;j<m-4;j++)for(let i=0;i<n-4;i++){const a=(j*n+i)*4;t+=2;if(far(a,a+16))k++;if(far(a,a+n*16))k++}return t?k/t:1};
- return{st,frame,seen,
+ /* do two states draw the same picture? */
+ const same=(a,b)=>{const [w,h]=frame(),px=state=>{const c=draw1({state,W:w,H:h,w:300}),g=document.createElement('canvas');g.width=c.width;g.height=c.height;const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);return x.getImageData(0,0,c.width,c.height).data},A=px(a),B=px(b);for(let i=0;i<A.length;i++)if(Math.abs(A[i]-B[i])>3)return false;return true};
+ return{st,frame,seen,same,
   /* o: {state, w} ; p: smaller is sooner; group: dropped together */
   want(o,p,group,f){const [w,h]=frame();o={state:o.state,w:Math.round(o.w),W:w,H:h};const k=key(o),hit=cache.get(k);if(hit){cache.delete(k);cache.set(k,hit);st.hits++;f(hit);return true}jobs.push({o,k,p,g:group,f});if(!run){run=1;later()}return false},
   drop(group){for(let i=jobs.length;i--;)if(jobs[i].g===group){jobs.splice(i,1);st.dropped++}},
@@ -11963,6 +11967,7 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
   if(inC){e.stopImmediatePropagation();e.preventDefault();sock(cb,false);note('Already in Collection');return}
   window.__uwCollectBtn=cb},true);
  /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
+ window.addEventListener('uw:nothingrandom',()=>note('Nothing here is random. Try Randomize.'));
  window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
  uwBeat(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
 })();
