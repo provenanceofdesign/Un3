@@ -153,7 +153,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  newB.onclick=e=>{e.stopPropagation();menuShow(menu.hidden)};
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.wsMenu,.wsNew'))menuShow(false)},true);
  menu.addEventListener('keydown',e=>{const L=[...menu.children],i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();menuShow(false);newB.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}});
- function medUp(){const n=kname(kind()),S=__WS.S,q=__WS.PRESETS[S.preset],p=q&&(q.kind||'glyphs')===kind()?q.n:'',e=$('.wsMedN',med),f=$('.wsMedS',med);if(e.textContent!==n)e.textContent=n;if(f.textContent!==p)f.textContent=p;med.setAttribute('aria-label',n+(p?', '+p:'')+'. Change medium or starting point');med.setAttribute('aria-expanded',picking())}
+ function medUp(){const n=kname(kind()),S=__WS.S,q=__WS.PRESETS[S.preset],p=q&&(q.kind||'glyphs')===kind()?q.n:'',e=$('.wsMedN',med),f=$('.wsMedS',med);if(e.textContent!==n)e.textContent=n;if(f.textContent!==p)f.textContent=p;med.setAttribute('aria-label',n+(p?', '+p:'')+'. Change medium or starting point');med.setAttribute('aria-expanded',picking());
+  /* the artwork says what it is: the frozen page called every medium glyph art */const cv=$('#cv'),a=n+' artwork'+(p?', '+p:'');if(cv&&cv.getAttribute('aria-label')!==a){cv.setAttribute('role','img');cv.setAttribute('aria-label',a)}}
  /* ---------- 6. picker: mediums in one horizontal strip, this medium's starting points beside it. Everything previews live; Use keeps it, Cancel brings back what you had ---------- */
  const tray=mk('section','wsTray');tray.setAttribute('aria-label','Mediums');tray.hidden=true;const kinds=$('#kindk'),pres=$('#presets');
  const pk=mk('div','wsPick');pk.innerHTML='<h3 class="wsH wsHk">Mediums</h3><div class="wsKs"></div><h3 class="wsH wsHp"></h3><div class="wsPs"></div>';

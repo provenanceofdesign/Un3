@@ -156,6 +156,21 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  let pdr=null;function pDown(e){e.preventDefault();e.stopPropagation();const i=+e.currentTarget.dataset.i;pSel=i;const s=g().fmSys,P=PTSYS[s],cu=FM.state(g()).F[P.c]==='custom'&&pts(s).length;const[W,H]=cvWH();const L=cu?pts(s):FM.placed(g(),W,H).map((p,j)=>[p[0],p[1],j+1]);pdr={i,id:e.pointerId,x0:e.clientX,y0:e.clientY,s0:L[i].slice(),m:false};e.currentTarget.setPointerCapture(e.pointerId);B.classList.add('bu-drag');pHandles()}
  pl.addEventListener('pointermove',e=>{if(!pdr||e.pointerId!==pdr.id)return;const r=document.getElementById('cv').getBoundingClientRect();if(!pdr.m&&Math.hypot(e.clientX-pdr.x0,e.clientY-pdr.y0)>2){pdr.m=true;toCustom()}if(!pdr.m)return;const s=g().fmSys,L=pts(s);L[pdr.i]=[+(pdr.s0[0]+(e.clientX-pdr.x0)/r.width).toFixed(4),+(pdr.s0[1]+(e.clientY-pdr.y0)/r.width).toFixed(4),pdr.s0[2]];if(!window.UW_DRAFT&&window.uwGest)uwGest('Preview quality until you let go');window.UW_SCRUB=1;window.UW_DRAFT=1;FM.draft=true;setPts(s,L);S.preset='';req();pHandles()});
  const pUp=()=>{if(!pdr)return;const d=pdr;pdr=null;if(window.uwGest)uwGest('');B.classList.remove('bu-drag');window.UW_SCRUB=0;window.UW_DRAFT=0;FM.draft=false;if(!d.m){pHandles();return}pCommit()};pl.addEventListener('pointerup',pUp);pl.addEventListener('pointercancel',pUp);addEventListener('resize',()=>pHandles());{const sg=document.getElementById('stage');if(sg)sg.addEventListener('transitionend',()=>pHandles())}
+ /* the same points held directly on the art, like every other object. More than 40 would sit under every press, so those stay behind "Place ... on the artwork" */
+ {let CM=null,was=null;const sys=()=>g().fmSys,P=()=>PTSYS[sys()],cu=()=>FM.state(g()).F[P().c]==='custom'&&pts(sys()).length;
+  let ck='',cl=[];const list=()=>{if(S.kind!=='formula'||!P())return[];if(cu())return pts(sys());const[W,H]=cvWH(),v=g(),k=JSON.stringify([sys(),(v.fmP||{})[sys()],S.seed,W,H]);if(k!==ck){ck=k;cl=FM.placed(v,W,H).map((p,i)=>[+(+p[0]).toFixed(4),+(+p[1]).toFixed(4),i+1])}return cl};
+  const off=()=>S.kind!=='formula'||!!ped0||!P()||list().length>40,row=()=>{const b=document.querySelector('.fmPlace');return !!(b&&b.offsetParent)},ar=()=>{const[W,H]=cvWH();return H/W};
+  /* the first move makes the arrangement Custom; a drag that is cancelled puts the arrangement back too */
+  const write=(L,live)=>{if(live){if(!was)was={P:S.fmP,Q:S.fmPts,o:JSON.stringify(list())};toCustom();FM.draft=true;setPts(sys(),L);S.preset='';req();return}
+   window.UW_SCRUB=0;FM.draft=false;const w=was;was=null;if(w&&JSON.stringify(L)===w.o){S.fmP=w.P;S.fmPts=w.Q}else{toCustom();setPts(sys(),L)}pCommit()};
+  const seen=()=>!off()&&!!(row()||CM&&(CM.sel.length||CM.hov>=0||CM.cueing)),show=()=>{if(seen())CM.show();else CM.hide()};
+  const start=()=>{if(CM||!window.UWCM||!UWCM.sources||!window.UWOBJ)return;
+   CM=UWCM.sources({id:'fmPts',list,write,visible:seen,all:row,snap:()=>true,name:i=>P().N.slice(0,-1)+' '+(list()[i]||[0,0,i+1])[2],
+    shape:p=>({x:p[0],y:p[1]/ar()}),apply:(p,c)=>{p=p.slice();if(c.x!=null)p[0]=+c.x.toFixed(4);if(c.y!=null)p[1]=+(c.y*ar()).toFixed(4);return p},
+    changed:c=>{if(c.prim>=0)pSel=c.prim;show()},remove:l=>{const L=list().filter((_,i)=>!l.includes(i));if(!L.length)return;write(L,false);CM.select([],-1)},
+    duplicate:l=>{const L=list().map(p=>p.slice()),n=L.length;for(const i of l)if(L.length<Math.min(40,P().max))L.push([+(L[i][0]+.04).toFixed(4),+(L[i][1]+.04).toFixed(4),nid(L)]);if(L.length===n)return;write(L,false);CM.select(L.slice(n).map((_,k)=>n+k))}});
+   UWOBJ.reg.push({cfg:{id:'fmPts',kind:'formula',row:'eq',off},rf:show,open:row,get CM(){return CM},L:list})};
+  window.__fmShare=()=>{start();if(CM)show()}}
  window.__fmAPI={frz,fitNow,termOp,ped,pts,setPts,toCustom,get pSel(){return pSel},set pSel(v){pSel=v}};
  /* ---------- system card + Change sheet ---------- */
  const card=mk('div','fmSys');card.innerHTML=`<canvas width="176" height="132" aria-hidden="true"></canvas><div class="fmSysT"><span class="fmSysK">Mathematical family</span><b></b><small class="fmSn"></small><span class="fmSysD"></span><span class="fmSysG"></span></div><button type="button" class="fmChg">Change</button>`;
@@ -279,7 +294,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
     /* a fallback is said in the row, never silent */const as=!rverAtLeast('2026-12-25.glmask')?'':b==='multiply'&&!bg?'screen':(b==='screen'||b==='add')&&bg?'multiply':'';R.blW.classList.toggle('fall',!!as);if(as){R.blA.hidden=true;R.blW.textContent=`Drawn as ${BL[as]} on this ${bg?'light':'dark'} background, so the marks show.`}}}];
  const pE=document.querySelector('.panel[data-panel="effects"]');
  const mL=mount(pL,'fmWrap',layout,ctx),mM=mount(pM,'fmWrap',marks,ctx),mE=pE?mount(pE,'fmWrap fmFx',fxr,ctx):{rows:[]};
- function refresh(){if(S.kind!=='formula'){if(ped0)ped(false);return}const v=g();refreshRows(mL.rows,v,open);refreshRows(mM.rows,v,open);refreshRows(mE.rows,v,open);pHandles()}
+ function refresh(){if(S.kind!=='formula'){if(ped0)ped(false);return}const v=g();refreshRows(mL.rows,v,open);refreshRows(mM.rows,v,open);refreshRows(mE.rows,v,open);pHandles();window.__fmShare&&__fmShare()}
  window.__fmRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.fmWrap'))soon()});[pL,pM,pE].filter(Boolean).forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}

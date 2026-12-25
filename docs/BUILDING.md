@@ -94,6 +94,7 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
 | `tests/palette.test.mjs` | Aurora and Diagram stand out on every palette, words are readable, the background keeps its colour, and pieces from v141 are not redrawn. |
 | `tests/shell.test.mjs` | The web app registers its service worker, reopens with no network, and keeps the stored app when the server answers with an error page. |
+| `tests/quality.test.mjs` | Burst sources and Formula points move on the art with every panel closed, in one undo step, by mouse, touch and keyboard; names that assistive technology reads; chosen tiles and Save stay visible on small screens. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
 The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.
