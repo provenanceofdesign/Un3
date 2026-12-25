@@ -276,11 +276,15 @@ out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"
 _p="Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();";assert out.count(_p)==1
 out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;"+_p)
 # v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
-# It sits before 2026-12-25.palette (palette_rp.py), which stays the newest.
+# Both renderer versions sit before 2026-12-25.palette (palette_rp.py), which stays the newest.
 _r="'2026-12-21.sems','2026-12-25.palette'];";assert out.count(_r)==1
-out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.palette'];")
+out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette'];")
 _g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
 out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
+# Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
+_g="  ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;"
+assert out.count(_g)==1
+out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}\n"+_g)
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
