@@ -11,7 +11,7 @@ UX("d.setAttribute('aria-label','Shuffle '+(MODN[k]||'')+' only')","d.setAttribu
 UX("{p:'New arrangement',s:'Surprise me',v:'Saved'}[k]","{p:'New arrangement',s:'Randomize all',v:'Saved'}[k]")
 UX("const sl=$('surLbl');if(sl){sl.textContent='Surprise me';","const sl=$('surLbl');if(sl){sl.textContent='Randomize all';")
 # History: readable names, medium wording, and a randomize that also touched other mediums' hidden keys only lists this medium's settings
-UX("if(m.sur)return['Surprise me','Everything except Secret'];","if(m.sur)return['Randomize all','Everything except Secret'];")
+UX("if(m.sur)return['Surprise me','Everything except Secret'];","if(m.sur)return['Randomize all','Everything except your message'];")
 UX("if(ch.includes('kind'))return['Changed type',","if(ch.includes('kind'))return['Changed medium',")
 UX("if(!ch.length)return['No change',''];\n  const pa=HM[hPar(i)]||{};",
    "if(!ch.length)return['No change',''];\n  {const PFX={score:'sv',burst:'bx',contours:'ct',flow:'fl',diagram:'dg',aurora:'au',city:'cy',chart:'ch',formula:'fm'},own=PFX[b.kind],oth=Object.entries(PFX).filter(([kd])=>kd!==b.kind&&!(kd==='chart'&&b.kind==='diagram')).map(e=>e[1]),foreign=k=>oth.some(p=>k.startsWith(p)&&k.length>p.length&&k[p.length]===k[p.length].toUpperCase()&&!(own&&k.startsWith(own)));if(!ch.includes('kind')){const f2=ch.filter(k=>!foreign(k));if(f2.length&&f2.length<ch.length){ch.length=0;ch.push(...f2)}}}\n  const pa=HM[hPar(i)]||{};")

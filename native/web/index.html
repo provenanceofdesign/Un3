@@ -4314,6 +4314,27 @@ html body.ws.dfW :is(.wsUR .wsIb,.hyZoom .hyBt:not(.hyZt)):not(#_){width:44px;mi
 /* the equation's nine symbols: one row, not seven and two left over; a phone gets five and four */
 html body.ws .panels .eqKeys:not(#_){display:grid;grid-template-columns:repeat(9,1fr);gap:4px}html body.ws.ph2 .panels .eqKeys:not(#_){grid-template-columns:repeat(5,1fr)}html body.ws .panels .eqKeys .eqK:not(#_){min-width:0;width:100%}
 
+/* ---------- navigation, overlays and turning (12-25) ---------- */
+/* a History row: one button for the version, one for its star */
+.hpRow{position:relative}.hpGo{position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;border-radius:0}.hpRow .hpStar{position:relative;z-index:1}
+html body.ws .hp :is(.hpGo,.hpStar,.hpX,.hpSeg button):focus-visible{outline:2px solid var(--df-pri)!important;outline-offset:-2px!important}
+/* View art: the way back shows itself to the keyboard only */
+.pvw .pvBack{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);height:44px;padding:0 18px;border:0;border-radius:0;background:var(--df-pri);color:var(--df-bg);font:600 15px/1 var(--df-font);opacity:0}.pvw .pvBack:focus-visible{opacity:1;outline:2px solid var(--df-bg);outline-offset:-5px}
+/* how many starting points there are */
+.wsPick .wsHp{display:flex;justify-content:space-between;align-items:baseline}.wsPick .wsHp em{font:400 14px/1 var(--df-font);color:var(--df-sec);font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+/* the header says where you started, as it does on a Mac */
+.dfHead .wsMed.wsMed{display:grid;grid-template-columns:minmax(0,auto) auto;column-gap:5px;row-gap:3px;align-content:center;justify-items:start}.dfHead .wsMed .wsMedN{font-size:18px}.dfHead .wsMed .wsMedS:not(:empty){display:block;grid-area:2/1/3/3;font-size:12px;line-height:1.1;margin:0;max-width:100%}
+/* starting points stand in rows and scroll down; one long line showed two and a half of them */
+.ph2 .wsPick .wsPs{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;max-height:clamp(132px,56svh - 244px,152px);padding-bottom:4px}
+html body.ws.ph2 #presets:not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important}
+html body.ws.ph2 #presets:not(#_):not(#_)>.chip:not(#_):not(#_){width:auto!important;min-width:0!important}
+}
+@media (min-width:600px) and (max-width:820px){html body.ws.ph2 #presets:not(#_):not(#_){grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+/* fingers: History's star, tabs and close, and the picker's two answers reach 44 without being drawn larger */
+@media (pointer:coarse){html body.ws :is(.hp .hpX,.hp .hpSeg button,.hp .hpStar,.bench>.wsFoot button):not(#_){position:relative}html body.ws :is(.hp .hpX,.hp .hpStar):not(#_)::after{content:'';position:absolute;inset:-6px}html body.ws :is(.hp .hpSeg button,.bench>.wsFoot button):not(#_)::after{content:'';position:absolute;inset:-5px 0}}
+@media (max-width:360px){html body.ws .hp .hpTx span:not(#_){white-space:normal}}
+
 
 /* Un³ = opening */
 /* The word after Un³ = is set in the same face as the drawn words. DM Sans 500, SIL OFL 1.1, bundled (it used to come from Google Fonts) */
@@ -6910,7 +6931,7 @@ const FREE=new Set(['secret','lex','chNames','chXT','chYT','bxChars','gFonts','s
 function pieceSafe(st){const t=v=>typeof v==='string'?v.replace(/[<>"]/g,''):Array.isArray(v)?v.map(t):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,t(x)])):v,o={};
  for(const k in st)o[k]=FREE.has(k)?st[k]:t(st[k]);if(o.pEd&&!(palOk(o.pEd)&&(o.pEd.cols||[]).every(hexOk)))o.pEd=null;return o}
 function applyFav(f){const st=palCarry(pieceSafe(f.settings||{}),f);KEEP.forEach(k=>{if(st[k]!==undefined)S[k]=copyVal(st[k]);else if(k in DV)S[k]=copyVal(DV[k]);else if(/^cm[A-Z]/.test(k))delete S[k]});if(st.rver===undefined)S.rver='legacy';S.scripts=S.scripts.filter(k=>SETS[k]);if(!S.scripts.length)S.scripts=['latin'];
- if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(S.pEd&&S.pEd.s&&(S.palette==='__e'||S.pwBase==='__e'))PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1};if(S.palette==='__w'?!PAL[S.pwBase]:!PAL[S.palette])S.palette=S.pwBase='ember';/* '__w' is made from its base when drawn */if(!TYPES[S.font])S.font='clean';S.preset='';if(f.speed&&SPEEDS.includes(+f.speed)&&+f.speed!==S.speed)setSpeed(+f.speed);T=0;sync();req();setTimeout(renderFavs,0)}
+ if(S.palette==='__m'||S.pwBase==='__m'){try{PAL.__m=mpalBuild(S.mpal)}catch(e){}}if(S.pEd&&S.pEd.s&&(S.palette==='__e'||S.pwBase==='__e'))PAL.__e={n:S.pEd.n||'Edited',bg:S.pEd.bg,s:S.pEd.s.slice(),a:S.pEd.a,cols:(S.pEd.cols||[]).slice(),edited:1};if(S.palette==='__w'?!PAL[S.pwBase]:!PAL[S.palette])S.palette=S.pwBase='ember';/* '__w' is made from its base when drawn */if(!TYPES[S.font])S.font='clean';/* Undo, Redo and History bring back the starting point's name too */S.preset=restoring&&HM[hi]&&PRESETS[HM[hi].pr]?HM[hi].pr:'';if(f.speed&&SPEEDS.includes(+f.speed)&&+f.speed!==S.speed)setSpeed(+f.speed);T=0;sync();req();setTimeout(renderFavs,0)}
 async function writeFav(f){if(favLocal){try{await UWStore.put('pieces',f);return true}catch(e){uwSaveFail('piece',e);return false}}try{await favCol.doc(f.id).set(f);return true}catch(e){toast(e&&e.code==='quota_exceeded'?'Favourites are full, delete a few':'Could not save to your account');return false}}
 $('saveFav').onclick=async()=>{
  if(!G)return;{const st0=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));const sv=()=>{for(const id of ['dSave','saveFav']){const e=$(id);if(!e)continue;e.dataset.saved='1';e.setAttribute('aria-label','Saved to Collection');clearTimeout(e._sv);e._sv=setTimeout(()=>{delete e.dataset.saved;e.setAttribute('aria-label','Save to Collection')},2200)}};if(favs[0]&&JSON.stringify(favs[0].settings)===st0){sv();return}setTimeout(sv,0)}const f={id:'f'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:($('pTitle').value.trim().slice(0,40))||S.seed,created:Date.now(),thumb:thumb(),...pieceNow()};
@@ -7237,7 +7258,7 @@ ensureFont();
  const lname=p=>{const top=p.split('.')[0];let el=null;try{el=document.querySelector(`[data-key="${p}"],[data-fmkey="${p}"]`)}catch(_){}if(el){if(el.title)return el.title;const pl=el.previousElementSibling;if(el.tagName==='INPUT'&&pl&&pl.classList.contains('lbl')){const t=pl.querySelector('.lt');if(t&&t.textContent.trim())return t.textContent.trim()}const g=el.closest('.grp'),l=g&&g.querySelector('.lbl');if(l){const t=(l.querySelector('.lt')||l).childNodes;const s=[...t].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(s)return s}const r=el.closest('.crow'),h=r&&r.querySelector('.crHead b, .crHead .crT, .crHead h3');if(h&&h.textContent.trim())return h.textContent.trim()}return nm(top)};
  const lval=(p,v)=>{const k=p.split('.').pop();if(typeof v==='string'&&typeof exPretty==='function'&&/^[-0-9.π()+*/a-z ]+$/i.test(v)&&/[0-9π]/.test(v))return exPretty(v);return fv(k,v)};
  function lab(i){const b=hist[i],a=hist[hPar(i)],m=HM[i]||{};if(!a)return['Started','Where this journey begins'];
-  if(m.sur)return['Randomize all','Everything except Secret'];
+  if(m.sur)return['Randomize all','Everything except your message'];
   const nz=v=>v===undefined||v===null||v===''||v===false?null:v;let ch=KEEP.filter(k=>a[k]!==undefined&&b[k]!==undefined&&JSON.stringify(nz(a[k]))!==JSON.stringify(nz(b[k]))&&k!=='panY'&&k!=='rver'&&k!=='preset');{const sn=new Set();ch=ch.filter(k=>{const n=nm(k);if(sn.has(n))return false;sn.add(n);return true})}{const vis=ch.filter(k=>!HIDE.has(k));if(vis.length){ch.length=0;ch.push(...vis)}else if(ch.some(k=>k!=='rver')){const k=ch.find(k=>k!=='rver');ch.length=0;ch.push(k)}else ch.length=0}if(!ch.length)return['No change',''];
   {const PFX={score:'sv',burst:'bx',contours:'ct',flow:'fl',diagram:'dg',aurora:'au',city:'cy',chart:'ch',formula:'fm'},own=PFX[b.kind],oth=Object.entries(PFX).filter(([kd])=>kd!==b.kind&&!(kd==='chart'&&b.kind==='diagram')).map(e=>e[1]),foreign=k=>oth.some(p=>k.startsWith(p)&&k.length>p.length&&k[p.length]===k[p.length].toUpperCase()&&!(own&&k.startsWith(own)));if(!ch.includes('kind')){const f2=ch.filter(k=>!foreign(k));if(f2.length&&f2.length<ch.length){ch.length=0;ch.push(...f2)}}}
   const pa=HM[hPar(i)]||{};if(m.pr&&m.pr!==pa.pr&&PRESETS[m.pr])return['Applied '+PRESETS[m.pr].n,'Starting point'];
@@ -7250,12 +7271,12 @@ ensureFont();
   const ns=[...new Set(ch.map(nm))];return['Several changes',ns.slice(0,3).join(', ')+(ns.length>3?' +'+(ns.length-3):'')]}
  const tm=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
  function render(){if(hp.hidden)return;const L=hist.length-1,st=HM.filter(m=>m&&m.star).length;
-  const sg=hp.querySelectorAll('.hpSeg button');sg[0].textContent='All · '+hist.length;sg[1].textContent='Starred · '+st;sg.forEach(b=>b.setAttribute('aria-selected',b.dataset.f===filt));
+  const sg=hp.querySelectorAll('.hpSeg button');sg[0].textContent='All · '+hist.length;sg[1].textContent='Starred · '+st;sg.forEach(b=>{b.setAttribute('role','tab');b.setAttribute('aria-selected',b.dataset.f===filt)});
   const v=hp.querySelector('.hpView');v.hidden=hi===L||hi<0;if(!v.hidden){const [t]=lab(hi);v.querySelector('p').textContent=`Viewing “${t}”${HM[hi]&&HM[hi].t?' from '+tm(HM[hi].t):''}. Edit anything to continue from here; newer versions stay in the list.`}
   const list=hp.querySelector('.hpList');let h='';for(let i=L;i>=0;i--){const m=HM[i]||{};if(filt==='star'&&!m.star)continue;const [t,sub]=lab(i);
-   h+=`<div class="hpRow${i===hi?' cur':''}" data-i="${i}" role="button" tabindex="0">${m.th?`<img src="${m.th}" alt="">`:`<span class="hpTh" style="background:${((PAL[(hist[i]||{}).palette]||{}).bg)||''}"></span>`}<div class="hpTx"><b>${t.replace(/</g,'&lt;')}${i===L?'<em>Latest</em>':i===hi?'<em>Viewing</em>':''}</b><span>${sub.replace(/</g,'&lt;')}</span></div><time>${tm(m.t)}</time><button type="button" class="hpStar${m.star?' on':''}" aria-label="Star" aria-pressed="${!!m.star}">${I.star}</button></div>`}
+   h+=`<div class="hpRow${i===hi?' cur':''}" data-i="${i}"><button type="button" class="hpGo" aria-label="${(t+(sub?', '+sub:'')+(tm(m.t)?', '+tm(m.t):'')).replace(/[<"&]/g,' ')}"${i===hi?' aria-current="true"':''}></button>${m.th?`<img src="${m.th}" alt="">`:`<span class="hpTh" style="background:${((PAL[(hist[i]||{}).palette]||{}).bg)||''}"></span>`}<div class="hpTx"><b>${t.replace(/</g,'&lt;')}${i===L?'<em>Latest</em>':i===hi?'<em>Viewing</em>':''}</b><span>${sub.replace(/</g,'&lt;')}</span></div><time>${tm(m.t)}</time><button type="button" class="hpStar${m.star?' on':''}" aria-label="Star ${t.replace(/[<"&]/g,' ')}" aria-pressed="${!!m.star}">${I.star}</button></div>`}
   list.innerHTML=h||'<p class="hpEmpty">Star a version to keep it easy to find.</p>';
-  list.querySelectorAll('.hpRow').forEach(r=>{const i=+r.dataset.i;r.onclick=e=>{if(e.target.closest('.hpStar')){HM[i].star=!HM[i].star;hmSave(i);render();return}histJump(i)};r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
+  list.querySelectorAll('.hpRow').forEach(r=>{const i=+r.dataset.i;r.onclick=e=>{if(e.target.closest('.hpStar')){HM[i].star=!HM[i].star;hmSave(i);render();const s=list.querySelector(`.hpRow[data-i="${i}"] .hpStar`);(s||hp.querySelector('.hpSeg [aria-selected=true]')).focus({preventScroll:true});return}const k=e.detail===0;histJump(i);if(k){const g=list.querySelector(`.hpRow[data-i="${i}"] .hpGo`);g&&g.focus({preventScroll:true})}}})}
  window.__hpRender=render;
 })();
 
@@ -12128,7 +12149,7 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  const sv=document.getElementById('saveFav');if(!sv)return;
  const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to your Collection">Save</button><button type="button" class="uwSaveX">Cancel</button>';
  const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
- const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-48)/F.getBoundingClientRect().width*(B.classList.contains('uwSaving')?1/(parseFloat(getComputedStyle(W).getPropertyValue('--uwSvS'))||1):1),1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
+ let from=null;const open=on=>{if(on&&!B.classList.contains('uwSaving'))from=document.activeElement;if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-48)/F.getBoundingClientRect().width*(B.classList.contains('uwSaving')?1/(parseFloat(getComputedStyle(W).getPropertyValue('--uwSvS'))||1):1),1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}else{/* back to the button that opened the card, unless something else was pressed meanwhile */const a=document.activeElement,L=document.querySelector('.wall>.label'),f=from;from=null;if(f&&f.isConnected&&f.offsetParent&&(!a||a===B||L&&L.contains(a)))f.focus({preventScroll:true})}};
  let pass=0;
  sv.addEventListener('click',e=>{if(pass||!desk())return;if(!B.classList.contains('uwSaving')){e.stopImmediatePropagation();e.preventDefault();open(true)}},true);
  const orig=()=>sv.onclick;
@@ -12308,7 +12329,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  B.classList.add('dfUI');
  /* ---------- header: Menu ... [Collect | Save] ---------- */
  const head=mk('header','dfHead');const mb=btn('dfBtn dfMenu',I.menu,'Menu');const grp=mk('div','dfGrp');
- const cb=btn('dfSeg dfCollect',I.star+'<span>Collect</span>','Collect');const sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');grp.append(cb,sb);head.append(mb,mk('span','dfSp'),grp);B.appendChild(head);
+ const cb=btn('dfSeg dfCollect',I.star+'<span>Collect</span>','Collect');const sb=btn('dfSeg dfSave',I.save+'<span>Save</span>','Save');grp.append(cb,sb);head.append(mb,mk('span','dfSp'),grp);B.insertBefore(head,B.firstElementChild);/* first on the screen, first for the keyboard */
  /* ---------- notifications: one region near the header, replace never stack ---------- */
  const nt=mk('div','dfNote');nt.setAttribute('role','status');B.appendChild(nt);let nT=0;
  const note=(m,u)=>{clearTimeout(nT);nt.innerHTML='';nt.append(mk('span','',m));if(u){const b=btn('dfNoteU','Undo');b.onclick=()=>{u();nt.classList.remove('on')};nt.append(b)}nt.classList.add('on');nT=setTimeout(()=>nt.classList.remove('on'),u?3200:1800)};
@@ -12936,7 +12957,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    for(const i of $$(':scope>.tunsrc',g)){const a=+i.min,b=+i.max,st=+i.step||.01,v=a+(b-a)*(.12+.7*R()*R());i.value=Math.round((v-a)/st)*st+a;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
  function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';hideIf(tRand,!can);tRand.setAttribute('aria-label','Randomize '+n)}
  /* ---------- 5. medium button and "Something new" ---------- */
- const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart()};
+ const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart(e.detail===0)};
  const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(newB);
  const menu=mk('div','wsMenu');menu.setAttribute('role','menu');menu.hidden=true;
  const MI=[['version','redraw','Draw it again','Same settings, a new version'],['piece','image','','New settings and colours'],['medium','layers','Another medium','Start somewhere else']];
@@ -12957,19 +12978,19 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const pk=mk('div','wsPick');pk.innerHTML='<h3 class="wsH wsHk">Mediums</h3><div class="wsKs"></div><h3 class="wsH wsHp"></h3><div class="wsPs"></div>';
  const foot=mk('div','wsFoot'),fC=btn('wsCancel','Cancel'),fU=btn('wsUse','Use this');foot.append(fC,fU);
  let pick0=null;const picking=()=>pick0!=null;
- function pickStart(){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp()},60)}
+ function pickStart(key){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp();if(key){/* opened from the keyboard: go to the starting point in use, or the first */const b=$('.chip[aria-pressed=true]:not([hidden])',pres)||[...pres.children].find(vis);if(b)b.focus({preventScroll:true})}},60)}
  function pickEnd(keep){if(!pick0)return;const p=pick0;pick0=null;B.classList.remove('wsPicking');tray.hidden=true;
   __WS.lookEnd(keep);
   if(phone())close();else{const s=secOf();openTab(p.back==='colour'||p.back==='effects'?p.back:s[3])}show();tidy();med.focus({preventScroll:true})}
  fC.onclick=e=>{e.stopPropagation();pickEnd(false)};fU.onclick=e=>{e.stopPropagation();pickEnd(true)};
- const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}};
+ const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2;/* the starting points scroll down: bring the one in use into sight */if(box===pres){const s=phone()?p:scroller();if(s&&s.scrollHeight>s.clientHeight+2){const y=b.getBoundingClientRect(),q=s.getBoundingClientRect();if(y.bottom>q.bottom||y.top<q.top)s.scrollTop+=y.top-q.top-(q.height-y.height)/2}}}}};
  function pickPlace(){const kp=pn('kind');if(!kp||!kinds||!pres)return;if(pk.parentNode!==kp)kp.prepend(pk);const w=wide(),host=w?tray:$('.wsKs',pk);if(kinds.parentNode!==host&&!(w&&kinds.parentNode===$('.wsTrayL',tray))){if(w){let l=$('.wsTrayL',tray);if(!l){l=mk('div','wsTrayL');tray.append(l)}l.append(kinds)}else host.append(kinds)}
   if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);hideIf(tray,!(w&&picking()))}
- function pickUp(){if(!picking())return;const h=$('.wsHp',pk),t=kname(kind())+' starting points';if(h.textContent!==t)h.textContent=t}
+ function pickUp(){if(!picking())return;const h=$('.wsHp',pk),n=[...pres.children].filter(c=>c.matches('.chip')&&!c.hidden).length,t=kname(kind())+' starting points';if(h._t!==t+n){h._t=t+n;h.innerHTML=`<span>${t}</span> <em>${n}</em>`}}
  /* a wheel moves the strip sideways, arrow keys walk through the cards */
  for(const box of [kinds,pres])if(box){box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;const L=[...box.children].filter(c=>!c.hidden&&vis(c)),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();const n=L[(i+d+L.length)%L.length];n.focus();n.scrollIntoView({inline:'nearest',block:'nearest'})})
   box.addEventListener('wheel',e=>{const p=box.parentElement;if(p.scrollWidth>p.clientWidth+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){p.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
- kinds&&kinds.addEventListener('click',()=>{setTimeout(()=>{pickUp();const p=$('.wsPs',pk);p.scrollLeft=0;pres.scrollLeft=0;if(!phone())scroller().scrollTop=0},80)});
+ kinds&&kinds.addEventListener('click',()=>{setTimeout(()=>{pickUp();const p=$('.wsPs',pk);p.scrollLeft=p.scrollTop=0;pres.scrollLeft=0;if(!phone())scroller().scrollTop=0},80)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&picking()&&menu.hidden){e.preventDefault();e.stopPropagation();pickEnd(false)}},true);
  /* Escape puts the phone's panel away, and the bar button that opens it gets the focus back. In a field it only ends typing */
  addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!phone()||picking()||!B.classList.contains('shOpen'))return;const t=e.target;if(t.matches&&t.matches('input:not([type=range]),textarea')){t.blur();return}close();setTimeout(()=>{const f=mid()?tabs().find(b=>b.tabIndex===0):pgM;f&&f.focus({preventScroll:true})},60)});
@@ -13129,20 +13150,20 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  D.addEventListener('pointermove',e=>{if(!wide()||e.pointerType==='touch')return;const f=e.target.closest&&e.target.closest('#stage,.uwcm,.buEdL,main.wall');const n=f&&!e.target.closest('.hyDock,.hyStat,.wsTray');if(n){mx=e.clientX;my=e.clientY;rulers()}else if(mx!=null){mx=my=null;rulers()}},{passive:true,capture:true});
  /* the frame gives up exactly the height the open drawer takes. Beside the art (short screens) it gives up nothing */
  let sc=1;const BARH=41;
- function fit(){const f=$('#frame'),w=$('main.wall');if(!f||!w)return;let s=1;f.style.setProperty('--hy-x','0px');if(on&&!UWWS.picking()){if(side()){if(!wide()){const r=dock.getBoundingClientRect(),h=innerHeight-w.getBoundingClientRect().top;s=Math.min(1,(r.left-16)/f.offsetWidth,(h-16)/f.offsetHeight);f.style.setProperty('--hy-x',Math.round((r.left-innerWidth)/2)+'px')}}else if(wide())s=(f.offsetHeight-(dock.offsetHeight-BARH))/f.offsetHeight;else{const was=f.style.getPropertyValue('--hy-s');f.style.setProperty('--hy-s',1);s=(dock.getBoundingClientRect().top-f.parentNode.getBoundingClientRect().top)/f.offsetHeight;f.style.setProperty('--hy-s',was||1)}s=Math.min(1,Math.max(.35,s))}sc=s;f.style.setProperty('--hy-s',s.toFixed(4));f.classList.toggle('hySm',s<1);zoomSay();setTimeout(rulers,20);setTimeout(rulers,260);setTimeout(()=>dispatchEvent(new Event('scroll')),260)}
+ function fit(){const f=$('#frame'),w=$('main.wall');if(!f||!w)return;let s=1;f.style.setProperty('--hy-x','0px');if(UWWS.picking()){/* the medium strip needs its height too: the art you are choosing stays whole */const t=$('.wsTray');if(wide()&&t&&t.offsetHeight)s=Math.min(1,Math.max(.35,(f.offsetHeight-(t.offsetHeight-BARH))/f.offsetHeight))}else if(on){if(side()){if(!wide()){const r=dock.getBoundingClientRect(),h=innerHeight-w.getBoundingClientRect().top;s=Math.min(1,(r.left-16)/f.offsetWidth,(h-16)/f.offsetHeight);f.style.setProperty('--hy-x',Math.round((r.left-innerWidth)/2)+'px')}}else if(wide())s=(f.offsetHeight-(dock.offsetHeight-BARH))/f.offsetHeight;else{const was=f.style.getPropertyValue('--hy-s');f.style.setProperty('--hy-s',1);s=(dock.getBoundingClientRect().top-f.parentNode.getBoundingClientRect().top)/f.offsetHeight;f.style.setProperty('--hy-s',was||1)}s=Math.min(1,Math.max(.35,s))}sc=s;f.style.setProperty('--hy-s',s.toFixed(4));f.classList.toggle('hySm',s<1);zoomSay();setTimeout(rulers,20);setTimeout(rulers,260);setTimeout(()=>dispatchEvent(new Event('scroll')),260)}
  /* a preview is at most a fifth of the art's height, and never under 44 */
  function size(){const f=$('#frame');if(!f)return;cells.style.setProperty('--hy-ph',Math.round(Math.max(44,Math.min(120,f.offsetHeight*.2)))+'px')}
  new ResizeObserver(()=>{if(on){size();fit()}}).observe(dock);
  /* 100% = the whole piece as large as this window allows. The number is always the size you see, also while the drawer has made the art smaller */
- function zoomSay(){const z=UWVIEW.z||1,p=Math.round(z*sc*100)+'%',whole=z<=1.001,t=whole?'Fit '+p:p;if(zT.textContent!==t){zT.textContent=t;rulers()}const l=whole?sc<.995?'The whole piece, at '+p+' while Try things is open':'The whole piece, as large as it fits':'Shown at '+p+'. Show the whole piece';if(zT.title!==l){zT.title=l;zT.setAttribute('aria-label',l)}zO.disabled=whole}
+ function zoomSay(){const z=UWVIEW.z||1,p=Math.round(z*sc*100)+'%',whole=z<=1.001,t=whole?'Fit '+p:p;if(zT.textContent!==t){zT.textContent=t;rulers()}const l=whole?sc<.995?'The whole piece, at '+p+' while the drawer is open':'The whole piece, as large as it fits':'Shown at '+p+'. Show the whole piece';if(zT.title!==l){zT.title=l;zT.setAttribute('aria-label',l)}zO.disabled=whole}
  let lk='';function home(){const w=wide(),k=w?'w':B.classList.contains('dfUI')?'p':'';if(!k)return;const wall=$('main.wall'),b=$('.wsBar');if(w&&wall){if(dock.parentNode!==wall)wall.append(rx,ry,dock);if(stat.parentNode!==bar)bar.append(stat)}else if(b&&dock.parentNode!==b){b.prepend(dock);if(stat.parentNode)stat.remove()}if(k!==lk){lk=k;if(on)setTimeout(fill,60);fit()}
   if(D.activeElement!==seedI&&seedI.value!==String(__WS.S.seed))seedI.value=__WS.S.seed;zoomSay();const wa=UWWS.picking()||!w&&!!UWWS.active()&&UWWS.active()!=='motion';if(!wa)leaving=0;if(on&&wa&&!(leaving&&performance.now()-leaving<1500&&!UWWS.picking()))show(false);if(dock._p!==UWWS.picking()){dock._p=UWWS.picking();fit()}}
- uwBeat(home,250);setTimeout(home,30);new MutationObserver(()=>setTimeout(home,0)).observe(B,{attributes:true,attributeFilter:['class','data-kind']});addEventListener('resize',()=>setTimeout(()=>{fit();if(on)later()},120));
+ uwBeat(home,250);setTimeout(home,30);new MutationObserver(()=>setTimeout(home,0)).observe(B,{attributes:true,attributeFilter:['class','data-kind']});addEventListener('resize',()=>{setTimeout(()=>{fit();if(on)later()},120);/* turning a phone settles in steps */if(on||UWWS.picking())for(const t of [450,900])setTimeout(fit,t)});
  D.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.dfSetR'))e.target.closest('.dfTop').querySelector('.dfwGear,.dfTopSet').click()});
  /* the menu's way back to the three questions */
  D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dfAgain');if(!b)return;const x=[...D.querySelectorAll('.dfTop .dfBtn')].find(q=>/close/i.test(q.getAttribute('aria-label')||''));if(x)x.click();window.UN3_OPENING&&UN3_OPENING.show()});
  UWLAY.on(()=>{for(const i of D.querySelectorAll('.tunsrc'))if(i._tun)i._tun();UWWS.tidy();rulers()});UWVIEW.on&&UWVIEW.on(()=>{home();rulers()});
- return{show,fill,get on(){return on},get items(){return items},get scope(){return scope},look,rulers,prop:()=>cur()}})();
+ return{show,fill,fit,get on(){return on},get items(){return items},get scope(){return scope},look,rulers,prop:()=>cur()}})();
 
 /* ===== Overlays and the keyboard (v128, Rin 12-22: "keyboard focus escapes Settings") =====
    One rule for everything that opens over the app: while it is open the rest is inert, Tab goes round inside it, Escape closes the top one, and focus goes back to what opened it.
@@ -13152,7 +13173,7 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  const OVER=[
   ['.dfTop',press('.dfwX,.dfTopX'),{s:'.dfScrim'}],['#moreSheet',press('[data-close]'),{s:'#scrim'}],['.stDrop',()=>$('.stScrim')&&$('.stScrim').click(),{s:'.stScrim'}],['.stPanel',e=>{const b=[...e.querySelectorAll('button')].find(b=>/^(close|cancel|done|not now)$/i.test((b.getAttribute('aria-label')||b.textContent).trim()));b?b.click():e.remove()}],
   ['.wsMenu',()=>{const b=$('.wsNew');b&&b.click()}],['.hyIx',()=>{const b=$('.hyPgM');b&&b.click()}],['.hp',press('.hpX'),{o:phone}],['#album',press('#albumClose')],['.fmSheet',press('.fmDone')],
-  ['.modal',press('[data-close],.mclose,.round')]];
+  ['.pvw',e=>e.click()],['.modal',press('[data-close],.mclose,.round')]];
  const KEEP='script,style,link,#toast,.phToast,.uwNote,[aria-live]:not(.hySay),[role=alert]',FOC='button,input,select,textarea,a[href],[tabindex]';
  const vis=e=>{if(!e||!e.isConnected||e.hidden)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'&&r.bottom>0&&r.top<innerHeight&&c.pointerEvents!=='none'};
  const inside=e=>[...e.querySelectorAll(FOC)].filter(b=>!b.disabled&&b.tabIndex>=0&&b.offsetParent&&getComputedStyle(b).visibility!=='hidden');
@@ -13174,6 +13195,39 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
   if(e.key==='Escape'){if(e.isComposing)return;e.preventDefault();e.stopImmediatePropagation();t.close(t.el);soon();return}
   const L=inside(t.el);if(!L.length){e.preventDefault();return}const i=L.indexOf(D.activeElement);if(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===L.length-1){e.preventDefault();L[e.shiftKey?(i<0?0:L.length-1):0].focus()}},true);
  return{check,get top(){return topE},OVER}})();
+
+/* ===== One thing at a time (12-25, Rin: "navigation, rotation, canvas visibility and overlay defects") =====
+   The Collect card, History (wide) and the medium picker sit beside the art without blocking it, so the full overlays in focus.js don't cover them.
+   They used to open on top of each other: History hid the picker's starting points and its two buttons. Opening one now puts the other away.
+   Turning the device, or resizing a window past 820, swaps the whole layout: what was open is carried over instead of staying open unseen. */
+window.UWSURF=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),has=c=>B.classList.contains(c),phone=()=>has('ph2'),wide=()=>has('dfW');
+ const press=s=>{const b=$(s);if(b)b.click();return !!b},shown=s=>{const e=$(s);return !!e&&!e.hidden};
+ const card=()=>press('.uwSaveX'),hist=()=>press('.hp .hpX');
+ let was={};
+ function look(){const now={save:has('uwSaving'),hist:has('histOpen'),pick:has('wsPicking'),tray:has('hyTry')},w0=was,neu=k=>now[k]&&!w0[k];was=now;
+  if(neu('pick')){if(now.hist&&wide())hist();if(now.save)card()}
+  else if(neu('hist')&&wide()||neu('tray')){if(now.save)card()}
+  else if(neu('save')&&now.hist&&wide())hist();
+  /* the medium strip lies over the bar below the art: what it covers can't be reached by keyboard either */
+  if(w0.pick!==now.pick||turned){const d=$('.hyDock');if(d)d.inert=now.pick&&wide();turned=false}}
+ let turned=false;new MutationObserver(look).observe(B,{attributes:true,attributeFilter:['class']});look();
+ /* Escape closes the Collect card at once, also from its title */
+ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||!has('uwSaving')||has('wsPicking')||UWFOCUS.top)return;e.preventDefault();e.stopImmediatePropagation();card()},true);
+ /* ---------- turning ---------- */
+ let lay='',held=null;const kind=()=>wide()?'w':phone()?'p':'';
+ D.addEventListener('focusin',e=>{if(e.target!==B)held=e.target},true);
+ const seen=e=>e&&e.isConnected&&!e.disabled&&e.offsetParent&&getComputedStyle(e).visibility!=='hidden';
+ function turn(){const k=kind();if(!k||k===lay)return;const from=lay;lay=k;if(!from)return;turned=true;look();
+  const menu=shown('.dfTop:not(.dfwTop)')||shown('.dfwTop'),h=has('histOpen');
+  if(menu){if(k==='w'){window.__dfShell&&__dfShell.openTop(false);setTimeout(()=>press('.dfwMenu'),80)}else{press('.dfwTop .dfwX');setTimeout(()=>window.__dfShell&&__dfShell.openTop(true),80)}}
+  if(h){hist();setTimeout(()=>press('#histBtn'),80)}
+  /* upright, Collect saves without asking for a name: the card has no place there, so what you pressed Collect for is kept */
+  if(k==='p'&&has('uwSaving'))press('.uwSaveGo');
+  const f=held;setTimeout(()=>{if(D.activeElement===B&&seen(f)&&!f.matches('input:not([type=range]),textarea,[contenteditable]'))f.focus({preventScroll:true});window.UWTRY&&UWTRY.fit&&UWTRY.fit()},500)}
+ new MutationObserver(turn).observe(B,{attributes:true,attributeFilter:['class']});turn();
+ /* View art covers everything: the way back has a name and a place in the tab order */
+ {const v=$('.pvw');if(v){v.setAttribute('role','dialog');v.setAttribute('aria-label','The artwork on its own');const b=D.createElement('button');b.type='button';b.className='pvBack';b.textContent='Back to editing';v.append(b)}}
+ return{}})();
 
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>

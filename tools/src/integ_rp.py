@@ -40,3 +40,9 @@ IG("if(hi>=0&&JSON.stringify(hist[hi])===JSON.stringify(cur))return histUI();","
 IG("if(sh.length&&lhi>=0&&JSON.stringify(sh[0])===JSON.stringify(nh[lhi]))skip=1;","if(sh.length&&lhi>=0&&hSame(sh[0],nh[lhi]))skip=1;")
 # A palette of one colour stopped Chart's bands (0/0 along the gradient)
 IG("gr.addColorStop(TR==='up'?1-i/(P.length-1):i/(P.length-1),","gr.addColorStop(P.length<2?0:TR==='up'?1-i/(P.length-1):i/(P.length-1),")
+
+# History for the keyboard and screen readers: a version and its star are two buttons side by side (one held the other, so Enter on the star also jumped to that version), and the two lists are tabs
+IG('data-i="${i}" role="button" tabindex="0">','data-i="${i}"><button type="button" class="hpGo" aria-label="${(t+(sub?\', \'+sub:\'\')+(tm(m.t)?\', \'+tm(m.t):\'\')).replace(/[<"&]/g,\' \')}"${i===hi?\' aria-current="true"\':\'\'}></button>')
+IG('aria-label="Star" aria-pressed="${!!m.star}"','aria-label="Star ${t.replace(/[<"&]/g,\' \')}" aria-pressed="${!!m.star}"')
+IG("HM[i].star=!HM[i].star;hmSave(i);render();return}histJump(i)};r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}","HM[i].star=!HM[i].star;hmSave(i);render();const s=list.querySelector(`.hpRow[data-i=\"${i}\"] .hpStar`);(s||hp.querySelector('.hpSeg [aria-selected=true]')).focus({preventScroll:true});return}const k=e.detail===0;histJump(i);if(k){const g=list.querySelector(`.hpRow[data-i=\"${i}\"] .hpGo`);g&&g.focus({preventScroll:true})}}})}")
+IG("sg.forEach(b=>b.setAttribute('aria-selected',b.dataset.f===filt));","sg.forEach(b=>{b.setAttribute('role','tab');b.setAttribute('aria-selected',b.dataset.f===filt)});")

@@ -143,7 +143,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    for(const i of $$(':scope>.tunsrc',g)){const a=+i.min,b=+i.max,st=+i.step||.01,v=a+(b-a)*(.12+.7*R()*R());i.value=Math.round((v-a)/st)*st+a;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
  function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';hideIf(tRand,!can);tRand.setAttribute('aria-label','Randomize '+n)}
  /* ---------- 5. medium button and "Something new" ---------- */
- const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart()};
+ const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart(e.detail===0)};
  const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(newB);
  const menu=mk('div','wsMenu');menu.setAttribute('role','menu');menu.hidden=true;
  const MI=[['version','redraw','Draw it again','Same settings, a new version'],['piece','image','','New settings and colours'],['medium','layers','Another medium','Start somewhere else']];
@@ -164,19 +164,19 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const pk=mk('div','wsPick');pk.innerHTML='<h3 class="wsH wsHk">Mediums</h3><div class="wsKs"></div><h3 class="wsH wsHp"></h3><div class="wsPs"></div>';
  const foot=mk('div','wsFoot'),fC=btn('wsCancel','Cancel'),fU=btn('wsUse','Use this');foot.append(fC,fU);
  let pick0=null;const picking=()=>pick0!=null;
- function pickStart(){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp()},60)}
+ function pickStart(key){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp();if(key){/* opened from the keyboard: go to the starting point in use, or the first */const b=$('.chip[aria-pressed=true]:not([hidden])',pres)||[...pres.children].find(vis);if(b)b.focus({preventScroll:true})}},60)}
  function pickEnd(keep){if(!pick0)return;const p=pick0;pick0=null;B.classList.remove('wsPicking');tray.hidden=true;
   __WS.lookEnd(keep);
   if(phone())close();else{const s=secOf();openTab(p.back==='colour'||p.back==='effects'?p.back:s[3])}show();tidy();med.focus({preventScroll:true})}
  fC.onclick=e=>{e.stopPropagation();pickEnd(false)};fU.onclick=e=>{e.stopPropagation();pickEnd(true)};
- const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}}};
+ const pickFocus=()=>{for(const box of [kinds,pres]){const b=$('.chip[aria-pressed=true]:not([hidden])',box);if(b){const p=box.parentElement;if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2;/* the starting points scroll down: bring the one in use into sight */if(box===pres){const s=phone()?p:scroller();if(s&&s.scrollHeight>s.clientHeight+2){const y=b.getBoundingClientRect(),q=s.getBoundingClientRect();if(y.bottom>q.bottom||y.top<q.top)s.scrollTop+=y.top-q.top-(q.height-y.height)/2}}}}};
  function pickPlace(){const kp=pn('kind');if(!kp||!kinds||!pres)return;if(pk.parentNode!==kp)kp.prepend(pk);const w=wide(),host=w?tray:$('.wsKs',pk);if(kinds.parentNode!==host&&!(w&&kinds.parentNode===$('.wsTrayL',tray))){if(w){let l=$('.wsTrayL',tray);if(!l){l=mk('div','wsTrayL');tray.append(l)}l.append(kinds)}else host.append(kinds)}
   if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);hideIf(tray,!(w&&picking()))}
- function pickUp(){if(!picking())return;const h=$('.wsHp',pk),t=kname(kind())+' starting points';if(h.textContent!==t)h.textContent=t}
+ function pickUp(){if(!picking())return;const h=$('.wsHp',pk),n=[...pres.children].filter(c=>c.matches('.chip')&&!c.hidden).length,t=kname(kind())+' starting points';if(h._t!==t+n){h._t=t+n;h.innerHTML=`<span>${t}</span> <em>${n}</em>`}}
  /* a wheel moves the strip sideways, arrow keys walk through the cards */
  for(const box of [kinds,pres])if(box){box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;const L=[...box.children].filter(c=>!c.hidden&&vis(c)),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();const n=L[(i+d+L.length)%L.length];n.focus();n.scrollIntoView({inline:'nearest',block:'nearest'})})
   box.addEventListener('wheel',e=>{const p=box.parentElement;if(p.scrollWidth>p.clientWidth+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){p.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
- kinds&&kinds.addEventListener('click',()=>{setTimeout(()=>{pickUp();const p=$('.wsPs',pk);p.scrollLeft=0;pres.scrollLeft=0;if(!phone())scroller().scrollTop=0},80)});
+ kinds&&kinds.addEventListener('click',()=>{setTimeout(()=>{pickUp();const p=$('.wsPs',pk);p.scrollLeft=p.scrollTop=0;pres.scrollLeft=0;if(!phone())scroller().scrollTop=0},80)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&picking()&&menu.hidden){e.preventDefault();e.stopPropagation();pickEnd(false)}},true);
  /* Escape puts the phone's panel away, and the bar button that opens it gets the focus back. In a field it only ends typing */
  addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!phone()||picking()||!B.classList.contains('shOpen'))return;const t=e.target;if(t.matches&&t.matches('input:not([type=range]),textarea')){t.blur();return}close();setTimeout(()=>{const f=mid()?tabs().find(b=>b.tabIndex===0):pgM;f&&f.focus({preventScroll:true})},60)});
