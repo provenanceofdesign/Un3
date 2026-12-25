@@ -1,0 +1,54 @@
+/* the lab's own screen; the app stays underneath, hidden and untouched */
+body.lab{margin:0!important;overflow:hidden!important;background:#e6e4de!important}
+body.lab>*:not(#lab){display:none!important}
+#lab{--ink:#161513;--soft:#6a675f;--line:#cfccc3;--paper:#f3f1ec;--hot:#d6402b;position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:500 14px/1.35 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e6e4de;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#lab *{box-sizing:border-box}
+#lab button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:10px;min-height:0;min-width:0;box-shadow:none;letter-spacing:0;text-transform:none}
+#lab button:focus-visible,#lab input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#lab button:disabled{opacity:.3;cursor:default}
+#lab .lbTop{display:flex;align-items:center;gap:6px;padding:10px 14px 8px;min-width:0}
+#lab .lbNm{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;font-size:19px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;margin-left:-10px}
+#lab .lbNm:hover,#lab .lbIb:hover,#lab .lbQ:hover{background:#d9d6ce}
+#lab .lbNm svg{width:14px;height:14px;opacity:.6}
+#lab .lbNote{color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+#lab .lbIb{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 11px;white-space:nowrap}
+#lab .lbIb svg{width:20px;height:20px}
+#lab .lbStage{position:relative;margin:0 14px;min-height:0;touch-action:none;cursor:crosshair}
+#lab .lbStage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:3px}
+#lab .lbStage svg.ov{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#lab .ov .o{cursor:grab}#lab .ov .o circle.hit{fill:transparent}
+#lab .ov .dot{fill:#fff;stroke:#161513;stroke-width:1.5}
+#lab .ov .o.on .dot{fill:var(--hot);stroke:#fff}
+#lab .ov .ring{fill:none;stroke:#fff;stroke-width:3.5}#lab .ov .ring2{fill:none;stroke:#161513;stroke-width:1.25}
+#lab .ov .ringhit{fill:none;stroke:transparent;stroke-width:26;cursor:nwse-resize}
+#lab .ov .kn{cursor:grab}#lab .ov .kn .hit{fill:transparent}
+#lab .ov .tr{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}#lab .ov .tr2{fill:none;stroke:#161513;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#lab.quiet .ov .o:not(.on),#lab.quiet .lbWat{opacity:0}
+#lab .lbStage:hover .ov .o,#lab .lbStage:hover .lbWat{opacity:1!important}
+#lab .ov .o,#lab .lbWat{transition:opacity .18s}
+#lab .lbWat{position:absolute;right:-7px;width:44px;height:44px;margin-top:-22px;cursor:ns-resize;touch-action:none;display:grid;place-items:center}
+#lab .lbWat i{width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center}
+#lab .lbWat svg{width:16px;height:16px}
+#lab .lbPop{position:absolute;display:flex;background:var(--ink);color:#fff;border-radius:12px;transform:translate(-50%,0);padding:3px;z-index:3}
+#lab .lbPop button{height:38px;padding:0 12px;font-size:13px;white-space:nowrap;border-radius:9px}#lab .lbPop button:hover{background:#3a3833}
+#lab .lbTools{display:flex;gap:2px;background:var(--paper);border-radius:14px;padding:3px;flex:none}
+#lab .lbTools button{height:46px;display:flex;align-items:center;gap:8px;padding:0 13px 0 11px;font-size:13px;white-space:nowrap}
+#lab .lbTools button[aria-pressed=true]{background:var(--ink);color:#fff}
+#lab .lbTools svg{width:20px;height:20px;flex:none}
+#lab .lbRow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+#lab .lbBot{padding:8px 14px 12px;min-width:0}
+#lab .lbQs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+#lab .lbQ{height:52px;padding:0 12px;text-align:left;white-space:nowrap;flex:none}
+#lab .lbQ b{display:block;font-weight:600;font-size:15px}#lab .lbQ span{display:block;font-size:12px;color:var(--soft)}
+#lab .lbQ[aria-expanded=true]{background:var(--ink);color:#fff}#lab .lbQ[aria-expanded=true] span{color:#bdb9ae}
+#lab .lbTray{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;align-items:flex-start}
+#lab .lbTray[hidden]{display:none}
+#lab .lbT{flex:none;width:132px;text-align:left;padding:3px!important}
+#lab .lbT canvas{width:126px;height:88px;display:block;border-radius:6px;background:#d3d0c7}
+#lab .lbT span{display:block;padding:6px 3px 2px;font-size:13px;white-space:nowrap}
+#lab .lbT[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#lab .lbSl{flex:none;width:210px;padding:10px 12px 0 4px}#lab .lbSl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+#lab .lbSl input{width:100%;height:36px;accent-color:var(--ink);margin:0}
+#lab .lbGr{flex:none;font-size:12px;color:var(--soft);width:74px;padding-top:10px}
+@media(max-width:760px){#lab .lbNote{display:none}#lab .lbTop{padding:6px 10px 4px}#lab .lbNm{margin-right:auto;font-size:17px;padding:0 10px;margin-left:-4px}#lab .lbIb .w{display:none}#lab .lbStage{margin:0 8px}#lab .lbRow{flex-direction:column;align-items:stretch;gap:4px}#lab .lbTools{overflow-x:auto;scrollbar-width:none;align-self:stretch}#lab .lbTools button{flex:none}#lab .lbBot{padding:6px 8px 10px}#lab .lbQ{padding:0 12px}}
+@media(min-width:761px) and (max-width:1180px){#lab .lbRow{flex-wrap:wrap;gap:4px}#lab .lbQs{flex:1 0 100%}}
