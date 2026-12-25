@@ -168,6 +168,7 @@ exec(open('integ_rp.py').read())  # v123 integration: History panel, randomize w
 exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
 exec(open('flmark_rp.py').read())  # Flow marks, colours, finer spacing
+exec(open('palette_rp.py').read())  # creative review 12-25: Aurora and Diagram on every palette
 exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
@@ -181,7 +182,7 @@ ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) el
 # UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
 LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'
 # fl_src.js comes before everything that draws Flow (kr_draw, kr_ui): the panel asks for the field's centre while it is being built (v129)
-ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('fl_marks.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
+ui=open('ruler.js').read()+'\n'+open('sv2_ui.js').read()+'\n'+open('sv2_presets.js').read()+'\n'+open('fm_engine.js').read()+'\n'+open('fm_ui.js').read()+'\n'+open('bu_engine.js').read()+'\n'+open('bu_ui.js').read()+'\n'+open('fl_src.js').read()+'\n'+open('fl_marks.js').read()+'\n'+open('tone.js').read()+'\n'+open('kr_draw.js').read()+'\n'+open('aurora/pigment.js').read()+'\n'+open('aurora/objects.js').read()+'\n'+open('aurora/sky.js').read()+'\n'+open('uwcm.js').read()+'\n'+open('cy_place.js').read()+'\n'+open('obj_edit.js').read()+'\n'+open('kr_ui.js').read()+'\n'+open('ct_furn.js').read()+'\n'+open('cy_forms.js').read()+'\n'+open('fl_anchor.js').read()+'\n'+open('fx_ui.js').read()+'\n'+open('gl_space.js').read()+'\n'+open('gl_ui.js').read()+'\n'+open('gl_font.js').read()+'\n'+open('tab_dice.js').read()+'\n'+open('ph_ui.js').read()+'\n'+open('cm_tab.js').read()+'\n'+open('hist_fix.js').read()+'\nCT.init();\n'+open('cm_ui.js').read()+'\n'+open('cm_post.js').read()+'\n'+open('fl_post.js').read()+'\n'+open('mv.js').read()+'\n'+ST_SRC+'\n'+LAB_SRC+'\n'+open('fm_presets.js').read()+'\n'+open('bu_presets.js').read()+'\n'+open('kr_presets.js').read()+'\n'+open('uw_icon.js').read()+'\n'+open('sv2_audit.js').read() if __import__('os').path.exists('sv2_ui.js') else ''
 css=open('sv2.css').read()+'\n'+open('fm.css').read()+'\n'+open('bu.css').read()+'\n'+open('kr.css').read()+'\n'+open('fm_font.css').read()+'\n'+open('jg_font.css').read() if __import__('os').path.exists('sv2.css') else ''
 RP("function record(){","function record(){uwBeat.wake();")  # a change to the artwork wakes the interface checks (beat.js)
 for _m,_p in MODULES.items():
@@ -266,16 +267,29 @@ _d="Object.assign(S,PRESETS.babel);\n";assert out.count(_d)==1
 out=out.replace(_d,"const UW_START='"+START+"';{let had=null;try{had=UWStore.lsGet('glyphloom')}catch(e){}Object.assign(S,PRESETS[had?'babel':UW_START],had?{preset:'babel'}:{preset:UW_START,font:'clean'})}\n")
 # someone who opened the app before v141 and never made anything has the old first piece stored: give them the new one, keeping the seed
 assert out.count("function uwHydrate(st){")==1
-out=out.replace("function uwHydrate(st){","""/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own */
-function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
+out=out.replace("function uwHydrate(st){","""/* the old first piece, never changed: one step of history, nothing collected, every setting still Babel's own (a newer renderer version is not a change someone made) */
+function uwUntouched(){if(hist.length>1||favs.length||S.kind!=='glyphs'||S.preset!=='babel'||S.secret)return false;const d=presetApply('babel',JSON.parse(JSON.stringify(S)));return KEEP.every(k=>k==='palCur'||k==='rver'||JSON.stringify(d[k]??DV[k])===JSON.stringify(S[k]??DV[k]))}
 function uwNewStart(){if(!uwUntouched())return;presetApply(UW_START);S.preset=UW_START;S.font='clean';const nr=window.__noRec;window.__noRec=1;try{pwSync();sync()}finally{window.__noRec=nr}/* it takes the first step's place instead of adding one */hist=hist.length?[snap()]:hist;if(hist.length){HM[0].pr=S.preset;delete HM[0].th;hmSave(0)}save();req()}
 function uwHydrate(st){""",1)
 _e=" try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}\nUWStore.ready.then(uwHydrate)";assert out.count(_e)==1
 out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"+_e)
+# v142: a starting point brings its whole look. One colour, glow and accents used to stay from the last piece, so after Newsprint every medium came out in one colour.
+_p="Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();";assert out.count(_p)==1
+out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;"+_p)
+# v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
+# Both renderer versions sit before 2026-12-25.palette (palette_rp.py), which stays the newest.
+_r="'2026-12-21.sems','2026-12-25.palette'];";assert out.count(_r)==1
+out=out.replace(_r,"'2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette'];")
+_g="STACK}`;m.textAlign='center';m.fillStyle='#fff';";assert out.count(_g)==1
+out=out.replace(_g,_g.replace("'center'","rverAtLeast('2026-12-25.glmask')?'left':'center'"))
+# Glow lights the marks and leaves the ground as chosen: on grounds where light is added, only what is brighter than the ground is spread. Older pieces keep the old mix. Diagram lays its own halo under crisp marks (tH, palette_rp.py)
+_g="  ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;"
+assert out.count(_g)==1
+out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}\n"+_g)
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')
-s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},get G(){return G},set G(v){G=v},compute:(...a)=>compute(...a),RVER,draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
+s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},get G(){return G},set G(v){G=v},compute:(...a)=>compute(...a),RVER,draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,pickMood,tone:{dgTones,tnHold,cRatio,hex},get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
 open(os.environ.get('UW_TEST_OUT','sv_test.html'),'w').write(s)

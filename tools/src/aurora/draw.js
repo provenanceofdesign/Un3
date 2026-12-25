@@ -4,8 +4,8 @@
    auCurtain       one curtain of light, placed by auCurtainAt
    auroraEnd       puts the glow layer on the sky, blurred
    Moon, clouds, symbols and star shapes are in sky.js. Where things sit, for the handles and for this file, is in objects.js. ===== */
-/* true when Sky tone is Palette background and that background is light: ink instead of glow */
-function auLight(){return S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4}
+/* true when stars and small things are ink instead of glow: on a pale sky, or in older pieces when Sky tone is Palette background */
+function auLight(){const g=auGround();if(g)return g==='pale';return S.auSkyT==='palette'&&relL(hex(PALE().bg))>.4}
 let AOC=null;
 function auroraBegin(x,W,H,o){const p=PALE(),sid=o.sid,P=p.s.filter(Boolean),bgc=p.bg,lum=h=>relL(hex(h)),byL=[...P].sort((a,b)=>lum(a)-lum(b)),t=o.t||0,ph=o.ph||0;
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,bgc);g.addColorStop(.55,bgc);g.addColorStop(1,auLight()?mixH0(bgc,byL[Math.floor(byL.length/2)]||bgc,.12):byL[0]);x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -32,11 +32,11 @@ function auStarsDraw(x,W,H,o,byL){const LT=auLight(),CO=LT?'source-over':'lighte
   const gr=x.createLinearGradient(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl,hx,hy),[R,G,B]=rgb(top);gr.addColorStop(0,`rgba(${R},${G},${B},0)`);gr.addColorStop(1,`rgba(${R},${G},${B},${.9*fade})`);x.strokeStyle=gr;x.lineWidth=1.6*u;x.beginPath();x.moveTo(hx-Math.cos(a)*tl,hy-Math.sin(a)*tl);x.lineTo(hx,hy);x.stroke();x.fillStyle=`rgba(${R},${G},${B},${fade})`;x.beginPath();x.arc(hx,hy,1.6*u,0,6.283185);x.fill()}x.restore()}}
 /* One curtain of light. a = the glow layer, F = what every curtain in the frame shares, K = this curtain:
    c = its seed, x = sideways shift in frame widths, base = where its foot is, tall = its ray height, col = [foot, middle, tip] */
-function auCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba}=F,{c,x,base,tall,col}=K;
+function auCurtain(a,F,K){const {W,H,n,t,drift,o,AT,lo,CWd,step,rw,fq,amp,few,rgba,ex}=F,{c,x,base,tall,col}=K;
  const gr=a.createLinearGradient(0,.1,0,-1);gr.addColorStop(0,rgba(col[0],0));gr.addColorStop(.06,rgba(col[0],.35));gr.addColorStop(.09,rgba(col[0],.95));gr.addColorStop(.22,rgba(col[0],.5));gr.addColorStop(.55,rgba(col[1],.2));gr.addColorStop(1,rgba(col[2],0));a.fillStyle=gr;
  for(let px=-40;px<W+40;px+=step){const u=px/W-x;
   /* how strongly it glows here */
-  let e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(few)e=.3+.7*e;if(e<.01)continue;
+  let e=sstep(lo-.22,lo+.3,n(u/CWd*1.7+c*5.1+drift*.4,9.3+c*2.7))*sstep(lo-.2,lo+.3,n(u/CWd*.7+c*2.3+40,3.1+c));if(few)e=.3+.7*e;if(ex>1)e=Math.min(1,e*ex);if(e<.01)continue;
   const py=base+amp*((fbm2(n,u*fq+c*3.3+drift,c*1.7)-.5)*2.4+.35*Math.sin(u*fq*7+c*2+(o.sw?o.sw*1.5*Math.sin(o.ph+u*5):0))),
    hh=tall*(.55+fbm2(n,u*2.2+c*2.2+drift*1.3,4+c)*.9)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+c):1)*(.25+.75*e),
    str=Math.pow(fbm2(n,u*55+c*11+drift*4,c*.7+t*.02),.6+AT*3)*(1+AT*1.3),al=Math.min(1,(.04+str*.55)*e*(step/rw)*1.6);
@@ -47,8 +47,8 @@ function auCurtainAt(c,NC,F,G,HZ){const {H,o,few}=F,R=q=>hr(o.sid,c*97+5,q),P=AU
  return{c,x:P?+P[0]:0,base:(1-HZ)*H*(P&&P[1]!=null?+P[1]:AUO.seedBase(o.sid,c,NC)),
   tall:H*(.1+.08*(S.auFH!=null?+S.auFH:o.sc))*AR*(.7+.6*R(2))*(P&&P[2]!=null?+P[2]:1),
   col:[hi&&hexOk(PALE().a)?PALE().a:G[ci],G[(ci+1)%gl],G[0]]}}
-function auroraDraw(x,W,H,r,C,o){const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
- const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba:AX.rgba};
+function auroraDraw(x,W,H,r,C,o){const gd=auGround();if(gd)return auPigDraw(x,W,H,r,o,gd);const AX=auroraBegin(x,W,H,o),a=AX.a,t=o.t||0,HZ=AUO.hz(),NC=AUO.count(o.d),step=Math.max(1,W/650);
+ const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba:AX.rgba,ex:tnNew()?AUO.lift(NC):1};
  for(let c=0;c<NC;c++)auCurtain(a,F,auCurtainAt(c,NC,F,AX.glow,HZ));
  a.globalAlpha=1;if(HZ>0)try{auHorizon(x,a,W,H,HZ)}catch(_){}auroraEnd(x,o);if(window.__auPost)try{window.__auPost(x,W,H,o,'front')}catch(e){console.warn(e)}}
 /* The land in front, and the light reflected in it when Reflection is on */

@@ -213,16 +213,18 @@
  function addSrc(){const L=norm();if(L.length>=8)return;const P=[[.5,.5],[.25,.3],[.75,.3],[.25,.75],[.75,.75],[.5,.2],[.5,.85],[.15,.5],[.85,.5]],f=P.find(([a,b])=>L.every(s=>Math.hypot(s[0]-a,s[1]-b)>.12))||P[L.length%P.length];L.push([f[0],f[1],.6,1,newId(L)]);S.bxSrc=L;selSrc=L.length-1;commit(0)}
  function dupSrc(i){i=i==null?selSrc:i;const L=norm();if(L.length>=8)return;const q=L[i].slice();q[0]=+(q[0]+.05).toFixed(3);q[1]=+(q[1]+.05).toFixed(3);q[4]=newId(L);L.splice(i+1,0,q);S.bxSrc=L;const cm=S.cmBurst,own=cm&&cm.assign&&cm.assign.sid&&cm.assign.sid[L[i][4]];if(own!=null)S.cmBurst={...cm,assign:{...cm.assign,sid:{...cm.assign.sid,[q[4]]:own}}};selSrc=i+1;commit(0)}
  function moveSrc(a,b){const L=norm();if(a===b||a<0||b<0||a>=L.length||b>=L.length)return;const sel=L[selSrc]&&L[selSrc][4];const [q]=L.splice(a,1);L.splice(b,0,q);S.bxSrc=L;selSrc=Math.max(0,L.findIndex(x=>x[4]===sel));commit(0)}
- function delSrc(i){i=i==null?selSrc:i;const L=norm();if(L.length<2)return;const id=L[i][4];L.splice(i,1);S.bxSrc=L;
-  /* what pointed at this source falls back; its own colour is dropped; nothing moves onto another source */
-  if(S.bxRc==='i'+id)S.bxRc='each';if(S.bxOref==='i'+id)S.bxOref='nearest';const cm=S.cmBurst;if(cm&&cm.assign&&cm.assign.sid&&cm.assign.sid[id]!=null){const m={...cm.assign.sid};delete m[id];S.cmBurst={...cm,assign:{...cm.assign,sid:m}}}
-  selSrc=Math.max(0,Math.min(i-1<0?0:i-1,L.length-1));commit(0)}
+ /* one source or several (a list of positions), as one step; the last source always stays */
+ function delSrc(i){const l=(Array.isArray(i)?i:[i==null?selSrc:i]).slice().sort((a,b)=>b-a),L=norm();if(L.length<2)return;i=l[l.length-1];
+  for(const k of l){if(L.length<2||!L[k])continue;const id=L[k][4];L.splice(k,1);
+   /* what pointed at this source falls back; its own colour is dropped; nothing moves onto another source */
+   if(S.bxRc==='i'+id)S.bxRc='each';if(S.bxOref==='i'+id)S.bxOref='nearest';const cm=S.cmBurst;if(cm&&cm.assign&&cm.assign.sid&&cm.assign.sid[id]!=null){const m={...cm.assign.sid};delete m[id];S.cmBurst={...cm,assign:{...cm.assign,sid:m}}}}
+  S.bxSrc=L;selSrc=Math.max(0,Math.min(i-1<0?0:i-1,L.length-1));commit(0)}
  window.__buAPI={addSrc,delSrc,dupSrc,moveSrc,norm,refresh:()=>refresh(),last:()=>BU.last,sel:k=>{if(k!=null)selSrc=k;return selSrc}};
  /* source chips: tap selects, drag sideways reorders (ids are kept) */
  function srcChips(box,L,ar,after){box.innerHTML='';L.forEach((q,i)=>{const b=mk('button','chip buSrcC');b.type='button';const off=ar!=null&&(q[0]<0||q[0]>1||q[1]<0||q[1]>ar);b.textContent='Source '+(i+1)+(off?' · outside':'');b.setAttribute('aria-pressed',i===selSrc);b.dataset.i=i;
    let d=null;b.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,id:e.pointerId,m:false};});b.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;if(!d.m&&Math.abs(e.clientX-d.x)>10&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){d.m=true;try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('drag')}if(d.m){b.style.transform=`translateX(${e.clientX-d.x}px)`;e.preventDefault()}});
    const end=e=>{if(!d)return;const m=d.m;b.classList.remove('drag');b.style.transform='';if(m){b._dragged=1;setTimeout(()=>{b._dragged=0},50);const t=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el!==b&&el.classList&&el.classList.contains('buSrcC')&&el.parentNode===box);d=null;if(t){moveSrc(i,+t.dataset.i);after()}return}d=null};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{d=null;b.classList.remove('drag');b.style.transform=''});
-   b.onclick=e=>{e.stopPropagation();if(b._dragged)return;selSrc=i;after()};box.appendChild(b)})}
+   b.onclick=e=>{e.stopPropagation();if(b._dragged)return;selSrc=i;if(CM&&!edit)CM.select([i],i);after()};box.appendChild(b)})}
  /* source editor on the artwork: the sheet steps aside; Done puts it back exactly */
  let edit=null;const eb=mk('div','buEdit');eb.hidden=true;eb.innerHTML='<div class="buEdTop"><b>Sources</b><button type="button" class="chip buEdDone">Done</button></div><div class="chips buEdL"></div><div class="chips buEdAct"></div><div class="buEdS"><div class="why"></div></div>';document.body.appendChild(eb);
  const eAdd=mk('button','chip');eAdd.type='button';eAdd.textContent='Add source';eAdd.onclick=e=>{e.stopPropagation();addSrc();edUp()};const eDel=mk('button','chip');eDel.type='button';eDel.textContent='Remove';eDel.onclick=e=>{e.stopPropagation();delSrc();edUp()};const eDup=mk('button','chip');eDup.type='button';eDup.textContent='Duplicate';eDup.onclick=e=>{e.stopPropagation();dupSrc();edUp()};eb.querySelector('.buEdAct').append(eAdd,eDup,eDel);R.eDup=eDup;
@@ -251,16 +253,27 @@
  window.__buRefresh=refresh;const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,50);clearTimeout(refresh._t2);refresh._t2=setTimeout(refresh,380)};
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind']});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.buWrap'))soon()});document.addEventListener('click',()=>setTimeout(handles,60),true);document.addEventListener('pointerup',()=>setTimeout(handles,60),true);[pL,pM,pE].filter(Boolean).forEach(p=>new MutationObserver(()=>setTimeout(refresh,30)).observe(p,{attributes:true,attributeFilter:['hidden']}));setTimeout(refresh,300);setTimeout(refresh,1500);
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
- /* drag sources on the art while the Sources row is open; the sheet fades while dragging */
+ /* Sources are held on the art like every other object (UWCM.sources + UWOBJ): directly, with no panel open. The layer below it is only for "Edit on the artwork",
+    where the numbers match the chips and arrows point at sources outside the frame. */
+ const RK=.25,srcRow=()=>{const row=mL.rows.find(r=>r.id==='bsrc');return !!(open.has('bsrc')&&row&&row.el&&row.el.offsetParent)},srcOn=()=>isNew()&&BU.usesSrc(g()),srcOpen=()=>!edit&&srcRow();
+ const box=()=>{const r=document.getElementById('cv').getBoundingClientRect();return{a:r.height/r.width||1,k:RK*r.width/Math.sqrt(r.width*r.height||1)}};
+ let CM=null;function share(){if(CM||!window.UWCM||!UWCM.sources||!window.UWOBJ)return;const list=()=>srcOn()?g().bxSrc:[],seen=()=>!edit&&srcOn()&&!!(srcOpen()||CM&&(CM.sel.length||CM.hov>=0||CM.cueing));
+  const write=(L,live)=>{S.bxSrc=L.map(q=>q.slice());if(live){S.preset='';req()}else{window.UW_SCRUB=0;commit(0)}};
+  CM=UWCM.sources({id:'bxSrc',list,write,visible:seen,all:srcOpen,snap:()=>true,rmin:.002,rmax:2,name:i=>'Source '+(i+1),
+   shape:q=>{const b=box();return{x:q[0],y:q[1]/b.a,r:(q[2]||1)*b.k}},
+   apply:(q,c)=>{const b=box();q=q.slice();if(c.x!=null)q[0]=+c.x.toFixed(3);if(c.y!=null)q[1]=+(c.y*b.a).toFixed(3);if(c.r!=null)q[2]=+Math.max(.05,Math.min(2,c.r/b.k)).toFixed(3);return q},
+   changed:c=>{if(c.prim>=0&&c.prim!==selSrc){selSrc=c.prim;refresh()}else show()},remove:l=>{delSrc(l);CM.select([],-1)},duplicate:l=>{const n=g().bxSrc.length;dupSrc(l[0]);if(g().bxSrc.length>n)CM.select([selSrc],selSrc)}});
+  const show=()=>{if(seen())CM.show();else CM.hide()};
+  UWOBJ.reg.push({cfg:{id:'bxSrc',kind:'burst',row:'bsrc',off:()=>!srcOn()},rf:show,open:srcOpen,get CM(){return CM},L:list})}
  const lay=mk('div','buHandles');document.body.appendChild(lay);
- function handles(){const cvs=document.getElementById('cv'),row=mL.rows.find(r=>r.id==='bsrc'),on=isNew()&&BU.usesSrc(g())&&cvs&&(!!edit||(open.has('bsrc')&&!!(row||{}).el&&!!row.el.offsetParent));lay.hidden=!on;if(!on){lay.innerHTML='';if(edit&&!(isNew()&&BU.usesSrc(g())))editMode(false);return}const r=cvs.getBoundingClientRect(),L=g().bxSrc;if(selSrc>=L.length)selSrc=L.length-1;
+ function handles(){const cvs=document.getElementById('cv'),on=srcOn()&&cvs&&!!edit;share();if(CM)UWOBJ.reg.find(E=>E.CM===CM).rf();lay.hidden=!on;if(!on){lay.innerHTML='';if(edit&&!(isNew()&&BU.usesSrc(g())))editMode(false);return}const r=cvs.getBoundingClientRect(),L=g().bxSrc;if(selSrc>=L.length)selSrc=L.length-1;
   if(!lay._ring){lay._ring=mk('div','buRing');lay._knob=mk('button','buK');lay._knob.type='button';lay._knob.setAttribute('aria-label','Resize source');lay._knob.addEventListener('pointerdown',e=>down(e,'size'));lay.append(lay._ring,lay._knob)}
   const hs=[...lay.querySelectorAll('.buH')];while(hs.length>L.length)hs.pop().remove();while(hs.length<L.length){const h=mk('button','buH');h.type='button';h.addEventListener('pointerdown',e=>down(e,'move'));lay.appendChild(h);hs.push(h)}
   {const tb=document.querySelector('.phBar');const top=B.classList.contains('ph2')&&tb?Math.round(tb.getBoundingClientRect().bottom+6):0;lay.style.clipPath=top?`inset(${top}px 0 0 0)`:''}const pad=22,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   hs.forEach((h,i)=>{const X=r.left+L[i][0]*r.width,Y=r.top+L[i][1]*r.width,out=X<r.left||X>r.right||Y<r.top||Y>r.bottom,x=out?cl(X,r.left+pad,r.right-pad):X,y=out?cl(Y,r.top+pad,r.bottom-pad):Y;h.dataset.i=i;h.style.left=x+'px';h.style.top=y+'px';h.classList.toggle('sel',i===selSrc);h.classList.toggle('out',out);h.style.setProperty('--ang',Math.atan2(Y-y,X-x)+'rad');h.textContent=i+1;h.setAttribute('aria-label','Source '+(i+1)+(out?', outside the artwork':'')+'. Drag to move.')});
   const s=L[selSrc],X=r.left+s[0]*r.width,Y=r.top+s[1]*r.width,rad=Math.max(8,(s[2]||1)*RK*r.width);Object.assign(lay._ring.style,{left:X+'px',top:Y+'px',width:rad*2+'px',height:rad*2+'px'});
   let kx=X+rad,ky=Y,kin=false;for(const an of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,3*Math.PI/4,-Math.PI/4,-3*Math.PI/4]){const qx=X+rad*Math.cos(an),qy=Y+rad*Math.sin(an);if(qx>r.left+8&&qx<r.right-8&&qy>r.top+8&&qy<r.bottom-8){kx=qx;ky=qy;kin=true;break}}lay._knob.hidden=!kin;lay._knob.style.left=kx+'px';lay._knob.style.top=ky+'px';if(edit)edUp()}
- const RK=.25;let drag=null;
+ let drag=null;
  function down(e,mode){e.preventDefault();e.stopPropagation();const el=e.currentTarget,i=mode==='size'?selSrc:+el.dataset.i;if(selSrc!==i){selSrc=i;refresh()}const s=g().bxSrc[i];drag={i,mode,id:e.pointerId,x0:e.clientX,y0:e.clientY,s0:s.slice(),moved:false};el.setPointerCapture(e.pointerId);B.classList.add('bu-drag');handles()}
  lay.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=document.getElementById('cv').getBoundingClientRect(),L=g().bxSrc.map(s=>s.slice()),q=L[drag.i];if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>2)drag.moved=true;if(!drag.moved)return;
   if(drag.mode==='size'){const cx=r.left+q[0]*r.width,cy=r.top+q[1]*r.width;q[2]=+Math.max(.05,Math.min(2,Math.hypot(e.clientX-cx,e.clientY-cy)/(RK*r.width))).toFixed(3)}else{q[0]=+(drag.s0[0]+(e.clientX-drag.x0)/r.width).toFixed(3);q[1]=+(drag.s0[1]+(e.clientY-drag.y0)/r.width).toFixed(3)}

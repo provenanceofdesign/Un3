@@ -28,7 +28,7 @@
  function follow(){const b=bench();if(!b)return;const r=b.getBoundingClientRect(),vt=r.top+clip;
   const fl=D.querySelector('.dfFloat');if(fl&&B.dataset.sh)fl.style.bottom=Math.max(0,innerHeight-vt+10)+'px';
   if(window.uwVpFit){const st=stage();if(st&&anim)st.style.transition='none';try{uwVpFit()}catch(_){}}}
- function setClip(c){clip=Math.max(0,c);const b=bench();if(!b)return;const on=clip>.5;b.style.clipPath=on?`inset(${clip.toFixed(1)}px 0 0 0 round 28px 28px 0 0)`:'';
+ function setClip(c){clip=Math.max(0,c);const b=bench();if(!b)return;const on=clip>.5;b.style.clipPath=on?`inset(${clip.toFixed(1)}px 0 0 0)`:'';
   /* the drawer's content rides with its edge (a slide, not an unroll); the tab bar stays put on top */
   b.querySelectorAll(':scope>.shbar,:scope>.panels').forEach(e=>e.style.transform=on?`translateY(${clip.toFixed(1)}px)`:'');follow()}
  function settle(){anim=false;sp=null;if(forcedH){const b=bench();if(b)b.style.removeProperty('height');forcedH=0}setClip(0);{const b=bench();lastTop=b&&B.dataset.sh?b.getBoundingClientRect().top:null}const st=stage();if(st)st.style.transition=STR;
@@ -147,6 +147,7 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
   if(inC){e.stopImmediatePropagation();e.preventDefault();sock(cb,false);note('Already in Collection');return}
   window.__uwCollectBtn=cb},true);
  /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
+ window.addEventListener('uw:nothingrandom',()=>note('Nothing here is random. Try Randomize.'));
  window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
  uwBeat(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
 })();

@@ -58,7 +58,7 @@
  const on=()=>geo&&!B.classList.contains('bu-edit');
  document.addEventListener('pointerdown',e=>{if(!on()||!inArt(e)||e.pointerType==='mouse'&&e.button!==0)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;const a=[...P.values()];g0={u:{...usr},m:a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}:{x:a[0].x,y:a[0].y},d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0,geo:{...geo}};e.stopPropagation()},true);
  document.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g0)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...P.values()],m=a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}:{x:a[0].x,y:a[0].y};if(!moved&&Math.hypot(m.x-g0.m.x,m.y-g0.m.y)<8&&!(a.length>1&&g0.d&&Math.abs(Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d-1)>.04))return;moved=true;gest=true;st.style.transition='none';e.stopPropagation();e.preventDefault();
-  let z=g0.u.z;if(a.length>1&&g0.d>20)z=Math.max(.25,Math.min(12,g0.u.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d));const G=g0.geo,s0=G.s,s1=base.s*z,ax=(g0.m.x-G.tx)/s0,ay=(g0.m.y-G.ty)/s0;
+  if(!base||!g0.geo)return;/* the drawer closed under the fingers */let z=g0.u.z;if(a.length>1&&g0.d>20)z=Math.max(.25,Math.min(12,g0.u.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g0.d));const G=g0.geo,s0=G.s,s1=base.s*z,ax=(g0.m.x-G.tx)/s0,ay=(g0.m.y-G.ty)/s0;
   /* keep the point under the fingers fixed while zooming, then follow the fingers */
   const tx=m.x-ax*s1,ty=m.y-ay*s1,iw=innerWidth;usr={z,x:tx-(iw/2-s1*base.cx),y:ty-(G.T+G.A/2-s1*base.cy)};const tf=`translate(${tx.toFixed(1)}px,${(ty-O()).toFixed(1)}px) scale(${s1.toFixed(4)})`;last=tf;st.style.transform=tf;geo={...G,s:s1,tx,ty};window.dispatchEvent(new Event('scroll'))},{capture:true,passive:false});
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;const was=moved;g0=null;if(gest){gest=false;st.style.transition=TR;fit()}if(was){e.stopPropagation();return}
@@ -106,7 +106,7 @@
  uwBeat(place,600);addEventListener('resize',()=>{setTimeout(place,50)});setTimeout(place,300);
  /* save view */
  const sv=document.getElementById('saveFav');if(!sv)return;
- const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to Masterpieces">Save</button><button type="button" class="uwSaveX">Cancel</button>';
+ const panel=document.createElement('div');panel.className='uwSaveBar';panel.innerHTML='<button type="button" class="uwSaveGo" title="Save to your Collection">Save</button><button type="button" class="uwSaveX">Cancel</button>';
  const card=document.querySelector('.label .card');if(card)card.appendChild(panel);
  const open=on=>{if(on){const W=document.querySelector('.wall'),F=W&&W.querySelector('.frame');if(W&&F){const lw=Math.min(340,Math.max(260,W.clientWidth*.3)),sc=Math.min(1,(W.clientWidth-lw-48)/F.getBoundingClientRect().width*(B.classList.contains('uwSaving')?1/(parseFloat(getComputedStyle(W).getPropertyValue('--uwSvS'))||1):1),1);W.style.setProperty('--uwSvW',lw+'px');W.style.setProperty('--uwSvS',sc.toFixed(3))}}B.classList.toggle('uwSaving',on);if(on){const t=document.getElementById('pTitle');setTimeout(()=>{try{t.focus();t.select()}catch(_){}},80)}};
  let pass=0;

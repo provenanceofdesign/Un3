@@ -43,7 +43,7 @@ const UWOBJ=(()=>{const B=document.body,reg=[];let snap=true;
    if(d!=null&&(!best||d<best.d))best={E,i,d}})}return best}
  const settle=E=>{const s=E.CM.sel;if(s.length)reveal(E)};
  const reveal=E=>{let row=window.UWWS?UWWS.reveal(E.cfg.row,true):null;if(!row)return;if(row.classList.contains('wsFold')&&!row.classList.contains('open'))row.querySelector('.crHead').click();setTimeout(()=>{try{row.scrollIntoView({block:'nearest'})}catch(_){}},80)};
- const onArt=e=>{const st=document.getElementById('cv');return st&&(e.target===st||e.target.contains&&e.target.contains(st)||e.target.closest&&e.target.closest('.stage'))};
+ const onArt=e=>{const st=document.getElementById('cv');/* a button that floats over the art keeps its own press */if(e.target.closest&&e.target.closest('button,a,input,[role=button]'))return false;return st&&(e.target===st||e.target.contains&&e.target.contains(st)||e.target.closest&&e.target.closest('.stage'))};
  const none=()=>{for(const E of reg)if(E.CM&&E.CM.sel.length)E.CM.select([],-1)};
  let dn=null,skip=0,held=null,touches=0;
  addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches++;if(window.__uwPass)return;if(!e.isPrimary||e.button>0||busy()||!onArt(e)){dn=null;return}const tc=e.pointerType!=='mouse',h=at(e.clientX,e.clientY,tc);

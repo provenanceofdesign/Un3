@@ -75,6 +75,8 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 
 Surprise me (v139): a roll is drawn small and measured (`__VARY.seen`: the share of the picture that stands out from what is next to it). Under 0.003 there is next to nothing to see, so it is rolled again, at most five times, and the clearest is kept. It is one step in History and only the kept roll reaches the medium memory.
 
+Palettes (creative review, renderer `2026-12-25.palette`): `tools/src/tone.js` decides how a palette's own colours are laid on its own background. A colour that has to be read (`tnHold`) moves away from the background in lightness only, on its own hue; one that only has to be seen gets width (`tnWide`) or coverage instead. Aurora on a background that is not dark is drawn by `aurora/pigment.js`: light adds up on a dark sky, pigment covers a pale one. Diagram asks `dgTones` for its words, nodes, connections, hatching and guides. Both apply to new pieces only; `tests/palette.test.mjs` checks every palette.
+
 Problem reports (v139): `tools/src/report.js` keeps the last six errors of the session in memory. Settings, Something wrong?, Copy a report puts them on the clipboard with the version, device and storage state. Nothing is sent, and the message and names are left out.
 
 ## Tests
@@ -90,7 +92,9 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 | `tests/backup.test.mjs` | Backups proven by restoring into a clean app on another origin: work of every kind looks the same, restores that are repeated or cut off, failures named, older files |
 | `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
+| `tests/palette.test.mjs` | Aurora and Diagram stand out on every palette, words are readable, the background keeps its colour, and pieces from v141 are not redrawn. |
 | `tests/shell.test.mjs` | The web app registers its service worker, reopens with no network, and keeps the stored app when the server answers with an error page. |
+| `tests/quality.test.mjs` | Burst sources and Formula points move on the art with every panel closed, in one undo step, by mouse, touch and keyboard; names that assistive technology reads; chosen tiles and Save stay visible on small screens. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
 The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.
