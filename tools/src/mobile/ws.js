@@ -146,7 +146,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart()};
  const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(newB);
  const menu=mk('div','wsMenu');menu.setAttribute('role','menu');menu.hidden=true;
- const MI=[['version','redraw','Draw it again','Same settings, a new version'],['piece','image','','New settings and colours'],['medium','layers','Another medium','Start somewhere else']];
+ /* four distances, nearest first (Rin 12-25 22:06 UTC: make the scope of each action understandable) */
+ const MI=[['version','redraw','Draw it again','Same settings, new chance'],['vary','pen','A variation','Same colours and idea, composed differently'],['piece','image','','A different composition in this medium'],['medium','layers','Another medium','A different kind of picture']];
  for(const [f,i,t,d] of MI){const b=btn('wsMi',ic(i)+`<span><b>${t}</b><em>${d}</em></span>`);b.setAttribute('role','menuitem');b.dataset.f=f;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS[f]();setTimeout(tidy,80)};menu.append(b)}
  /* Draw only part of it again (Rin 12-25 20:56 UTC): lives inside this menu, only for the mediums that keep their marks and their placement apart. No button of its own on the workspace */
  const PARTS={glyphs:'Characters',score:'Marks'},only=mk('div','wsOnly','<em>or only</em>');only.setAttribute('role','group');only.setAttribute('aria-label','Draw only one part again');

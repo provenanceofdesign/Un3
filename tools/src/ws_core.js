@@ -23,6 +23,11 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   for(const k of new Set([...Object.keys(b),...Object.keys(d)])){if(N(b[k])===N(d[k]))continue;const x=b[k],y=d[k];if(!IDENT.test(k)){if(typeof x==='number'&&typeof y==='number'){const v=x+(y-x)*(.2+Math.random()*.3);S[k]=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y-x)>=2?Math.round(v):+v.toFixed(3);continue}opt.push(k)}if(k in b)S[k]=copy(x);else delete S[k]}
   const n=1+(Math.random()<.5)+(Math.random()<.25);for(let i=0;i<n&&opt.length;i++){const k=opt.splice(Math.floor(Math.random()*opt.length),1)[0];if(k in d)S[k]=copy(d[k]);else delete S[k]}
   S.rver=RVER};
+ /* about half the time the composition comes from somewhere else in the medium (UW_CROSS, family_bfc.js) */
+ const cross=(kd,p)=>{const f=window.UW_CROSS&&UW_CROSS[kd];if(!f||Math.random()<.45)return;try{Object.assign(S,copy(f(Math.random,p)));S.rver=RVER}catch(e){console.warn('cross',p,e)}S.preset=''};
+ /* a surprise should also be worth looking at: lines too faint to follow, or so many that they close into one flat patch, are rolled again */
+ const clear=L=>S.kind!=='formula'||L.seen>=.02&&(FM.state(FM.cfg()).D.geo!=='curve'||L.blot<.4),good=L=>fresher(L)&&clear(L);
+ const LOOKS=['palette','pw','pwBase','pwHue','pwWarm','pwViv','pwCon','mono','contrast','bloom','sparks','contours','secret','font'];
  const finish=()=>{for(const t of ['colour','effects'])try{diceMod(t,true)}catch(_){}/* where Glow thins the ink (glowOf, tone.js) a surprise mostly leaves it off, and never goes far. Randomize in Flair stays as wide as it was */if(!glowOf(S.kind,S.palette))S.bloom=Math.random()<.75?0:Math.min(+S.bloom||0,.25)};
  /* Surprise deals a medium's starting points like cards: each one once, in a mixed order, before any comes back */
  const deck={},last={};const deal=(kd,was)=>{was=was||last[kd];let L=(deck[kd]||[]).filter(p=>p!==was&&PRESETS[p]);if(!L.length)L=kinds(kd).filter(p=>p!==was);const p=pick(L);if(p){deck[kd]=L.filter(q=>q!==p);last[kd]=p}return p};
@@ -63,6 +68,9 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
    const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'',''],from=copy(S),l0=__VARY.look(S).px;
    one(()=>{visible(()=>{const n=p.slice();n[q==='place'?1:2]=randSeed();S.sdPin=n;T=0},false,L=>L.px!==l0);if(lastLook&&lastLook.px===l0){for(const k of Object.keys(S))delete S[k];Object.assign(S,from);try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}}})},
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
-  piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const p=deal(kd,was);if(p){presetApply(p);S.kind=kd;family(p)}S.seed=randSeed();T=0;finish()},false,fresher));keepLook()},
+  piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const p=deal(kd,was);if(p){presetApply(p);S.kind=kd;family(p);cross(kd,p)}S.seed=randSeed();T=0;finish()},false,good));keepLook()},
+  /* a variation: the piece as it is, composed a little differently. Its colours, its kind of picture and everything you wrote stay */
+  vary(){const kd=S.kind,p=S.preset&&PRESETS[S.preset]&&(PRESETS[S.preset].kind||'glyphs')===kd?S.preset:'',from=copy(S);let sig=null;try{sig=__VARY.look(S).sig}catch(_){}
+   one(()=>visible(()=>{const f=window.UW_ALIKE&&UW_ALIKE[kd];if(p&&window.UW_FAM&&UW_FAM[p])family(p);else if(f){const o=f(copy(S));for(const k of Object.keys(S))delete S[k];Object.assign(S,o)}else family('');for(const k of LOOKS)if(k in from)S[k]=copy(from[k]);else delete S[k];S.preset='';S.seed=randSeed();T=0;S.rver=RVER},false,L=>!sig||!__VARY.alike(sig,L.sig)));keepLook()},
   /* another medium: each one once before any comes back, then one of its starting points as above */
-  medium(){one(()=>visible(()=>{window.__sur=1;let L=kindDeck.filter(k=>k!==S.kind);if(!L.length)L=[...new Set(Object.values(PRESETS).map(p=>p.kind||'glyphs'))].filter(k=>k!==S.kind);const kd=pick(L);kindDeck=L.filter(k=>k!==kd);tmSave();const p=deal(kd);presetApply(p);S.kind=kd;family(p);S.seed=randSeed();T=0;finish()},false,fresher));keepLook()}}})();
+  medium(){one(()=>visible(()=>{window.__sur=1;let L=kindDeck.filter(k=>k!==S.kind);if(!L.length)L=[...new Set(Object.values(PRESETS).map(p=>p.kind||'glyphs'))].filter(k=>k!==S.kind);const kd=pick(L);kindDeck=L.filter(k=>k!==kd);tmSave();const p=deal(kd);presetApply(p);S.kind=kd;family(p);cross(kd,p);S.seed=randSeed();T=0;finish()},false,good));keepLook()}}})();
