@@ -72,7 +72,7 @@ const WS_SEC={
   ['tone','Tone','shade','marks',['bmod','brng']]],
  flow:[['current','Current','wind','layout',['kr_flField','kr_flSrc']],
   ['paths','Paths','route','layout',['kr_flSeed','kr_flLen','kr_flSp','kr_flConv']],
-  ['line','Line','pen','marks',['kr_flW','kr_flTaper','kr_flEnds','kr_flAcc']],
+  ['line','Line','pen','marks',['kr_flMark','kr_flW','kr_flTaper','kr_flEnds','kr_flAcc']],
   ['extras','Extras','grid','marks',['kr_flAnn','kr_flGrid']]],
  diagram:[['struct','Structure','net','layout',['kr_dgLay','kr_dgLanes','kr_dgNodes','kr_dgN','kr_dgDir']],
   ['links','Lines','arrow','marks',['kr_dgArr','kr_dgBend']],
