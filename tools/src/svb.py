@@ -273,7 +273,8 @@ _e=" try{window.dispatchEvent(new CustomEvent('uw:data'))}catch(_){}}\nUWStore.r
 out=out.replace(_e," try{uwNewStart()}catch(e){console.error('uwNewStart',e)}\n"+_e)
 # v142: a starting point brings its whole look. One colour, glow and accents used to stay from the last piece, so after Newsprint every medium came out in one colour.
 _p="Object.assign(t,p);for(const q in p)if(Array.isArray(p[q]))t[q]=p[q].slice();";assert out.count(_p)==1
-out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;"+_p)
+# Orbit and Mycelium bring their own word topic. It leaves with them; a topic the person picked stays
+out=out.replace(_p,"t.mono=false;t.bloom=.6;t.sparks=.5;{const w=t.lexWas;if(w&&t.lex===w[0]){if(w[1]==null)delete t.lex;else t.lex=w[1]}if(p.lex)t.lexWas=[p.lex,t.lex==null?null:t.lex];else delete t.lexWas}"+_p)
 # v142: the big letter (Shape > Letter: Sigil, Blackletter hymn) is measured from its left edge and has to be drawn from it too. New renderer version, so saved pieces keep their old place.
 _r="const RVER='2026-12-21.sems';";assert out.count(_r)==1
 out=out.replace(_r,"const RVER='2026-12-25.glmask';")

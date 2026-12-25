@@ -136,3 +136,8 @@ test('Draw again adds no step when nothing in the piece is random; Randomize is 
   const r = await p.evaluate(async () => { const o = []; for (let i = 0; i < 12; i++) { __UNO.startFrom(i % 2 ? 'bx5' : 'bx0', 's' + i); const L = UWWS.secs(); UWWS.go(L[i % L.length][0], true); await new Promise(r => setTimeout(r, 40)); const h = __T.hist.length; [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); o.push([__T.hist.length - h, __VARY.seen(__T.S) >= .003]); } return o; });
   for (const [n, ok] of r) { assert.ok(n <= 1, 'one step'); assert.ok(ok, 'something to see'); } await p.context().close();
 });
+
+test('A word topic that comes with a starting point leaves with it; one the person picked stays', async () => {
+  const p = await page(1470, 900); const r = await p.evaluate(() => { const T = __T, go = k => { T.presetApply(k); return T.S.lex ?? null; }; delete T.S.lex; delete T.S.lexWas; const a = [go('dia8'), go('chart0'), go('dia3'), go('dia8'), go('chart2')]; T.S.lex = 'food'; return [...a, go('chart0'), go('dia8'), go('chart1')]; });
+  assert.deepEqual([r[0], r[1], r[4], r[5], r[6], r[7]], ['mood', null, null, 'food', 'mood', 'food']); await p.context().close();
+});
