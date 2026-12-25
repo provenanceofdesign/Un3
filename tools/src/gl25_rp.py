@@ -25,3 +25,8 @@ G25("  const gch=pool[Math.floor(rng(base^0xabc)()*pool.length)]||'永';\n",
 G25("m.fillText(gch,0,0);","m.fillText(gch,0,0);",1)
 G25("getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;\n","getImageData(0,0,cols,rows).data;gm=new Float32Array(cols*rows);for(let i=0;i<gm.length;i++)gm[i]=d[i*4+3]/255;}\n")
 G25("v=S.mask==='glyph'?v*(0.06+0.94*m)+0.22*m:","v=S.mask==='glyph'?+S.gGiN>1||S.gGiS&&+S.gGiS!==1?v*.4*m+.66*m:v*(0.06+0.94*m)+0.22*m:")
+
+# Glow over a pale ground veils small letters (glowOf, tone.js), and a dark starting point brings Glow. Choosing a pale palette for Glyphs or Score puts away the Glow the piece came with, and a dark one brings it back.
+# A Glow someone set by hand is never touched. One step in History covers both.
+G25("S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}",
+ "if(S.kind==='glyphs'||S.kind==='score'){const a=glowOf(S.kind,S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette),b=glowOf(S.kind,k);if(a>b&&+S.bloom===a){S.bloom=b;pickMood.put=a}else{if(b>a){if(pickMood.put&&!+S.bloom)S.bloom=b;pickMood.put=0}}}S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}",1)

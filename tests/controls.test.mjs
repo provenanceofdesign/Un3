@@ -301,7 +301,7 @@ test('Glyphs and Score: placement, marks and colour can each be drawn again alon
   for (const [k, v] of Object.entries(out)) assert.deepEqual(v, { marksKeepPlace: true, placeMoves: true, same: true, stale: true }, k);
   // from the menu: one step in History each, the pieces that should stay do
   const ui = await p.evaluate(() => {
-    const T = __T; T.presetApply('score8'); T.S.kind = 'score'; T.S.seed = 'c4d009'; T.sync(); const h = T.hist.length; __WS.part('place'); const a = T.S.sdPin.slice(); __WS.part('marks'); const b = T.S.sdPin.slice(); const pin = JSON.stringify(b); __WS.part('colour'); return { h: T.hist.length - h, a: a[1] !== '' && a[2] === '', b: b[1] === a[1] && b[2] !== '', kept: JSON.stringify(T.S.sdPin) === pin && T.S.seed === 'c4d009' };
+    const T = __T; T.presetApply('score8'); T.S.kind = 'score'; T.S.seed = 'c4d009'; T.sync(); const last = T.hist[T.hist.length - 1]; __WS.part('place'); const a = T.S.sdPin.slice(); __WS.part('marks'); const b = T.S.sdPin.slice(); const pin = JSON.stringify(b); __WS.part('colour'); return { h: T.hist.length - 1 - T.hist.lastIndexOf(last), a: a[1] !== '' && a[2] === '', b: b[1] === a[1] && b[2] !== '', kept: JSON.stringify(T.S.sdPin) === pin && T.S.seed === 'c4d009' };
   });
   assert.deepEqual(ui, { h: 3, a: true, b: true, kept: true });
 });
@@ -311,4 +311,17 @@ test('Glyphs: the original starting points stand beside the recomposed ones, and
   const L = await p.evaluate(() => Object.entries(__T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === 'glyphs').map(([k, v]) => [k, v.n]));
   const n = L.map(q => q[1]); for (const q of ['Manuscript', 'Deep sea', 'Desert script', 'Sigil', 'Blackletter hymn']) assert.ok(n.includes(q), q);
   assert.equal(new Set(n).size, n.length); assert.ok(!n.some(q => /\b(old|new|original|version|v?\d)\b/i.test(q)));
+});
+
+test('Glyphs and Score: a pale palette puts away the Glow a dark start came with, and leaves a Glow set by hand', async () => {
+  const p = page;
+  const r = await p.evaluate(() => {
+    const T = __T, o = {}, pick = k => { __WS.pal(k); return +T.S.bloom || 0; };
+    for (const [kind, k] of [['glyphs', 'tongues'], ['score', 'score8']]) {
+      T.presetApply(k); T.S.kind = kind; T.S.palette = 'ember'; T.S.bloom = .6; o[kind] = [pick('pastel'), pick('bauhaus'), pick('ember')];
+      T.S.bloom = .3; o[kind].push(pick('pastel'), pick('ember')); T.S.bloom = 0; o[kind].push(pick('pastel'), pick('ember'));
+    }
+    return o;
+  });
+  for (const k of ['glyphs', 'score']) assert.deepEqual(r[k], [0, 0, .6, .3, .3, 0, 0], k);
 });

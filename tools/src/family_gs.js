@@ -41,7 +41,7 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   illumined:r=>({field:one(r,['rings','cells','flow']),scale:f(r,.5,1.2),cell:n(r,9,13),gBig:f(r,.5,1),gBigN:n(r,18,24),sparsity:f(r,.2,.6)}),
   spill:r=>({field:one(r,['flow','cells','rings']),scale:f(r,.6,1.5),cell:n(r,11,18),gRotA:f(r,.2,.7),gBig:f(r,.45,.85),scripts:some(r,['latin','hangul','cjk','greek','cyrillic'],n(r,2,4))}),
   palimpsest:r=>({gGiN:n(r,2,3),gGiS:f(r,1.4,2.2),cell:n(r,9,12),field:one(r,['waves','flow','strata']),scripts:one(r,[['cjk','kana'],['cjk'],['kana'],['hangul','cjk']])}),
-  moonlit:r=>{const x=f(r,.25,.75),y=f(r,.35,.65);return{gPut:[['gather',x,y,f(r,.2,.42),.7],['large',x,y,f(r,.13,.2),1]],sparsity:f(r,.74,.94),scale:f(r,.6,1.4),field:one(r,['flow','cells','waves']),gBigN:n(r,17,24)}},
+  moonlit:r=>({sparsity:f(r,.84,.905),scale:f(r,.6,.9),warp:f(r,.8,1.8),field:one(r,['rings','rings','cells','waves']),gBig:f(r,.1,.3),gBigN:n(r,17,24)}),
   stepping:r=>({field:one(r,['flow','ridges','cells']),scale:f(r,.7,1.5),sparsity:f(r,.72,.88),gBig:f(r,.6,.95),gBigN:n(r,12,24),cell:n(r,11,16)}),
   scrolls:r=>({gTrk:f(r,1.6,2.8),cell:n(r,12,20),field:one(r,['ridges','cells','flow']),scale:f(r,.8,1.8),sparsity:f(r,.25,.7),gBig:f(r,0,.3),gBigN:n(r,2,6)}),
   marble:r=>({field:one(r,['waves','strata','cells']),scale:f(r,.6,1.5),cell:n(r,9,14),gLead:f(r,1.4,2.2),sparsity:f(r,.15,.55),gBig:f(r,.05,.3),gBigN:n(r,4,12)}),

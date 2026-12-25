@@ -6352,7 +6352,7 @@ function palUI(){const pe=$('palette');if(!pe)return;const base=PAL[S.pwBase]?S.
   requestAnimationFrame(()=>{const r=pe.querySelector('.pmood'),b=r&&r.querySelector('[aria-pressed=true]');if(!b)return;const l=b.offsetLeft-r.offsetLeft,w=b.offsetWidth;if(l<r.scrollLeft||l+w>r.scrollLeft+r.clientWidth)r.scrollLeft=l-(r.clientWidth-w)/2})}
  else pe.querySelectorAll('.pmood .sw[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===base));
  palHead()}
-function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=rverAtLeast('2026-12-25.palette')?S.rver:'2026-12-25.palette';S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
+function pickMood(k){if(!PAL[k])return;if((S.kind==='aurora'||S.kind==='diagram')&&rverAtLeast('2026-12-21.sems'))S.rver=rverAtLeast('2026-12-25.palette')?S.rver:'2026-12-25.palette';if(S.kind==='glyphs'||S.kind==='score'){const a=glowOf(S.kind,S.palette==='__w'||S.palette==='__e'?S.pwBase:S.palette),b=glowOf(S.kind,k);if(a>b&&+S.bloom===a){S.bloom=b;pickMood.put=a}else{if(b>a){if(pickMood.put&&!+S.bloom)S.bloom=b;pickMood.put=0}}}S.pwBase=k;pwReset();S.palette=k;S.preset='';sync();req();record()}
 $('palette').addEventListener('click',e=>{const pw=e.target.closest('[data-pw]');if(pw){if(pw.dataset.pw==='reset'){pwReset();S.palette=S.pwBase;sync();req();record();toast('Back to '+((PAL[S.pwBase]||{}).n||'the mood')+'. Undo goes back')}else{openPal(true);try{$('peName').value=((PAL[S.pwBase]||{n:'My'}).n+' '+(S.pwVar&&S.pwVar!=='base'?PWV[S.pwVar].toLowerCase():'edit')).slice(0,30)}catch(_){}}return}
  const v=e.target.closest('#pwVars button');if(v){S.pwVar=v.dataset.v;if(S.palette!=='__w'&&S.pwBase!==S.palette)S.pwBase=S.palette;pwSync();sync();req();record();return}
  const b=e.target.closest('.sw');if(!b)return;if(b.dataset.new){openPal(true);return}if(b.dataset.k){if(b.dataset.k===S.pwBase&&S.palette!=='__w')return;pickMood(b.dataset.k)}});
@@ -10267,7 +10267,7 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
  palimpsest:{n:'Palimpsest',scripts:['cjk','kana'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:10,palette:'neon',font:'brush',gPick:'ink',gGiN:2,gGiS:1.9}};
  /* candidates from "how far can Glyphs go" (section 03), waiting for Rin */
  const B={
- moonlit:{n:'Moonlit',scripts:['cjk'],mix:'blend',field:'flow',scale:.7,warp:1.2,contrast:1,sparsity:.86,cell:12,palette:'klein',font:'brush',gPick:'random',gPut:[['gather',.62,.5,.3,.7],['large',.62,.5,.16,1]],gBigN:24},
+ moonlit:{n:'Moonlit',scripts:['cjk'],mix:'blend',field:'rings',scale:.6,warp:1.2,contrast:1,sparsity:.9,cell:12,palette:'klein',font:'brush',gPick:'random',gBig:.12,gBigN:24,gBigAt:'heavy'},
  stepping:{n:'Stepping stones',scripts:['cjk'],mix:'blend',field:'flow',scale:1,warp:1.2,contrast:1,sparsity:.8,cell:14,palette:'bleach',font:'brush',gPick:'random',gBig:.8,gBigN:24,gBigAt:'heavy'},
  scrolls:{n:'Hanging scrolls',scripts:['cjk','kana'],mix:'blend',field:'ridges',scale:1.2,warp:.5,contrast:1.4,sparsity:.45,cell:15,palette:'paper',font:'brush',gTrk:2.2,gLead:.8,gPick:'ink',gBig:.12,gBigN:3},
  marble:{n:'Marble',scripts:['greek'],mix:'blend',field:'waves',scale:1,warp:0,contrast:1.4,sparsity:.3,cell:11,palette:'news',font:'book',gCase:'upper',gTrk:.85,gLead:1.8,gPick:'ink',gBig:.1,gBigN:6},
@@ -10332,7 +10332,7 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   illumined:r=>({field:one(r,['rings','cells','flow']),scale:f(r,.5,1.2),cell:n(r,9,13),gBig:f(r,.5,1),gBigN:n(r,18,24),sparsity:f(r,.2,.6)}),
   spill:r=>({field:one(r,['flow','cells','rings']),scale:f(r,.6,1.5),cell:n(r,11,18),gRotA:f(r,.2,.7),gBig:f(r,.45,.85),scripts:some(r,['latin','hangul','cjk','greek','cyrillic'],n(r,2,4))}),
   palimpsest:r=>({gGiN:n(r,2,3),gGiS:f(r,1.4,2.2),cell:n(r,9,12),field:one(r,['waves','flow','strata']),scripts:one(r,[['cjk','kana'],['cjk'],['kana'],['hangul','cjk']])}),
-  moonlit:r=>{const x=f(r,.25,.75),y=f(r,.35,.65);return{gPut:[['gather',x,y,f(r,.2,.42),.7],['large',x,y,f(r,.13,.2),1]],sparsity:f(r,.74,.94),scale:f(r,.6,1.4),field:one(r,['flow','cells','waves']),gBigN:n(r,17,24)}},
+  moonlit:r=>({sparsity:f(r,.84,.905),scale:f(r,.6,.9),warp:f(r,.8,1.8),field:one(r,['rings','rings','cells','waves']),gBig:f(r,.1,.3),gBigN:n(r,17,24)}),
   stepping:r=>({field:one(r,['flow','ridges','cells']),scale:f(r,.7,1.5),sparsity:f(r,.72,.88),gBig:f(r,.6,.95),gBigN:n(r,12,24),cell:n(r,11,16)}),
   scrolls:r=>({gTrk:f(r,1.6,2.8),cell:n(r,12,20),field:one(r,['ridges','cells','flow']),scale:f(r,.8,1.8),sparsity:f(r,.25,.7),gBig:f(r,0,.3),gBigN:n(r,2,6)}),
   marble:r=>({field:one(r,['waves','strata','cells']),scale:f(r,.6,1.5),cell:n(r,9,14),gLead:f(r,1.4,2.2),sparsity:f(r,.15,.55),gBig:f(r,.05,.3),gBigN:n(r,4,12)}),

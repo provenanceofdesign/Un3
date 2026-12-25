@@ -15,7 +15,7 @@
  palimpsest:{n:'Palimpsest',scripts:['cjk','kana'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:10,palette:'neon',font:'brush',gPick:'ink',gGiN:2,gGiS:1.9}};
  /* candidates from "how far can Glyphs go" (section 03), waiting for Rin */
  const B={
- moonlit:{n:'Moonlit',scripts:['cjk'],mix:'blend',field:'flow',scale:.7,warp:1.2,contrast:1,sparsity:.86,cell:12,palette:'klein',font:'brush',gPick:'random',gPut:[['gather',.62,.5,.3,.7],['large',.62,.5,.16,1]],gBigN:24},
+ moonlit:{n:'Moonlit',scripts:['cjk'],mix:'blend',field:'rings',scale:.6,warp:1.2,contrast:1,sparsity:.9,cell:12,palette:'klein',font:'brush',gPick:'random',gBig:.12,gBigN:24,gBigAt:'heavy'},
  stepping:{n:'Stepping stones',scripts:['cjk'],mix:'blend',field:'flow',scale:1,warp:1.2,contrast:1,sparsity:.8,cell:14,palette:'bleach',font:'brush',gPick:'random',gBig:.8,gBigN:24,gBigAt:'heavy'},
  scrolls:{n:'Hanging scrolls',scripts:['cjk','kana'],mix:'blend',field:'ridges',scale:1.2,warp:.5,contrast:1.4,sparsity:.45,cell:15,palette:'paper',font:'brush',gTrk:2.2,gLead:.8,gPick:'ink',gBig:.12,gBigN:3},
  marble:{n:'Marble',scripts:['greek'],mix:'blend',field:'waves',scale:1,warp:0,contrast:1.4,sparsity:.3,cell:11,palette:'news',font:'book',gCase:'upper',gTrk:.85,gLead:1.8,gPick:'ink',gBig:.1,gBigN:6},
