@@ -113,3 +113,26 @@ test('The zoom number is the size you see', async () => {
   assert.equal(await T(), 'Fit 100%'); await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 1000); assert.equal(await T(), `Fit ${Math.round(await W() / full * 100)}%`);
   await p.evaluate(() => UWVIEW.by(2)); await wait(p, 500); assert.ok(Math.abs(parseInt(await T()) - await W() / full * 100) <= 1); await p.context().close();
 });
+
+test('A starting point brings its whole look: one colour and glow do not stay from the last piece', async () => {
+  const p = await page(1470, 900), chip = async k => { await p.evaluate(k => [...document.querySelectorAll('#presets .chip')].find(e => e.dataset.k === k).click(), k); await wait(p, 300); return S(p, 'mono', 'bloom'); };
+  assert.equal((await chip('bx1')).mono, true, 'Newsprint is one colour'); assert.deepEqual(await chip('rain'), { mono: false, bloom: .6 });
+  assert.equal((await chip('bx7')).bloom, 1.2, 'Nebula glows more'); assert.deepEqual(await chip('neon'), { mono: false, bloom: .6 });
+  await chip('bx1'); await p.evaluate(() => __WS.piece()); const now = await p.evaluate(() => [__T.S.kind, __T.S.mono]); assert.equal(now[0], 'burst'); await p.context().close();
+});
+
+test('The big letter in Glyphs stands in the middle; pieces made before v142 keep theirs where it was', async () => {
+  const p = await page(1100, 760); const at = rver => p.evaluate(rver => {
+    const mid = []; for (const k of ['sigil', 'hymn']) for (let i = 0; i < 8; i++) { __T.presetApply(k); Object.assign(__T.S, { kind: 'glyphs', seed: (i * 7919 + 4096).toString(16).padStart(6, '0'), rver, bloom: 0, palette: 'ink', pwBase: 'ink' });
+      const c = document.createElement('canvas'); c.width = 300; c.height = 218; const x = c.getContext('2d', { willReadFrequently: true }); __T.G = __T.compute(1100, 800, 0); __T.draw(x, 1100, 800, 300 / 1100);
+      const d = x.getImageData(0, 0, 300, 218).data; let a = 300, b = 0; for (let q = 0; q < d.length; q += 4) if (d[q] > 60) { const X = q / 4 % 300; a = Math.min(a, X); b = Math.max(b, X); } mid.push((a + b) / 600); }
+    return mid.sort((a, b) => a - b)[8]; }, rver);
+  const now = await at('2026-12-25.glmask'), old = await at('2026-12-21.sems'); assert.ok(Math.abs(now - .5) < .05, `centre ${now}`); assert.ok(old < .4, `old pieces stay at ${old}`); await p.context().close();
+});
+
+test('Draw again adds no step when nothing in the piece is random; Randomize is one step and never empty', async () => {
+  const p = await page(1470, 900); const go = k => p.evaluate(k => { __UNO.startFrom(k, 'abc123'); const h = __T.hist.length, r = __WS.version(); return [r, __T.hist.length - h, __T.S.seed !== 'abc123']; }, k);
+  for (const k of ['bx10', 'bx1', 'fs1']) assert.deepEqual(await go(k), [false, 0, false], k); for (const k of ['rain', 'bx5', 'city0']) assert.deepEqual(await go(k), [true, 1, true], k);
+  const r = await p.evaluate(async () => { const o = []; for (let i = 0; i < 12; i++) { __UNO.startFrom(i % 2 ? 'bx5' : 'bx0', 's' + i); const L = UWWS.secs(); UWWS.go(L[i % L.length][0], true); await new Promise(r => setTimeout(r, 40)); const h = __T.hist.length; [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); o.push([__T.hist.length - h, __VARY.seen(__T.S) >= .003]); } return o; });
+  for (const [n, ok] of r) { assert.ok(n <= 1, 'one step'); assert.ok(ok, 'something to see'); } await p.context().close();
+});
