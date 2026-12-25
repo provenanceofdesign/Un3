@@ -24,3 +24,8 @@ function dgTones(p,mono,sid,deg){const bg=p.bg,bgc=hex(bg),r=h=>cRatio(hex(h),bg
  const node=i=>hues.length?hues[(hr(sid,i,56)*hues.length)|0]:i===hub||deg[i]>mx*.6?ink:mid;
  return{ink,hub,node,acc,edge:h=>tnHold(h,bg,dark?4.2:2.1),text:h=>tnHold(h,bg,4.6),wide:h=>tnWide(h,bg),
   size:i=>.86+.5*(deg[i]/mx),C:{ink,acc:tnHold(acc,bg,3),back:mono?ink:tnHold(tones[tones.length-1]||hues[0]||top,bg,2),guide:mono?ink:tnHold(tones[tones.length-1]||top,bg,2.4)}}}
+
+/* Glow a new piece starts with (reviewed medium by medium, 25 December 2026). On a dark ground light spills and the marks gain from it. On a pale ground there is no light to spill:
+   it only thins the ink, black notes turn grey and halftone dots lose their edge, so it starts off. City paints its whole frame, and there it bleaches the walls: off on both.
+   Aurora is light itself and keeps it. Only a starting value: the slider is the person's from then on */
+function glowOf(kind,pal){if(kind==='city')return 0;if(kind==='aurora')return .6;const p=PAL[pal];return p&&hexOk(p.bg)&&relL(hex(p.bg))>.35?0:.6}
