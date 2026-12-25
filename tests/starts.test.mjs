@@ -1,5 +1,5 @@
 // The four starting points refined on 12-25 (Delta, Marbling, Survey map, Night chart) keep their v141 values under UW_RETIRED,
-// and those values still draw what v141 drew.
+// and with v141's renderer those values still draw what v141 drew.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +17,7 @@ test('the v141 versions of the refined starting points still draw the same', asy
   await loadFonts(page);
   await page.evaluate(() => { for (const k in UW_RETIRED) if (k.endsWith('_v141')) __T.PRESETS[k] = UW_RETIRED[k]; });
   for (const k in REF) {
-    const a = await renderOne(page, k + '_v141'), b = await renderOne(page, k);
+    const a = await renderOne(page, k + '_v141', { rver: '2026-12-21.sems' }), b = await renderOne(page, k);
     assert.ok(!a.error, a.error);
     assert.ok(smallDiff(a.small, REF[k].small) < 0.6, `${k} is unchanged: ${smallDiff(a.small, REF[k].small)}`);
     assert.notEqual(a.hash, b.hash, `${k} was refined`);

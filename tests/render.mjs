@@ -8,12 +8,12 @@ export async function loadFonts(page) {
 }
 
 /** Render one starting point. Returns the exact pixel hash and a 16x12 block-average fingerprint (base64, 576 bytes). */
-export async function renderOne(page, key, { W = 400, H = 300, sc = 2, seed = '5dcec8' } = {}) {
-  const r = await page.evaluate(async ({ key, W, H, sc, seed }) => {
+export async function renderOne(page, key, { W = 400, H = 300, sc = 2, seed = '5dcec8', rver } = {}) {
+  const r = await page.evaluate(async ({ key, W, H, sc, seed, rver }) => {
     const T = window.__T, keepS = T.S, keepG = T.G;
     try {
       const A = T.presetApply(key, JSON.parse(JSON.stringify(keepS))), P = T.PRESETS[key];
-      A.kind = P.kind || 'glyphs'; A.mono = !!P.mono; A.seed = seed; A.rver = T.RVER; T.S = A;
+      A.kind = P.kind || 'glyphs'; A.mono = !!P.mono; A.seed = seed; A.rver = rver || T.RVER; T.S = A;
       const c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc);
       const x = c.getContext('2d'); const t0 = performance.now();
       T.G = T.compute(W, H, 0); T.draw(x, W, H, sc);
@@ -25,7 +25,7 @@ export async function renderOne(page, key, { W = 400, H = 300, sc = 2, seed = '5
       return { hash: [...h].map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 24), small: btoa(s), ms };
     } catch (e) { return { error: String(e && e.stack || e) }; }
     finally { T.S = keepS; T.G = keepG; }
-  }, { key, W, H, sc, seed });
+  }, { key, W, H, sc, seed, rver });
   return r;
 }
 
