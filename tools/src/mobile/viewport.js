@@ -29,7 +29,7 @@
  const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none';B.appendChild(pr);
  st.style.transformOrigin='0 0';const TR='transform .3s cubic-bezier(.2,.8,.2,1)';st.style.transition=TR;
  const lab=document.createElement('button');lab.type='button';lab.className='uwVpLab';lab.hidden=true;B.appendChild(lab);
- let last='',key='',base=null,usr={z:1,x:0,y:0},full=false,refitTil=0,geo=null,gest=false;
+ let last='',key='',base=null,usr={z:1,x:0,y:0},full=false,refitTil=0,geo=null,gest=false,mine=null,back=0;
  const DF=()=>B.classList.contains('dfUI'),ANCH={score:1,chart:1,city:1,diagram:1},O=()=>{if(!DF())return 0;const q=document.querySelector('.studio');return q?q.getBoundingClientRect().top:0};
  const topOf=()=>{if(DF()){const h=document.querySelector('.dfHead');return h?h.getBoundingClientRect().bottom:60}const tn=document.querySelector('.phTN'),tb=tn&&(tn.closest('button')||tn.parentElement);return Math.max(pr.offsetHeight+60,tb?tb.getBoundingClientRect().bottom+10:0)};
  function cvBox(){const cv=document.getElementById('cv');if(!cv)return null;let x=0,y=0,e=cv;while(e&&e!==st){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}if(e!==st){x=0;y=0}return{x,y,w:cv.offsetWidth||st.offsetWidth,h:cv.offsetHeight||st.offsetHeight,W:cv.width,H:cv.height}}
@@ -44,14 +44,14 @@
   if(ed){const T=topOf(),A=ed.getBoundingClientRect().top-12-T,H0=st.offsetHeight||innerHeight,W0=st.offsetWidth||iw,s=Math.min(1,A/H0,(iw-24)/W0);tf=`translate(${(iw/2-s*W0/2).toFixed(1)}px,${(T+A/2-s*H0/2-O()).toFixed(1)}px) scale(${s.toFixed(4)})`;lab.hidden=true;st.classList.remove('vpZoom')}
   else if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=='none'){const top=window.uwSheetTop?uwSheetTop(bn):bn.getBoundingClientRect().top,T=topOf(),A=top-(DF()?0:12)-T,H=innerHeight;
    if(A>60&&top<H-40){if(B.classList.contains('uw-scrub')||gest){apply(last);return}
-    const S=gS();const k=[S.kind,S.fmSys||'',S.preset||'',Math.round(A/8),Math.round(T),full?1:0].join('|');if(k!==key){key=k;refitTil=Date.now()+1500;usr={z:1,x:0,y:0}}if(!base||Date.now()<refitTil)base=fitBase(T,A);
+    const S=gS();const k=[S.kind,S.fmSys||'',S.preset||'',Math.round(A/8),Math.round(T),full?1:0].join('|');if(k!==key){key=k;refitTil=Date.now()+1500;if(!back)usr={z:1,x:0,y:0};back=0}if(!base||Date.now()<refitTil)base=fitBase(T,A);
     const s=base.s*usr.z,tx=iw/2-s*base.cx+usr.x,ty=T+A/2-s*base.cy+usr.y,W0=st.offsetWidth||iw,H0=st.offsetHeight||H;tf=`translate(${tx.toFixed(1)}px,${(ty-O()).toFixed(1)}px) scale(${s.toFixed(4)})`;
     const zoomed=DF()?(usr.z!==1||Math.abs(usr.x)>2||Math.abs(usr.y)>2):(tx<-1||ty<T-1||tx+s*W0>iw+1||ty+s*H0>T+A+1);geo={T,A,s,tx,ty};st.classList.toggle('vpZoom',zoomed);st.style.setProperty('--vpw',(1.5/s).toFixed(3)+'px');
-    lab.hidden=!(zoomed||full);lab.textContent=full?'Full frame · tap to zoom in':'Preview zoomed · tap for the full frame';lab.style.top=(T+6)+'px'}}
+    lab.hidden=!(zoomed||full);lab.textContent=full?'Full frame · tap to go back':'Preview zoomed · tap for the full frame';lab.style.top=(T+6)+'px'}}
   if(!geo&&!ed){if(!B.classList.contains('uw-scrub')){key='';base=null;usr={z:1,x:0,y:0};full=false}lab.hidden=true;st.classList.remove('vpZoom')}
   if(B.classList.contains('uw-scrub')&&!geo&&!ed)tf=last;apply(tf)}
  window.uwVpFit=fit;/* 12-14 motion.js places the art from the drawer's visual edge every frame */
- lab.addEventListener('click',e=>{e.stopPropagation();full=!full;key='';fit()});
+ lab.addEventListener('click',e=>{e.stopPropagation();/* the whole frame is a look, not a reset: the closeness you had comes back */full=!full;if(full){mine=usr;usr={z:1,x:0,y:0}}else if(mine){usr=mine;mine=null}back=1;key='';fit()});
  /* gestures on the art while the sheet is open: viewport only (the art's own pinch is untouched when the sheet is closed) */
  const P=new Map();let g0=null,tapT=0,tapX=0,tapY=0,moved=false;
  const inArt=e=>{const t=e.target;return t&&t.closest&&(t.closest('#stage')||t.closest('#frame'))&&!t.closest('.bench,.buHandles,.buEdit,.uwVpLab')};

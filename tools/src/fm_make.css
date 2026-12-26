@@ -19,7 +19,11 @@
 .fkE.two{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;margin-top:6px}
 .fkR[style*="--n: 2"],.fkR[style*="--n:2"]{max-width:none}
 .fkMore .fkH button:not(#_):not(#_){font:500 14px/20px var(--df-font)!important;background:none!important;border:0!important;color:var(--df-pri)!important;padding:12px 0!important;margin:-12px 0!important;min-height:44px!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.fkNo{font:400 15px/22px var(--df-font);color:var(--df-sec);margin:0 0 20px}
+.fkNo{font:400 15px/22px var(--df-font);color:var(--df-sec);margin:0 0 20px}.fkNo p{margin:0}.fkNo button:not(#_):not(#_){font:500 15px/20px var(--df-font)!important;background:none!important;border:0!important;color:var(--df-pri)!important;padding:12px 0!important;min-height:44px!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.fkNo[hidden]{display:none}
+.fkP[aria-busy=true]{opacity:.45}
+/* why a typed number can't be used: under the field in every editor */
+.fxErr{font:400 14px/20px var(--df-font,system-ui);color:color-mix(in srgb,#e5484d 62%,var(--df-pri,#111));margin:4px 0 8px}.fxErr:empty{display:none}.fxErr.soft{color:var(--df-sec,inherit)}.fmTR .fxErr{grid-column:1/-1}
+.fkN.bad:not(#_):not(#_){box-shadow:inset 0 -3px #e5484d}
 /* on a phone the shapes are one row that slides, so the shape, its controls and the art are on screen together */
 body.ph2 .fkW{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-16px}
 body.ph2 .fkW .fkP:not(#_):not(#_):not(#_){flex:0 0 27%}
@@ -30,7 +34,7 @@ body.ph2 .fkBody .fk{margin-bottom:18px}
 .fkM canvas:not(#_):not(#_){display:block!important;width:100%!important;height:auto!important;aspect-ratio:1.12!important;color:var(--df-pri);font-family:var(--df-font);background:color-mix(in srgb,var(--df-pri) 5%,transparent)}
 .fkPl{display:flex;align-items:center;margin:4px 0 10px}.fkPl .fkT{flex:1;margin:0;padding:0}.fkPl .fkT::before{left:22px;right:22px}.fkPl .fkG{left:calc(var(--p,0)*(100% - 44px))}
 .fkGo:not(#_):not(#_){width:44px!important;height:44px!important;min-height:44px!important;padding:12px!important;margin:0 0 0 -12px!important;background:none!important;border:0!important;color:var(--df-pri)!important;cursor:pointer}.fkGo svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.fkL{font:400 20px/1.2 'STIX Two Text',serif;color:var(--df-pri);margin:0 0 14px}.fkL>div{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 6px;white-space:pre-wrap}
+.fkL{font:400 20px/1.2 'STIX Two Text',serif;color:var(--df-pri);margin:0 0 14px}.fkL>.fkLn{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 6px;white-space:pre-wrap}
 .fkN:not(#_):not(#_),.fkI:not(#_):not(#_){display:inline-flex!important;align-items:center;justify-content:center;font:600 18px/24px var(--df-font)!important;min-width:30px!important;min-height:36px!important;height:auto!important;width:auto!important;padding:4px 8px!important;margin:0 2px!important;border:0!important;border-radius:0!important;border-bottom:3px solid var(--c)!important;background:color-mix(in srgb,var(--c) 20%,transparent)!important;color:var(--df-pri)!important;cursor:pointer;position:relative}
 .fkN:not(#_):not(#_)[aria-pressed=true]{background:var(--c)!important;color:var(--fkt)!important}
 .fkI:not(#_):not(#_){font:italic 400 21px/24px 'STIX Two Text',serif!important;border-bottom:1px dotted currentColor!important;background:none!important;min-width:14px!important;min-height:32px!important;padding:2px 1px!important;margin:0 1px!important}.fkI:not(#_):not(#_)[aria-pressed=true]{border-bottom:3px solid currentColor!important}
@@ -44,4 +48,27 @@ body.ph2 .fkBody .fk{margin-bottom:18px}
 .fkCh{display:inline-flex;align-items:center;white-space:pre}
 .fkL sup .fkN:not(#_):not(#_){font-size:14px!important;line-height:18px!important;min-height:24px!important;min-width:22px!important;padding:1px 5px!important;border-bottom-width:2px!important}
 body.ph2 .fkRow .fkP:not(#_):not(#_):not(#_){flex:0 0 17%}body.ph2 .fkM canvas:not(#_):not(#_){aspect-ratio:2.15!important}
-body.ph2 .fkEq{display:flex;flex-direction:column}body.ph2 .fkEq .fkL{order:-2;margin-bottom:8px}body.ph2 .fkEq .fkD{order:-1;padding-top:4px}body.ph2 .fkRow .fkP span{padding:4px 0 0}body.ph2 .fkBody .fk:has(.fkRow){margin-bottom:10px}
+body.ph2 .fkEq .fkL{margin-bottom:8px}body.ph2 .fkEq .fkD{padding-top:4px}
+/* what a linked number is, in one line */
+.fkLk{font:400 15px/20px var(--df-font);color:var(--df-sec);margin:0 0 8px}.fkLk:empty{display:none}.fkEq .fkD{margin:0 0 20px}
+/* the editor under the tapped line: set apart by the colour of the term it belongs to */
+.fkL>.fkD{border-top:0;border-left:3px solid var(--c,currentColor);margin:2px 0 14px;padding:0 0 0 12px!important}.fkL>.fkD .fkH{margin:0}.fkL>.fkD .fkNow{min-height:0;margin:4px 0 6px;font-size:15px;line-height:21px}.fkL>.fkD .fkP1{margin:0 0 6px}.fkL>.fkD .fkLk{margin:0 0 6px;font-size:14px}
+.fkL>.fkD .fkP canvas:not(#_):not(#_){aspect-ratio:1.25!important;object-fit:cover}.fkL>.fkD .fkP[aria-pressed=true]::after{aspect-ratio:1.25}
+@media(min-width:600px){body.ph2 .fkRow .fkP:not(#_):not(#_):not(#_){flex-basis:88px!important}}
+/* a tablet held upright: the equation and its editor side by side */
+@media(min-width:600px){html body.ph2 .fmWrap:is([data-s=shape],[data-s=repeat],[data-s=look]){columns:auto!important}body.ph2 .fkBody:not(:has(.fkEq)){columns:2;column-gap:40px}.fkBody>.fk{break-inside:avoid}}
+.fkEq[data-room=beside]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;grid-template-areas:'l d' 'w d' 'm d';grid-template-rows:auto auto 1fr}.fkEq[data-room=beside]>.fkL{grid-area:l}.fkEq[data-room=beside]>.fkD{grid-area:d;border-top:0;padding-top:0!important;position:sticky;top:0}.fkEq[data-room=beside]>.fkW1{grid-area:w}.fkEq[data-room=beside]>.fkDe{grid-area:m}
+/* typing on a phone: the drawer stands on the keyboard */
+html body.ws.dfUI.ph2.shOpen.fkKb[data-sh] .bench:not(#_):not(#_):not(#_){bottom:var(--kb,0px)!important;height:var(--kbh,240px)!important;transition:none!important}
+body.fkKb .bench>*:not(.panels):not(#_):not(#_){display:none!important}html body.ws.dfUI.ph2.fkKb .bench .panels:not(#_):not(#_):not(#_){margin:0!important;padding-bottom:12px!important;height:100%!important;max-height:none!important}body.fkKb .fkBody>.fk:not(.fkEq){display:none}body.ph2 .fkRow .fkP span{padding:4px 0 0}body.ph2 .fkBody .fk:has(.fkRow){margin-bottom:10px}
+
+/* one term to a row, so a number that grows by a digit doesn't move the editor under your finger */
+.fkEq[data-room=in] .fkLn>.fkCh{flex-basis:100%}
+/* a small phone with its keyboard open has room for the row you are changing */
+@media(max-height:700px){body.fkKb .fkLn:has([aria-pressed=true]):not(:has(+.fkLn))>.fkCh:not(:has([aria-pressed=true])),body.fkKb .fkLn:has(+.fkD)>.fkCh:not(:has([aria-pressed=true])){display:none}}
+/* the drawer's bar is outside the part that scrolls here: nothing has to be kept clear for it */
+html body.ws.ph2.shOpen .bench .panels:has(.fkEq):not(#_):not(#_){scroll-padding:8px 0!important}
+/* which kind of picture this is, or what a press will do */
+.fkCap{font:400 13px/18px var(--df-font);color:var(--df-sec);margin:6px 0 0}.fkBody>.fkCap{margin:0 0 10px}
+/* a term that is kept but not drawn says so; Remove stands apart from the two that move a term */
+.fmOff{display:none;grid-column:2/-1;margin:-2px 0 4px;font:400 13px/18px var(--df-font);color:var(--df-sec)}.fmSil>.fmOff{display:block}.fmTb[data-op=del]{margin-left:14px}

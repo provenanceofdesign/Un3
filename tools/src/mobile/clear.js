@@ -5,7 +5,7 @@
 window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=(s,r)=>[...(r||D).querySelectorAll(s)];
  /* 'row|name' first, then '|name'. Directions were checked by drawing both ends of the ones a name does not settle */
  const E={};const put=(row,t)=>t.split(';').forEach(q=>{const [n,a,b]=q.split('=');for(const x of n.split(','))E[row+'|'+x.trim()]=[a,b]});
- put('','Letter size,Size,Cell size,Dot size,Point size,Seed size,Notation size,Abstract mark size,Largest,Text size,Label size,Label scale,Node size,Arrowhead size,Marker size,Last layer size,Size in the frame=small=large;'
+ put('','Letter size,Size,Cell size,Dot size,Point size,Seed size,Notation size,Abstract mark size,Largest,Text size,Label size,Label scale,Size of the words,Node size,Arrowhead size,Marker size,Last layer size,Size in the frame=small=large;'
   +'Line weight,Weight,Boundary weight,Contour weight,Thickness=thin=thick;Strength,Amount=subtle=strong;Opacity=see-through=solid;'
   +'Between letters,Between lines,Line spacing,Staff spacing,Spacing,Mark spacing=close=far apart;Across,X position=left=right;Down,Y position=top=bottom;Height,Centre height=low=high;Centre across=left=right;'
   +'Reach=nearby=far;Glow=crisp=dreamy;Soft focus=sharp=soft;Paper=smooth=textured;Grain=clean=grainy;Label density,Density=few=many;Empty space=full=empty;Size variety=all the same=very mixed;Rotation,Grid angle,Curve,Twist=one way=the other;Contour lines,Nodes,Connections,Petals,Points,Arms,Sources,Count=few=many;Loop size,Big petal size,Small petal size=small=large');
@@ -24,24 +24,24 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  put('kr_auRay','Ray height=low=tall;Shimmer=soft veil=sharp rays;Curtain width=narrow=wide');put('kr_auStar','Size range=all the same=very mixed;Brightness variation=even=varied');put('kr_auCur','Fullness=thin=full;Base height=low=high;Height of this curtain=short=tall');put('kr_auFold','Fold=long folds=many folds;Sway=still=swaying');put('kr_auGap','Open sky=filled with light=dark gaps');put('kr_auMoon','Halo=none=bright');put('kr_auCld','Cover=clear=cloudy');put('kr_auSky','Milky Way strength=faint=bright;Shooting stars=none=many');put('kr_auHz','Horizon height=none=high');put('kr_auStars','Stars=none=many');
  put('kr_chCorr','Looseness=on the line=scattered;Cluster spread=tight=loose;Jitter=tidy=scattered');put('kr_chField','Field amount=light=full;Field size=small=large;Band width=narrow=wide;Field texture=smooth=speckled');
  put('kr_dgBend','Bend=straight=curved');
- put('kr_flField','Field scale=long sweeps=small ripples;Turbulence=calm=wild');put('kr_flLen','Path length=short=long');put('kr_flSp','Spacing=close=far apart');put('kr_flConv','Path overlap=kept apart=merging');put('kr_flGrid','Grid size=fine=coarse');
+ put('kr_flField','Field scale=long sweeps=small ripples;Turbulence,Turbulence strength=calm=wild');put('kr_flLen','Path length=short=long');put('kr_flSp','Spacing=close=far apart');put('kr_flConv','Path overlap=kept apart=merging');put('kr_flGrid','Grid size=fine=coarse');
  put('bpat','Count=few rays=many rays;Sharpness=wide rays=thin rays;Variation=equal lengths=uneven lengths;Curve=bend up=bend down;Falloff=reaches far=fades fast;Ring position=near the centre=near the tips;Ring strength=no ring=bright ring;Arms=few=many;Wavelength=close waves=wide waves;Warp=calm=distorted;Scale=small=large');
  put('bdist','Leave out faint cells=keep all=only the strongest;Midtones=heavier=lighter');put('bscr','Cells across=few, large=many, small');put('bprop','Proportions=tall=wide');
- put('dom','Length=a short piece=the whole curve;Length in turns=few=many;Start=beginning=end');put('frm','Zoom=far away=close up');put('lay','Layers=one=many;Shift across=left=right');
+ put('dom','Length=a short piece=the whole curve;Length in turns=few=many;Start=beginning=end');put('frm','How close=far away=close up');put('lay','Layers,How many layers=one=many;How far round=one way=the other;Shift across=left=right');
  put('disp','Amount=none=strong;Change across layers=every layer alike=different each layer');put('mapp','Taper=even width=thin at the ends;Exposure=dim=bright;Gap between cells=touching=apart;Band count=few=many;Threshold level=draw more=draw less');put('msamp','Corners per cycle=angular=smooth;Particles per cycle,Points drawn=few=many;Cell size=smooth=blocky');
  put('mvar','Width at low,Width at high=thin=thick;Opacity at low,Opacity at high=see-through=solid');put('brng','At low intensity,At high intensity=less=more');
  E['|Strength@motion']=['gentle','lively'];
  /* what a closed section holds: the nouns you would look for */
  const IN={glyphs:{write:'Alphabets, symbols, capitals',letters:'Font, size, spacing, rotation',form:'Outline, pattern, empty space',grid:'Rows, bends, line direction'},
   score:{symbols:'Kind of notation, notes and shapes',draw:'Size, line, finish',staff:'Lines behind the notes',arrange:'Layout, motifs, focal marks'},
-  burst:{pattern:'Rays, rings, waves, clouds',screen:'Cells across, angle, light and dark',cells:'Dot shape, size, stretch',tone:'How light and dark are drawn'},
-  formula:{shape:'What it draws, and why',repeat:'Draw it again and again',look:'How it is drawn, how close',eq:'Everything, for exact work'},
-  contours:{land:'Hills, islands, craters',water:'Sea, rivers, lakes',lines:'How many, how thick',shade:'Hilltops, patches',map:'Heights, names, trails, compass'},
-  city:{scene:'Camera, position in the frame',heights:'How tall, and where',streets:'Street plan, blocks, trees',build:'Shape, windows, roofs, colour'},
+  burst:{pattern:'Rays, rings, waves, clouds',screen:'Cells across, angle, leave out faint cells',cells:'Dot shape, size, stretch',tone:'Faint cells: smaller, faded or fewer'},
+  formula:{shape:'What it draws, and why',repeat:'Draw it again and again',look:'How it is drawn, how close',eq:'Every number, by hand'},
+  contours:{land:'Hills, islands, craters',water:'Sea, rivers, lakes',lines:'How many, how thick',shade:'Hilltops, patches',map:()=>{const S=__WS.now(),n=(v,a)=>(v=Math.round(+v||0))?v+' '+a+(v>1?'s':''):'',m=S.marks==='ones'?'digits':S.marks||'digits',F={frame:'frame',coords:'coordinates',grid:'grid',compass:'compass',scale:'scale bar'},L=[{map:'map labels',digits:'elevation numbers',letters:'letters'}[m],n(S.ctTr,'trail'),n(S.ctSum,'summit'),...(S.ctFurn||[]).map(k=>F[k])].filter(Boolean),t=L.join(', ')||'no labels or trails';return t[0].toUpperCase()+t.slice(1)}},
+  city:{scene:'Camera, scale, position in the frame',heights:'How tall, and where',streets:'Street plan, blocks, trees',build:'Shape, windows, roofs, colour'},
   aurora:{marks:'Rays, star shape',layout:'Curtains, moon, clouds, land'},
   flow:{current:'How the lines move',paths:'Length, spacing, merging',line:'Thickness, ends, accent',extras:'Numbers, grid'},
   chart:{data:'What the points show, how many',points:'Shape, size, joining lines',back:'Colour behind, axes',words:'Names, titles, lettering'},
-  diagram:{struct:'Layout, how many, direction',links:'Arrows, bends, thickness',nodes:'Box style, size, hatching',words:'Topic, notes, lettering'}};
+  diagram:{struct:'Layout, how many, direction',links:'Arrows, bends, thickness',nodes:'Box style, size, hatching',words:'Topic, notes, lettering, sizes'}};
  const own=t=>t._cn||(t._cn=(t.closest('.grp')&&(e=>e&&e._n)($('.lbl .lt',t.closest('.grp'))||$('.lbl',t.closest('.grp')))&&$$('.tuner',t.closest('.grp')).length===1)?(($('.lbl .lt',t.closest('.grp'))||$('.lbl',t.closest('.grp')))._n):t.getAttribute('aria-label'));
  const find=t=>{const r=t.closest('.crow'),g=t.closest('.grp'),row=(g&&g.dataset.from)||(r?r.dataset.row:''),n=t.getAttribute('aria-label')||'',o=own(t);if(!r&&t.closest('.dfwAlt,.dfAlt,[data-panel=motion]')&&E['|'+n+'@motion'])return E['|'+n+'@motion'];for(const q of [row+'|'+n,row+'|'+o,(r?r.dataset.row:'')+'|'+n,'|'+n,'|'+o])if(q in E)return E[q];return null};
  const say=t=>{const i=t.previousElementSibling,l=i&&i.matches('.tunsrc')&&i.previousElementSibling;if(!l||!l.matches('.lbl')||l.title)return;const g=t.closest('.grp'),one=g&&$$(':scope>.tuner',g).length===1,w=one&&$(':scope>.why',g),s=l.getAttribute('aria-description')||(w&&w.textContent.trim())||'';const n=$('.lt',l)||l;const q=s.length<170?s:'';if((n.title||'')!==q)n.title=q};
@@ -53,4 +53,4 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  B.classList.add('cl');let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;up()},30)};
  /* sections, tabs and mediums all change by a click or a class on the page */D.addEventListener('click',()=>setTimeout(soon,90),true);new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind','data-dfw-mode','data-df-mode','class']});
  up();for(const n of [300,900,2000])setTimeout(up,n);
- return{up,inside:(k,s)=>(IN[k]||{})[s],ends:find}})();
+ return{up,inside:(k,s)=>{const t=(IN[k]||{})[s];return typeof t==='function'?t():t},ends:find}})();

@@ -140,6 +140,7 @@ body.ws.dfUI .dfHead .dfSave.dfSave{width:38px;height:34px;margin:5px 0 5px 4px}
 .wsNav[data-m=p] .hyPg{display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:0;font:400 15px/1 var(--df-font);color:var(--df-sec);padding:0 8px}
 .hyPg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wsNav[data-m=p] .hyPgN{justify-content:flex-end}.wsNav[data-m=p] .hyPgM{flex:0 1 auto;justify-content:center;color:var(--df-pri);font:600 17px/1 var(--df-font);gap:6px;padding:0 10px}
+.wsNav .hyPg:is(.hyPgP,.hyPgN) span{white-space:normal;text-wrap:balance}/* a longer name takes two lines rather than being cut */
 .hyPg:active{background:var(--df-surf)}.hyPg svg{width:18px;height:18px}
 .wsNav[data-m=t] .wsNavL{flex-direction:row;height:48px;justify-content:space-between;gap:16px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
 .wsNav[data-m=t] :is(.wsOwn,.wsAll){flex:none!important;flex-direction:row;gap:0;align-items:stretch}.wsNav[data-m=t] .wsTab.wsTab.wsTab{flex:none;height:48px;font-size:15px;padding:0 8px}.wsNav .wsTab::after{content:none!important}
