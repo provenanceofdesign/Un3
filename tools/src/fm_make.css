@@ -56,7 +56,7 @@ body.ph2 .fkEq .fkL{margin-bottom:8px}body.ph2 .fkEq .fkD{padding-top:4px}
 .fkL>.fkD .fkP canvas:not(#_):not(#_){aspect-ratio:1.25!important;object-fit:cover}.fkL>.fkD .fkP[aria-pressed=true]::after{aspect-ratio:1.25}
 @media(min-width:600px){body.ph2 .fkRow .fkP:not(#_):not(#_):not(#_){flex-basis:88px!important}}
 /* a tablet held upright: the equation and its editor side by side */
-@media(min-width:600px){html body.ph2 .fmWrap:has(.fkEq){columns:auto!important}}
+@media(min-width:600px){html body.ph2 .fmWrap:is([data-s=shape],[data-s=repeat],[data-s=look]){columns:auto!important}body.ph2 .fkBody:not(:has(.fkEq)){columns:2;column-gap:40px}.fkBody>.fk{break-inside:avoid}}
 .fkEq[data-room=beside]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;grid-template-areas:'l d' 'w d' 'm d';grid-template-rows:auto auto 1fr}.fkEq[data-room=beside]>.fkL{grid-area:l}.fkEq[data-room=beside]>.fkD{grid-area:d;border-top:0;padding-top:0!important;position:sticky;top:0}.fkEq[data-room=beside]>.fkW1{grid-area:w}.fkEq[data-room=beside]>.fkDe{grid-area:m}
 /* typing on a phone: the drawer stands on the keyboard */
 html body.ws.dfUI.ph2.shOpen.fkKb[data-sh] .bench:not(#_):not(#_):not(#_){bottom:var(--kb,0px)!important;height:var(--kbh,240px)!important;transition:none!important}
@@ -68,3 +68,7 @@ body.fkKb .bench>*:not(.panels):not(#_):not(#_){display:none!important}html body
 @media(max-height:700px){body.fkKb .fkLn:has([aria-pressed=true]):not(:has(+.fkLn))>.fkCh:not(:has([aria-pressed=true])),body.fkKb .fkLn:has(+.fkD)>.fkCh:not(:has([aria-pressed=true])){display:none}}
 /* the drawer's bar is outside the part that scrolls here: nothing has to be kept clear for it */
 html body.ws.ph2.shOpen .bench .panels:has(.fkEq):not(#_):not(#_){scroll-padding:8px 0!important}
+/* which kind of picture this is, or what a press will do */
+.fkCap{font:400 13px/18px var(--df-font);color:var(--df-sec);margin:6px 0 0}.fkBody>.fkCap{margin:0 0 10px}
+/* a term that is kept but not drawn says so; Remove stands apart from the two that move a term */
+.fmOff{display:none;grid-column:2/-1;margin:-2px 0 4px;font:400 13px/18px var(--df-font);color:var(--df-sec)}.fmSil>.fmOff{display:block}.fmTb[data-op=del]{margin-left:14px}

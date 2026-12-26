@@ -41,7 +41,7 @@ window.UWFMPIC=(()=>{const copy=v=>v===undefined?v:JSON.parse(JSON.stringify(v))
   o.preset='';o.rver=RVER;return o}
  function withMove(v,mv){const o=copy(v),M=MOVES[mv],s=o.fmSys,C=CURVES[curveOf(v)];if(moveOf(v)===mv||!LAYERED.has(geo(s)))return o;const L={};for(const k of ['ease','stack'])if((o.fmL||{})[k])L[k]=o.fmL[k];
   /* the number of layers is yours once you have some */
-  o.fmCopies=mv==='one'?1:(v.fmCopies|0)>1?v.fmCopies:M.N;o.fmL={...L,...(M.L||{})};o.fmTurn=0;o.fmShrink=0;o.fmDisp={...(M.D||{amt:0,scale:2,chg:0})};const E={...(o.fmEv||{})};delete E[s];if(M.ev)E[s]={[C.ev[0]]:C.ev[1](num(txt(v,s,C.ev[0])))};o.fmEv=E;
+  o.fmCopies=mv==='one'?1:(v.fmCopies|0)>1?v.fmCopies:M.N;{/* the size of the last layer is yours too, except where the change would not be seen */const z=+layerOf(v).scale;if((v.fmCopies|0)>1&&M.L&&!(mv==='nest'&&z>.85))L.scale=z}o.fmL={...(M.L||{}),...L};o.fmTurn=0;o.fmShrink=0;o.fmDisp={...(M.D||{amt:0,scale:2,chg:0})};const E={...(o.fmEv||{})};delete E[s];if(M.ev)E[s]={[C.ev[0]]:C.ev[1](num(txt(v,s,C.ev[0])))};o.fmEv=E;
   /* many layers are drawn with fine lines. A single one needs a line you can see, and a stack of heavy ones would close up (Size and weight, in Drawing) */
   if(geo(s)==='curve'){const m=(o.fmM||{}).curve||{},w=+(m.w==null?1.4:m.w),ln=!m.rep||m.rep==='line',nw=!ln?w:o.fmCopies===1?Math.max(w,3):moveOf(v)==='one'?Math.min(w,1):w;if(nw!==w)o.fmM={...(o.fmM||{}),curve:{...m,w:nw}}}
   refit(o,s,C.z);o.preset='';o.rver=RVER;return o}
