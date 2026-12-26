@@ -211,10 +211,11 @@ if os.path.exists(MD+'copy.js'):
     i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'copy.js').read()+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'desk.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* Default UI wide */\n'+open(MD+'desk.css').read()+'\n'+out[i:]
+_logo=''.join('<path d="%s"/>'%d for d in __import__('json').load(open('opening/logo.json'))['p'])  # Rin's Un³, for the Menu button
 if os.path.exists(MD+'desk.js'):
-    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'desk.js').read()+'\n</script>\n'+out[i:]
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'desk.js').read().replace('/*UN3LOGO*/',_logo)+'\n</script>\n'+out[i:]
 if os.path.exists(MD+'shell.js'):
-    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read()+'\n</script>\n'+out[i:]
+    i=out.rindex('</body>');out=out[:i]+'<script>\n'+open(MD+'shell.js').read().replace('/*UN3LOGO*/',_logo)+'\n</script>\n'+out[i:]
 # 12-14 motion system (Rin approved 12-14, thread [Foundation] Make interactions feel smooth): CSS after desk.css, JS last
 if os.path.exists(MD+'motion.css'):
     i=out.rfind('</style>');out=out[:i]+'\n/* motion system */\n'+open(MD+'motion.css').read()+'\n'+out[i:]

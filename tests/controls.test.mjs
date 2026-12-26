@@ -335,3 +335,22 @@ test('Glyphs and Score: a pale palette puts away the Glow a dark start came with
   });
   for (const k of ['glyphs', 'score']) assert.deepEqual(r[k], [0, 0, .6, .3, .3, 0, 0], k);
 });
+
+test('Letter styles are one row that slides: the chosen one stays in sight, looking along the row and pulling it choose nothing', async () => {
+  for (const [w, h, touch] of [[1360, 900, false], [390, 844, true]]) {
+    const p = await open(await br.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), srv.origin);
+    await p.evaluate(() => { __UNO.startFrom('babel', 'q'); UWWS.go('letters', true); }); await p.waitForTimeout(700);
+    const row = () => p.evaluate(() => { const b = document.getElementById('fontk'), r = b.getBoundingClientRect(), c = b.querySelector('[aria-pressed=true]').getBoundingClientRect(); return { rows: new Set([...b.children].filter(e => !e.hidden).map(e => Math.round(e.getBoundingClientRect().top))).size, slides: b.scrollWidth > b.clientWidth + 40, left: Math.round(b.scrollLeft), seen: c.left >= r.left - 1 && c.right <= r.right + 1, font: __T.S.font, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    let a = await row(); assert.equal(a.rows, 1); assert.ok(a.slides); assert.ok(a.seen); assert.ok(a.wide);
+    await p.evaluate(() => { __T.S.font = Object.keys(__T.TYPES || {}).pop() || document.querySelector('#fontk').lastElementChild.dataset.k; __T.sync(); }); await p.waitForTimeout(900); a = await row(); assert.ok(a.seen, 'the last style is brought into sight'); assert.ok(a.left > 40);
+    await p.evaluate(() => { document.getElementById('fontk').scrollLeft = 0; __T.sync(); }); await p.waitForTimeout(500); const b = await row(); assert.equal(b.left, 0, 'looking along the row is left alone'); assert.equal(b.font, a.font);
+    if (!touch) { const r = await p.evaluate(() => { const r = document.getElementById('fontk').getBoundingClientRect(); return [r.right - 40, r.top + r.height / 2]; }); await p.mouse.move(r[0], r[1]); await p.mouse.down(); await p.mouse.move(r[0] - 150, r[1], { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200); const c = await row(); assert.ok(c.left > 100, 'pulled'); assert.equal(c.font, a.font); await p.mouse.click(r[0] - 160, r[1]); await p.waitForTimeout(300); assert.notEqual((await row()).font, a.font, 'a click still chooses'); }
+    assert.deepEqual(p.errors, []); await p.context().close(); }
+});
+
+test('The Menu button is the Un³ logo and is still called Menu; the medium follows it as an equation', async () => {
+  for (const [w, h, s] of [[1360, 900, '.dfwMenu'], [390, 844, '.dfHead .dfMenu'], [320, 640, '.dfHead .dfMenu']]) {
+    const p = await open(await br.newContext({ viewport: { width: w, height: h } }), srv.origin);
+    const r = await p.evaluate(s => { const b = document.querySelector(s), v = b.querySelector('svg.uwLogo'), q = v.getBoundingClientRect(), c = b.getBoundingClientRect(); return { name: b.getAttribute('aria-label'), n: v.querySelectorAll('path').length, h: q.height, in: q.left >= c.left && q.right <= c.right, tall: c.height, wide: document.documentElement.scrollWidth <= innerWidth, eq: [...document.querySelectorAll('.wsMed span')].map(e => e.textContent).slice(0, 2).join(' '), said: document.querySelector('.wsMed').getAttribute('aria-label') }; }, s);
+    assert.equal(r.name, 'Menu'); assert.equal(r.n, 3); assert.match(r.eq, /^= \w+/); assert.doesNotMatch(r.said, /=/); assert.ok(r.h >= 24); assert.ok(r.in && r.wide); assert.ok(r.tall >= 44); await p.context().close(); }
+});

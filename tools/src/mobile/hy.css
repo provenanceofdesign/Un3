@@ -12,9 +12,11 @@ html body.ws.ws.ws.dfUI.ph2{--ws-r:0px;--ws-f:16px;--ws-h:44px;--hy-gap:16px}
 .hyDock [hidden],.hyIx[hidden],.hyQ[hidden],.hyPeek[hidden],.hySecs[hidden]{display:none!important}
 
 /* ---------- header ---------- */
+/* the logo is solid shapes, not lines, and never under 24 high: below that its ³ closes up */
+html body.ws :is(.dfMenu,.dfwMenu) svg.uwLogo:not(#_){width:36px!important;height:24px!important;fill:currentColor!important;stroke:none!important}
 :root body.ws.dfW header.top.top{height:48px!important;padding:0!important;border-bottom:1px solid var(--df-pri)!important;background:var(--df-bg)!important;box-sizing:border-box}
 :root body.ws.dfW .dfwHead.dfwHead{display:flex;align-items:center;gap:0;height:47px;width:100%;padding:0 8px 0 0;box-sizing:border-box}
-:root body.ws.dfW .dfwHead .dfwMenu.dfwMenu{width:48px;height:47px;border-radius:0;border-right:1px solid var(--df-line)}
+:root body.ws.dfW .dfwHead .dfwMenu.dfwMenu{width:60px;height:47px;border-radius:0}
 :root body.ws.dfW .dfwHead .dfGrp{height:47px;gap:0;border-left:1px solid var(--df-line);margin-left:0!important}
 :root body.ws.dfW .dfwHead .dfSeg{height:47px;padding:0 14px 0 12px;border-radius:0;font:500 15px/1 var(--df-font);gap:7px}
 :root body.ws.dfW .dfwHead .dfSave.dfSave,body.ws.dfUI .dfHead .dfSave.dfSave{background:var(--df-pri)!important;color:var(--df-bg)!important}
@@ -23,9 +25,9 @@ html body.ws.ws.ws.dfUI.ph2{--ws-r:0px;--ws-f:16px;--ws-h:44px;--hy-gap:16px}
 .dfwHead .wsUR{margin-left:auto;border-left:1px solid var(--df-line);padding:0 6px;height:47px;align-items:center;gap:0}
 .dfwHead .wsNew{height:47px;padding:0 16px 0 13px;border-left:1px solid var(--df-line);background:none;font:500 15px/1 var(--df-font);border-radius:0;gap:8px}.dfwHead .wsNew svg{width:18px!important;height:18px!important}
 .wsMed{border-radius:0;gap:8px;align-items:baseline}
-.dfwHead .wsMed{height:47px;padding:0 12px 0 14px;align-items:center}
+.dfwHead .wsMed{height:47px;padding:0 12px 0 4px;align-items:center}
 .wsMedN{font:600 22px/1 var(--df-font);letter-spacing:-.01em}.wsMedS{font:400 14px/1 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;margin-top:4px}
-.wsMedS:empty{display:none}
+.wsMedE{font:600 22px/1 var(--df-font);flex:none}.wsMedS:empty{display:none}
 .wsMed svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
 @media (max-width:1080px){.dfwHead .wsNew i{display:none}.wsMedS{max-width:120px}:root body.ws.dfW .dfwHead .dfSeg{padding:0 10px}}
 
@@ -308,9 +310,13 @@ html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>:not(.l
 html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl:not(#_){display:flex!important;grid-area:auto!important;width:auto!important;flex-direction:column;align-items:flex-start;gap:3px;margin:0!important;padding:7px 10px!important;min-height:0!important}
 html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl~.lbl:not(#_){border-left:1px solid var(--df-line)!important}
 html body.ws.loH .ctLeg:not(#_):not(#_){display:none!important}
-/* seven typefaces in one even block */
-html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:solid var(--df-line);border-width:1px 0 0 1px;padding:0!important}
-html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+/* the typefaces: one row that slides sideways (Rin 12-26 04:29 UTC: "save space and make this into a horizontal carousel component"). A cut-off tile at the edge says there is more; no arrows (Rin 12-22). gl_font.js keeps the chosen one in sight */
+html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:flex!important;flex-wrap:nowrap!important;gap:0!important;border:0;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html body.ws .crows:not(#_):not(#_) #fontk.chips::-webkit-scrollbar{display:none}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){flex:0 0 29%!important;width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:1px 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):first-child{border-left-width:1px!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:focus-visible{outline-offset:-3px!important}
+html body.ws.ph2 .crows:not(#_):not(#_) #fontk.chips:not([hidden]){margin-right:-16px!important;padding-right:16px!important}
 html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important}
 html body.ws.dfW .dfwAlt:not(#_)::before{content:"Motion";display:block;font:600 25px/1.1 var(--df-font);letter-spacing:-.015em;margin:2px 0 14px;flex-basis:100%}
 html body.ws.dfW .dfwAlt:not(#_)>.dfwAltN{margin-top:10px}
@@ -362,7 +368,7 @@ html body.ws .hp :is(.hpGo,.hpStar,.hpX,.hpSeg button):focus-visible{outline:2px
 .wsPick .wsHp{display:flex;justify-content:space-between;align-items:baseline}.wsPick .wsHp em{font:400 14px/1 var(--df-font);color:var(--df-sec);font-variant-numeric:tabular-nums}
 @media (max-width:820px){
 /* the header says where you started, as it does on a Mac */
-.dfHead .wsMed.wsMed{display:grid;grid-template-columns:minmax(0,auto) auto;column-gap:5px;row-gap:3px;align-content:center;justify-items:start}.dfHead .wsMed .wsMedN{font-size:18px}.dfHead .wsMed .wsMedS:not(:empty){display:block;grid-area:2/1/3/3;font-size:12px;line-height:1.1;margin:0;max-width:100%}
+.dfHead .wsMed.wsMed{display:grid;grid-template-columns:auto minmax(0,auto) auto;column-gap:5px;row-gap:3px;align-content:center;justify-items:start}.dfHead .wsMed :is(.wsMedE,.wsMedN){font-size:18px}.dfHead .wsMed .wsMedS:not(:empty){display:block;grid-area:2/2/3/4;font-size:12px;line-height:1.1;margin:0;max-width:100%}
 /* starting points stand in rows and scroll down; one long line showed two and a half of them */
 .ph2 .wsPick .wsPs{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;max-height:clamp(132px,56svh - 244px,152px);padding-bottom:4px}
 html body.ws.ph2 #presets:not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important}

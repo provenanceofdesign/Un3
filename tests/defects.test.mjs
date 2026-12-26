@@ -110,7 +110,7 @@ test('A finger picks a curtain with every panel closed; empty sky lets go again'
 
 test('The zoom number is the size you see', async () => {
   const p = await page(1470, 900); await preset(p, 'city0'); const T = () => p.locator('.hyZt').textContent(), W = () => p.evaluate(() => document.getElementById('cv').getBoundingClientRect().width), full = await W();
-  assert.equal(await T(), 'Fit 100%'); await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 1000); assert.equal(await T(), `Fit ${Math.round(await W() / full * 100)}%`);
+  assert.equal(await T(), '100%'); await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 1000); assert.equal(await T(), `${Math.round(await W() / full * 100)}%`);
   await p.evaluate(() => UWVIEW.by(2)); await wait(p, 500); assert.ok(Math.abs(parseInt(await T()) - await W() / full * 100) <= 1); await p.context().close();
 });
 

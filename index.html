@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v151';
+<script>window.UW_BUILD='v152';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -3774,7 +3774,7 @@ html body.ws #presets:not(#_){display:grid!important;grid-template-columns:repea
 /* ---------- phone and iPad portrait: one bar, one drawer ---------- */
 @media (max-width:820px){
 body.ws.dfUI .dfHead{padding:calc(env(safe-area-inset-top) + 4px) 8px 4px}
-body.ws.dfUI .dfHead .dfMenu{width:44px;height:44px;background:none;margin:0!important}
+body.ws.dfUI .dfHead .dfMenu{width:52px;height:44px;background:none;margin:0!important}
 body.ws.dfUI .dfHead .wsIb{width:44px;height:44px}
 body.ws.dfUI .dfHead .wsIb svg{width:20px;height:20px}
 body.ws.dfUI .dfHead .wsHist{display:none}
@@ -3999,9 +3999,11 @@ html body.ws.ws.ws.dfUI.ph2{--ws-r:0px;--ws-f:16px;--ws-h:44px;--hy-gap:16px}
 .hyDock [hidden],.hyIx[hidden],.hyQ[hidden],.hyPeek[hidden],.hySecs[hidden]{display:none!important}
 
 /* ---------- header ---------- */
+/* the logo is solid shapes, not lines, and never under 24 high: below that its ³ closes up */
+html body.ws :is(.dfMenu,.dfwMenu) svg.uwLogo:not(#_){width:36px!important;height:24px!important;fill:currentColor!important;stroke:none!important}
 :root body.ws.dfW header.top.top{height:48px!important;padding:0!important;border-bottom:1px solid var(--df-pri)!important;background:var(--df-bg)!important;box-sizing:border-box}
 :root body.ws.dfW .dfwHead.dfwHead{display:flex;align-items:center;gap:0;height:47px;width:100%;padding:0 8px 0 0;box-sizing:border-box}
-:root body.ws.dfW .dfwHead .dfwMenu.dfwMenu{width:48px;height:47px;border-radius:0;border-right:1px solid var(--df-line)}
+:root body.ws.dfW .dfwHead .dfwMenu.dfwMenu{width:60px;height:47px;border-radius:0}
 :root body.ws.dfW .dfwHead .dfGrp{height:47px;gap:0;border-left:1px solid var(--df-line);margin-left:0!important}
 :root body.ws.dfW .dfwHead .dfSeg{height:47px;padding:0 14px 0 12px;border-radius:0;font:500 15px/1 var(--df-font);gap:7px}
 :root body.ws.dfW .dfwHead .dfSave.dfSave,body.ws.dfUI .dfHead .dfSave.dfSave{background:var(--df-pri)!important;color:var(--df-bg)!important}
@@ -4010,9 +4012,9 @@ html body.ws.ws.ws.dfUI.ph2{--ws-r:0px;--ws-f:16px;--ws-h:44px;--hy-gap:16px}
 .dfwHead .wsUR{margin-left:auto;border-left:1px solid var(--df-line);padding:0 6px;height:47px;align-items:center;gap:0}
 .dfwHead .wsNew{height:47px;padding:0 16px 0 13px;border-left:1px solid var(--df-line);background:none;font:500 15px/1 var(--df-font);border-radius:0;gap:8px}.dfwHead .wsNew svg{width:18px!important;height:18px!important}
 .wsMed{border-radius:0;gap:8px;align-items:baseline}
-.dfwHead .wsMed{height:47px;padding:0 12px 0 14px;align-items:center}
+.dfwHead .wsMed{height:47px;padding:0 12px 0 4px;align-items:center}
 .wsMedN{font:600 22px/1 var(--df-font);letter-spacing:-.01em}.wsMedS{font:400 14px/1 var(--df-font);color:var(--df-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;margin-top:4px}
-.wsMedS:empty{display:none}
+.wsMedE{font:600 22px/1 var(--df-font);flex:none}.wsMedS:empty{display:none}
 .wsMed svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
 @media (max-width:1080px){.dfwHead .wsNew i{display:none}.wsMedS{max-width:120px}:root body.ws.dfW .dfwHead .dfSeg{padding:0 10px}}
 
@@ -4295,9 +4297,13 @@ html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>:not(.l
 html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl:not(#_){display:flex!important;grid-area:auto!important;width:auto!important;flex-direction:column;align-items:flex-start;gap:3px;margin:0!important;padding:7px 10px!important;min-height:0!important}
 html body.ws.loH .ctPal .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_)>.lbl~.lbl:not(#_){border-left:1px solid var(--df-line)!important}
 html body.ws.loH .ctLeg:not(#_):not(#_){display:none!important}
-/* seven typefaces in one even block */
-html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:solid var(--df-line);border-width:1px 0 0 1px;padding:0!important}
-html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:0 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+/* the typefaces: one row that slides sideways (Rin 12-26 04:29 UTC: "save space and make this into a horizontal carousel component"). A cut-off tile at the edge says there is more; no arrows (Rin 12-22). gl_font.js keeps the chosen one in sight */
+html body.ws .crows:not(#_):not(#_) #fontk.chips:not([hidden]){display:flex!important;flex-wrap:nowrap!important;gap:0!important;border:0;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html body.ws .crows:not(#_):not(#_) #fontk.chips::-webkit-scrollbar{display:none}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):not([hidden]){flex:0 0 29%!important;width:auto!important;min-width:0!important;margin:0!important;border:solid var(--df-line)!important;border-width:1px 1px 1px 0!important;background:none;padding:8px 2px 7px!important;overflow:hidden}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:not(#_):first-child{border-left-width:1px!important}
+html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip:focus-visible{outline-offset:-3px!important}
+html body.ws.ph2 .crows:not(#_):not(#_) #fontk.chips:not([hidden]){margin-right:-16px!important;padding-right:16px!important}
 html body.ws .crows:not(#_):not(#_) #fontk.chips>.chip[aria-pressed=true]:not(#_){background:var(--df-sel)!important}
 html body.ws.dfW .dfwAlt:not(#_)::before{content:"Motion";display:block;font:600 25px/1.1 var(--df-font);letter-spacing:-.015em;margin:2px 0 14px;flex-basis:100%}
 html body.ws.dfW .dfwAlt:not(#_)>.dfwAltN{margin-top:10px}
@@ -4349,7 +4355,7 @@ html body.ws .hp :is(.hpGo,.hpStar,.hpX,.hpSeg button):focus-visible{outline:2px
 .wsPick .wsHp{display:flex;justify-content:space-between;align-items:baseline}.wsPick .wsHp em{font:400 14px/1 var(--df-font);color:var(--df-sec);font-variant-numeric:tabular-nums}
 @media (max-width:820px){
 /* the header says where you started, as it does on a Mac */
-.dfHead .wsMed.wsMed{display:grid;grid-template-columns:minmax(0,auto) auto;column-gap:5px;row-gap:3px;align-content:center;justify-items:start}.dfHead .wsMed .wsMedN{font-size:18px}.dfHead .wsMed .wsMedS:not(:empty){display:block;grid-area:2/1/3/3;font-size:12px;line-height:1.1;margin:0;max-width:100%}
+.dfHead .wsMed.wsMed{display:grid;grid-template-columns:auto minmax(0,auto) auto;column-gap:5px;row-gap:3px;align-content:center;justify-items:start}.dfHead .wsMed :is(.wsMedE,.wsMedN){font-size:18px}.dfHead .wsMed .wsMedS:not(:empty){display:block;grid-area:2/2/3/4;font-size:12px;line-height:1.1;margin:0;max-width:100%}
 /* starting points stand in rows and scroll down; one long line showed two and a half of them */
 .ph2 .wsPick .wsPs{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;max-height:clamp(132px,56svh - 244px,152px);padding-bottom:4px}
 html body.ws.ph2 #presets:not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 10px!important;width:100%!important}
@@ -10461,11 +10467,18 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
   seg.hidden=L.length<2&&!each;box.hidden=each;box.style.display=each?'none':'';list.hidden=!each;
   const yes=L.filter(s=>glCan(S.font,s)).map(s=>SETS[s].n),no=L.filter(s=>!glCan(S.font,s)).map(s=>SETS[s].n);
   note.textContent=each?(L.length?'':'Pick a writing system first. Symbols always use Clean.'):no.length?(yes.length?TYPES[S.font].n+' changes '+and(yes)+'. ':'')+and(no)+(no.length>1?' keep':' keeps')+' the Clean letters.':'';
-  if(!each)return;const sig=L.join()+JSON.stringify(S.gFonts||{})+S.font;if(list.dataset.sig===sig)return;list.dataset.sig=sig;list.innerHTML='';
+  if(!each){keep();return}const sig=L.join()+JSON.stringify(S.gFonts||{})+S.font;if(list.dataset.sig===sig)return;list.dataset.sig=sig;list.innerHTML='';
   for(const s of L){const r=mk('label','glFRow'),v=glFontFor(s),sel=mk('select');r.innerHTML='<b></b><span class="glFSmp" aria-hidden="true"></span>';r.querySelector('b').textContent=SETS[s].n;const sm=r.querySelector('.glFSmp');sm.textContent=SETS[s].g;sm.style.fontFamily=stackOf(v);
    for(const k in TYPES)if(glCan(k,s)){const o=mk('option');o.value=k;o.textContent=TYPES[k].n;sel.appendChild(o)}sel.value=v;sel.dataset.script=s;sel.setAttribute('aria-label',SETS[s].n+' font');sel.onchange=()=>{S.gFonts={...(S.gFonts||{}),[s]:sel.value};done()};r.appendChild(sel);list.appendChild(r)}}
+ /* the typefaces are one row that slides: the chosen one comes into sight when the row opens and when the choice changes, and never while you are only looking along it */
+ let seen='';const still=matchMedia('(prefers-reduced-motion:reduce)'),keep=()=>{if(!box.offsetParent){seen='';return}if(seen===S.font)return;const c=box.querySelector('[aria-pressed=true]');if(!c||box.scrollWidth<=box.clientWidth+2)return;const first=!seen;seen=S.font;
+  const x=c.offsetLeft-box.firstElementChild.offsetLeft,w=c.offsetWidth,pad=w*.4;if(x-(x?pad:0)<box.scrollLeft||x+w+pad>box.scrollLeft+box.clientWidth)box.scrollTo({left:Math.max(0,x-(box.clientWidth-w)/2),behavior:first||still.matches?'auto':'smooth'})};
+ /* a mouse has no swipe: hold and pull the row. A pull is not a choice */
+ let pull=null;box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)pull={x:e.clientX,l:box.scrollLeft,on:false}});
+ addEventListener('pointermove',e=>{if(!pull)return;const d=e.clientX-pull.x;if(!pull.on&&Math.abs(d)<6)return;pull.on=true;box.scrollLeft=pull.l-d});
+ addEventListener('pointerup',()=>{if(pull&&pull.on){const stop=e=>{e.stopPropagation();e.preventDefault()};box.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>box.removeEventListener('click',stop,true),0)}pull=null});addEventListener('pointercancel',()=>{pull=null});
  window.__glFontRefresh=refresh;window.__glFontRoll=()=>{if(S.gFont!=='each')return;const m={...(S.gFonts||{})};for(const s of (S.scripts||[]).filter(q=>!SYMSET.has(q))){const ks=Object.keys(TYPES).filter(k=>glCan(k,s));m[s]=ks[Math.floor(Math.random()*ks.length)]}S.gFonts=m};
- const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,40)};document.addEventListener('click',soon);try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}setTimeout(refresh,300)})();
+ const soon=()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,40)};document.addEventListener('click',soon);try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}setTimeout(refresh,300);if(window.ResizeObserver)new ResizeObserver(()=>{if(S.gFont!=='each')keep()}).observe(box)})();
 
 /* Glyphs starting points added 12-25 (Rin, briefs of 20:12 and 20:56 UTC). The originals stay exactly as they were, in kr_presets and the base; everything here stands beside them.
    Each one is only settings the visible controls reach. The order puts related compositions next to each other. */
@@ -12432,7 +12445,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
    permanent right panel: medium button + modes, four tabs, tab title + Randomize, rows. Follows the window width live. */
 (()=>{const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>window.__uwShell;
  const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,I={
-  menu:ic('<path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/>'),
+  menu:'<svg class="uwLogo" viewBox="0 0 191.462 127" aria-hidden="true"><path d="M 27.69946969696964,85.47420707070712 C 27.69946969696964,93.11890151515156 33.89873737373736,99.31624494949497 41.54760101010096,99.31624494949497 C 49.196464646464634,99.31624494949497 55.39573232323229,93.11890151515156 55.39573232323228,85.47420707070712 L 55.39573232323228,2.4223005050506115 L 83.09520202020192,2.4223005050506115 L 83.09520202020192,85.47420707070712 C 83.09520202020192,108.40829040404043 64.49419191919183,127.00000000000001 41.54760101010096,127.0 C 18.601010101010086,127.0 -7.105427357601002e-15,108.40829040404041 0.0,85.47420707070712 L 0.0,2.4223005050506115 L 27.69946969696964,2.4223005050506115 L 27.69946969696964,85.47420707070712"/><path d="M 110.79146464646456,41.58544444444452 L 110.78825757575743,41.228176767676835 C 110.59904040404035,33.74832575757584 104.47353535353534,27.743406565656635 96.94333333333331,27.743406565656635 C 89.29446969696957,27.743406565656635 83.09520202020192,33.94075000000009 83.09520202020192,41.58544444444452 L 83.09520202020192,124.63703030303029 L 55.39573232323228,124.63703030303029 L 55.39573232323228,41.58544444444452 C 55.39573232323228,18.651040404040483 73.99674242424237,0.059330808080900965 96.94333333333331,0.05933080808089991 C 119.88992424242412,0.05933080808089991 138.4909343434342,18.651361111111218 138.49093434343422,41.58544444444452 L 138.49093434343422,124.63703030303029 L 110.79146464646456,124.63703030303029 L 110.79146464646456,41.58544444444452"/><path d="M 170.6899242424241,1.0938051811094866e-13 C 182.161616161616,1.0938051811094866e-13 191.46212121212105,9.29601515151525 191.46212121212105,20.762896464646552 C 191.46212121212105,24.544994949495035 190.44868686868676,28.09041161616172 188.68159090909072,31.144505050505124 C 190.44868686868674,34.19859848484857 191.46212121212105,37.743694444444515 191.46212121212105,41.525792929293 C 191.46212121212105,52.992994949495035 182.161616161616,62.288689393939435 170.6899242424241,62.288689393939435 L 149.91452020202001,62.288689393939435 L 149.91452020202001,48.446972222222286 L 170.6899242424241,48.446972222222286 L 170.86631313131306,48.444727272727356 C 174.60896464646444,48.35011868686875 177.61398989898981,45.288328282828374 177.61398989898981,41.525792929293 C 177.61398989898981,41.1348510101011 177.58191919191898,40.75096464646474 177.51777777777764,40.3776616161617 C 176.96936868686853,37.10163888888897 174.12148989898972,34.60493434343444 170.6899242424241,34.60493434343444 L 149.91452020202001,34.60493434343444 L 149.91452020202001,27.683755050505145 L 170.6899242424241,27.683755050505145 L 170.86631313131306,27.68183080808091 C 174.2209090909089,27.596843434343505 176.9789898989898,25.129964646464718 177.51777777777764,21.911348484848578 C 177.58191919191898,21.53772474747485 177.61398989898981,21.154159090909186 177.61398989898981,20.762896464646552 C 177.61398989898981,16.940709595959685 174.5127525252524,13.84203787878796 170.6899242424241,13.84203787878796 L 144.3566666666665,13.84203787878796 C 141.13997474747467,8.285787878787986 136.6725252525251,3.5438131313132235 131.3423737373736,1.0938051811094866e-13 L 170.6899242424241,1.0938051811094866e-13"/></svg>',/* Rin's Un³ opens the menu (Rin 12-26 04:30 UTC: "Change this to the official logo"). Same paths as the opening (opening/logo.json) */
   star:ic('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),
   save:ic('<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>'),
   undo:ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),
@@ -12511,7 +12524,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
 (()=>{const MQ=matchMedia('(max-width:820px)');let go=0;const start=()=>{if(go)return;go=1;run()};MQ.addEventListener&&MQ.addEventListener('change',e=>{if(e.matches)start();if(go)document.body.classList.toggle('dfUI',e.matches)});if(MQ.matches)start();
 function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>window.__uwShell;
  const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,I={
-  menu:ic('<path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/>'),
+  menu:'<svg class="uwLogo" viewBox="0 0 191.462 127" aria-hidden="true"><path d="M 27.69946969696964,85.47420707070712 C 27.69946969696964,93.11890151515156 33.89873737373736,99.31624494949497 41.54760101010096,99.31624494949497 C 49.196464646464634,99.31624494949497 55.39573232323229,93.11890151515156 55.39573232323228,85.47420707070712 L 55.39573232323228,2.4223005050506115 L 83.09520202020192,2.4223005050506115 L 83.09520202020192,85.47420707070712 C 83.09520202020192,108.40829040404043 64.49419191919183,127.00000000000001 41.54760101010096,127.0 C 18.601010101010086,127.0 -7.105427357601002e-15,108.40829040404041 0.0,85.47420707070712 L 0.0,2.4223005050506115 L 27.69946969696964,2.4223005050506115 L 27.69946969696964,85.47420707070712"/><path d="M 110.79146464646456,41.58544444444452 L 110.78825757575743,41.228176767676835 C 110.59904040404035,33.74832575757584 104.47353535353534,27.743406565656635 96.94333333333331,27.743406565656635 C 89.29446969696957,27.743406565656635 83.09520202020192,33.94075000000009 83.09520202020192,41.58544444444452 L 83.09520202020192,124.63703030303029 L 55.39573232323228,124.63703030303029 L 55.39573232323228,41.58544444444452 C 55.39573232323228,18.651040404040483 73.99674242424237,0.059330808080900965 96.94333333333331,0.05933080808089991 C 119.88992424242412,0.05933080808089991 138.4909343434342,18.651361111111218 138.49093434343422,41.58544444444452 L 138.49093434343422,124.63703030303029 L 110.79146464646456,124.63703030303029 L 110.79146464646456,41.58544444444452"/><path d="M 170.6899242424241,1.0938051811094866e-13 C 182.161616161616,1.0938051811094866e-13 191.46212121212105,9.29601515151525 191.46212121212105,20.762896464646552 C 191.46212121212105,24.544994949495035 190.44868686868676,28.09041161616172 188.68159090909072,31.144505050505124 C 190.44868686868674,34.19859848484857 191.46212121212105,37.743694444444515 191.46212121212105,41.525792929293 C 191.46212121212105,52.992994949495035 182.161616161616,62.288689393939435 170.6899242424241,62.288689393939435 L 149.91452020202001,62.288689393939435 L 149.91452020202001,48.446972222222286 L 170.6899242424241,48.446972222222286 L 170.86631313131306,48.444727272727356 C 174.60896464646444,48.35011868686875 177.61398989898981,45.288328282828374 177.61398989898981,41.525792929293 C 177.61398989898981,41.1348510101011 177.58191919191898,40.75096464646474 177.51777777777764,40.3776616161617 C 176.96936868686853,37.10163888888897 174.12148989898972,34.60493434343444 170.6899242424241,34.60493434343444 L 149.91452020202001,34.60493434343444 L 149.91452020202001,27.683755050505145 L 170.6899242424241,27.683755050505145 L 170.86631313131306,27.68183080808091 C 174.2209090909089,27.596843434343505 176.9789898989898,25.129964646464718 177.51777777777764,21.911348484848578 C 177.58191919191898,21.53772474747485 177.61398989898981,21.154159090909186 177.61398989898981,20.762896464646552 C 177.61398989898981,16.940709595959685 174.5127525252524,13.84203787878796 170.6899242424241,13.84203787878796 L 144.3566666666665,13.84203787878796 C 141.13997474747467,8.285787878787986 136.6725252525251,3.5438131313132235 131.3423737373736,1.0938051811094866e-13 L 170.6899242424241,1.0938051811094866e-13"/></svg>',/* Rin's Un³ opens the menu (Rin 12-26 04:30 UTC: "Change this to the official logo"). Same paths as the opening (opening/logo.json) */
   star:ic('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),
   save:ic('<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>'),
   undo:ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),
@@ -13168,7 +13181,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    for(const i of $$(':scope>.tunsrc',g)){const a=+i.min,b=+i.max,st=+i.step||.01,v=a+(b-a)*(.12+.7*R()*R());i.value=Math.round((v-a)/st)*st+a;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
  function titleUp(){const a=active(),it=items().find(i=>i&&i[0]===a),n=it?it[1]:'';if(tName.textContent!==n)tName.textContent=n;const can=a&&a!=='motion'&&a!=='message';hideIf(tRand,!can);tRand.setAttribute('aria-label','Randomize '+n)}
  /* ---------- 5. medium button and "Something new" ---------- */
- const top=mk('div','wsTop');const med=btn('wsMed','<span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart(e.detail===0)};
+ const top=mk('div','wsTop');const med=btn('wsMed',/* the opening's equation goes on in the header: Un³ = Glyphs (Rin 12-26 04:30 UTC: "= always begin with the equal sign.") */'<span class="wsMedE" aria-hidden="true">=</span><span class="wsMedN"></span><span class="wsMedS"></span>'+ic('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'),'');med.onclick=e=>{e.stopPropagation();picking()?pickEnd(false):pickStart(e.detail===0)};
  const newB=btn('wsNew',ic('surprise')+'<span>Surprise<i> me</i></span>','Surprise me');newB.setAttribute('aria-haspopup','menu');top.append(newB);
  const menu=mk('div','wsMenu');menu.setAttribute('role','menu');menu.hidden=true;
  /* four distances, nearest first (Rin 12-25 22:06 UTC: make the scope of each action understandable) */
@@ -13368,7 +13381,7 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  function size(){const f=$('#frame');if(!f)return;cells.style.setProperty('--hy-ph',Math.round(Math.max(44,Math.min(120,f.offsetHeight*.2)))+'px')}
  new ResizeObserver(()=>{if(on){size();fit()}}).observe(dock);
  /* 100% = the whole piece as large as this window allows. The number is always the size you see, also while the drawer has made the art smaller */
- function zoomSay(){const z=UWVIEW.z||1,p=Math.round(z*sc*100)+'%',whole=z<=1.001,t=whole?'Fit '+p:p;if(zT.textContent!==t){zT.textContent=t;rulers()}const l=whole?sc<.995?'The whole piece, at '+p+' while the drawer is open':'The whole piece, as large as it fits':'Shown at '+p+'. Show the whole piece';if(zT.title!==l){zT.title=l;zT.setAttribute('aria-label',l)}zO.disabled=whole}
+ function zoomSay(){const z=UWVIEW.z||1,p=Math.round(z*sc*100)+'%',whole=z<=1.001,t=p/* only the number (Rin 12-26 04:31 UTC: "Just number and percent is fine."); its name and hover text still say what pressing it does */;if(zT.textContent!==t){zT.textContent=t;rulers()}const l=whole?sc<.995?'The whole piece, at '+p+' while the drawer is open':'The whole piece, as large as it fits':'Shown at '+p+'. Show the whole piece';if(zT.title!==l){zT.title=l;zT.setAttribute('aria-label',l)}zO.disabled=whole}
  let lk='';function home(){const w=wide(),k=w?'w':B.classList.contains('dfUI')?'p':'';if(!k)return;const wall=$('main.wall'),b=$('.wsBar');if(w&&wall){if(dock.parentNode!==wall)wall.append(rx,ry,dock);if(stat.parentNode!==bar)bar.append(stat)}else if(b&&dock.parentNode!==b){b.prepend(dock);if(stat.parentNode)stat.remove()}if(k!==lk){lk=k;if(on)setTimeout(fill,60);fit()}
   if(D.activeElement!==seedI&&seedI.value!==String(__WS.S.seed))seedI.value=__WS.S.seed;agSay();zoomSay();const wa=UWWS.picking()||!w&&!!UWWS.active()&&UWWS.active()!=='motion';if(!wa)leaving=0;if(on&&wa&&!(leaving&&performance.now()-leaving<1500&&!UWWS.picking()))show(false);if(dock._p!==UWWS.picking()){dock._p=UWWS.picking();fit()}}
  uwBeat(home,250);setTimeout(home,30);new MutationObserver(()=>setTimeout(home,0)).observe(B,{attributes:true,attributeFilter:['class','data-kind']});addEventListener('resize',()=>{setTimeout(()=>{fit();if(on)later()},120);/* turning a phone settles in steps */if(on||UWWS.picking())for(const t of [450,900])setTimeout(fit,t)});
