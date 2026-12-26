@@ -19,7 +19,9 @@ const CSEE=(()=>{const N=72;
   x.globalAlpha=1}
  const list=[];
  function put(inp,id){const t=inp&&inp.nextElementSibling;if(!t||!t.classList.contains('tuner')||t._see)return;const c=document.createElement('canvas');c.className='cmSee';c.setAttribute('aria-hidden','true');c._inp=inp;t._see=c;t.after(c);list.push([c,id]);
-  c.addEventListener('pointerdown',e=>{e.preventDefault();t.focus({preventScroll:true});t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:'mouse',clientX:e.clientX,clientY:e.clientY,button:0,buttons:1}))})}
+  /* the strip hands its touches to the slider as they are, so a finger that goes up or down the page scrolls it and changes nothing (it used to count every touch as a press) */
+  const hand=e=>{if(e.type==='pointerdown'&&e.pointerType==='mouse'){e.preventDefault();t.focus({preventScroll:true})}t.dispatchEvent(new PointerEvent(e.type,{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,clientX:e.clientX,clientY:e.clientY,button:e.button,buttons:e.buttons}))};
+  for(const n of ['pointerdown','pointermove','pointerup','pointercancel'])c.addEventListener(n,hand)}
  /* all the colours, or one: two pictures of the same row of marks */
  let two=null;function mono(){const i=document.getElementById('mono'),g=i&&i.closest('.grp');if(!g||two)return;two=document.createElement('div');two.className='cmTwo';two.setAttribute('role','group');two.setAttribute('aria-label','Colours used');
   for(const [k,n] of [[0,'Whole palette'],[1,'One colour']]){const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span>'+n+'</span>';b.onclick=e=>{e.stopPropagation();if(!!S.mono!==!!k)i.click()};two.append(b)}

@@ -29,6 +29,7 @@
   const fl=D.querySelector('.dfFloat');if(fl&&B.dataset.sh)fl.style.bottom=Math.max(0,innerHeight-vt+10)+'px';
   if(window.uwVpFit){const st=stage();if(st&&anim)st.style.transition='none';try{uwVpFit()}catch(_){}}}
  function setClip(c){clip=Math.max(0,c);const b=bench();if(!b)return;const on=clip>.5;b.style.clipPath=on?`inset(${clip.toFixed(1)}px 0 0 0)`:'';
+  /* content pushed below the edge made the drawer itself scroll (picking a starting point into sight did it), so its buttons rode up to the top and slid back */if(b.scrollTop)b.scrollTop=0;
   /* the drawer's content rides with its edge (a slide, not an unroll); the tab bar stays put on top */
   b.querySelectorAll(':scope>.shbar,:scope>.panels').forEach(e=>e.style.transform=on?`translateY(${clip.toFixed(1)}px)`:'');follow()}
  function settle(){anim=false;sp=null;if(forcedH){const b=bench();if(b)b.style.removeProperty('height');forcedH=0}setClip(0);{const b=bench();lastTop=b&&B.dataset.sh?b.getBoundingClientRect().top:null}const st=stage();if(st)st.style.transition=STR;

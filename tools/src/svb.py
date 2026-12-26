@@ -307,6 +307,7 @@ out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.s
 _r="'2026-12-25.score'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.score','2026-12-25.starts'];")
 _r="const RVER='2026-12-25.score';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
+exec(open('steady_rp.py').read())  # small pictures stay put (Rin 12-26, phone)
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.
 _p="if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=";assert out.count(_p)==1
 out=out.replace(_p,"if(Array.isArray(p[q]))t[q]=p[q].slice();if(window.UW_FIT&&UW_FIT[k])Object.assign(t,UW_FIT[k](p));{const b0=")
