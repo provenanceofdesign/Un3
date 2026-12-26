@@ -11,7 +11,7 @@ const page = async (size = 'mac') => { const [width, height] = SIZES[size], ctx 
 const preset = (p, k) => p.evaluate(async k => { __T.presetApply(k); __T.S.kind = __T.PRESETS[k].kind || 'glyphs'; __T.sync(); __T.record(); __T.req(); await new Promise(r => setTimeout(r, 900)); }, k);
 const state = p => p.evaluate(() => JSON.stringify(__WS.now()));
 // the whole situation someone is in: the piece, its history, where they are and how closely they are looking
-const place = p => p.evaluate(() => { const c = document.getElementById('cv'); return { s: JSON.stringify(__WS.now()), hist: __T.hist.length, hi: __uwShell.hist().hi ?? JSON.stringify(__uwShell.hist()), sec: UWWS.active(), z: UWVIEW.z, w: c.width, h: c.height, art: c.toDataURL().length }; });
+const place = p => p.evaluate(() => { const c = document.getElementById('cv'); return { s: JSON.stringify(__WS.now(), (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v)/* values, not the order they were written in */, hist: __T.hist.length, hi: __uwShell.hist().hi ?? JSON.stringify(__uwShell.hist()), sec: UWWS.active(), z: UWVIEW.z, w: c.width, h: c.height, art: c.toDataURL().length }; });
 const wait = (p, ms) => p.waitForTimeout(ms);
 
 test('Hybrid is the default; Settings > Accessibility offers exactly the two layouts and remembers the choice', async () => {
