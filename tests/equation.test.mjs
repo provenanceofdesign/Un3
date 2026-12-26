@@ -25,14 +25,14 @@ test('the sentences are true: petals, turns, loops, points, touches and folds co
 test('for every shape, each part of the equation says what it is, and touching parts or watching the machine changes nothing', async () => {
   const p = await start(); for (const k of await p.$$eval('.fkB.fkRow [data-k]', L => L.map(b => b.dataset.k))) {
     await p.click(`.fkRow [data-k=${k}]`); await p.waitForTimeout(250); const s0 = await J(p), ids = await p.$$eval('.fkL [data-id]', L => [...new Set(L.map(b => b.dataset.id))]); assert.ok(ids.length > 1, k);
-    for (const id of ids) { await p.click(`.fkL [data-id="${id}"]`); const t = await p.evaluate(() => [...document.querySelectorAll('.fkD .fkH b, .fkD .fkP1, .fkD .fkNow')].map(e => e.textContent)); assert.ok(t.length >= 2 && t.every(x => x && !/undefined|NaN|null|Infinity/.test(x)), k + ' ' + id + ' ' + JSON.stringify(t)); }
+    for (const id of ids) { await p.click(`.fkL [data-id="${id}"]`); const t = await p.evaluate(() => [...document.querySelectorAll('.fkD .fkH b, .fkD .fkP1, .fkD .fkNow')].filter(e => !e.hidden).map(e => e.textContent)); assert.ok(t.length >= 2 && t.every(x => x && !/undefined|NaN|null|Infinity/.test(x)), k + ' ' + id + ' ' + JSON.stringify(t)); }
     assert.equal(await J(p), s0, k); }
   assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('changing a number or cos to sin: one step each, half-typed numbers wait, Undo takes it back', async () => {
   const p = await start(); await p.click('.fkRow [data-k=rose]'); await p.waitForTimeout(300); const first = await P(p, 'polar');
-  await p.click('.fkL [data-id=k]'); let n = await steps(p); await p.fill('.fkIn', '7/3'); await p.waitForTimeout(1000); assert.equal((await P(p, 'polar')).k, '7/3'); assert.equal(await steps(p), n + 1); assert.match(await p.textContent('.fkNow'), /7\/3 is not a whole number.*3 turns|7\/3 is not a whole number.*1\.5 turns/);
-  await p.fill('.fkIn', '7/'); assert.equal((await P(p, 'polar')).k, '7/3'); await p.press('.fkIn', 'Enter'); await p.waitForTimeout(200); assert.equal(await p.inputValue('.fkIn'), '7/3'); await undo(p); assert.deepEqual(await P(p, 'polar'), first);
+  await p.click('.fkL [data-id=k]'); let n = await steps(p); await p.fill('.fkIn', '7/3'); await p.waitForTimeout(300); assert.equal((await P(p, 'polar')).k, '7/3'); assert.equal(await steps(p), n); await p.press('.fkIn', 'Enter'); await p.waitForTimeout(300); assert.equal(await steps(p), n + 1); assert.match(await p.textContent('.fkNow'), /7\/3 is not a whole number.*3 turns|7\/3 is not a whole number.*1\.5 turns/);
+  await p.fill('.fkIn', '7/'); assert.equal((await P(p, 'polar')).k, '7/3'); await p.press('.fkIn', 'Enter'); await p.waitForTimeout(200); assert.equal(await p.inputValue('.fkIn'), '7/'); assert.equal((await P(p, 'polar')).k, '7/3'); await undo(p); assert.deepEqual(await P(p, 'polar'), first);
   await p.click('.fkL [data-id=f]'); n = await steps(p); await p.click('.fkD .fkP:nth-child(2)'); await p.waitForTimeout(700); assert.equal((await P(p, 'polar')).f, 'sin'); assert.equal(await steps(p), n + 1); assert.match(await p.textContent('.fkNow'), /same petals turned by/); assert.match(await p.textContent('.fkL'), /sin/); await undo(p); assert.deepEqual(await P(p, 'polar'), first);
   await p.click('.fkL [data-id=c]'); await p.click('.fkSt[aria-label^=More]'); await p.waitForTimeout(300); assert.equal((await P(p, 'polar')).c, '0.1'); assert.deepEqual(p.errors, []); await p.context().close(); });
 

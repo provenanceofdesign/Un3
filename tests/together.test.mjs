@@ -1,0 +1,27 @@
+// The tapped term and its editor on screen together, Rin's v160 brief (12-26, section 2): "Keep the tapped term in view. Show its plain-language name, current value, quick choices and exact input together. … Check the phone keyboard open and closed."
+import { test, before, after } from 'node:test'; import assert from 'node:assert/strict';
+import { serve, launch, open } from './helpers.mjs';
+let srv, browser; before(async () => { srv = await serve(); browser = await launch(); }); after(async () => { await browser?.close(); await srv?.close(); });
+const start = async (w, h, k = 'fs11', init) => { const t = w < 1100, c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: t, isMobile: t, reducedMotion: 'reduce' }); if (init) await c.addInitScript(init); const p = await open(c, srv.origin); await p.evaluate(k => { __UNO.startFrom(k, 'q'); UWWS.go('shape', true); }, k); await p.waitForTimeout(900); return p; };
+const J = p => p.evaluate(() => JSON.stringify(__T.S));
+/* what of the tapped term and its editor is not inside the panel */
+const out = (p, id, n) => p.evaluate(([id, n]) => { const v = document.querySelector('.bench .panels').getBoundingClientRect(), D = document.querySelector('.fkD'), L = [['term', document.querySelectorAll(`.fkL [data-id="${id}"]`)[n]], ['name', D.querySelector('.fkH b')], ['field', D.querySelector('.fkIn') || D.querySelector('.fkH')], ['pictures', D.querySelector('.fkR') || D.querySelector('.fkP1')]]; return L.filter(([, e]) => { const r = e.getBoundingClientRect(); return r.top < v.top - 1 || r.bottom > v.bottom + 1; }).map(([k]) => k); }, [id, n]);
+
+for (const [w, h, all] of [[390, 844, 1], [768, 1024, 0], [1024, 768, 0], [844, 390, 0], [1440, 900, 1]]) test(`${w} by ${h}: tapping any term keeps it in view with its name, value and pictures, and changes nothing`, async () => {
+  const p = await start(w, h), bad = []; const shapes = all ? await p.$$eval('.fkRow [data-k]', L => L.map(b => b.dataset.k)) : ['petals', 'figure']; let n = 0;
+  for (const k of shapes) { await p.evaluate(k => { const b = document.querySelector(`.fkRow [data-k=${k}]`); b.click(); }, k); await p.waitForTimeout(250); const s0 = await J(p);
+    for (const [id, i] of await p.evaluate(() => { const c = {}; return [...document.querySelectorAll('.fkL .fkN')].map(b => [b.dataset.id, c[b.dataset.id] = (c[b.dataset.id] ?? -1) + 1]); })) { n++; await p.evaluate(([id, i]) => { const b = document.querySelectorAll(`.fkL [data-id="${id}"]`)[i]; b.scrollIntoView({ block: 'nearest' }); b.click(); }, [id, i]); const o = await out(p, id, i); if (o.length) bad.push([k, id, i, ...o].join(' ')); }
+    assert.equal(await J(p), s0, k); }
+  assert.ok(n > 8); assert.deepEqual(bad, []); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(p.errors, []); await p.context().close(); });
+
+test('Passionflower on a phone: change a number again and again without looking for the editor; the art stays in view', async () => {
+  const p = await start(390, 844); await p.tap('.fkL [data-id=A1]'); assert.match(await p.textContent('.fkD .fkH b'), /Size of the first circle/); assert.match(await p.textContent('.fkLk'), /both x and y/); const y = () => p.evaluate(() => Math.round(document.querySelector('.fkIn').getBoundingClientRect().top)), y0 = await y();
+  for (const s of ['.fkSt[data-op=more]', '.fkSt[data-op=less]', '.fkD .fkP:nth-child(2)', '.fkSt[data-op=more]']) { await p.tap(s); await p.waitForTimeout(250); assert.ok(Math.abs(await y() - y0) <= 2, s); assert.deepEqual(await out(p, 'A1', 0), [], s); }
+  assert.ok(await p.evaluate(() => document.querySelector('.bench').getBoundingClientRect().top) > 340); assert.deepEqual(p.errors, []); await p.context().close(); });
+
+/* a real keyboard only exists on a device: this one takes the same room away from the visible part of the page */
+const KB = () => { const v = window.visualViewport; let k = 0; Object.defineProperty(v, 'height', { get: () => innerHeight - k }); window.__kb = n => { k = n; v.dispatchEvent(new Event('resize')); }; };
+for (const [w, h, k] of [[390, 844, 336], [320, 568, 253]]) test(`${w} by ${h}, keyboard open (simulated): the term, the field and the reason stay above it, with art above them; closed: the drawer is back`, async () => {
+  const p = await start(w, h, 'fs11', KB), was = await p.evaluate(() => document.querySelector('.bench').getBoundingClientRect().toJSON()); await p.tap('.fkL [data-id=A1]'); await p.evaluate(() => document.querySelector('.fkIn').focus()); await p.evaluate(k => __kb(k), k); await p.waitForTimeout(500); await p.fill('.fkIn', '3/'); await p.waitForTimeout(300);
+  const r = await p.evaluate(k => { const b = s => document.querySelector(s).getBoundingClientRect(), v = innerHeight - k, P = b('.bench .panels'); return { focus: document.activeElement.matches('.fkIn'), term: b('.fkL [data-id=A1]').top >= P.top - 1, field: b('.fkIn').bottom <= v, why: b('.fxErr').bottom <= v && b('.fxErr').height > 0, art: b('.bench').top > 110 }; }, k); assert.deepEqual(r, { focus: true, term: true, field: true, why: true, art: true });
+  await p.keyboard.press('Escape'); await p.evaluate(() => { document.activeElement.blur(); __kb(0); }); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => document.querySelector('.bench').getBoundingClientRect().toJSON()), was); assert.deepEqual(p.errors, []); await p.context().close(); });
