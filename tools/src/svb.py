@@ -173,7 +173,7 @@ exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
 exec(open('palette_rp.py').read())  # creative review 12-25: Aurora and Diagram on every palette
 exec(open('gl25_rp.py').read())  # Glyphs recomposition 12-25 (proposal): overlapping giant letters, their size
-exec(open('picks_rp.py').read())  # Groups in the picker for Glyphs and Score (12-26, a study)
+exec(open('picks_rp.py').read())  # Groups in the picker for Glyphs and Score (12-26)
 exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
 exec(open('dgframe_rp.py').read())  # creative review 12-25: Diagram keeps its proportions at every canvas size
 exec(open('name_rp.py').read())  # v129: the app is called Un³
