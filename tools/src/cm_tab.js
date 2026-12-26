@@ -46,7 +46,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
  /* the wheel's own ring of hues, with the colours standing on it as they would */
  const linkIc=k=>{const at=(d,r)=>[24+r*Math.cos((d-90)*Math.PI/180),24+r*Math.sin((d-90)*Math.PI/180)].map(v=>v.toFixed(1)).join(' '),pts=LINKS[k][1];
   return`<svg width="48" height="48" viewBox="-.6 -.6 49.2 49.2" aria-hidden="true">${Array.from({length:24},(_,i)=>`<path d="M${at(i*15-.6,20)}A20 20 0 0 1 ${at(i*15+15.6,20)}" fill="none" stroke="${hexL(.72,.13,i*15+7)}" stroke-width="4"/>`).join('')}${k==='free'?'':`<path d="M${pts.map(d=>at(d,20)).join('L')}${pts.length>2&&k==='even'?'Z':''}" fill="none" stroke="currentColor" stroke-width="2"/>`}${pts.map(d=>`<circle cx="${at(d,20).split(' ')[0]}" cy="${at(d,20).split(' ')[1]}" r="4.6" fill="currentColor"/>`).join('')}</svg>`};
- function palette(b,commit){let act=0;const box=mk('div','ctPal');b.appendChild(box);
+ function palette(b,commit){let act=0,DN=null;const box=mk('div','ctPal');b.appendChild(box);
   const strip=mk('div','ctStrip');box.appendChild(strip);const nm=mk('div','ctName');box.appendChild(nm);
   const wrap=mk('div','ctOrbWrap');box.appendChild(wrap);const oc=mk('canvas','ctOrb');oc.setAttribute('role','slider');oc.setAttribute('aria-label','Colour and boldness');oc.tabIndex=0;const lc=mk('canvas','ctLad');lc.setAttribute('role','slider');lc.setAttribute('aria-label','Dark to light');lc.tabIndex=0;wrap.appendChild(oc);wrap.appendChild(lc);
   const leg=mk('div','ctLeg','<span>Around: colour</span><span>In / out: grey ↔ bold</span><span>Ladder: dark ↔ light</span>');box.appendChild(leg);
@@ -78,7 +78,7 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
    const Y=Lv=>H-16-(Lv-.12)/.86*(H-32);for(let k=0;k<48;k++){const Lv=.12+k/48*.86;y.fillStyle=hexL(Lv,Math.min(Ca,.03),ha);y.fillRect(8,Y(Lv+.86/48),12,(H-32)/48+.6)}
    y.font='500 10px -apple-system,system-ui,sans-serif';y.textAlign='center';y.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--df-sec').trim()||'#666';y.fillText('light',14,10);y.fillText('dark',14,H-3);
    L.forEach((c,i)=>{const [Li]=lchOf(c),yy=Y(Li);y.strokeStyle=ink;y.lineWidth=i===act?2:1;y.beginPath();y.moveTo(20,yy);y.lineTo(29,yy);y.stroke();y.fillStyle=c;y.beginPath();y.roundRect(30,yy-8,24,16,5);y.fill();y.strokeStyle=i===act?ink:'rgba(0,0,0,.18)';y.lineWidth=i===act?2:1;y.stroke()})}
-  function drawStrip(){const L=curCols();if(strip.dataset.sig!==L.join()+act){strip.dataset.sig=L.join()+act;strip.innerHTML='';L.forEach((c,i)=>{const s=mk('button','ctSw'+(i===act?' on':''));s.type='button';s.style.background=c;s.setAttribute('aria-label',`Colour ${i+1}, ${words(c)}`);s.setAttribute('aria-pressed',i===act);
+  function drawStrip(){if(DN)DN.up();const L=curCols();if(strip.dataset.sig!==L.join()+act){strip.dataset.sig=L.join()+act;strip.innerHTML='';L.forEach((c,i)=>{const s=mk('button','ctSw'+(i===act?' on':''));s.type='button';s.style.background=c;s.setAttribute('aria-label',`Colour ${i+1}, ${words(c)}`);s.setAttribute('aria-pressed',i===act);
     s.addEventListener('pointerdown',e=>{act=i;up();show(c,`Colour ${i+1} · ${words(c)}`,true)});const end=()=>hideT=setTimeout(hide,900);s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);s.addEventListener('pointerleave',()=>{if(ov&&ov.classList.contains('on'))end()});s.onclick=e=>e.stopPropagation();strip.appendChild(s)})}}
   /* dragging */
   let drag=null,lastH=null;line('Hue',0,359,1,v=>Math.round(v)+'°',()=>now()[2],v=>lin('h',v));line('Boldness',0,100,1,v=>Math.round(v)+'%',()=>now()[1]/CM*100,v=>lin('c',v));line('Lightness',12,98,1,v=>Math.round(v)+'%',()=>now()[0]*100,v=>lin('l',v));
@@ -94,6 +94,9 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   const upd=()=>{if(!drag)return;drag=null;lastH=null;try{window.UW_SCRUB=0}catch(_){}commit(0);setTimeout(()=>show(curCols()[act],name(),false,true),260)};['pointerup','pointercancel'].forEach(t=>{oc.addEventListener(t,upd);lc.addEventListener(t,upd)});
   oc.addEventListener('keydown',e=>{const L=curCols(),[La,C,h]=lchOf(L[act]);let q=null;if(e.key==='ArrowLeft')q=[h-5,C];if(e.key==='ArrowRight')q=[h+5,C];if(e.key==='ArrowUp')q=[h,C+.01];if(e.key==='ArrowDown')q=[h,Math.max(0,C-.01)];if(!q)return;e.preventDefault();lastH=h;applyHC((q[0]+360)%360,Math.min(CM,q[1]));try{window.UW_SCRUB=0}catch(_){}commit(400)});
   [oc,lc,box].forEach(el=>el.addEventListener('click',e=>e.stopPropagation()));
+  /* the donut: the same palette and the same changes as the wheel */
+  DN=CDN.make({box,strip,nm,cols:curCols,act:()=>act,lch:lchOf,hex:hexL,up:()=>up(),pick:i=>{act=i;up();show(curCols()[i],name())},start:i=>{act=i;lastH=lchOf(curCols()[i])[2]},move:(h,C)=>applyHC(h,C),light:(v,live)=>{lin('l',v*100);if(live)try{window.UW_SCRUB=1}catch(_){}else commit(400)},
+   end:()=>{lastH=null;try{window.UW_SCRUB=0}catch(_){}commit(0);setTimeout(()=>show(curCols()[act],name(),false,true),260)}});
   function up(){const L=curCols();if(act>=L.length)act=0;for(const f of LN)f();drawStrip();nm.innerHTML=`<b>Colour ${act+1}</b> · ${words(L[act]||'#888')}`;const lnk=S.palette==='__e'&&S.pEd?S.pEd.link||'free':'free';lk.querySelectorAll('.chip').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.k===lnk));ll.lastElementChild.textContent=LINKS[lnk][0];if(box.offsetParent)requestAnimationFrame(drawOrb)}
   if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(q=>q.isIntersecting))up()}).observe(box);
   return{up}}
