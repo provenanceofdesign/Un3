@@ -173,6 +173,7 @@ exec(open('ws_rp.py').read())  # v125: workspace redesign
 exec(open('medium_rp.py').read())  # v124: hidden dependencies, on-art editing for Aurora, Chart, Flow, City, Glyphs
 exec(open('palette_rp.py').read())  # creative review 12-25: Aurora and Diagram on every palette
 exec(open('gl25_rp.py').read())  # Glyphs recomposition 12-25 (proposal): overlapping giant letters, their size
+exec(open('ink_rp.py').read())  # one ink order for every device
 exec(open('picks_rp.py').read())  # Groups in the picker for Glyphs and Score (12-26)
 exec(open('gl_draft_rp.py').read())  # Glyphs drawn lighter while a control or the art is held (12-26)
 exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
@@ -311,9 +312,12 @@ _r="const RVER='2026-12-25.score';";assert out.count(_r)==1;out=out.replace(_r,"
 # A filled Formula curve that goes round twice is filled once (once, fm_engine.js). Older pieces keep the empty picture they were saved with.
 _r="'2026-12-25.starts'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.starts','2026-12-26.fill'];")
 _r="const RVER='2026-12-25.starts';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.fill';")
+# Glyphs picks characters by one ink table instead of measuring each device (ink_rp.py)
+_r="'2026-12-26.fill'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.fill','2026-12-26.ink'];")
+_r="const RVER='2026-12-26.fill';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.ink';")
 # Words and arrows that read (Rin's v160 brief, section 6): Chart labels hold against the brightest and darkest parts of a cloud, short Diagram arrows keep their direction. Older pieces draw as they did.
-_r="'2026-12-26.fill'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.fill','2026-12-26.read'];")
-_r="const RVER='2026-12-26.fill';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.read';")
+_r="'2026-12-26.ink'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.ink','2026-12-26.read'];")
+_r="const RVER='2026-12-26.ink';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.read';")
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 exec(open('steady_rp.py').read())  # small pictures stay put (Rin 12-26, phone)
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.

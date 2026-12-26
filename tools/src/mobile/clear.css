@@ -77,4 +77,4 @@ html body.ws .fcS:not(#_){margin-top:14px}
 html body.ws .fcMine .chip:not(#_) i{flex:1;align-self:stretch}
 html body.ws .crows:not(#_):not(#_) :is(.ctPal,.fcBox,.ctAdjL)[hidden]:not(#_):not(#_){display:none!important}
 /* a pad says its two numbers above it; the words for one slider's ends do not belong under it */
-.grp:has(>.wsPad)>.clE{display:none!important}
+.wsPad+.clE:not(#_):not(#_):not(#_):not(#_){display:none!important}

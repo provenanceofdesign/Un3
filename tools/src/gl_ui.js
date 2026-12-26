@@ -14,7 +14,7 @@ const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^sa
    Characters: the places never move, and a giant letter (Shape = Letter) stays itself, because the whole picture is cut out of it. */
 const glKeep=()=>glOn()&&Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed&&S.sdPin[3]===2&&!!(S.sdPin[1]||S.sdPin[2]);
 function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.seed;const run=(p,q,raw)=>{SDO=[p,q,raw];try{return compute1(W,H,t)}finally{SDO=null}};
- const I=run(s0,m);if(a===s0)return I;const P=run(a,s0,1),{cols,rows,C,K,A,Q,V,GR}=P,N=C.length,h=hash(a+'|cast'),used=new Uint8Array(N),cov=c=>GL[c]?GL[c].cov:0;
+ const I=run(s0,m);if(a===s0)return I;const P=run(a,s0,1),{cols,rows,C,K,A,Q,V,GR}=P,N=C.length,h=hash(a+'|cast'),used=new Uint8Array(N),kt=inkOn()?INK(glEach()?'clean':S.font):null,/* the same order on every device (ink_rp.py) */cov=c=>kt?(kt.get(c)||{ink:0}).ink:GL[c]?GL[c].cov:0;
  /* large letters, largest first, each in the first place of its size that the new pattern offers; if none does, a looser place */
  P.B=null;if(I.B){P.B=[];const hv=S.gBigAt==='heavy'?(()=>{const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();return s.length?s[Math.floor(s.length*(1-Math.min(1,(+S.gBig||0)*1.15+.05)))]||0:0})():0;
   for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=GLS.ord(cols,rows,n,h);

@@ -27,7 +27,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const labEl=g=>$(':scope>.lbl .lt',g)||$(':scope>.lbl',g),label=g=>{const l=labEl(g);return l?(l._n||l.textContent.trim()):''};
  function names(){for(const q in WS_NAME){const [r,l]=q.split('/'),row=$(`.crow[data-row="${r}"]`);
    if(!l){const b=row&&$('.crTx>b',row);if(b&&b.textContent!==WS_NAME[q])b.textContent=WS_NAME[q];continue}
-   for(const g of $$(`.crow[data-row="${r}"] .crBody>.grp,.grp[data-from="${r}"]`)){const e=labEl(g);if(e&&label(g)===l){e._n=l;e.textContent=WS_NAME[q];$$('.tuner',g).forEach(t=>t.setAttribute('aria-label',WS_NAME[q]))}}}}
+   for(const g of $$(`.crow[data-row="${r}"] .crBody>.grp,.grp[data-from="${r}"]`)){const e=labEl(g);if(e&&label(g)===l){e._n=l;e.textContent=WS_NAME[q];$$(':scope>.tuner',g).forEach(t=>t.setAttribute('aria-label',WS_NAME[q]))}}}}
  /* ---------- 2. property lines ---------- */
  const MUL=new Set(WS_MULTI),isMul=c=>MUL.has(c.id)||/^\[/.test(c.dataset.val||'');
  const shown=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none';

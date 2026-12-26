@@ -40,6 +40,8 @@ test('City: Scale is beside the camera and changes both a city and a miniature; 
 });
 test('Flow, Chart, Diagram: no two controls share a name', async () => {
   const p = await phone(); await go(p, 'flow3', 'current'); const f = await row(p, 'kr_flField'); assert.match(f, /Turbulent/); assert.match(f, /Turbulence strength/);
+  /* the slider inside the centre's own box keeps its own name, and no slider's end words hang under the pad */
+  assert.deepEqual(await p.evaluate(() => [[...document.querySelectorAll('.crow[data-row=kr_flField] .tuner')].filter(t => t.getAttribute('aria-label') === 'Turbulence strength').length, [...document.querySelectorAll('.crow[data-row=kr_flField] .wsPad+.clE')].some(e => e.checkVisibility())]), [1, false]);
   await go(p, 'dia5', 'words'); const w = await row(p, 'kr_dgAnn'); assert.match(w, /Size of everything/); assert.match(w, /Size of the words/);
   const all = await p.evaluate(() => document.body.textContent); for (const n of ['How many connections', 'Shape of connections', 'Space between paths']) assert.ok(all.includes(n), n); await done(p);
 });
