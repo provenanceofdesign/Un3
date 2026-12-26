@@ -2410,7 +2410,7 @@ body.fxRows .panel[data-panel="effects"] .crows .grp{display:block!important;wid
 .fkNo{font:400 15px/22px var(--df-font);color:var(--df-sec);margin:0 0 20px}.fkNo p{margin:0}.fkNo button:not(#_):not(#_){font:500 15px/20px var(--df-font)!important;background:none!important;border:0!important;color:var(--df-pri)!important;padding:12px 0!important;min-height:44px!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.fkNo[hidden]{display:none}
 .fkP[aria-busy=true]{opacity:.45}
 /* why a typed number can't be used: under the field in every editor */
-.fxErr{font:400 14px/20px var(--df-font,system-ui);color:color-mix(in srgb,#e5484d 62%,var(--df-pri,#111));margin:4px 0 8px}.fxErr:empty{display:none}.fxErr.soft{color:var(--df-sec,inherit)}.fmTR .fxErr{grid-column:1/-1}
+.fxErr:not(#_):not(#_){font:500 14px/20px var(--df-font,system-ui)!important;color:color-mix(in srgb,#e5484d 62%,var(--df-pri,#111))!important;margin:4px 0 8px!important}.fxErr:not(#_):not(#_):empty{display:none}.fxErr.soft:not(#_):not(#_){color:var(--df-sec,inherit)!important}.fmTR .fxErr{grid-column:1/-1}
 .fkN.bad:not(#_):not(#_){box-shadow:inset 0 -3px #e5484d}
 /* on a phone the shapes are one row that slides, so the shape, its controls and the art are on screen together */
 body.ph2 .fkW{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-16px}
@@ -4515,7 +4515,7 @@ html body.ws .eqIns:not(#_) .eqHd b:not(#_){font:600 var(--ws-f)/1.3 var(--df-fo
 html body.ws:is(.dfUI,.dfW) .eqIns:not(#_) .eqSym:not(#_){display:inline!important;color:var(--df-sec)}
 html body.ws .eqIns:not(#_) .eqD:not(#_){display:block!important;font:400 14px/1.4 var(--df-font)!important;color:var(--df-sec)!important;opacity:1!important;margin:0 0 10px!important}
 html body.ws .eqIns:not(#_) .eqSt:is(.invalid,.domain):not(#_){display:block!important}
-html body.ws .eqTy:not(:focus-within)+.eqKeys:not(#_){display:none!important}
+html body.ws .eqTy:not(:focus-within)~.eqKeys:not(#_){display:none!important}
 html body.ws .fmTR.fmSil .eqIn:not([data-k^=A]){visibility:hidden}html body.ws .fmTR.fmSil .eqIn{opacity:1}
 /* Formula's colours: what you have, the kind of formula, the formula, and each of its numbers over a strip of the colours it would give */
 .fcSw{display:flex;height:64px;margin:0 6px 12px}.fcSw i{flex:1}.fcSw em{flex:0 0 22%}
@@ -8454,7 +8454,7 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const focusOf=box=>{const a=document.activeElement;if(!a||a===document.body||!box.contains(a))return()=>{};const c=a.classList[0],id=a.dataset.id||a.dataset.v||a.dataset.op,L=()=>[...box.querySelectorAll('.'+c)].filter(e=>!id||(e.dataset.id||e.dataset.v||e.dataset.op)===id),i=L().indexOf(a);return()=>{if(box.contains(document.activeElement)||!c)return;const b=L();(b[i]||b[0]||{focus(){}}).focus({preventScroll:true})}};
  const fxRead=i=>i.value.replace(/[−–]/g,'-').replace(/(\d),(\d)/g,'$1.$2').trim();
  function field(inp,o){const err=o.err||mk('p','fxErr');err.id='fxErr'+(++fxN);err.setAttribute('role','status');inp.setAttribute('aria-describedby',err.id);let S0=null,from='',bad=null;const show=v=>exPretty(v);
-  const say=(ck,end)=>{const t=fxRead(inp);inp.classList.toggle('bad',!!ck);if(ck&&end)inp.setAttribute('aria-invalid','true');else inp.removeAttribute('aria-invalid');err.classList.toggle('soft',!!ck&&!end);const m=ck?(!t?'Type a number':ck.kind==='incomplete'?'“'+show(t)+'” isn’t finished':ck.msg.replace(/\.$/,'')):'',q=ck&&end?m+'. The art still uses '+show(from)+'.':m;if(err.textContent!==q)err.textContent=q};
+  const say=(ck,end)=>{const t=fxRead(inp);inp.classList.toggle('bad',!!ck);if(ck&&end)inp.setAttribute('aria-invalid','true');else inp.removeAttribute('aria-invalid');err.classList.toggle('soft',!!ck&&!end);const m=ck?(!t?'Type a number':ck.kind==='incomplete'?'“'+show(t)+'” isn’t finished':ck.msg.replace(/\.$/,'')):'',q=ck&&end?m+'. The art still uses '+show(from)+'.':m;if(err.textContent!==q)err.textContent=q;/* the reason is never left below the edge of a phone's drawer */if(q&&end&&err.isConnected)err.scrollIntoView({block:'nearest'})};
   const back=()=>{const K=JSON.parse(S0);S0=null;o.set(from);for(const k of Object.keys(S))if(!(k in K))delete S[k];Object.assign(S,K);try{save()}catch(_){}req()};
   const end=()=>{live=null;if(!S0)return;if(bad){const t=fxRead(inp);back();o.note&&o.note({...bad,ok:false,txt:t,from});say(bad,1)}else{S0=null;try{recordSoon(0)}catch(_){}o.note&&o.note(null);inp.value=show(o.get())}o.after&&o.after(!!bad)};
   if(o.held){bad=o.held;from=o.held.from;inp.value=show(o.held.txt);setTimeout(()=>say(bad,1),0)}

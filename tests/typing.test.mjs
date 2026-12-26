@@ -31,8 +31,8 @@ test('the point of a Coastline and the terms of Petals follow the same rule', as
   assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('Repeat by keyboard: every arrow adds one, in the artwork’s own numbers', async () => {
-  const p = await start('fs11', 'repeat'), rng = n => p.evaluateHandle(n => [...document.querySelectorAll('.fkS')].find(i => i.checkVisibility() && i.getAttribute('aria-label') === n), n), H = await rng('How many');
-  for (const v of [4, 10, 22, 45, 55, 90]) { await p.evaluate(v => { __T.S.fmCopies = v; __T.sync(); __fmRefresh(); }, v); await p.waitForTimeout(150); assert.deepEqual(await H.evaluate(i => [+i.min, +i.max, +i.step, +i.value, i.getAttribute('aria-valuetext')]), [4, 90, 1, v, v + ' lines']); await H.evaluate(i => i.focus());
+  const p = await start('fs11', 'repeat'), rng = n => p.evaluateHandle(n => [...document.querySelectorAll('.fkS')].find(i => i.checkVisibility() && i.getAttribute('aria-label') === n), n), H = await rng('How many layers');
+  for (const v of [4, 10, 22, 45, 55, 90]) { await p.evaluate(v => { __T.S.fmCopies = v; __T.sync(); __fmRefresh(); }, v); await p.waitForTimeout(150); assert.deepEqual(await H.evaluate(i => [+i.min, +i.max, +i.step, +i.value, i.getAttribute('aria-valuetext')]), [4, 90, 1, v, v + ' layers']); await H.evaluate(i => i.focus());
     const d = v === 90 ? -1 : 1; for (let i = 1; i <= 3; i++) { await p.keyboard.press(d > 0 ? 'ArrowRight' : 'ArrowLeft'); await p.waitForTimeout(40); assert.equal(await p.evaluate(() => __T.S.fmCopies), v + d * i); } assert.ok(await H.evaluate(i => document.activeElement === i)); }
   /* more layers than the last picture, set in the exact list: nothing is pulled back */
   await p.evaluate(() => { __T.S.fmCopies = 140; __T.sync(); __fmRefresh(); }); assert.equal(await H.evaluate(i => +i.value), 140); assert.deepEqual(p.errors, []); await p.context().close(); });
