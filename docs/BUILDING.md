@@ -84,8 +84,13 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 - `tools/src/starts_1225.js` lists the Burst, Formula and Chart candidates. They are settings only, so removing one is one deleted line (and its line in `family_bfc.js`).
 - `tools/src/family_bfc.js` holds `UW_FAM[key](r)`: the ordinary settings a starting point may take when Surprise me composes it again. Burst rolls are snapped to the slider stops, so any result can be rebuilt by hand. `UW_FIT[key](p)` places Burst sources on tall frames.
 - `tools/src/chart_rp.py` patches Chart's words: larger on tall frames, an ink of at least 4.5:1, drawn after Glow. It applies from renderer `2026-12-25.starts` on. Older pieces keep their drawing.
-- Formula keeps worked-out curve points between frames, up to 3 million points (about 60 MB), instead of a fixed 24 curves. A layer piece with more than 24 curves used to lose its cache on every frame.
+- Formula keeps worked-out curve points between frames, counted in bytes: at most 24 MB on a computer and 14 MB on a touch device, oldest dropped first, emptied when the app goes to the background (`FM.kept` reports the size).
 - `check_presets` reads the Burst placement pad through `data-xykey`, and Formula's hidden term values through `data-fmkey`. A new control that sets several values needs one of the two, or its starting points will be reported as not reproducible.
+- Ferry route (`chart14`) is parked: it is no longer offered, but its values stay in the source and a saved Ferry route still draws the same.
+- Surprise me: `UW_FAM[key](r)` composes a starting point again; about half the time `UW_CROSS[kind]` brings a structure in from another starting point of the medium. A piece that is no longer a starting point goes through `UW_ALIKE[kind]`, which moves a few of its own numbers. `UW_FIRM.chart` lifts text and marker sizes that would leave a near-empty chart. All of them write ordinary settings only.
+- `tools/src/fm_pic.js` is Formula by picture. It has no state of its own: every tile writes the same settings the equation editor reads, and it rereads them when they change elsewhere. Removing the Picture section is one deleted line.
+- "Draw it again" is grey when the piece holds nothing random. The rule is `chance()` in `ws_core.js`; `return true` there restores the old behaviour.
+- While a finger moves, `live_rp.py` copies the draft with low smoothing. High smoothing cost about 85 ms a frame in every medium. The finished picture is unaffected.
 
 ## Tests
 
@@ -100,6 +105,11 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 | `tests/backup.test.mjs` | Backups proven by restoring into a clean app on another origin: work of every kind looks the same, restores that are repeated or cut off, failures named, older files |
 | `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
+| `tests/picture.test.mjs` | Formula by picture and the equation editor always hold the same settings, in both directions, and the rows work on a phone. |
+| `tests/surprise.test.mjs` | The four actions in the Surprise menu change what they say and nothing more, and work by keyboard. |
+| `tests/chance.test.mjs` | Draw it again is grey only where nothing is random. |
+| `tests/speed.test.mjs` | The curve cache stays under its limit, and is emptied in the background. |
+| `tests/chart.test.mjs` | Glow leaves Chart's panel its colour, and older pieces keep their light. |
 | `tests/palette.test.mjs` | Aurora and Diagram stand out on every palette, words are readable, the background keeps its colour, and pieces from v141 are not redrawn. |
 | `tests/shell.test.mjs` | The web app registers its service worker, reopens with no network, and keeps the stored app when the server answers with an error page. |
 | `tests/quality.test.mjs` | Burst sources and Formula points move on the art with every panel closed, in one undo step, by mouse, touch and keyboard; names that assistive technology reads; chosen tiles and Save stay visible on small screens. |

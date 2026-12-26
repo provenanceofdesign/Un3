@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v146';
+<script>window.UW_BUILD='v148';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4745,9 +4745,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-25.panel';
+const RVER='2026-12-25.starts';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts','2026-12-25.panel'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -6072,7 +6072,7 @@ chart(x,W,H,r,C,o){const p=PALE(),sid=o.sid,P=p.s.slice(),light=C.light,V7=rverA
  const N=Math.round(S.chN==null?14:+S.chN),SEM=rverAtLeast('2026-12-21.sems'),TR=S.chRel==='scatter'?'scatter':SEM&&S.chRel&&S.chRel!=='trend'?'down':(S.chTrend||'down'),FS=S.chField||'clouds',GR=S.chGrain==null?.35:+S.chGrain,LB=S.chLab||'names';
  if(W>=300)window.__chFs=[Math.floor(W/110/.85),Math.ceil(W/45/.85)];const fs=Math.max(W/110,Math.min(o.cs*.85,W/45))*TU,MONO='ui-monospace,"SF Mono",Menlo,Consolas,monospace',ml=TU>1?(S.chCoord==='polar'?W*.05:S.chAxes==='hidden'?fs*4.6:fs*6):Math.max(W*.1,fs*7.5),mr=TU>1?W*.05:Math.max(W*.04,fs*2),mt=Math.max(H*.1,fs*4.5),mb=Math.max(H*.09,fs*4),X0=ml,Y0=mt,PW=W-ml-mr,PH=H-mt-mb;
  const [br,bg2,bb]=hex(p.bg),pl=light?`rgb(${(br+255*2)/3|0},${(bg2+255*2)/3|0},${(bb+255*2)/3|0})`:`rgb(${br*1.25+8|0},${bg2*1.25+8|0},${bb*1.25+10|0})`,inkA=a=>{const m=ink.match(/\d+/g);return`rgba(${m[0]},${m[1]},${m[2]},${a})`},inkT=a=>V7?ink:inkA(a);
- x.fillStyle=pl;x.fillRect(X0,Y0,PW,PH);
+ SECA.chP=pl;x.fillStyle=pl;x.fillRect(X0,Y0,PW,PH);
  const dec=6,yt=[1,4,6,10,40,60,80,100],lv=v=>1-Math.log10(Math.max(1,v))/2;
  const AXM=S.chAxes||'log',XN=AXM==='linear'?5:dec,YT=AXM==='linear'?[0,20,40,60,80,100]:yt,LV=AXM==='linear'?v=>1-v/100:lv;if(S.chGrid!=='off'&&S.chCoord==='polar'){x.strokeStyle=inkA(.1);x.lineWidth=1;x.beginPath();const cx0=X0+PW/2,cy0=Y0+PH/2,RR=.46*Math.min(PW,PH);for(let i=1;i<=4;i++){x.moveTo(cx0+RR*i/4,cy0);x.arc(cx0,cy0,RR*i/4,0,6.283185)}for(let i=0;i<12;i++){const a=i/12*6.283185;x.moveTo(cx0,cy0);x.lineTo(cx0+Math.cos(a)*RR,cy0+Math.sin(a)*RR)}x.stroke()}else if(S.chGrid!=='off'){x.strokeStyle=inkA(.08);x.lineWidth=1;x.beginPath();for(let i=0;i<=XN;i++){const gx=X0+PW*i/XN;x.moveTo(gx,Y0);x.lineTo(gx,Y0+PH)}for(const v of YT){const gy=Y0+PH*LV(v);x.moveTo(X0,gy);x.lineTo(X0+PW,gy)}x.stroke()}
  const wob=o.w*.05,tY=(t,k)=>{const w=wob*Math.sin(t*7+R(k,1)*6);if(TR==='up')return .82-.62*t+w;if(TR==='arc')return .78-.58*Math.sin(Math.PI*t)+w;if(TR==='scatter')return .12+.76*R(k,2);return .16+.64*t+w};
@@ -6175,7 +6175,7 @@ function draw(ctx,W,H,k){
   const b=document.createElement('canvas');b.width=Math.ceil(W*k/4);b.height=Math.ceil(H*k/4);const bx=b.getContext('2d');
   if(uwDif()){const gb=UWB.blur(ctx.canvas,(1+bs*3)*Math.sqrt(W*H)*.009625*k,{raw:1,live:1});b.width=gb.width;b.height=gb.height;bx.drawImage(gb,0,0)}else{bx.filter=`blur(${(1+bs*3).toFixed(2)}px)`;bx.drawImage(ctx.canvas,0,0,b.width,b.height)}
   const nG=rverAtLeast('2026-12-13.flair'),bq=nG?Math.sqrt(bs):bs;const tg=(S.kind==='aurora'||S.kind==='diagram')&&tnNew()?relL(hex(p.bg)):0,tH=tg>.012||S.kind==='diagram'&&tnNew(),aH=S.kind==='aurora'&&tH?auHalo(tg):[false,0],tL=aH[0];ctx.globalCompositeOperation=tL?'lighter':tH?(S.kind==='diagram'?'source-over':'darken'):p.light?(nG?'source-over':'multiply'):'lighter';ctx.globalAlpha=Math.min(1,(S.kind==='aurora'&&tH?aH[1]:tH?.6:p.light?(nG?0.34:0.18):0.42)*bq*1.7);ctx.imageSmoothingEnabled=true;
-  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=S.kind==='chart'&&rverAtLeast('2026-12-25.panel')?`rgb(${hex(p.bg).map((v,j)=>Math.min(255,v*1.25+(j<2?8:10)|0)+1).join()})`:p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}
+  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.setTransform(1,0,0,1,0,0);bx.filter='none';bx.globalAlpha=1;bx.fillStyle=S.kind==='chart'?SECA.chP||p.bg/* Chart's panel, a lighter shade of the ground, is ground too */:p.bg;for(const o of ['lighten','difference']){bx.globalCompositeOperation=o;bx.fillRect(0,0,b.width,b.height)}}
   ctx.drawImage(b,0,0,W*k,H*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   if(S.kind==='chart'&&SECA.chT){ctx.save();for(const t of SECA.chT){const m=t[7];ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);ctx.font=t[3];ctx.textAlign=t[4];ctx.textBaseline=t[5];ctx.fillStyle=t[6];ctx.fillText(t[0],t[1],t[2])}ctx.restore();SECA.chT=null}
   if(tH&&S.kind==='diagram'){ctx.setTransform(k,0,0,k,0,0);drawKind(ctx,W,H);ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
@@ -12128,9 +12128,11 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
     otherwise the medium's own randomizers propose, numbers go about a third of the way there and one to three choices change.
     What makes a starting point recognisable never moves: its script and face, its notation, its layout or axes, its equation */
  const IDENT=/^(kind|seed|palette|pw|mono|bloom|sparks|contours|fx|cm|cOpa|cBg|font|scripts|mix|mask|gBig|gPut|secret|s[A-Z]|move|amt|drift|speed|preset|rver|lex|svSys|svNot|svForm|dgLay|chCoord|chRel|fmSys|fmP$|fmD|fmPts|fmEv|fmM|fmBlend|bxPat|bxP$|bxForm|bxF|bxMod|bxRng|cyTone)/;
+ /* choices that empty a frame or leave the medium's own subject. Only a person, a starting point or Randomize picks them */
+ const FAR={cyArr:'scattered',cyLay:'abstract'};
  const family=p=>{const f=window.UW_FAM&&UW_FAM[p];if(f){try{Object.assign(S,copy(f(Math.random)));return}catch(e){console.warn('family',p,e)}}
   const b=copy(S);sync();for(const t of ['marks','layout'])try{diceMod(t,true)}catch(e){console.warn(e)}const d=copy(S),N=JSON.stringify,opt=[];
-  for(const k of new Set([...Object.keys(b),...Object.keys(d)])){if(N(b[k])===N(d[k]))continue;const x=b[k],y=d[k];if(!IDENT.test(k)){if(typeof x==='number'&&typeof y==='number'){const v=x+(y-x)*(.2+Math.random()*.3);S[k]=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y-x)>=2?Math.round(v):+v.toFixed(3);continue}opt.push(k)}if(k in b)S[k]=copy(x);else delete S[k]}
+  for(const k of new Set([...Object.keys(b),...Object.keys(d)])){if(N(b[k])===N(d[k]))continue;const x=b[k],y=d[k];if(!IDENT.test(k)&&FAR[k]!==y){if(typeof x==='number'&&typeof y==='number'){const v=x+(y-x)*(.2+Math.random()*.3);S[k]=Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(y-x)>=2?Math.round(v):+v.toFixed(3);continue}opt.push(k)}if(k in b)S[k]=copy(x);else delete S[k]}
   const n=1+(Math.random()<.5)+(Math.random()<.25);for(let i=0;i<n&&opt.length;i++){const k=opt.splice(Math.floor(Math.random()*opt.length),1)[0];if(k in d)S[k]=copy(d[k]);else delete S[k]}
   S.rver=RVER};
  /* about half the time the composition comes from somewhere else in the medium (UW_CROSS, family_bfc.js) */
