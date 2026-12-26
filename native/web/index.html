@@ -10701,15 +10701,17 @@ const GLS=(()=>{const cl=(v,a,b)=>v<a?a:v>b?b:v,T={gather:'Gather',clear:'Clear'
  /* the other way: the cut-off that gives what is on screen, which then follows the pattern */
  function loose(){if(on()&&keep()&&G&&G.cut)S.sparsity=+cl(G.cut.q,0,.95).toFixed(2);S.gShare='follow'}
  const bigOn=()=>on()&&S.gGrid!=='radial'&&(+S.gBig>0||put().some(p=>p[0]==='large'));
+ /* the order in which places are tried for a letter n cells wide. Each place's chance and its number are packed into one figure, so the sort is a plain numeric one; the order is the same as before. Kept for the next frame */
+ const oC=new Map();const glOrd=(cols,rows,n,h)=>{const k=[cols,rows,n,h].join();let r=oC.get(k);if(r)return r;const w=cols-n+1,t=rows-n+1,A=new Float64Array(Math.max(0,w)*Math.max(0,t));for(let j=0,q=0;j<t;j++)for(let i=0;i<w;i++,q++)A[q]=glH(i,j,h^n*7919)*4294967296*1048576+q;A.sort();r=Array.from(A,v=>{const q=v%1048576;return[0,q%w,Math.floor(q/w)]});if(oC.size>28)oC.clear();oC.set(k,r);return r};
  function big(g){if(!bigOn())return null;const {cols,rows,cw,ch,C,K,A,Q,V}=g,N=Math.max(2,Math.min(24,Math.round(+S.gBigN||4))),LP=put().filter(p=>p[0]==='large'),W=cols*cw,H=rows*ch,D=Math.sqrt(W*H),h=hash(sdA()+'|big'),used=new Uint8Array(cols*rows),out=[];
-  const ord=n=>{const o=[];for(let j=0;j+n<=rows;j++)for(let i=0;i+n<=cols;i++)o.push([glH(i,j,h^n*7919),i,j]);return o.sort((a,b)=>a[0]-b[0])};
+  const ord=n=>glOrd(cols,rows,n,h);
   const take=(i,j,n)=>{let full=0,best=-1,bv=-1;for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p])return false;if(C[p]){full++;const v=V[p]+(x===i+(n>>1)&&y===j+(n>>1)?.05:0);if(v>bv&&Q[p]!==2){bv=v;best=p}}}
    if(best<0||full<n*n*.6)return false;out.push([i,j,n,C[best],K[best],A[best],Q[best]]);for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++)used[y*cols+x]=1;return true};
   if(LP.length)for(let n=N;n>1;n--)for(const [,i,j] of ord(n)){const x=(i+n/2)*cw,y=(j+n/2)*ch;let m=0;for(const o of LP){const f=fall(Math.hypot(x-o[1]*W,y-o[2]*H)/D,+o[3]);if(f>0)m=Math.max(m,1+(N-1)*Math.min(1,f*1.25)*(+o[4]))}if(m>=n-.35)take(i,j,n)}
   const B=cl(+S.gBig||0,0,1);if(B){let tot=0;for(const c of C)if(c)tot++;let hv=0;if(S.gBigAt==='heavy'){const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();hv=s.length?s[Math.floor(s.length*(1-Math.min(1,B*1.15+.05)))]||0:0}
    for(let n=N;n>1;n--){let area=tot*B/(N-1),got=0;for(const [,i,j] of ord(n)){if(got>=area)break;if(hv&&V[(j+(n>>1))*cols+i+(n>>1)]<hv)continue;if(take(i,j,n))got+=n*n}}}
   for(let p=0;p<C.length;p++)if(used[p])C[p]='';return out}
- return{T,on,put,track,lead,field,share,pin,loose,keep,big,bigOn}})();
+ return{T,on,put,track,lead,field,share,pin,loose,keep,big,bigOn,ord:glOrd}})();
 
 /* ===== Glyphs, Rin's 12-11 spec (glyph-loom/specs/type-glyphs.md), the parts the app was still missing:
    Marks: Character choice (Random / By ink amount), Case, Size variety, Rotation (Aligned / Tilted / Scattered).
@@ -10730,7 +10732,7 @@ function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.
  const I=run(s0,m);if(a===s0)return I;const P=run(a,s0,1),{cols,rows,C,K,A,Q,V,GR}=P,N=C.length,h=hash(a+'|cast'),used=new Uint8Array(N),cov=c=>GL[c]?GL[c].cov:0;
  /* large letters, largest first, each in the first place of its size that the new pattern offers; if none does, a looser place */
  P.B=null;if(I.B){P.B=[];const hv=S.gBigAt==='heavy'?(()=>{const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();return s.length?s[Math.floor(s.length*(1-Math.min(1,(+S.gBig||0)*1.15+.05)))]||0:0})():0;
-  for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=[];for(let j=0;j+n<=rows;j++)for(let i=0;i+n<=cols;i++)o.push([glH(i,j,h^n*7919),i,j]);o.sort((x,y)=>x[0]-y[0]);
+  for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=GLS.ord(cols,rows,n,h);
      for(const [need,low] of [[.6,hv],[.6,0],[.3,0],[0,0]]){for(const [,i,j] of o){if(low&&V[(j+(n>>1))*cols+i+(n>>1)]<low)continue;let f=0,best=-1,bv=-1,ok=true;for(let y=j;ok&&y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p]){ok=false;break}if(C[p]&&Q[p]!==2){f++;if(V[p]>bv){bv=V[p];best=p}}}
        if(ok&&f>=n*n*need){hit=[i,j,n,b[3],best<0?b[4]:K[best],best<0?b[5]:A[best],b[6]];break}}if(hit)break}
      if(hit){for(let y=hit[1];y<hit[1]+n;y++)for(let x=hit[0];x<hit[0]+n;x++)used[y*cols+x]=1;break}}
