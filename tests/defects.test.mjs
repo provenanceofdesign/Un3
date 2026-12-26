@@ -131,7 +131,7 @@ test('The big letter in Glyphs stands in the middle; pieces made before v142 kee
 });
 
 test('Score: beamed groups have two, three or four notes; pieces from before keep their four', async () => {
-  const p = await page(1100, 760); const counts = rver => p.evaluate(rver => { const seen = new Set(), S0 = __T.S; for (let i = 0; i < 12; i++) { __T.PRESETS.score5 = UW_RETIRED.score5; __T.presetApply('score5'); delete __T.PRESETS.score5; Object.assign(__T.S, { kind: 'score', seed: 'b' + i, rver, svNot: ['notes'], svDen: 1, svEmpty: 0 }); const scene = [], x = document.createElement('canvas').getContext('2d'); __T.SV.draw(x, 900, 650, { ink: '#000', acc: '#f00' }, { sid: 1000 + i }, null, { still: 1, scene }); for (const m of scene) if (m.notes) seen.add(m.notes); } return [...seen].sort(); }, rver);
+  const p = await page(1100, 760); const counts = rver => p.evaluate(rver => { const seen = new Set(), S0 = __T.S; for (let i = 0; i < 12; i++) { __T.presetApply('score5'); Object.assign(__T.S, { kind: 'score', seed: 'b' + i, rver, svNot: ['notes'], svDen: 1, svEmpty: 0 }); const scene = [], x = document.createElement('canvas').getContext('2d'); __T.SV.draw(x, 900, 650, { ink: '#000', acc: '#f00' }, { sid: 1000 + i }, null, { still: 1, scene }); for (const m of scene) if (m.notes) seen.add(m.notes); } return [...seen].sort(); }, rver);
   assert.deepEqual(await counts('2026-12-25.score'), [2, 3, 4]); assert.deepEqual(await counts('2026-12-25.palette'), [4]); await p.context().close();
 });
 

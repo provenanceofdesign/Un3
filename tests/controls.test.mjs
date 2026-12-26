@@ -349,7 +349,7 @@ test('The picker groups Glyphs and Score: every start once, under a heading, ori
   const p = page;
   const r = await p.evaluate(async () => {
     const T = __T, o = [], w = t => new Promise(r => setTimeout(r, t));
-    for (const [kd, k, want] of [['glyphs', 'gate', 39], ['score', 'score8', 37]]) {
+    for (const [kd, k, want] of [['glyphs', 'gate', 39], ['score', 'score8', 40]]) {
       const all = Object.entries(T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === kd).map(e => e[0]), L = UW_GROUPS[kd].flatMap(g => g[1]);
       if (L.length !== want || new Set(L).size !== want || all.some(q => !L.includes(q))) o.push(kd + ' groups do not hold every start once');
       __UNO.startFrom(k, 'c4d009'); await w(200); document.querySelector('.wsMed').click(); await w(1600); const box = document.getElementById('presets'), see = [...box.children].filter(e => !e.hidden);
@@ -357,8 +357,12 @@ test('The picker groups Glyphs and Score: every start once, under a heading, ori
       const a = box.querySelector('.chip[aria-pressed=true]:not([hidden])').getBoundingClientRect(); if (a.top < 0 || a.bottom > innerHeight) o.push(kd + ' start in use is out of sight ' + [a.top, a.bottom, innerHeight, innerWidth]); document.querySelector('.wsCancel').click(); await w(200);
     }
     const G = Object.values(UW_GROUPS.glyphs).map(g => g[1]).flat(), at = q => G.indexOf(q); for (const [a, L] of [['scripture', ['tongues', 'scrolls']], ['deep', ['biolum']], ['desert', ['sirocco', 'caravan']], ['sigil', ['runestone', 'standing']], ['hymn', ['broadside', 'illumined']]]) if (L.some(q => at(q) < at(a) || at(q) > at(a) + 2)) o.push(a + ' is not first among its relatives');
-    /* Polyphony is not in the gallery; a piece made from it still opens and draws */
-    T.PRESETS.score5 = UW_RETIRED.score5; T.presetApply('score5'); delete T.PRESETS.score5; Object.assign(T.S, { kind: 'score', seed: 'poly01', preset: 'score5' }); T.sync(); await w(100); if (T.S.svArr !== UW_RETIRED.score5.svArr || __VARY.seen(T.S) < .003) o.push('Polyphony'); return o;
+    /* Rin 12-26: Solitary is called Focal, Manuscript sits in Typography, Polyphony, Rivals and Hoops are in the gallery, Broken phrases is not */
+    if (UW_GROUPS.glyphs[0][0] !== 'Focal' || !UW_GROUPS.glyphs.find(g => g[0] === 'Typography')[1].includes('scripture')) o.push('names'); const N = Object.values(T.PRESETS).map(v => v.n); for (const n of ['Polyphony', 'Rivals', 'Hoops']) if (N.filter(q => q === n).length !== 1) o.push(n); if (N.includes('Broken phrases')) o.push('Broken phrases is a start');
+    let bp = 0; for (let i = 0; i < 60; i++) { let q = i * 7919 + 13; const r = () => { q = Math.imul(q, 1103515245) + 12345 | 0; return (q >>> 8 & 65535) / 65536 }; const v = UW_FAM.score20(r); if (v.svPhr === 'clustered' && v.svFill === 'fade') bp++ } if (!bp) o.push('Player piano never varies into Broken phrases');
+    /* the earlier settings are kept, and a piece made with them still draws */
+    for (const k of ['soup', 'sirocco', 'broadside', 'illumined', 'gate']) { const w0 = UW_RETIRED[k + '_v160']; if (!w0 || w0.n !== T.PRESETS[k].n || JSON.stringify(w0) === JSON.stringify(T.PRESETS[k])) { o.push(k + ' was not kept'); continue } T.PRESETS[k + '_v160'] = w0; T.presetApply(k + '_v160'); delete T.PRESETS[k + '_v160']; if (T.S.cell !== w0.cell || __VARY.seen(T.S) < .003) o.push(k + ' before') }
+    return o;
   });
   assert.deepEqual(r, []);
 });

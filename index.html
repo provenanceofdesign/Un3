@@ -6335,10 +6335,10 @@ function draw(ctx,W,H,k){
  const _cl=typeof glCells==='function'?glCells(g,W,H):null,_nc=_cl?_cl.length:g.rows*g.cols;let _lf='';
  for(let _n=0;_n<_nc;_n++){const _c=_cl?_cl[_n]:null,j=_c?_c[1]:(_n/g.cols)|0,i=_c?_c[0]:_n%g.cols;
   const q=j*g.cols+i,c=g.C[q];if(!c)continue;const m=GL[c];if(!m)continue;if(CHSTACK){const s=CHSTACK(c);if(s!==_lf){_lf=s;ctx.font=`${Fz}px ${s}`}}
-  const f=fit(m,Fz,(g.fs||g.cw)*0.96,(g.fh||g.ch)*0.96)*(_gv?_gv(i,j):1),x=_c?_c[2]:ox+(i+0.5+(_gs&&(j&1)?.5:0))*g.cw-(_gs?g.cw*.25:0),y=_c?_c[3]:oy+(j+0.5)*g.ch;
+  const f=fit(m,Fz,(g.fs||g.cw)*0.96,(g.fh||g.ch)*0.96)*(_gv?GLD.size(_gv(i,j)):1),x=_c?_c[2]:ox+(i+0.5+(_gs&&(j&1)?.5:0))*g.cw-(_gs?g.cw*.25:0),y=_c?_c[3]:oy+(j+0.5)*g.ch;
   ctx.fillStyle=g.Q[q]===3?p.a:g.Q[q]?p.a:S.mono?mono:lu[Math.round((0.2+0.8*g.K[q])*63)];
   ctx.globalAlpha=Math.max(0.55,S.mono&&!g.Q[q]?g.A[q]*0.95:g.A[q]);
-  {const ra=_gr?_gr(i,j,x,y):0;if(ra){const cs=Math.cos(ra),sn=Math.sin(ra),dx=-m.cx*Fz*f,dy=-m.cy*Fz*f;ctx.setTransform(k*f*cs,k*f*sn,-k*f*sn,k*f*cs,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy))}else ctx.setTransform(k*f,0,0,k*f,k*(x-m.cx*Fz*f),k*(y-m.cy*Fz*f));ctx.fillText(c,0,0)}
+  {const ra=_gr?GLD.ang(_gr(i,j,x,y)):0;if(ra){const cs=Math.cos(ra),sn=Math.sin(ra),dx=-m.cx*Fz*f,dy=-m.cy*Fz*f;ctx.setTransform(k*f*cs,k*f*sn,-k*f*sn,k*f*cs,GLD.px(k*(x+cs*dx-sn*dy)),GLD.px(k*(y+sn*dx+cs*dy)))}else ctx.setTransform(k*f,0,0,k*f,GLD.px(k*(x-m.cx*Fz*f)),GLD.px(k*(y-m.cy*Fz*f)));ctx.fillText(c,0,0)}
  }
  if(g.B){const bd=glBendFn(W,H);for(const [i,j,n,c,K,A,Q] of g.B){const m=GL[c];if(!m)continue;if(CHSTACK)ctx.font=`${Fz}px ${CHSTACK(c)}`;const bw=n*g.cw,bh=n*g.ch,F=Math.min(bw,bh/1.12)*.92,f=fit(m,F,bw*.96,bh*.96)*F/Fz;let x=ox+i*g.cw+bw/2,y=oy+j*g.ch+bh/2;if(bd)[x,y]=bd(x,y);
   ctx.fillStyle=Q?p.a:S.mono?mono:lu[Math.round((0.2+0.8*K)*63)];ctx.globalAlpha=Math.max(0.55,S.mono&&!Q?A*0.95:A);const ra=_gr?_gr(i+(n>>1),j+(n>>1),x,y):0,cs=Math.cos(ra)*f,sn=Math.sin(ra)*f,dx=-m.cx*Fz,dy=-m.cy*Fz;ctx.setTransform(k*cs,k*sn,-k*sn,k*cs,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy));ctx.fillText(c,0,0)}}
@@ -6362,7 +6362,7 @@ function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.deviceP
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
-function render(){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();try{draw(q,W,H,k)}finally{if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now();draw(cx,W,H,dpr);uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
+function render(){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();GLD.on=GLD.want(G);try{draw(q,W,H,k)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now(),gd=GLD.on=uwLive.on()&&GLD.want(G);try{draw(cx,W,H,dpr)}finally{GLD.on=false}uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax||gd){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
 /* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
    Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
 const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
@@ -10871,6 +10871,14 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  try{const _s=sync;sync=function(){const r=_s.apply(this,arguments);soon();return r}}catch(_){}
  setTimeout(refresh,300);setTimeout(refresh,1500)})();
 
+/* Glyphs while something is being dragged (Rin 12-26 21:42 UTC: "temporarily simplified rendering during interaction, followed by full-quality rendering upon release").
+   Almost all the time went into four or five thousand small letters, each at its own size and angle, so the browser had to shape every one of them afresh in every frame.
+   While dragging, angles go in steps of 10 degrees, size variety in sixths, and letters sit on whole pixels, so it can use a shape again. The same letters, places, colours and
+   large letters are there. Only render() turns it on, and only while a control or the art is held: small pictures, saving, export, motion and the picture after release never use it. */
+const GLD=(()=>{const MIN=600,A=Math.PI/18,V=6;const api={on:false,
+ want:g=>{if(!glOn()||!g||!g.C)return false;let q=0;for(const c of g.C)if(c&&++q>=MIN)return true;return false},
+ ang:a=>api.on?Math.round(a/A)*A:a,size:v=>api.on?Math.max(1,Math.round(v*V))/V:v,px:v=>api.on?Math.round(v):v};window.GLD=api;return api})();
+
 /* ===== Glyphs: Font for all scripts together, or one per script (Rin 12-11 3:56 PM: "applicability" and "assignment").
    gFont 'one' is today's behaviour. In 'each', gFonts keeps a font per writing system; a script without its own takes the shared font when that font
    can write it, else Clean. Assignments of scripts you deselect, and of the other mode, are kept. Symbols always use Clean. ===== */
@@ -10914,12 +10922,12 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
  const A={
  tongues:{n:'Many tongues',scripts:['arabic','hebrew','devanagari','georgian'],mix:'zones',field:'strata',scale:1.2,warp:.6,contrast:1.2,sparsity:.36,cell:11,palette:'gilt',font:'book',gPick:'random',gBig:.45,gBigN:12,gBigAt:'heavy'},
  biolum:{n:'Bioluminescence',scripts:['braille','geo'],mix:'blend',field:'flow',scale:1,warp:1.8,contrast:1.5,sparsity:.4,cell:9,palette:'tide',font:'clean',gGrid:'irregular',gPick:'ink',gBig:.12,gBigN:12,gBigAt:'heavy'},
- sirocco:{n:'Sirocco',scripts:['arabic'],mix:'blend',field:'strata',scale:3,warp:1.2,contrast:.8,sparsity:.2,cell:10,palette:'ember',font:'book',gDir:'field',gPick:'ink',gVar:.2,gBig:.08,gBigN:12,gBigAt:'any'},
+ sirocco:{n:'Sirocco',scripts:['arabic'],mix:'blend',field:'strata',scale:1.3,warp:2,contrast:1.5,sparsity:.35,cell:10,palette:'ember',font:'book',gDir:'field',gBend:.8,gPick:'ink',gVar:.2,gBig:.08,gBigN:12,gBigAt:'any'},
  caravan:{n:'Caravan',scripts:['arabic'],mix:'blend',field:'strata',scale:1.1,warp:1.5,contrast:1.2,sparsity:.5,cell:9,palette:'ember',font:'book',gDir:'field',gPick:'ink',gVar:.2,gBig:.09,gBigN:13,gBigAt:'heavy'},
  runestone:{n:'Rune stone',scripts:['runic','geo'],mix:'zones',field:'cells',scale:.7,warp:.6,contrast:1.2,sparsity:.42,cell:8,palette:'ultra',font:'clean',gPick:'random',gBig:.45,gBigN:12,gBigAt:'any'},
  standing:{n:'Standing stones',scripts:['runic'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:8,palette:'ultra',font:'clean',gPick:'random',gBig:.25,gBigN:10,gBigAt:'any',gGiN:3,gGiS:1.5},
- broadside:{n:'Broadside',scripts:['latin'],mix:'blend',field:'rings',scale:.9,warp:.8,contrast:1.4,sparsity:.35,cell:16,palette:'gilt',font:'gothic',gPick:'ink',gBig:1,gBigN:12,gBigAt:'any'},
- illumined:{n:'Illuminated letters',scripts:['latin'],mix:'blend',field:'rings',scale:.7,warp:.8,contrast:1.2,sparsity:.3,cell:11,palette:'gilt',font:'gothic',gPick:'ink',gBig:.9,gBigN:24,gBigAt:'any'},
+ broadside:{n:'Broadside',scripts:['latin'],mix:'blend',field:'rings',scale:.9,warp:.8,contrast:1.4,sparsity:.08,cell:21,palette:'gilt',font:'gothic',gPick:'ink',gCase:'upper',gTrk:.8,gLead:.8,gBig:1,gBigN:7,gBigAt:'any'},
+ illumined:{n:'Illuminated letters',scripts:['latin'],mix:'blend',field:'flow',scale:.7,warp:.8,contrast:1.2,sparsity:.35,cell:18,palette:'gilt',font:'gothic',gPick:'ink',gBig:.22,gBigN:24,gBigAt:'heavy'},
  spill:{n:'Spill',scripts:['latin','hangul','cjk','greek'],mix:'zones',field:'flow',scale:.9,warp:1.2,contrast:1.5,sparsity:.5,cell:15,palette:'ember',font:'clean',gGrid:'irregular',gRot:'scattered',gRotA:.35,gVar:.5,gPick:'random',gBig:.7,gBigN:9,gBigAt:'heavy'},
  palimpsest:{n:'Palimpsest',scripts:['cjk','kana'],mix:'blend',field:'waves',scale:1,warp:.6,contrast:1,sparsity:.3,mask:'glyph',cell:10,palette:'neon',font:'brush',gPick:'ink',gGiN:2,gGiS:1.9}};
  /* candidates from "how far can Glyphs go" (section 03), waiting for Rin */
@@ -10929,21 +10937,26 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
  scrolls:{n:'Hanging scrolls',scripts:['cjk','kana'],mix:'blend',field:'ridges',scale:1.2,warp:.5,contrast:1.4,sparsity:.45,cell:15,palette:'paper',font:'brush',gTrk:2.2,gLead:.8,gPick:'ink',gBig:.12,gBigN:3},
  marble:{n:'Marble',scripts:['greek'],mix:'blend',field:'waves',scale:1,warp:0,contrast:1.4,sparsity:.3,cell:11,palette:'news',font:'book',gCase:'upper',gTrk:.85,gLead:1.8,gPick:'ink',gBig:.1,gBigN:6},
  procession:{n:'Procession',scripts:['devanagari'],mix:'blend',field:'strata',scale:.9,warp:.6,contrast:1.3,sparsity:.35,cell:14,palette:'ember_3',font:'clean',gTrk:.8,gLead:2.4,gPick:'random',gBig:.3,gBigN:3},
- gate:{n:'Hangul gate',scripts:['hangul'],mix:'blend',field:'strata',scale:.6,warp:.3,contrast:1,sparsity:.1,mask:'glyph',cell:12,palette:'bauhaus',font:'clean',gGiS:2,gPick:'random',gBig:.5,gBigN:5},
+ gate:{n:'Hangul gate',scripts:['hangul'],mix:'blend',field:'strata',scale:.6,warp:.3,contrast:.8,sparsity:0,mask:'glyph',cell:8,palette:'bauhaus',font:'clean',gGiS:1.05,gPick:'ink',gBig:.35,gBigN:3},
  theatre:{n:'Amphitheatre',scripts:['hangul'],mix:'blend',field:'cells',scale:1.2,warp:.3,contrast:1.6,sparsity:.3,cell:24,palette:'neon_4',font:'round',gGrid:'radial',gDir:'circles',gPick:'random',gVar:.5},
  veil:{n:'Veil',scripts:['thai','georgian'],mix:'blend',field:'flow',scale:1.8,warp:1.6,contrast:1.3,sparsity:.35,cell:9,palette:'sakura_3',font:'clean',gGrid:'staggered',gBend:1,gTrk:.7,gLead:1.4,gPick:'ink'},
  woven:{n:'Woven',scripts:['thai','georgian'],mix:'layers',field:'waves',scale:2.2,warp:.3,contrast:1.3,sparsity:0,cell:12,palette:'sakura',font:'clean',gGrid:'staggered',gTrk:.75,gLead:.75,gPick:'ink',gBend:.35},
  switchboard:{n:'Switchboard',scripts:['box','blocks'],mix:'layers',field:'cells',scale:1.6,warp:.1,contrast:1.6,sparsity:.3,cell:12,palette:'moss',font:'clean',gPick:'random',gBig:.4,gBigN:8},
  storm:{n:'Equation storm',scripts:['greek','math'],mix:'zones',field:'ridges',scale:1.1,warp:1.6,contrast:1.6,sparsity:.45,cell:12,palette:'ink',font:'clean',gRot:'tilted',gRotA:.8,gPick:'random',gBig:.4,gBigN:14,gBigAt:'heavy',gVar:.3},
- soup:{n:'Alphabet soup',scripts:['latin','kana','devanagari','thai','geo'],mix:'blend',field:'cells',scale:.8,warp:1,contrast:1.4,sparsity:.1,cell:13,palette:'pastel',font:'round',gGrid:'irregular',gRot:'scattered',gRotA:1,gPick:'random',gBig:.6,gBigN:8,gVar:.6},
+ soup:{n:'Alphabet soup',scripts:['latin','kana','devanagari','thai','geo'],mix:'blend',field:'flow',scale:.6,warp:1,contrast:1.4,sparsity:.55,cell:15,palette:'pastel',font:'round',gGrid:'irregular',gRot:'scattered',gRotA:1,gPick:'random',gBig:.55,gBigN:12,gVar:.7},
  market:{n:'Market street',scripts:['latin','cjk','hangul','thai'],mix:'zones',field:'cells',scale:1.1,warp:.4,contrast:1.6,sparsity:0,cell:12,palette:'process',font:'round',gPick:'random',gBig:1,gBigN:16,gTrk:.85,gLead:.9}};
  const N={...A,...B},after={scripture:['tongues','scrolls'],deep:['biolum'],desert:['sirocco','caravan'],sigil:['runestone','standing'],hymn:['broadside','illumined']};
  const old={...PRESETS},put=k=>{PRESETS[k]={...keep,...N[k]}};for(const k in PRESETS)delete PRESETS[k];
  let glyphsDone=0;const rest=Object.keys(N).filter(k=>!Object.values(after).flat().includes(k));
  for(const k in old){const g=(old[k].kind||'glyphs')==='glyphs';if(!g&&!glyphsDone){glyphsDone=1;rest.forEach(put)}PRESETS[k]=old[k];(after[k]||[]).forEach(put)}
  if(!glyphsDone)rest.forEach(put);
- /* Nocturne stands in for Polyphony in the gallery (Rin). Voices, waves and outlines are all still there, and saved pieces carry their own settings */
- if(PRESETS.score5){window.UW_RETIRED=Object.assign(window.UW_RETIRED||{},{score5:PRESETS.score5});delete PRESETS.score5}
+ /* Before 12-26 these five were set differently (Rin chose the new versions, asked for a whole letter in Hangul gate, and to keep the earlier ones internally). Pieces made from them carry their own settings and draw as they did */
+ const was={sirocco:{scale:3,warp:1.2,contrast:.8,sparsity:.2,gBend:undefined},
+  broadside:{sparsity:.35,cell:16,gBigN:12,gCase:undefined,gTrk:undefined,gLead:undefined},
+  illumined:{field:'rings',sparsity:.3,cell:11,gBig:.9,gBigAt:'any'},
+  gate:{contrast:1,sparsity:.1,cell:12,gGiS:2,gPick:'random',gBig:.5,gBigN:5},/* the giant letter was cropped so far that it could not be recognized, least of all on a phone */
+  soup:{field:'cells',scale:.8,sparsity:.1,cell:13,gBig:.6,gBigN:8,gVar:.6}};
+ window.UW_RETIRED=window.UW_RETIRED||{};for(const k in was){const o=UW_RETIRED[k+'_v160']={...PRESETS[k],...was[k]};for(const q in o)if(o[q]===undefined)delete o[q]}
 })();
 
 /* Score, wider (Rin 12-26 "Work on score please", after the Glyphs round): starting points from nearly silent to very full.
@@ -10975,6 +10988,8 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
  score34:{n:'Equaliser',palette:'neon',svNot:[],svAbs:['bars','stripes'],svAsp:-2.6,svArr:'rows',svScf:'none',svPhr:'accel',svDen:1,svEmpty:0,svSzA:1,svVar:'dramatic',svFill:'fade'},
  score35:{n:'Patchwork',palette:'bauhaus',svNot:[],svAbs:['semicircles','triangles','squares','arches','stripes'],svArr:'grid',svScf:'none',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzA:1,svVar:'even'},
  score36:{n:'Carnival',palette:'process',svNot:['notes','clefs','dynamics','artic','alt'],svAbs:['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds','crosses','waves','zigzags'],svArr:'scattered',svScf:'none',svOrN:'random',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzN:.6,svSzA:.6,svVar:'dramatic',svBal:.4},
+ score38:{n:'Rivals',palette:'bauhaus',svNot:['notes'],svAbs:['circles','semicircles','triangles'],svArr:'scattered',svScf:'none',svDen:.15,svEmpty:.6,svSzN:1,svSzA:1,svVar:'dramatic',svMot:1,svFocus:3},
+ score39:{n:'Hoops',palette:'tide',svNot:[],svAbs:['circles','semicircles'],svArr:'diagonal',svScf:'none',svApA:'outline',svOrA:'random',svPhr:'even',svDen:.5,svEmpty:.35,svSzA:1,svVar:'dramatic'},
  score37:{n:'Thunder',palette:'ink',svSys:'graphic',svNot:['notes'],svAbs:['bars','waves','zigzags'],svApN:'hand',svApA:'hatched',svArr:'diagonal',...on('contour',{n:18,sp:1,cx:1}),svDen:1,svEmpty:0,svLn:'sketch',svLnA:.7,svSzN:.7,svSzA:.7,svVar:'dramatic'}};
  const old={...PRESETS};for(const k in PRESETS)delete PRESETS[k];let last='';for(const k in old)if(old[k].kind==='score')last=k;
  for(const k in old){PRESETS[k]=old[k];if(k===last)for(const q in N)PRESETS[q]={...B,...N[q]}}
@@ -11015,12 +11030,12 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
     ()=>({mask:'none',scripts:['latin'],field:'flow',scale:f(r,.8,1.3),gPick:'random',gBig:f(r,.5,.8),gBigN:n(r,12,20),gBigAt:'heavy',gShare:'keep',sparsity:f(r,.8,.9)})/* a few letters alone */])()}),
   tongues:r=>({field:one(r,['strata','strata','flow','ridges']),scale:f(r,.9,2),warp:f(r,.3,1.3),cell:n(r,9,13),gBig:f(r,.25,.65),gBigN:n(r,7,16),scripts:some(r,['arabic','hebrew','devanagari','georgian'],n(r,3,4))}),
   biolum:r=>({field:one(r,['flow','flow','ridges','rings']),scale:f(r,.7,1.6),warp:f(r,1.2,2),cell:n(r,8,11),gBig:f(r,.05,.25),gBigAt:one(r,['heavy','heavy','any'])}),
-  sirocco:r=>({field:one(r,['strata','strata','ridges','waves']),scale:f(r,1.6,3.6),warp:f(r,.8,1.8),cell:n(r,8,12),gBig:f(r,.03,.16),gBend:one(r,[0,0,.5,.9])}),
+  sirocco:r=>({field:one(r,['strata','strata','ridges','waves']),scale:f(r,.9,2),warp:f(r,1.4,2),sparsity:f(r,.25,.45),cell:n(r,8,12),gBig:f(r,.03,.16),gBend:f(r,.5,1)}),
   caravan:r=>({field:one(r,['strata','strata','waves','ridges']),scale:f(r,.6,1.5),warp:f(r,.8,1.9),cell:n(r,8,11),gGrid:one(r,['regular','regular','irregular']),sparsity:f(r,.42,.72),gBig:f(r,.05,.14),gBigN:n(r,8,18)}),
   runestone:r=>({field:one(r,['cells','cells','ridges']),scale:f(r,.5,1.3),cell:n(r,7,11),gBig:f(r,.15,.5),gPut:[['large',f(r,.25,.75),f(r,.3,.7),f(r,.2,.45),1]],scripts:one(r,[['runic','geo'],['runic'],['runic','math']])}),
   standing:r=>({gGiN:n(r,1,5),gGiS:f(r,1.1,2.1),cell:n(r,7,11),sparsity:f(r,.2,.45),gBig:f(r,.1,.4),field:one(r,['waves','cells','strata'])}),
-  broadside:r=>({field:one(r,['rings','strata','flow']),scale:f(r,.6,1.4),cell:n(r,11,18),gBig:f(r,.65,1),sparsity:f(r,.28,.45)}),
-  illumined:r=>({field:one(r,['rings','cells','flow']),scale:f(r,.5,1.2),cell:n(r,9,13),gBig:f(r,.5,1),gBigN:n(r,18,24),sparsity:f(r,.2,.6)}),
+  broadside:r=>({field:one(r,['rings','strata','flow']),scale:f(r,.6,1.4),cell:n(r,17,26),gBig:f(r,.7,1),gBigN:n(r,5,9),gTrk:f(r,.75,.9),gLead:f(r,.75,.9),sparsity:f(r,.04,.2)}),
+  illumined:r=>({field:one(r,['flow','flow','rings','cells']),scale:f(r,.5,1.1),cell:n(r,15,21),gBig:f(r,.14,.34),gBigN:n(r,19,24),sparsity:f(r,.25,.5)}),
   spill:r=>({field:one(r,['flow','cells','rings']),scale:f(r,.6,1.5),cell:n(r,11,18),gRotA:f(r,.2,.7),gBig:f(r,.45,.85),scripts:some(r,['latin','hangul','cjk','greek','cyrillic'],n(r,2,4))}),
   palimpsest:r=>({gGiN:n(r,2,3),gGiS:f(r,1.4,2.2),cell:n(r,9,12),field:one(r,['waves','flow','strata']),scripts:one(r,[['cjk','kana'],['cjk'],['kana'],['hangul','cjk']])}),
   moonlit:r=>({sparsity:f(r,.84,.905),scale:f(r,.6,.9),warp:f(r,.8,1.8),field:one(r,['rings','rings','cells','waves']),gBig:f(r,.1,.3),gBigN:n(r,17,24)}),
@@ -11028,13 +11043,13 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   scrolls:r=>({gTrk:f(r,1.6,2.8),cell:n(r,12,20),field:one(r,['ridges','cells','flow']),scale:f(r,.8,1.8),sparsity:f(r,.25,.7),gBig:f(r,0,.3),gBigN:n(r,2,6)}),
   marble:r=>({field:one(r,['waves','strata','cells']),scale:f(r,.6,1.5),cell:n(r,9,14),gLead:f(r,1.4,2.2),sparsity:f(r,.15,.55),gBig:f(r,.05,.3),gBigN:n(r,4,12)}),
   procession:r=>({field:one(r,['strata','flow','ridges']),scale:f(r,.6,1.4),warp:f(r,.3,1.4),cell:n(r,11,18),gLead:f(r,1.8,2.8),sparsity:f(r,.25,.6),gBig:f(r,.15,.45),gBend:one(r,[0,0,.4,.8])}),
-  gate:r=>({gGiN:one(r,[1,1,1,2]),gGiS:f(r,1.2,2.2),cell:n(r,9,15),gBig:f(r,.25,.8),gBigN:n(r,3,8)}),
+  gate:r=>({gGiS:f(r,.9,1.1),cell:n(r,7,10),gBig:f(r,.2,.5),gBigN:n(r,2,4),sparsity:f(r,0,.06),field:one(r,['strata','strata','waves','ridges'])}),/* one whole letter; how far to crop it is the maker's choice */
   theatre:r=>({field:one(r,['cells','rings','ridges']),scale:f(r,.7,2),cell:n(r,16,30),sparsity:f(r,.15,.6),gVar:f(r,.2,.7),gDir:one(r,['circles','circles','out'])}),
   veil:r=>({field:one(r,['flow','ridges','waves']),scale:f(r,1.1,2.4),warp:f(r,.8,2),gBend:f(r,.6,1),gLead:f(r,1.1,1.8),cell:n(r,8,12),sparsity:f(r,.2,.55)}),
   woven:r=>({field:one(r,['waves','cells','rings','strata']),scale:f(r,1.2,3),gBend:f(r,0,.6),cell:n(r,9,15),mix:one(r,['layers','layers','zones'])}),
   switchboard:r=>({scale:f(r,.9,2.4),cell:n(r,9,15),sparsity:f(r,.1,.55),gBig:f(r,.15,.7),gBigN:n(r,4,14),field:one(r,['cells','cells','strata'])}),
   storm:r=>({field:one(r,['ridges','flow','waves']),scale:f(r,.7,1.8),gRotA:f(r,.4,1),sparsity:f(r,.3,.65),gBig:f(r,.2,.6),gBigN:n(r,8,20),cell:n(r,9,14)}),
-  soup:r=>({field:one(r,['cells','flow','rings']),sparsity:f(r,.05,.55),cell:n(r,11,18),gBig:f(r,.3,.8),gBigN:n(r,5,14),scripts:some(r,['latin','kana','devanagari','thai','geo','greek'],n(r,3,5))}),
+  soup:r=>({field:one(r,['flow','flow','cells','rings']),scale:f(r,.45,.9),sparsity:f(r,.4,.65),cell:n(r,12,18),gBig:f(r,.4,.7),gBigN:n(r,9,15),scripts:some(r,['latin','kana','devanagari','thai','geo','greek'],n(r,3,5))}),
   market:r=>({field:one(r,['cells','flow','strata']),scale:f(r,.8,1.8),cell:n(r,9,14),gBigN:n(r,8,24),gBig:f(r,.7,1),sparsity:f(r,0,.25),scripts:some(r,['latin','cjk','hangul','thai','cyrillic','arabic'],n(r,2,4))}),
   score1:r=>({svMot:n(r,1,3),svDev:f(r,.4,.9),svAbs:some(r,['circles','triangles','semicircles','stripes'],2),svSzN:f(r,.6,.9),svBal:f(r,.5,.9),svFocus:n(r,1,2)}),
   score6:r=>({svArr:one(r,['diagonal','diagonal','cascade','scattered']),svAbs:some(r,['circles','semicircles','triangles','arches','stripes','squares'],n(r,3,5)),svSP:{slant:{n:n(r,5,9),sp:1.4,ang:one(r,[-32,-32,-20,-45])}},svMot:n(r,2,4),svFocus:n(r,1,3),svBal:f(r,.2,.55),svEmpty:f(r,.25,.5)}),
@@ -11079,7 +11094,12 @@ Object.assign(window.UW_FAM=window.UW_FAM||{},(()=>{
   score17:r=>({svMot:n(r,2,4),svDev:f(r,.4,.9),svSzN:f(r,.55,.95),svEmpty:f(r,.05,.35),...way(r,()=>({...sp('wave',{n:n(r,6,16),sp:1.1,amp:f(r,.4,1),freq:f(r,1,2.5)}),svArr:'rows'}),()=>({...sp('staff',{count:n(r,2,5),lines:5,lsp:f(r,.9,1.7)}),svArr:'rows'}),()=>({...sp('spiral',{turns:n(r,3,5),sp:1.1}),svArr:'scattered',svPhr:'even',svMot:0,svVar:'some'}),()=>({...sp('bend',{n:n(r,6,14),sp:1.1,curv:one(r,[-.6,.6])}),svArr:'rows'}))}),
   score18:r=>({svMot:n(r,1,4),svDev:f(r,.2,.8),svSzN:f(r,.6,1),svFill:one(r,['next','fade','lighter','piece']),svSP:{grid:{rows:n(r,10,20),cols:n(r,8,20),sp:1}},svArr:one(r,['cascade','cascade','diagonal','voices','rows']),svPaths:'hidden'}),
   score19:r=>({svAsp:f(r,-2,1.5),svSzA:f(r,.45,1),svDen:f(r,.4,1),svEmpty:f(r,.05,.35),svPhr:one(r,['phrased','even','clustered','accel','decel']),svAbs:one(r,[['bars'],['bars'],['squares'],['circles'],['bars','circles']]),svArr:one(r,['grid','grid','columns'])}),
-  score20:r=>({svMot:n(r,1,4),svDev:f(r,.3,.9),svSzN:f(r,.35,.9),svSP:{staff:{count:n(r,3,8),lines:one(r,[1,1,2,3])}},svPhr:one(r,['phrased','even','accel','decel']),svEmpty:f(r,0,.4)}),
+  score20:r=>({svMot:n(r,1,4),svDev:f(r,.3,.9),svSzN:f(r,.35,.9),svSP:{staff:{count:n(r,3,8),lines:one(r,[1,1,2,3])}},svPhr:one(r,['phrased','even','accel','decel']),svEmpty:f(r,0,.4),...way(r,
+    ()=>({}),()=>({}),
+    ()=>({svPhr:'clustered',svEmpty:f(r,.5,.65),svDen:f(r,.7,.9),svMot:2,svFill:'fade',svSzN:f(r,.4,.6),svSP:{staff:{count:8,lines:1}}}))}),/* the last one is Broken phrases (Rin 12-26: another reading of Player piano, not a start of its own) */
+  score38:r=>({svFocus:n(r,2,4),svDen:f(r,.08,.3),svEmpty:f(r,.5,.75),svBal:f(r,.4,.8),svAbs:some(r,['circles','semicircles','triangles','arches','diamonds'],n(r,2,3)),svNot:one(r,[['notes'],['notes'],['accidentals'],['clefs']])}),
+  score39:r=>({svDen:f(r,.35,.7),svEmpty:f(r,.2,.45),svSzA:f(r,.75,1),svAbs:one(r,[['circles','semicircles'],['circles','semicircles'],['circles'],['circles','arches'],['semicircles','arches']]),svArr:one(r,['diagonal','diagonal','scattered','cascade']),svFocus:n(r,0,1)}),
+  score5:r=>({svDen:f(r,.35,.7),svEmpty:f(r,.05,.3),svSzA:f(r,.25,.6),svSzN:f(r,.4,.7),svAtt:f(r,.3,.7),svBal:f(r,.45,.75),svSP:{staff:{count:n(r,2,4),lines:one(r,[5,5,3])}},svNot:one(r,[['notes','curves','accidentals'],['notes','curves','accidentals'],['notes','curves','rests'],['notes','curves','dynamics']])}),
   score21:r=>({svAsp:f(r,-2.6,-1.6),svPropVar:f(r,.2,1),svSzA:f(r,.25,.7),svEmpty:f(r,.05,.45),svPhr:one(r,['phrased','even','accel','decel','clustered']),svFill:one(r,['fade','fade','lighter','solid']),svArr:one(r,['columns','columns','scattered','rows']),svAbs:one(r,[['bars'],['bars'],['bars','circles'],['bars','stripes']])}),
   score22:r=>({svMot:n(r,2,4),svDev:f(r,.5,1),svSzN:f(r,.6,1),svFocus:n(r,0,2),svNot:some(r,['notes','rests','clefs','dynamics','accidentals','curves','gest'],n(r,3,5)),...way(r,()=>sp('staff',{count:n(r,2,4),lines:5,lsp:f(r,1,2)}),()=>({svArr:'lifeline',svTeth:'perch',svScf:'none',svFocus:n(r,1,2)}),()=>({svArr:'cascade',svScf:'none'}),()=>({svArr:'scattered',...sp('wave',{n:n(r,4,9),sp:1,amp:.7,freq:1.5})}))}),
   score23:r=>({svDen:f(r,.2,1),svEmpty:f(r,.05,.5),svFocus:n(r,1,4),svArr:one(r,['scattered','scattered','diagonal','cascade','rows']),svPhr:one(r,['phrased','accel','decel']),svMot:n(r,1,3)}),
@@ -11099,23 +11119,23 @@ Object.assign(window.UW_FAM=window.UW_FAM||{},(()=>{
   score37:r=>({svDen:f(r,.6,1),svEmpty:f(r,0,.35),svSzN:f(r,.5,1),svSzA:f(r,.45,.9),svAbs:some(r,['bars','waves','zigzags','triangles','stripes'],n(r,1,3)),svArr:one(r,['diagonal','diagonal','scattered','rows','cascade']),svSP:{contour:{n:n(r,8,24),sp:1,cx:f(r,.6,1)}}})}
 })());
 
-/* Groups in the picker for Glyphs and Score (Rin 12-26 20:52 UTC, section 5): a STUDY, waits for Rin. One scrolling gallery as before, with a quiet heading before each group.
+/* Groups in the picker for Glyphs and Score (Rin 12-26 20:52 UTC, section 5): kept by Rin 12-26 21:42 UTC, with Solitary renamed Focal and no further navigation. One scrolling gallery as before, with a quiet heading before each group.
    Named by what can be seen. An original stands first among its close relatives. Only the order in the gallery changes: every id, setting and saved piece stays. To take it out, remove this file from svb.py and picks_rp.py's line. */
 window.UW_GROUPS={
  glyphs:[
-  ['Solitary',['orbit','bloom','haiku','moonlit','palimpsest','sigil','standing','runestone']],
+  ['Focal',['orbit','bloom','haiku','moonlit','palimpsest','sigil','standing','runestone']],
   ['Landscapes',['deep','biolum','desert','sirocco','caravan','rain','stepping']],
   ['Textures',['babel','static','neon','seoul','veil','woven']],
   ['Typography',['scripture','tongues','scrolls','hymn','broadside','illumined','diary','marble','procession','market']],
   ['Structures',['gate','theatre','atlas','arcade','switchboard']],
   ['Scattered',['soup','spill','storm']]],
  score:[
-  ['One large mark',['score13','score12','score23','score24','score11','score15','score14']],
-  ['Written music',['score2','score0','score3','score4','score7','score9','score17','score22','score25']],
+  ['One large mark',['score13','score38','score12','score23','score24','score11','score15','score14']],
+  ['Written music',['score2','score0','score3','score4','score7','score9','score5','score17','score22','score25']],
   ['Gestures',['score1','score10','score37','score33']],
   ['Grids',['score8','score16','score19','score31','score35']],
   ['Bars',['score20','score18','score34','score21','score30']],
-  ['Circles',['score28','score26','score27','score32','score29']],
+  ['Circles',['score28','score26','score27','score32','score39','score29']],
   ['Scattered',['score6','score36']]]};
 window.stHeads=el=>{if(!el||!el.children.length)return;
  if(!el.querySelector('.stHd'))for(const kd in UW_GROUPS)for(const [n,L] of UW_GROUPS[kd]){const h=document.createElement('h4');h.className='stHd';h.textContent=n;h.dataset.kd=kd;el.append(h);for(const k of L){const b=el.querySelector(`.chip[data-k="${k}"]`);if(b)el.append(b)}}
