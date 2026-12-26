@@ -16,7 +16,7 @@ window.UWREPORT = (() => {
       row('Running as', location.protocol === 'file:' ? 'app' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Home Screen web app' : 'browser') + (navigator.onLine === false ? ', offline' : ''),
       row('Browser', navigator.userAgent), row('Window', innerWidth + ' x ' + innerHeight + ' at ' + devicePixelRatio + 'x, ' + (matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse')),
       row('Controls', b.contains('loC') ? 'Compose' : 'Hybrid') + ['co-big', 'co-strong', 'co-still'].filter(c => b.contains(c)).map(c => ', ' + { 'co-big': 'larger controls', 'co-strong': 'stronger contrast', 'co-still': 'less movement' }[c]).join(''),
-      row('Piece', piece()), row('Storage', n ? n.mode + ', ' + n.pieces.length + ' collected, ' + n.history.entries.length + ' undo steps' + (U.health.issues.length ? ', ' + U.health.issues.length + ' unreadable' : '') + (est.usage ? ', ' + (est.usage / 1e6).toFixed(1) + ' MB' : '') : 'missing'),
+      row('Piece', piece()), row('Storage', n ? n.mode + ', ' + n.pieces.length + ' collected, ' + n.history.entries.length + ' undo steps' + (U.health.issues.length ? ', ' + U.health.issues.length + ' unreadable' : '') + (est.usage ? ', ' + (est.usage / 1e6).toFixed(1) + ' MB' : '') + (U.health.openError ? ', did not open: ' + U.health.openError.code + ' (' + U.health.openError.message + ')' : U.health.slow ? ', opened slowly' : '') : 'missing'),
       row('Errors', errs.length ? '\n  ' + errs.join('\n  ') : 'none')].join('\n');
   }
   return { text, errors: errs };

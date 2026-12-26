@@ -23,7 +23,7 @@ try {
   await wd('POST', `/session/${sid}/window/rect`, { width: 420, height: 900 }).catch(() => {}); /* phone layout: Collect saves at once, with no naming dialog */
   const go = u => wd('POST', `/session/${sid}/url`, { url: srv.origin + u });
   const run = (fn, ...args) => wd('POST', `/session/${sid}/execute/async`, { script: `const done=arguments[arguments.length-1];(${fn})(...[].slice.call(arguments,0,-1)).then(v=>done({v}),e=>done({e:String(e&&e.stack||e)}))`, args }).then(r => { if (r && r.e) throw new Error(r.e); return r && r.v; });
-  const appReady = async () => { for (let i = 0; i < 120; i++) { const r = await wd('POST', `/session/${sid}/execute/sync`, { script: 'return !!(window.__T&&window.UWStore&&document.readyState==="complete")', args: [] }); if (r) break; await sleep(500); } return run(async () => { await UWStore.ready; await UWStore.flush(); await document.fonts.ready; return { mode: UWStore.state.mode, ua: navigator.userAgent, err: document.documentElement.getAttribute('data-err') }; }); };
+  const appReady = async () => { for (let i = 0; i < 120; i++) { const r = await wd('POST', `/session/${sid}/execute/sync`, { script: 'return !!(window.__T&&window.UWStore&&document.readyState==="complete")', args: [] }); if (r) break; await sleep(500); } return run(async () => { await UWStore.ready; await UWStore.flush(); await document.fonts.ready; return { mode: UWStore.state.mode, why: UWStore.health.openError ? UWStore.health.openError.message : UWStore.health.slow ? 'slow start' : '', ua: navigator.userAgent, err: document.documentElement.getAttribute('data-err') }; }); };
 
   /* 1. legacy data in localStorage, as v117 left it */
   await go('/manifest.webmanifest');
@@ -32,7 +32,7 @@ try {
   let a = await appReady();
   console.log('engine:', (a.ua.match(/AppleWebKit\/[\d.]+/) || [''])[0], (a.ua.match(/Version\/[\d.]+/) || [''])[0], '| driver', caps.browserVersion || '');
   ok(!a.err, 'starts without an uncaught error' + (a.err ? ': ' + a.err : ''));
-  ok(a.mode === 'idb', 'IndexedDB storage is in use (mode ' + a.mode + ')');
+  ok(a.mode === 'idb', 'IndexedDB storage is in use (mode ' + a.mode + (a.why ? ', ' + a.why : '') + ')');
   const m = await run(async () => ({ pieces: UWStore.state.pieces.length, cards: document.querySelectorAll('#favs .fav').length, hist: __T.hist.length, legacyHist: localStorage.getItem('glyphloom-hist'), legacyFavs: (localStorage.getItem('glyphloom-favs') || '').length > 100 }));
   ok(m.pieces === 25 && m.cards === 25, 'migration brought all 25 pieces across (' + m.pieces + ' stored, ' + m.cards + ' shown)');
   ok(m.hist >= 60, 'undo history came across (' + m.hist + ' steps)'); ok(m.legacyHist === null, 'legacy history retired after verification'); ok(m.legacyFavs, 'legacy Collection copy left in place');

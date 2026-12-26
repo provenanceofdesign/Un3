@@ -45,8 +45,14 @@
     if (p.kind === 'settings') alert_('Your changes are not being saved.', (p.code === 'quota' ? 'Storage on this device is full.' : 'Storage on this device is blocked.') + ' What you make now may be gone after you close Un³. Open Settings and back up your work.');
     else if (p.kind === 'history') alert_('Undo history is not being saved.', ' Undo still works until you close Un³. Your Collection is not affected.', 9000);
     else if (p.kind === 'store' && p.code === 'newer') alert_('This Collection needs a newer Un³.', ' It was saved by a newer version of the app. Nothing has been changed. Update Un³ to add to it.');
+    else if (p.kind === 'store' && p.code === 'away') alert_('Your Collection could not be opened.', ' Nothing was deleted. Close and reopen Un³ to see all of it. Pieces you add until then are kept and join it.');
     else if (p.kind === 'store' && p.code !== 'fallback') alert_('Storage stopped responding.', ' Close and reopen Un³ before you keep working.');
   });
+  /* a slow start: say the Collection is coming, and take the notice away when it is here */
+  const OPENING = 'Your Collection is still opening.';
+  const slow = () => { if (U.state.mode === 'starting') alert_(OPENING, ' You can keep working. Pieces you add are saved as soon as it is ready.', 30000); };
+  U.on('slow', slow); if (U.health.slow) slow();
+  U.on('ready', () => { if (al && al.querySelector('b') && al.querySelector('b').textContent === OPENING) { clearTimeout(alT); al.classList.remove('on'); } });
   U.on('history-shed', () => alert_('Older undo steps were cleared to make room.', ' Your Collection is not affected.', 7000));
 
   /* ---------- 2. Settings > Your work ---------- */
