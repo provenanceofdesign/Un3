@@ -331,8 +331,8 @@ test('What a re-roll keeps: Placement keeps every letter and mark and the leadin
   // chained from the menu: one step each, Undo and Redo give the very same pictures back, and so does a saved copy
   const ui = await p.evaluate(async () => {
     const T = __T, pic = () => __VARY.look(T.S).px, o = {}, N = JSON.stringify, U = document.getElementById('undo') || document.querySelector('[aria-label^="Undo"]'), Rd = document.getElementById('redo') || document.querySelector('[aria-label^="Redo"]'), w = () => new Promise(r => setTimeout(r, 120));
-    for (const [k, kd] of [['score8', 'score'], ['gate', 'glyphs']]) { __UNO.startFrom(k, 'c4d009'); await w(); const st = [[N(T.S.sdPin), pic()]], h = T.hist.length; for (const q of ['place', 'marks', 'place', 'colour']) { __WS.part(q); st.push([N(T.S.sdPin), pic()]); await w(); }
-      const steps = T.hist.length - h; let ok = T.S.sdPin[3] === 2; const copy = JSON.parse(N(T.S)); for (let i = 3; i >= 0; i--) { U.click(); await w(); ok = ok && pic() === st[i][1]; } const un = ok; for (let i = 1; i < 5; i++) { Rd.click(); await w(); ok = ok && pic() === st[i][1]; }
+    for (const [k, kd] of [['score8', 'score'], ['gate', 'glyphs']]) { __UNO.startFrom(k, 'c4d009'); await w(); const st = [[N(T.S.sdPin), pic()]], last = T.hist[T.hist.length - 1]/* History has a limit, so count from here */; for (const q of ['place', 'marks', 'place', 'colour']) { __WS.part(q); st.push([N(T.S.sdPin), pic()]); await w(); }
+      const steps = T.hist.length - 1 - T.hist.lastIndexOf(last); let ok = T.S.sdPin[3] === 2; const copy = JSON.parse(N(T.S)); for (let i = 3; i >= 0; i--) { U.click(); await w(); ok = ok && pic() === st[i][1]; } const un = ok; for (let i = 1; i < 5; i++) { Rd.click(); await w(); ok = ok && pic() === st[i][1]; }
       for (const q of Object.keys(T.S)) delete T.S[q]; Object.assign(T.S, copy); o[kd] = [steps, un, ok, pic() === st[4][1]]; } return o;
   });
   assert.deepEqual(ui, { score: [4, true, true, true], glyphs: [4, true, true, true] });
