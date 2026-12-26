@@ -189,7 +189,7 @@ test('Randomize where the part has no say in the picture changes nothing, adds n
 test('Randomize: a change too small to see is rolled again, and never becomes a step', async () => {
   const p = await page(1470, 900);
   const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), same = __VARY.same; let told = 0; addEventListener('uw:nothingrandom', () => told++);
-    for (const every of [true, false]) { __UNO.startFrom('fs6', 'n1'); __T.sync(); __T.record(); await w(60); UWWS.go(UWWS.secs().find(l => l[0] === 'draw')[0], true); await w(5);
+    for (const every of [true, false]) { __UNO.startFrom('fs6', 'n1'); __T.sync(); __T.record(); await w(60); UWWS.go(UWWS.secs().find(l => l[0] === 'look')[0], true); await w(5);
       let asked = 0; __VARY.same = () => { asked++; return every || asked === 1; }; const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told;
       [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); await w(5);
       o.push({ asked, step: __T.hist.length - h, told: told - t0, kept: Object.keys({ ...was, ...__T.S }).every(k => JSON.stringify(was[k]) === JSON.stringify(__T.S[k])) }); __VARY.same = same; } return o; });

@@ -27,7 +27,6 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  put('kr_flField','Field scale=long sweeps=small ripples;Turbulence=calm=wild');put('kr_flLen','Path length=short=long');put('kr_flSp','Spacing=close=far apart');put('kr_flConv','Path overlap=kept apart=merging');put('kr_flGrid','Grid size=fine=coarse');
  put('bpat','Count=few rays=many rays;Sharpness=wide rays=thin rays;Variation=equal lengths=uneven lengths;Curve=bend up=bend down;Falloff=reaches far=fades fast;Ring position=near the centre=near the tips;Ring strength=no ring=bright ring;Arms=few=many;Wavelength=close waves=wide waves;Warp=calm=distorted;Scale=small=large');
  put('bdist','Leave out faint cells=keep all=only the strongest;Midtones=heavier=lighter');put('bscr','Cells across=few, large=many, small');put('bprop','Proportions=tall=wide');
- put('pic','Open centre=closed=open;Width=narrow=wide;Closer=far away=close up;How many=few=many;Ripple width=close=wide;How far apart=together=far apart;Wobble=smooth=wobbly;Trips round=apart=crossing over;Overlap=side by side=overlapping;Swings across,Swings up and down=few=many;Big petals,Small petals=few=many;Evenness=scattered=even;Break up=whole=in pieces');
  put('dom','Length=a short piece=the whole curve;Length in turns=few=many;Start=beginning=end');put('frm','Zoom=far away=close up');put('lay','Layers=one=many;Shift across=left=right');
  put('disp','Amount=none=strong;Change across layers=every layer alike=different each layer');put('mapp','Taper=even width=thin at the ends;Exposure=dim=bright;Gap between cells=touching=apart;Band count=few=many;Threshold level=draw more=draw less');put('msamp','Corners per cycle=angular=smooth;Particles per cycle,Points drawn=few=many;Cell size=smooth=blocky');
  put('mvar','Width at low,Width at high=thin=thick;Opacity at low,Opacity at high=see-through=solid');put('brng','At low intensity,At high intensity=less=more');
@@ -36,7 +35,7 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  const IN={glyphs:{write:'Alphabets, symbols, capitals',letters:'Font, size, spacing, rotation',form:'Outline, pattern, empty space',grid:'Rows, bends, line direction'},
   score:{symbols:'Kind of notation, notes and shapes',draw:'Size, line, finish',staff:'Lines behind the notes',arrange:'Layout, repeats, empty space'},
   burst:{pattern:'Rays, rings, waves, clouds',screen:'Cells across, angle, light and dark',cells:'Dot shape, size, stretch',tone:'How light and dark are drawn'},
-  formula:{pic:'Choose a curve by its picture',eq:'Edit the maths, zoom, position',layers:'Copies, turning, wobble',draw:'Line, dots, thickness, finish'},
+  formula:{shape:'What it draws, and why',repeat:'Draw it again and again',look:'How it is drawn, how close',eq:'Everything, for exact work'},
   contours:{land:'Hills, islands, craters',water:'Sea, rivers, lakes',lines:'How many, how thick',shade:'Hilltops, patches',map:'Heights, names, trails, compass'},
   city:{scene:'Camera, position in the frame',heights:'How tall, and where',streets:'Street plan, blocks, trees',build:'Shape, windows, roofs, colour'},
   aurora:{marks:'Rays, star shape',layout:'Curtains, moon, clouds, land'},

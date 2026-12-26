@@ -192,8 +192,10 @@ const UWR=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
  const curveOnly=v=>FM.state(v).D.geo!=='curve',ptsCurve=v=>!['curve','points'].includes(FM.state(v).D.geo);
  const pct=q=>Math.round(q*100)+'%';
  const layout=[{node:card,up(v){const S0=FM.state(v);card.dataset.fmkey='fmSys';card.dataset.val=v.fmSys;card.querySelector('b').textContent=S0.D.n;card.querySelector('.fmSn').textContent=S0.D.sn||'';card.querySelector('.fmSysD').textContent=S0.D.d;card.querySelector('.fmSysG').textContent=FM.GEO[S0.D.geo].n;const c=card.querySelector('canvas'),sig=JSON.stringify(v)+S.palette+S.seed+JSON.stringify(S.cmFormula||{})+(S.cBg||'');if(c.dataset.sig!==sig){c.dataset.sig=sig;cv(c,eng({}))}}},
-  /* Formula by picture: the same numbers, chosen by looking (fm_pic.js) */
-  {id:'pic',n:'Picture',q:'What does it look like?',tags:()=>[],build(b){UWFMPIC.build(b,commit)},up(v){UWFMPIC.up(S)}},
+  /* the equation explained, Repeat and Look (fm_make.js) */
+  {id:'mshape',n:'Shape',q:'',tags:()=>[],build(b){UWFMK.shape(b,commit)},up(){UWFMK.up()}},
+  {id:'mrepeat',n:'Repeat',q:'',tags:()=>[],build(b){UWFMK.repeat(b,commit)},up(){UWFMK.up()}},
+  {id:'mlook',n:'Look',q:'',tags:()=>[],build(b){UWFMK.look(b,commit)},up(){UWFMK.up()}},
   {h:'Relationship'},
   {id:'eq',n:'Equation',q:'What relationship makes it?',tags:v=>{const S0=FM.state(v);return Object.keys(S0.D.P).slice(0,3).map(k=>`${S0.D.P[k].sym} = ${exPretty(S0.V[k].s)}`)},pv:()=>eng({}),build(b){eqc=EQ(b,model)},
    up(v){eqc.refresh()}},

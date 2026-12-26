@@ -75,4 +75,4 @@ html body.ws .fmTR.fmSil .eqIn:not([data-k^=A]){visibility:hidden}html body.ws .
 html body.ws .fcNote:not(#_):not(#_){display:block!important;font:400 14px/1.4 var(--df-font)!important;color:var(--df-sec)!important;margin:2px 6px 10px!important}html body.ws .fcNote[hidden]:not(#_):not(#_){display:none!important}
 html body.ws .fcS:not(#_){margin-top:14px}
 html body.ws .fcMine .chip:not(#_) i{flex:1;align-self:stretch}
-html body.ws .crows:not(#_):not(#_) :is(.ctPal,.fcBox,.ctAdjL,.fmpT)[hidden]:not(#_):not(#_){display:none!important}
+html body.ws .crows:not(#_):not(#_) :is(.ctPal,.fcBox,.ctAdjL)[hidden]:not(#_):not(#_){display:none!important}
