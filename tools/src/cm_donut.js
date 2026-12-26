@@ -14,7 +14,10 @@ const CDN=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    const X=PADX+(w-2*PADX)*Math.max(0,Math.min(1,(L-A)/(Z-A))),ink=getComputedStyle(rail).color;x.beginPath();x.arc(X,h/2,12,0,6.2832);x.fillStyle=o.cols()[o.act()];x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();x.lineWidth=1.5;x.strokeStyle=ink;x.beginPath();x.arc(X,h/2,13.7,0,6.2832);x.stroke();
    const v=Math.round(L*100);rail.setAttribute('aria-valuenow',v);rail.setAttribute('aria-valuetext',v+'% light')}
   let rd=false;const lv=e=>{const r=rail.getBoundingClientRect();return A+(Z-A)*Math.max(0,Math.min(1,(e.clientX-r.left-PADX)/(r.width-2*PADX)))};
-  rail.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();rail.focus({preventScroll:true});rail.setPointerCapture(e.pointerId);rd=true;o.light(lv(e),true)});rail.addEventListener('pointermove',e=>{if(rd)o.light(lv(e),true)});for(const t of ['pointerup','pointercancel'])rail.addEventListener(t,()=>{if(rd){rd=false;o.end()}});
+  /* a finger is followed once it goes sideways, so a scroll that starts here changes nothing; a tap sets it */let wait=null;
+  rail.addEventListener('pointerdown',e=>{if(e.button)return;if(e.pointerType!=='mouse'){wait=[e.clientX,e.clientY];return}e.preventDefault();rail.focus({preventScroll:true});rail.setPointerCapture(e.pointerId);rd=true;o.light(lv(e),true)});
+  rail.addEventListener('pointermove',e=>{if(wait){const x=Math.abs(e.clientX-wait[0]),y=Math.abs(e.clientY-wait[1]);if(y>6&&y>x){wait=null;return}if(x<6)return;wait=null;rd=true;try{rail.setPointerCapture(e.pointerId)}catch(_){}}if(rd)o.light(lv(e),true)});
+  for(const t of ['pointerup','pointercancel'])rail.addEventListener(t,e=>{if(wait){wait=null;if(t==='pointerup'){o.light(lv(e),true);o.end()}return}if(rd){rd=false;o.end()}});
   rail.addEventListener('keydown',e=>{const s={ArrowRight:.01,ArrowUp:.01,ArrowLeft:-.01,ArrowDown:-.01}[e.key];if(!s)return;e.preventDefault();o.light(Math.max(A,Math.min(Z,o.lch(o.cols()[o.act()])[0]+s)),false)});
   /* the donut itself is made the first time it is seen */
   function start(){try{d=DONUTHOMO.mount(host,{max:12,retint:true,tray:'none',sprinkleScale:1.35})}catch(_){d=null;on=false;head.hidden=true;return}

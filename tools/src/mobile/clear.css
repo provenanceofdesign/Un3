@@ -58,3 +58,5 @@ html body.ws.loH.cl .dnOn[data-dn="1"] .dnRail:not(#_):not(#_){display:none}
 html body.ws.loH.cl .dnOn:is([data-dn="1"],[data-dn="2"]) :is(.ctLinkL,.ctLinks):not(#_):not(#_):not(#_):not(#_){display:none!important}
 html body.ws.loH.cl .dnOn:not([data-dn="4"]) .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
 html body.ws.loH.cl .dnOn:not(#_){display:flex!important;flex-direction:column}html body.ws.loH.cl .dnOn>.ctLines:not(#_){order:1}
+/* the wheel lets a finger scroll the page past it (cm_tab.js holds the finger when it starts on a colour) */
+html body .ctOrbWrap :is(.ctOrb,.ctLad):not(#_):not(#_){touch-action:pan-y!important}

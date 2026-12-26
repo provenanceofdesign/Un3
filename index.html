@@ -4426,6 +4426,8 @@ html body.ws.loH.cl .dnOn[data-dn="1"] .dnRail:not(#_):not(#_){display:none}
 html body.ws.loH.cl .dnOn:is([data-dn="1"],[data-dn="2"]) :is(.ctLinkL,.ctLinks):not(#_):not(#_):not(#_):not(#_){display:none!important}
 html body.ws.loH.cl .dnOn:not([data-dn="4"]) .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
 html body.ws.loH.cl .dnOn:not(#_){display:flex!important;flex-direction:column}html body.ws.loH.cl .dnOn>.ctLines:not(#_){order:1}
+/* the wheel lets a finger scroll the page past it (cm_tab.js holds the finger when it starts on a colour) */
+html body .ctOrbWrap :is(.ctOrb,.ctLad):not(#_):not(#_){touch-action:pan-y!important}
 
 
 /* Un³ = opening */
@@ -11218,7 +11220,7 @@ function picture(side){if(dead||!donut)return null;const gl=donut.gl,cvs=[cvS,cv
 function kick(){if(!raf&&!dead)raf=requestAnimationFrame(frame)}
 function changed(){sync();paint();kick()}
 function resize(){if(dead)return;const r=host.getBoundingClientRect(),s=O.size?+O.size:Math.min(r.width,r.height);if(!(s>0))return;S=Math.max(120,Math.round(s));
- stage.style.cssText='left:'+Math.round(((O.size?r.width:r.width)-S)/2)+'px;top:'+Math.round((O.size?0:(r.height-S)/2))+'px;width:'+S+'px;height:'+S+'px';
+ stage.style.cssText=(O.retint?'touch-action:pan-y;':'')+'left:'+Math.round(((O.size?r.width:r.width)-S)/2)+'px;top:'+Math.round((O.size?0:(r.height-S)/2))+'px;width:'+S+'px;height:'+S+'px';
  dpr=Math.min(window.devicePixelRatio||1,2,1800/S);[cvS,cvG,cvO].forEach(c=>{c.width=Math.round(S*dpr);c.height=Math.round(S*dpr)});setView();fit();glDirty=true;changed()}
 
 /* ---- pointer: the icing gives a colour, a sprinkle can be moved, a sprinkle dragged off the donut is removed ---- */
@@ -11227,7 +11229,7 @@ function iceAt(x,y){const p=hitPlane(x,y,Y0);if(!p)return null;const r=Math.hypo
 function hitSpr(x,y){let best=-1,bd=1e9;const lim=(ST.coarse?13:16)+(ST.coarse?13:6);M.e.forEach((e,i)=>{const p=proj(posOf(e.L,e.C,e.H));if(!p)return;const d=sprHitD(e,x,y,p);if(d<=lim&&d<bd){bd=d;best=i}});return best}
 function down(ev){if(ev.button||dead)return;ST.coarse=ev.pointerType!=='mouse';msg=null;clearTimeout(msgT);sync();const [x,y]=at(ev),i=hitSpr(x,y);try{cvO.setPointerCapture(ev.pointerId)}catch(e){}
  if(i>=0){const e=PAL[i],q=proj(posOf(M.e[i].L,M.e[i].C,M.e[i].H));selId=e.id;drag={k:'spr',i,id:ev.pointerId,x0:x,y0:y,dx:x-q[0],dy:y-q[1],was:{H:e.H,C:e.C},moved:false,slop:ST.coarse?8:3};ghost=null;hv=-1;cvO.style.cursor='grabbing';changed();if(O.retint)emit('select');return}
- const t=iceAt(x,y);if(t&&O.retint){if(sel<0)return;const e=PAL[sel];drag={k:'spr',i:sel,id:ev.pointerId,x0:x-99,y0:y,dx:0,dy:0,was:{H:e.H,C:e.C},moved:false,slop:0};ghost=null;hv=-1;cvO.style.cursor='grabbing';move(ev);return}if(t){drag={k:'ice',id:ev.pointerId};ghost=PAL.length<LIM?t:null;if(PAL.length>=LIM)say(FULL);changed();return}
+ const q=O.retint&&hitPlane(x,y,Y0),qr=q?Math.hypot(q[0],q[1]):99,t=iceAt(x,y)||(qr>G.Ri*.8&&qr<G.Ro*1.09&&O.retint);if(t&&O.retint){if(sel<0)return;if(ST.coarse){drag={k:'tap',id:ev.pointerId,x0:x,y0:y};return}const e=PAL[sel];drag={k:'spr',i:sel,id:ev.pointerId,x0:x-99,y0:y,dx:0,dy:0,was:{H:e.H,C:e.C},moved:false,slop:0};ghost=null;hv=-1;cvO.style.cursor='grabbing';move(ev);return}if(t){drag={k:'ice',id:ev.pointerId};ghost=PAL.length<LIM?t:null;if(PAL.length>=LIM)say(FULL);changed();return}
  drag={k:'none',id:ev.pointerId};if(selId!==-1&&!O.retint){selId=-1;changed()}}
 function move(ev){if(dead)return;const [x,y]=at(ev);
  if(!drag){if(ev.pointerType!=='mouse')return;ST.coarse=false;const i=hitSpr(x,y),t=i<0&&!O.retint&&PAL.length<LIM?iceAt(x,y):null,g=ghost;if(O.retint)cvO.style.cursor=i>=0?'grab':iceAt(x,y)?'pointer':'default';if(i!==hv||!!t!==!!g||(t&&g&&(t.H!==g.H||t.C!==g.C))){hv=i;ghost=t;cvO.style.cursor=i>=0?'grab':t?'copy':'default';paint();kick()}return}
@@ -11239,11 +11241,12 @@ function move(ev){if(dead)return;const [x,y]=at(ev);
   if(p&&!armed){const t=fromPlane(e.L,clamp(r,G.Ri,G.Ro),Math.atan2(-p[1],p[0])/D2R);e.H=t.H;e.C=t.C;emit('move',true)}changed()}}
 function up(ev){if(!drag||drag.id!==ev.pointerId)return;const d=drag,cancel=ev.type==='pointercancel';drag=null;try{cvO.releasePointerCapture(ev.pointerId)}catch(e){}cvO.style.cursor='default';
  if(d.k==='ice'){const g=ghost;ghost=null;if(!cancel&&g&&PAL.length<LIM){const e=mk(g.L,g.C,g.H);PAL.push(e);selId=e.id;say('Added '+nameOf(e));changed();emit('add')}else changed();return}
+ if(d.k==='tap'){const [x,y]=at(ev),p=!cancel&&Math.hypot(x-d.x0,y-d.y0)<8&&hitPlane(d.x0,d.y0,Y0),e=PAL[sel];if(p&&e){const n=fromPlane(e.L,clamp(Math.hypot(p[0],p[1]),G.Ri,G.Ro),Math.atan2(-p[1],p[0])/D2R);e.H=n.H;e.C=n.C;changed();emit('move')}return}
  if(d.k==='spr'){const e=PAL[d.i],wasArmed=armed;armed=false;if(cancel&&e){e.H=d.was.H;e.C=d.was.C;changed();if(O.retint)emit('move');return}
   if(wasArmed&&e){remove(d.i,'remove');return}if(d.moved&&e)emit('move');changed();return}
  changed()}
 function leave(){if(drag)return;if(hv!==-1||ghost){hv=-1;ghost=null;paint();kick()}}
-cvO.addEventListener('pointerdown',down);cvO.addEventListener('pointermove',move);cvO.addEventListener('pointerup',up);cvO.addEventListener('pointercancel',up);cvO.addEventListener('pointerleave',leave);
+if(O.retint){cvO.addEventListener('touchstart',ev=>{if(drag&&drag.k==='spr'&&ev.cancelable)ev.preventDefault()},{passive:false})}cvO.addEventListener('pointerdown',down);cvO.addEventListener('pointermove',move);cvO.addEventListener('pointerup',up);cvO.addEventListener('pointercancel',up);cvO.addEventListener('pointerleave',leave);
 const noMenu=ev=>ev.preventDefault();cvO.addEventListener('contextmenu',noMenu);
 cvG.addEventListener('webglcontextlost',ev=>ev.preventDefault());cvG.addEventListener('webglcontextrestored',()=>{donut=mkDonut(cvG);glDirty=true;kick()});
 
@@ -11294,7 +11297,10 @@ const CDN=(()=>{const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.clas
    const X=PADX+(w-2*PADX)*Math.max(0,Math.min(1,(L-A)/(Z-A))),ink=getComputedStyle(rail).color;x.beginPath();x.arc(X,h/2,12,0,6.2832);x.fillStyle=o.cols()[o.act()];x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();x.lineWidth=1.5;x.strokeStyle=ink;x.beginPath();x.arc(X,h/2,13.7,0,6.2832);x.stroke();
    const v=Math.round(L*100);rail.setAttribute('aria-valuenow',v);rail.setAttribute('aria-valuetext',v+'% light')}
   let rd=false;const lv=e=>{const r=rail.getBoundingClientRect();return A+(Z-A)*Math.max(0,Math.min(1,(e.clientX-r.left-PADX)/(r.width-2*PADX)))};
-  rail.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();rail.focus({preventScroll:true});rail.setPointerCapture(e.pointerId);rd=true;o.light(lv(e),true)});rail.addEventListener('pointermove',e=>{if(rd)o.light(lv(e),true)});for(const t of ['pointerup','pointercancel'])rail.addEventListener(t,()=>{if(rd){rd=false;o.end()}});
+  /* a finger is followed once it goes sideways, so a scroll that starts here changes nothing; a tap sets it */let wait=null;
+  rail.addEventListener('pointerdown',e=>{if(e.button)return;if(e.pointerType!=='mouse'){wait=[e.clientX,e.clientY];return}e.preventDefault();rail.focus({preventScroll:true});rail.setPointerCapture(e.pointerId);rd=true;o.light(lv(e),true)});
+  rail.addEventListener('pointermove',e=>{if(wait){const x=Math.abs(e.clientX-wait[0]),y=Math.abs(e.clientY-wait[1]);if(y>6&&y>x){wait=null;return}if(x<6)return;wait=null;rd=true;try{rail.setPointerCapture(e.pointerId)}catch(_){}}if(rd)o.light(lv(e),true)});
+  for(const t of ['pointerup','pointercancel'])rail.addEventListener(t,e=>{if(wait){wait=null;if(t==='pointerup'){o.light(lv(e),true);o.end()}return}if(rd){rd=false;o.end()}});
   rail.addEventListener('keydown',e=>{const s={ArrowRight:.01,ArrowUp:.01,ArrowLeft:-.01,ArrowDown:-.01}[e.key];if(!s)return;e.preventDefault();o.light(Math.max(A,Math.min(Z,o.lch(o.cols()[o.act()])[0]+s)),false)});
   /* the donut itself is made the first time it is seen */
   function start(){try{d=DONUTHOMO.mount(host,{max:12,retint:true,tray:'none',sprinkleScale:1.35})}catch(_){d=null;on=false;head.hidden=true;return}
@@ -11393,11 +11399,14 @@ const CT=(()=>{const TAU=Math.PI*2,CM=.2;
   function fromOrb(e){const g=G(),r=oc.getBoundingClientRect(),px=(e.clientX-r.left)*g.W/r.width-g.c,py=(e.clientY-r.top)*g.W/r.height-g.c;const h=(Math.atan2(py,px)*180/Math.PI+90+360)%360,C=Math.min(CM,Math.hypot(px,py)/g.R*CM);return[h,C]}
   function applyHC(h,C){ensureEd();const L=S.pEd.cols,[La]=lchOf(L[act]),[,,h0]=lchOf(L[act]);const nw=hexL(La,C,h);setCol(act,nw);if(S.pEd.link&&S.pEd.link!=='free'&&lastH!=null){const dh=h-lastH;L.forEach((c,j)=>{if(j===act)return;const [Lj,Cj,hj]=lchOf(c);setCol(j,hexL(Lj,Cj,((hj+dh)%360+360)%360))})}lastH=h;S.preset='';try{window.UW_SCRUB=1}catch(_){}req();drawOrb();drawStrip();nm.textContent=name()}
   function applyL(e){ensureEd();const g=G(),r=lc.getBoundingClientRect(),yy=(e.clientY-r.top)*g.W/r.height,Lv=Math.max(.12,Math.min(.98,.12+(g.W-16-yy)/(g.W-32)*.86)),[,C,h]=lchOf(S.pEd.cols[act]);setCol(act,hexL(Lv,C,h));S.preset='';try{window.UW_SCRUB=1}catch(_){}req();drawOrb();drawStrip();nm.textContent=name()}
+  /* a finger holds only what it starts on: the colour itself, or its mark on the ladder. Anywhere else it scrolls the page, and a tap still sets the colour there */
+  let tap=null;for(const c of [oc,lc]){c.addEventListener('touchstart',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});c.addEventListener('pointerup',e=>{const t=tap;tap=null;if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8)t.go()});c.addEventListener('pointercancel',()=>{tap=null})}
   oc.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();oc.setPointerCapture&&oc.setPointerCapture(e.pointerId);const [h,C]=fromOrb(e);const L=curCols();
    /* touching a rim square picks that colour instead of moving the active one */
    const g=G();for(let i=0;i<L.length;i++){const [,,hi]=lchOf(L[i]),rp=P(g,hi,g.rim/g.R*CM),r=oc.getBoundingClientRect(),px=(e.clientX-r.left)*g.W/r.width,py=(e.clientY-r.top)*g.W/r.height;if(Math.hypot(px-rp[0],py-rp[1])<12){act=i;up();show(L[i],name());return}}
+   const dp=P(g,lchOf(L[act])[2],Math.min(lchOf(L[act])[1],CM)),q=oc.getBoundingClientRect();if(e.pointerType!=='mouse'&&Math.hypot((e.clientX-q.left)*g.W/q.width-dp[0],(e.clientY-q.top)*g.W/q.height-dp[1])>30){tap={x:e.clientX,y:e.clientY,go:()=>{lastH=lchOf(curCols()[act])[2];applyHC(h,C);drag='o';upd()}};return}
    drag='o';lastH=lchOf(L[act])[2];applyHC(h,C)});
-  lc.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lc.setPointerCapture&&lc.setPointerCapture(e.pointerId);drag='l';applyL(e)});
+  lc.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lc.setPointerCapture&&lc.setPointerCapture(e.pointerId);{const g=G(),r=lc.getBoundingClientRect(),y=(e.clientY-r.top)*g.W/r.height,at=g.W-16-(lchOf(curCols()[act]||'#888')[0]-.12)/.86*(g.W-32);if(e.pointerType!=='mouse'&&Math.abs(y-at)>22){tap={x:e.clientX,y:e.clientY,go:()=>{applyL(e);drag='l';upd()}};return}}drag='l';applyL(e)});
   const mv=e=>{if(drag==='o'){const [h,C]=fromOrb(e);applyHC(h,C)}else if(drag==='l')applyL(e)};oc.addEventListener('pointermove',mv);lc.addEventListener('pointermove',mv);
   const upd=()=>{if(!drag)return;drag=null;lastH=null;try{window.UW_SCRUB=0}catch(_){}commit(0);setTimeout(()=>show(curCols()[act],name(),false,true),260)};['pointerup','pointercancel'].forEach(t=>{oc.addEventListener(t,upd);lc.addEventListener(t,upd)});
   oc.addEventListener('keydown',e=>{const L=curCols(),[La,C,h]=lchOf(L[act]);let q=null;if(e.key==='ArrowLeft')q=[h-5,C];if(e.key==='ArrowRight')q=[h+5,C];if(e.key==='ArrowUp')q=[h,C+.01];if(e.key==='ArrowDown')q=[h,Math.max(0,C-.01)];if(!q)return;e.preventDefault();lastH=h;applyHC((q[0]+360)%360,Math.min(CM,q[1]));try{window.UW_SCRUB=0}catch(_){}commit(400)});
