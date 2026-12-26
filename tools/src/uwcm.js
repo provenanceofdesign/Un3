@@ -63,7 +63,7 @@ window.UWCM=UWCM;
          apply(item,{x,y,r,ang,len}):item, name(i,item), visible(), snap():bool, changed(sel) (selection changed), remove(sel), duplicate(sel),
          iso():bool, drawIso(canvas,W,H) (temporary isolated view, optional), onlySel():bool (show only the selected sources' handles; the art stays whole)} ===== */
 UWCM.sources=(cfg)=>{const NS='http://www.w3.org/2000/svg',B=document.body;
- const css=`.uwsL{position:fixed;inset:0;pointer-events:none;z-index:60}.uwsL[hidden]{display:none}body.ph2 .uwsL{z-index:40}
+ const css=`.uwsL{position:fixed;inset:0;pointer-events:none;z-index:60}.uwsL[hidden],body.uwOver .uwsL{display:none}body.ph2 .uwsL{z-index:40}
 .uwsL svg{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none}
 .uwsL .rk{fill:none;stroke:#000;stroke-opacity:.35;stroke-width:3.5}.uwsL .rw{fill:none;stroke:#fff;stroke-width:1.5}.uwsL .rw.dsh{stroke-dasharray:3 4}
 .uwsL .gd{stroke:#fff;mix-blend-mode:difference;stroke-width:1;stroke-dasharray:4 4}
