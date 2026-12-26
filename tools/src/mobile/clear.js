@@ -33,7 +33,7 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  E['|Strength@motion']=['gentle','lively'];
  /* what a closed section holds: the nouns you would look for */
  const IN={glyphs:{write:'Alphabets, symbols, capitals',letters:'Font, size, spacing, rotation',form:'Outline, pattern, empty space',grid:'Rows, bends, line direction'},
-  score:{symbols:'Kind of notation, notes and shapes',draw:'Size, line, finish',staff:'Lines behind the notes',arrange:'Layout, repeats, empty space'},
+  score:{symbols:'Kind of notation, notes and shapes',draw:'Size, line, finish',staff:'Lines behind the notes',arrange:'Layout, motifs, focal marks'},
   burst:{pattern:'Rays, rings, waves, clouds',screen:'Cells across, angle, leave out faint cells',cells:'Dot shape, size, stretch',tone:'Faint cells: smaller, faded or fewer'},
   formula:{shape:'What it draws, and why',repeat:'Draw it again and again',look:'How it is drawn, how close',eq:'Every number, by hand'},
   contours:{land:'Hills, islands, craters',water:'Sea, rivers, lakes',lines:'How many, how thick',shade:'Hilltops, patches',map:()=>{const S=__WS.now(),n=(v,a)=>(v=Math.round(+v||0))?v+' '+a+(v>1?'s':''):'',m=S.marks==='ones'?'digits':S.marks||'digits',F={frame:'frame',coords:'coordinates',grid:'grid',compass:'compass',scale:'scale bar'},L=[{map:'map labels',digits:'elevation numbers',letters:'letters'}[m],n(S.ctTr,'trail'),n(S.ctSum,'summit'),...(S.ctFurn||[]).map(k=>F[k])].filter(Boolean),t=L.join(', ')||'no labels or trails';return t[0].toUpperCase()+t.slice(1)}},

@@ -165,8 +165,9 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const tray=mk('section','wsTray');tray.setAttribute('aria-label','Mediums');tray.hidden=true;const kinds=$('#kindk'),pres=$('#presets');
  const pk=mk('div','wsPick');pk.innerHTML='<h3 class="wsH wsHk">Mediums</h3><div class="wsKs"></div><h3 class="wsH wsHp"></h3><div class="wsPs"></div>';
  const foot=mk('div','wsFoot'),fC=btn('wsCancel','Cancel'),fU=btn('wsUse','Use this');foot.append(fC,fU);
+ let looked=0;for(const e of ['wheel','pointerdown','touchstart','keydown'])addEventListener(e,()=>{looked=1},{capture:true,passive:true});
  let pick0=null;const picking=()=>pick0!=null;
- function pickStart(key){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();setTimeout(()=>{pickFocus();pickUp();if(key){/* opened from the keyboard: go to the starting point in use, or the first */const b=$('.chip[aria-pressed=true]:not([hidden])',pres)||[...pres.children].find(vis);if(b)b.focus({preventScroll:true})}},60)}
+ function pickStart(key){if(pick0)return;const back=active();if(modeNow()==='motion')setMode('visual');__WS.look();pick0={back};B.classList.add('wsPicking');openTab('kind');pickPlace();tidy();looked=0;for(const t of [160,400,800,1400])setTimeout(()=>{if(picking()&&!looked)pickFocus()},t)/* the panel can put its old scroll back a moment later, and a busy phone lays it out late. Stops as soon as someone scrolls or chooses */;setTimeout(()=>{pickFocus();pickUp();if(key){/* opened from the keyboard: go to the starting point in use, or the first */const b=$('.chip[aria-pressed=true]:not([hidden])',pres)||[...pres.children].find(c=>c.matches('.chip')&&vis(c));if(b)b.focus({preventScroll:true})}},60)}
  function pickEnd(keep){if(!pick0)return;const p=pick0;pick0=null;B.classList.remove('wsPicking');tray.hidden=true;
   __WS.lookEnd(keep);
   if(phone())close();else{const s=secOf();openTab(p.back==='colour'||p.back==='effects'?p.back:s[3])}show();tidy();med.focus({preventScroll:true})}
@@ -176,7 +177,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   if(pres.parentNode!==$('.wsPs',pk))$('.wsPs',pk).append(pres);const wall=$('main.wall');if(w&&wall&&tray.parentNode!==wall)wall.append(tray);hideIf(tray,!(w&&picking()))}
  function pickUp(){if(!picking())return;const h=$('.wsHp',pk),n=[...pres.children].filter(c=>c.matches('.chip')&&!c.hidden).length,t=kname(kind())+' starting points';if(h._t!==t+n){h._t=t+n;h.innerHTML=`<span>${t}</span> <em>${n}</em>`}}
  /* a wheel moves the strip sideways, arrow keys walk through the cards */
- for(const box of [kinds,pres])if(box){box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;const L=[...box.children].filter(c=>!c.hidden&&vis(c)),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();const n=L[(i+d+L.length)%L.length];n.focus();n.scrollIntoView({inline:'nearest',block:'nearest'})})
+ for(const box of [kinds,pres])if(box){box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;const L=[...box.children].filter(c=>c.matches('.chip')&&!c.hidden&&vis(c)),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();const n=L[(i+d+L.length)%L.length];n.focus();n.scrollIntoView({inline:'nearest',block:'nearest'})})
   box.addEventListener('wheel',e=>{const p=box.parentElement;if(p.scrollWidth>p.clientWidth+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){p.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
  kinds&&kinds.addEventListener('click',()=>{setTimeout(()=>{pickUp();const p=$('.wsPs',pk);p.scrollLeft=p.scrollTop=0;pres.scrollLeft=0;if(!phone())scroller().scrollTop=0},80)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&picking()&&menu.hidden){e.preventDefault();e.stopPropagation();pickEnd(false)}},true);

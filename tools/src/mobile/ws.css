@@ -404,3 +404,6 @@ html body.ws.ph2 .crows:not(#_):not(#_) .chips.wsPics:not(.pvs):not(#_):not(#_)>
 html body.ws .crows:not(#_):not(#_) .svBalG>.chips:not(#_){display:none!important}
 /* a list row carries its own tick */
 html body.ws .crows:not(#_):not(#_) .chips.wsMul:not(.pvs):not(#_)>.chip.svLi:not(#_)::before{content:none!important}
+
+/* quiet headings inside the gallery (gs_groups.js) */
+html body.ws #presets .stHd{grid-column:1/-1;margin:10px 0 -4px;font:500 13px/1.2 var(--df-font);color:var(--df-sec);text-align:left;letter-spacing:0;text-transform:none}html body.ws #presets .stHd[hidden]{display:none}html body.ws #presets .stHd:not([hidden]):first-of-type{margin-top:0}

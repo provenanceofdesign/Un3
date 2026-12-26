@@ -345,6 +345,24 @@ test('Glyphs: the original starting points stand beside the recomposed ones, and
   assert.equal(new Set(n).size, n.length); assert.ok(!n.some(q => /\b(old|new|original|version|v?\d)\b/i.test(q)));
 });
 
+test('The picker groups Glyphs and Score: every start once, under a heading, originals first, the one in use in sight', async () => {
+  const p = page;
+  const r = await p.evaluate(async () => {
+    const T = __T, o = [], w = t => new Promise(r => setTimeout(r, t));
+    for (const [kd, k, want] of [['glyphs', 'gate', 39], ['score', 'score8', 37]]) {
+      const all = Object.entries(T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === kd).map(e => e[0]), L = UW_GROUPS[kd].flatMap(g => g[1]);
+      if (L.length !== want || new Set(L).size !== want || all.some(q => !L.includes(q))) o.push(kd + ' groups do not hold every start once');
+      __UNO.startFrom(k, 'c4d009'); await w(200); document.querySelector('.wsMed').click(); await w(1600); const box = document.getElementById('presets'), see = [...box.children].filter(e => !e.hidden);
+      if (see.filter(e => e.matches('.chip')).map(e => e.dataset.k).join() !== L.join()) o.push(kd + ' order'); if (see.filter(e => e.matches('.stHd')).map(e => e.textContent).join() !== UW_GROUPS[kd].map(g => g[0]).join()) o.push(kd + ' headings');
+      const a = box.querySelector('.chip[aria-pressed=true]:not([hidden])').getBoundingClientRect(); if (a.top < 0 || a.bottom > innerHeight) o.push(kd + ' start in use is out of sight ' + [a.top, a.bottom, innerHeight, innerWidth]); document.querySelector('.wsCancel').click(); await w(200);
+    }
+    const G = Object.values(UW_GROUPS.glyphs).map(g => g[1]).flat(), at = q => G.indexOf(q); for (const [a, L] of [['scripture', ['tongues', 'scrolls']], ['deep', ['biolum']], ['desert', ['sirocco', 'caravan']], ['sigil', ['runestone', 'standing']], ['hymn', ['broadside', 'illumined']]]) if (L.some(q => at(q) < at(a) || at(q) > at(a) + 2)) o.push(a + ' is not first among its relatives');
+    /* Polyphony is not in the gallery; a piece made from it still opens and draws */
+    T.PRESETS.score5 = UW_RETIRED.score5; T.presetApply('score5'); delete T.PRESETS.score5; Object.assign(T.S, { kind: 'score', seed: 'poly01', preset: 'score5' }); T.sync(); await w(100); if (T.S.svArr !== UW_RETIRED.score5.svArr || __VARY.seen(T.S) < .003) o.push('Polyphony'); return o;
+  });
+  assert.deepEqual(r, []);
+});
+
 test('Glyphs: a new colour keeps every letter and every place, on dark and pale palettes', async () => {
   const p = page;
   const bad = await p.evaluate(() => {
