@@ -36,12 +36,14 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
  return{get S(){return S},get G(){return G},KD,PRESETS,seed:()=>S.seed,
   /* Randomize one section: the medium's own randomizer runs, then every setting this section does not show goes back to what it was */
   section(keys,roll,also){let sig0=null;try{sig0=__VARY.look(S).px}catch(_){}const was=copy(S);let still=false;
+   /* a roll counts when a person could see it: a few pixels a shade apart are the same picture (vary.js, same) */
+   const shown=new WeakSet(),moved=L=>{if(!sig0)return true;if(L.px===sig0)return false;try{if(__VARY.same(was,S))return false}catch(e){console.warn(e)}shown.add(L);return true};
    const K=new Set(keys),b=copy(S);for(const q of window.__krOff?__krOff():[])K.delete(q);one(()=>{visible(()=>{for(let i=0;i<4;i++){try{diceMod('marks')}catch(e){console.warn(e)}try{diceMod('layout')}catch(e){console.warn(e)}
     for(const k of new Set([...Object.keys(b),...Object.keys(S)]))if(!K.has(k)){if(k in b)S[k]=copy(b[k]);else delete S[k]}
     if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){if(also)also();S.preset='';S.rver=RVER;return}}
-    if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}},true,L=>!sig0||L.px!==sig0);
+    if(roll){roll();if(keys.some(k=>JSON.stringify(S[k])!==JSON.stringify(b[k]))){S.preset='';S.rver=RVER}}},true,moved);
     /* six rolls and still the same picture: this part has no say in it right now (Layers of a Voronoi, Heights of an Abstract city). Nothing is changed, and the person is told */
-    if(sig0&&lastLook&&lastLook.px===sig0){still=true;for(const k of Object.keys(S))delete S[k];Object.assign(S,was)}});if(still)try{window.dispatchEvent(new CustomEvent('uw:nothingrandom',{detail:'part'}))}catch(_){}},
+    if(sig0&&lastLook&&!shown.has(lastLook)){still=true;for(const k of Object.keys(S))delete S[k];Object.assign(S,was)}});if(still)try{window.dispatchEvent(new CustomEvent('uw:nothingrandom',{detail:'part'}))}catch(_){}},
   /* looking at other mediums and starting points is a transaction. While it is open nothing reaches History or storage (record() and save() wait),
      so a full History loses nothing. keep: one step. Otherwise everything the look touched goes back: settings, seed, each medium's memory, temporary palettes, play state */
   look(){if(held)return;if(recT||window.uwRecPend){clearTimeout(recT);record();recT=0;window.uwRecPend=0}try{window.__thNow&&window.__thNow()}catch(_){}

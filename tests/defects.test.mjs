@@ -186,6 +186,17 @@ test('Randomize where the part has no say in the picture changes nothing, adds n
   await p.context().close();
 });
 
+test('Randomize: a change too small to see is rolled again, and never becomes a step', async () => {
+  const p = await page(1470, 900);
+  const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), same = __VARY.same; let told = 0; addEventListener('uw:nothingrandom', () => told++);
+    for (const every of [true, false]) { __UNO.startFrom('fs6', 'n1'); __T.sync(); __T.record(); await w(60); UWWS.go(UWWS.secs().find(l => l[0] === 'draw')[0], true); await w(5);
+      let asked = 0; __VARY.same = () => { asked++; return every || asked === 1; }; const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told;
+      [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); await w(5);
+      o.push({ asked, step: __T.hist.length - h, told: told - t0, kept: Object.keys({ ...was, ...__T.S }).every(k => JSON.stringify(was[k]) === JSON.stringify(__T.S[k])) }); __VARY.same = same; } return o; });
+  assert.ok(r[0].asked > 0); assert.deepEqual([r[0].step, r[0].told, r[0].kept], [0, 1, true]); assert.ok(r[1].asked >= 2); assert.deepEqual([r[1].step, r[1].told, r[1].kept], [1, 0, false]);
+  await p.context().close();
+});
+
 test('Glow starts off where it only thins the ink: pale grounds and City; dark grounds and Aurora keep it, and a start that brings its own keeps that', async () => {
   const p = await page(1100, 760); const g = await p.evaluate(() => Object.fromEntries(Object.keys(__T.PRESETS).map(k => { __T.S.bloom = .33; __T.presetApply(k); const q = __T.PAL[__T.S.palette].bg; return [k, [__T.PRESETS[k].kind || 'glyphs', __T.S.bloom, __T.PRESETS[k].bloom, relL(hex(q)) > .35]]; })));
   for (const [k, [kind, now, own, pale]] of Object.entries(g)) assert.equal(now, own != null ? own : kind === 'aurora' ? .6 : kind === 'city' || pale ? 0 : .6, k); await p.context().close();
