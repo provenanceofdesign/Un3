@@ -3699,7 +3699,7 @@ body.ws.dfW .dfwUR,body.ws .dfFloat{display:none!important}
 .wsMi:hover,.wsMi:focus-visible{background:var(--df-surf)}
 /* nothing to draw again: grey, and the reason stays readable */
 .wsMi[aria-disabled=true]{cursor:default}.wsMi[aria-disabled=true] b,.wsMi[aria-disabled=true] svg{color:var(--df-dis)}
-.wsOnly{display:flex;align-items:center;gap:2px;padding:0 4px 6px 40px}.wsOnly em{font:400 12px/1 var(--df-font);color:var(--df-sec);margin-right:2px;white-space:nowrap}
+.wsOnly{display:flex;align-items:center;gap:2px;padding:0 4px 6px 40px}.wsOnly em{font:400 12px/1 var(--df-font);color:var(--df-sec);margin-right:2px;white-space:nowrap}.wsOnly{flex-wrap:wrap}.wsOnly i{order:9;flex:0 0 100%;font:400 12px/1.3 var(--df-font);color:var(--df-sec);padding:2px 0 0}.wsOnly i:empty{display:none}
 .wsOn{min-height:44px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--df-pri);font:500 12px/1 var(--df-font);cursor:pointer;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--df-bord);text-underline-offset:4px}.wsOn:hover,.wsOn:focus-visible{background:var(--df-surf)}
 
 /* ---------- property lines ---------- */
@@ -5267,9 +5267,10 @@ function lut(p){const lk=p.bg+p.s.join()+p.n;if(lutC[lk])return lutC[lk];const s
 /* ---------- composition ---------- */
 let G=null,T=0;
 function compute(W,H,t){{const _cn=+S.cell;if(!isFinite(_cn)||_cn<1)S.cell=Math.min(64,Math.max(5,+DV.cell||12))}const _sc=S.scripts;if(Array.isArray(_sc)){const o=Object.keys(SETS).filter(k=>_sc.includes(k));if(o.length===_sc.length&&o.join()!==_sc.join()){S.scripts=o;try{return compute0(W,H,t)}finally{S.scripts=_sc}}}return compute0(W,H,t)}
-function compute0(W,H,t){
+function compute0(W,H,t){return glCast(W,H,t)||compute1(W,H,t)}
+function compute1(W,H,t){
  const cw=S.cell*GLS.track(),ch=Math.round(S.cell*1.12*GLS.lead()),cols=Math.max(4,Math.floor(W/cw)),rows=Math.max(4,Math.floor(H/ch));
- const base=hash(sdA()),mbase=hash(sdM()),mown=glOn()&&sdM()!==S.seed,r=rng(base),n=makeNoise(rng(base^0x9e3779b9)),nz=makeNoise(rng(base^0x51ed27));
+ const base=hash(sdA()),mbase=hash(sdM()),mown=glOn()&&sdM()!==S.seed,gbase=SDO?hash(S.seed):mbase,r=rng(base),n=makeNoise(rng(base^0x9e3779b9)),nz=makeNoise(rng(base^0x51ed27));
  const asp=(cols*cw)/(rows*ch),sc=S.scale,wp=S.warp;
  const fbm=(x,y,z,o=4)=>{let a=1,s=0,nn=0;for(let i=0;i<o;i++){s+=a*n(x,y,z+i*7.3);nn+=a;a*=0.5;x*=2.02;y*=2.02}return s/nn};
  const ctr=[0,1,2].map(()=>[(r()-0.5)*asp*0.8,(r()-0.5)*0.8]);
@@ -5291,9 +5292,9 @@ function compute0(W,H,t){
  let gm=null;
  if(S.mask==='glyph'){
   const pool=S.scripts.flatMap(k=>SETS[k].ramp.slice(-Math.ceil(SETS[k].ramp.length*0.4))).filter(c=>GL[c]&&GL[c].w>0.3);
-  const gch=pool[Math.floor(rng(mbase^0xabc)()*pool.length)]||'永',giN=Math.max(1,Math.min(6,Math.round(+S.gGiN||1))),giS=+S.gGiS||1;
+  const gch=pool[Math.floor(rng(gbase^0xabc)()*pool.length)]||'永',giN=Math.max(1,Math.min(6,Math.round(+S.gGiN||1))),giS=+S.gGiS||1;
   if(giN>1||giS!==1){/* each letter is measured and placed on its own; where two overlap the tone turns over, so both outlines stay readable */
-   const R=rng(base^0x61a),W0=cols*cw,H0=rows*ch,r0=rng(mbase^0xabc),RM=rng(mbase^0x61a);gm=new Float32Array(cols*rows);const at=[];
+   const R=rng(base^0x61a),W0=cols*cw,H0=rows*ch,r0=rng(gbase^0xabc),RM=rng(gbase^0x61a);gm=new Float32Array(cols*rows);const at=[];
    for(let q=0;q<giN;q++){if(q)R();const c=pool[Math.floor((q?RM():r0())*pool.length)]||'永',g=GL[c]||GL[pool[0]],mc=document.createElement('canvas');mc.width=cols;mc.height=rows;const m=mc.getContext('2d'),Fz=H0*.82,f=fit(g,Fz,W0*.86,H0*.86)*giS*(giN>1?.62+.5*R():1),turn=giN>1?(R()-.5)*.5:0;
     let x=.5,y=.5;if(giN>1){let bd=-1;for(let t=0;t<12;t++){const a=.2+.6*R(),b=.22+.56*R(),d=at.length?Math.min(...at.map(p=>Math.abs(Math.hypot((p[0]-a)*W0/H0,p[1]-b)-.42))):0;if(bd<0||d<bd){bd=d;x=a;y=b}}at.push([x,y])}
     for(let t=0;t<26;t++)RM();/* the letters' own chance keeps step with the placement's */
@@ -5326,7 +5327,7 @@ function compute0(W,H,t){
  const _cut=GLS.field(V,V0,MM,cols,rows,cw,ch,S.sparsity);
  const order=S.scripts.slice().sort((a,b)=>hash(a+sdM())-hash(b+sdM()));
  const merged=[...new Set(order.flatMap(s=>SETS[s].ramp))].sort((a,b)=>GL[a].cov-GL[b].cov);
- const C=new Array(cols*rows).fill(''),K=new Float32Array(cols*rows),A=new Float32Array(cols*rows),Q=new Uint8Array(cols*rows);
+ const C=new Array(cols*rows).fill(''),K=new Float32Array(cols*rows),A=new Float32Array(cols*rows),Q=new Uint8Array(cols*rows),GR=new Uint8Array(cols*rows);
  const jr=rng(base^0x77),cellR=(a,b,bs=base)=>{let h=(Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^bs)|0;h=Math.imul(h^(h>>>15),0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)/4294967296};const sp=S.sparsity,L=S.contours;
  const lines=['─','╲','│','╱'];
  let B=V0;if(L>0)for(let pass=0;pass<3;pass++){const N=new Float32Array(B.length);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let s=0,c=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const y=j+dj,x=i+di;if(x>=0&&y>=0&&x<cols&&y<rows){s+=B[y*cols+x];c++}}N[j*cols+i]=s/c}B=N}
@@ -5342,8 +5343,8 @@ function compute0(W,H,t){
   if(_cut?_cut.blank(p):v<sp)continue;
   const u=_cut?_cut.u(p):(v-sp)/(1-sp+1e-6);
   let ramp;
-  if(S.mix==='zones')ramp=SETS[order[Math.min(k-1,Math.floor(clamp(z+(jit-0.5)*0.06)*k))]].ramp;
-  else if(S.mix==='layers')ramp=SETS[order[Math.min(k-1,Math.floor(clamp(u+(jit-0.5)*0.08)*k))]].ramp;
+  if(S.mix==='zones')ramp=SETS[order[GR[p]=Math.min(k-1,Math.floor(clamp(z+(jit-0.5)*0.06)*k))]].ramp;
+  else if(S.mix==='layers')ramp=SETS[order[GR[p]=Math.min(k-1,Math.floor(clamp(u+(jit-0.5)*0.08)*k))]].ramp;
   else ramp=merged;
   const idx=S.gPick==='random'&&(!S.kind||S.kind==='glyphs')?Math.min(ramp.length-1,Math.floor(cellR(i+oi+7,j+oj+3,mbase)*ramp.length)):Math.max(0,Math.min(ramp.length-1,Math.round(u*(ramp.length-1)+((mown?cellR(i+oi+7,j+oj+3,mbase):jit)-0.5)*ramp.length*(mown?.3:.12))));
   C[p]=ramp[idx];if(_gc)C[p]=_gc(C[p]);
@@ -5351,7 +5352,7 @@ function compute0(W,H,t){
   A[p]=0.42+0.58*Math.pow(u,0.7);
   if(SPK()&&u>0.55&&jit>1-0.016*SPK()){C[p]='✦✧✶✷✸⁂※'[Math.floor(jr()*7)];Q[p]=1;A[p]=1}
  }
- const g={cols,rows,cw,ch,C,K,A,Q,V,MM,sp,cut:_cut,fs:S.cell,fh:Math.round(S.cell*1.12)};g.B=GLS.big(g);return g;
+ const g={cols,rows,cw,ch,C,K,A,Q,V,MM,sp,cut:_cut,fs:S.cell,fh:Math.round(S.cell*1.12)};if(SDO){g.GR=GR;g.Zz=Z}g.B=SDO&&SDO[2]?null:GLS.big(g);return g;
 }
 /* ---------- art kinds ---------- */
 const KD={
@@ -10620,8 +10621,32 @@ const GLS=(()=>{const cl=(v,a,b)=>v<a?a:v>b?b:v,T={gather:'Gather',clear:'Clear'
 const glOn=()=>!S.kind||S.kind==='glyphs';
 /* Placement and characters each have their own chance (Rin 12-25 20:56 UTC): S.sdPin = [the piece's seed, seed for placement, seed for the marks]. An empty place means the piece's own seed.
    It only counts while the piece still has the seed it was made for, so a new seed, however it arrives, changes everything together again. Glyphs and Score read it. */
-const sdPart=q=>{const p=S.sdPin;return Array.isArray(p)&&p[0]===S.seed&&p[q]?p[q]:S.seed},sdA=()=>sdPart(1),sdM=()=>sdPart(2);
+let SDO=null;/* [placement seed, marks seed] while one half of a recast piece is worked out */
+const sdPart=q=>{if(SDO)return SDO[q-1];const p=S.sdPin;return Array.isArray(p)&&p[0]===S.seed&&p[q]?p[q]:S.seed},sdA=()=>sdPart(1),sdM=()=>sdPart(2);
 const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^salt)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;return((v^v>>>16)>>>0)/4294967296};
+/* What a re-roll keeps (Rin 12-26 20:52 UTC: "Keep the identity of the leading mark when moving it"). A fourth entry, 2, in sdPin marks pieces that keep this promise; older ones draw as they did.
+   Placement: the same letters, the same number of them and the same large letters, found in one drawing and set down in the places of the other.
+   Characters: the places never move, and a giant letter (Shape = Letter) stays itself, because the whole picture is cut out of it. */
+const glKeep=()=>glOn()&&Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed&&S.sdPin[3]===2&&!!(S.sdPin[1]||S.sdPin[2]);
+function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.seed;const run=(p,q,raw)=>{SDO=[p,q,raw];try{return compute1(W,H,t)}finally{SDO=null}};
+ const I=run(s0,m);if(a===s0)return I;const P=run(a,s0,1),{cols,rows,C,K,A,Q,V,GR}=P,N=C.length,h=hash(a+'|cast'),used=new Uint8Array(N),cov=c=>GL[c]?GL[c].cov:0;
+ /* large letters, largest first, each in the first place of its size that the new pattern offers; if none does, a looser place */
+ P.B=null;if(I.B){P.B=[];const hv=S.gBigAt==='heavy'?(()=>{const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();return s.length?s[Math.floor(s.length*(1-Math.min(1,(+S.gBig||0)*1.15+.05)))]||0:0})():0;
+  for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=[];for(let j=0;j+n<=rows;j++)for(let i=0;i+n<=cols;i++)o.push([glH(i,j,h^n*7919),i,j]);o.sort((x,y)=>x[0]-y[0]);
+     for(const [need,low] of [[.6,hv],[.6,0],[.3,0],[0,0]]){for(const [,i,j] of o){if(low&&V[(j+(n>>1))*cols+i+(n>>1)]<low)continue;let f=0,best=-1,bv=-1,ok=true;for(let y=j;ok&&y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p]){ok=false;break}if(C[p]&&Q[p]!==2){f++;if(V[p]>bv){bv=V[p];best=p}}}
+       if(ok&&f>=n*n*need){hit=[i,j,n,b[3],best<0?b[4]:K[best],best<0?b[5]:A[best],b[6]];break}}if(hit)break}
+     if(hit){for(let y=hit[1];y<hit[1]+n;y++)for(let x=hit[0];x<hit[0]+n;x++)used[y*cols+x]=1;break}}
+   if(hit)P.B.push(hit)}}
+ /* the small letters: as many places as there are letters, the strongest of the new pattern */
+ const L=[],X=[];I.C.forEach((c,p)=>{if(c&&I.Q[p]!==2)(I.Q[p]===1?X:L).push([c,I.GR[p],cov(c)])});const n=L.length+X.length,F=[],E=[];
+ for(let p=0;p<N;p++){if(used[p]){C[p]='';continue}if(Q[p]===2)continue;(C[p]?F:E).push([V[p]+glH(p%cols,p/cols|0,h)*1e-4,p])}
+ const dn=(x,y)=>y[0]-x[0];F.sort(dn);if(F.length<n){E.sort(dn);F.push(...E.slice(0,n-F.length))}else for(const f of F.splice(n))C[f[1]]='';
+ const cells=F.map(f=>{const p=f[1],fresh=!C[p];if(fresh){K[p]=P.Zz[p]*.2;A[p]=.42}Q[p]=0;return{p,u:Math.max(0,V[p]),z:P.Zz[p],r:glH(p%cols,p/cols|0,h^31),q:glH(p%cols,p/cols|0,h^77)}});
+ X.forEach((c,i)=>{let b=0;for(let q=1;q<cells.length;q++)if(cells[q].u>.55?cells[b].u<=.55||cells[q].r>cells[b].r:cells[b].u<=.55&&cells[q].u>cells[b].u)b=q;const d=cells.splice(b,1)[0];if(d){C[d.p]=c[0];Q[d.p]=1;A[d.p]=1}});
+ const by=S.mix==='zones'?c=>c.z+(c.r-.5)*.06:S.mix==='layers'?c=>c.u+(c.r-.5)*.08:null;if(by)cells.sort((x,y)=>by(x)-by(y));
+ let at=0;for(const g of by?[...new Set(L.map(l=>l[1]))].sort((x,y)=>x-y):[null]){const l=g==null?L:L.filter(q=>q[1]===g),c=cells.slice(at,at+l.length),rnd=S.gPick==='random';at+=l.length;
+  l.sort((x,y)=>x[2]-y[2]||(x[0]<y[0]?-1:1));for(const o of c)o.s=rnd?o.q:o.u+(o.q-.5)*.14;c.sort((x,y)=>x.s-y.s);c.forEach((o,i)=>{if(l[i])C[o.p]=l[i][0]})}
+ return P}
 /* Grid style decides what Direction can mean: Radial has Around, Outward and Follow field; Irregular has no rows, so it follows the field.
    The choice you made for the other grids is kept and comes back. */
 const glGridK=()=>['staggered','radial','irregular'].includes(S.gGrid)?S.gGrid:'regular';
@@ -13333,8 +13358,10 @@ window.__WS=(()=>{const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringif
   chance(){const {seed,preset,...v}=S,k=JSON.stringify(v)+__VARY.frame();if(k!==chK){chK=k;try{chV=!__VARY.same(copy(S),{...copy(S),seed:randSeed()})}catch(_){chV=true}}return chV},
   /* one part of the piece draws again and the rest stays: 'place' keeps the marks, 'marks' keeps where they are, 'colour' keeps both (Glyphs and Score) */
   part(q){if(q==='colour'){one(()=>{const l0=__VARY.look(S).px;visible(()=>{const k=S.sparks,ct=S.contrast,p=palBase();diceMod('colour',true);glowFit(p,palBase());S.sparks=k;S.contrast=ct/* contrast picks letters by their tone, and accents take a letter's place, so they are part of the marks */},false,L=>L.px!==l0)});return}
-   const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'','',2/* the marks themselves are kept, see recast in sv2_engine.js and keepChars in gl_ui.js */],from=copy(S),l0=__VARY.look(S).px;
+   const p=Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed?S.sdPin.slice():[S.seed,'','',2/* the marks themselves are kept, see recast in sv2_engine.js and glCast in gl_ui.js */],from=copy(S),l0=__VARY.look(S).px;
    one(()=>{visible(()=>{const n=p.slice();n[q==='place'?1:2]=randSeed();S.sdPin=n;T=0},false,L=>L.px!==l0);if(lastLook&&lastLook.px===l0){for(const k of Object.keys(S))delete S[k];Object.assign(S,from);try{window.dispatchEvent(new CustomEvent('uw:nothingrandom'))}catch(_){}}})},
+  /* where that promise has a limit, the menu says so in one line */
+  stays:()=>S.kind&&S.kind!=='glyphs'?'':S.mask==='glyph'?(+S.gGiN>1?'The giant letters stay the same letters.':'The giant letter stays as it is.'):S.gGrid==='radial'?'Around a centre, a few letters can repeat or hide.':+S.contours>0?'Contour lines move with the placement.':'',
   /* another artwork in this medium: one of its starting points, new seed, new colours and finish */
   piece(){const kd=S.kind,was=S.preset;one(()=>visible(()=>{const p=deal(kd,was);if(p){presetApply(p);S.kind=kd;family(p);cross(kd,p)}S.seed=randSeed();T=0;finish()},false,good));keepLook()},
   /* a variation: the piece as it is, composed a little differently. Its colours, its kind of picture and everything you wrote stay */
@@ -14311,11 +14338,11 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const MI=[['version','redraw','Draw it again','Same settings, new chance'],['vary','pen','A variation','Same colours and idea, composed differently'],['piece','image','','A different composition in this medium'],['medium','layers','Another medium','A different kind of picture']];
  for(const [f,i,t,d] of MI){const b=btn('wsMi',ic(i)+`<span><b>${t}</b><em>${d}</em></span>`);b.setAttribute('role','menuitem');b.dataset.f=f;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS[f]();setTimeout(tidy,80)};menu.append(b)}
  /* Draw only part of it again (Rin 12-25 20:56 UTC): lives inside this menu, only for the mediums that keep their marks and their placement apart. No button of its own on the workspace */
- const PARTS={glyphs:'Characters',score:'Marks'},only=mk('div','wsOnly','<em>or only</em>');only.setAttribute('role','group');only.setAttribute('aria-label','Draw only one part again');
+ const PARTS={glyphs:'Characters',score:'Marks'},only=mk('div','wsOnly','<em>or only</em><i></i>');only.setAttribute('role','group');only.setAttribute('aria-label','Draw only one part again');
  for(const [q,t] of [['place','Placement'],['marks',''],['colour','Colour']]){const b=btn('wsOn',t,'');b.setAttribute('role','menuitem');b.dataset.q=q;b.onclick=e=>{e.stopPropagation();menuShow(false);__WS.part(q);setTimeout(tidy,80)};only.append(b)}
  menu.firstChild.after(only);
  B.append(menu);
- function menuShow(on,at){menu.hidden=!on;newB.setAttribute('aria-expanded',on);if(!on)return;{const w=PARTS[kind()];only.style.display=w?'':'none';if(w){const b=only.querySelector('[data-q=marks]');b.textContent=w;for(const [q,t] of [['place','Placement, keep the '+w.toLowerCase()],['marks',w+', keep the placement'],['colour','Colour, keep both']])only.querySelector(`[data-q=${q}]`).setAttribute('aria-label','Draw again only: '+t)}}menu.querySelector('[data-f=piece] b').textContent='Another '+kname(kind())+' piece';{const v=menu.querySelector('[data-f=version]'),ok=__WS.chance();v.setAttribute('aria-disabled',!ok);v.querySelector('em').textContent=ok?'Same settings, new chance':'Nothing in this piece is left to chance'}const r=(at||newB).getBoundingClientRect(),m=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,r.right-m.width))+'px';const up=r.bottom+m.height+8>innerHeight;menu.style.top=(up?r.top-m.height-6:r.bottom+6)+'px';menu.querySelector('.wsMi').focus({preventScroll:true})}
+ function menuShow(on,at){menu.hidden=!on;newB.setAttribute('aria-expanded',on);if(!on)return;{const w=PARTS[kind()];only.style.display=w?'':'none';if(w){const b=only.querySelector('[data-q=marks]');b.textContent=w;const ex=__WS.stays();only.querySelector('i').textContent=ex;for(const [q,t] of [['place','Placement, keep the '+w.toLowerCase()],['marks',w+', keep the placement'],['colour','Colour, keep both']]){const e=only.querySelector(`[data-q=${q}]`),z=t+(ex&&q!=='colour'?'. '+ex:'');e.setAttribute('aria-label','Draw again only: '+z);e.title=t}}}menu.querySelector('[data-f=piece] b').textContent='Another '+kname(kind())+' piece';{const v=menu.querySelector('[data-f=version]'),ok=__WS.chance();v.setAttribute('aria-disabled',!ok);v.querySelector('em').textContent=ok?'Same settings, new chance':'Nothing in this piece is left to chance'}const r=(at||newB).getBoundingClientRect(),m=menu.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-m.width-8,r.right-m.width))+'px';const up=r.bottom+m.height+8>innerHeight;menu.style.top=(up?r.top-m.height-6:r.bottom+6)+'px';menu.querySelector('.wsMi').focus({preventScroll:true})}
  newB.onclick=e=>{e.stopPropagation();menuShow(menu.hidden)};
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.wsMenu,.wsNew'))menuShow(false)},true);
  menu.addEventListener('keydown',e=>{const L=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent),i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();menuShow(false);newB.focus()}else if(/^Arrow/.test(e.key)){e.preventDefault();L[(i+(/Down|Right/.test(e.key)?1:-1)+L.length)%L.length].focus()}});

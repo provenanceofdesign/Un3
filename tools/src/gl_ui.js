@@ -6,8 +6,32 @@
 const glOn=()=>!S.kind||S.kind==='glyphs';
 /* Placement and characters each have their own chance (Rin 12-25 20:56 UTC): S.sdPin = [the piece's seed, seed for placement, seed for the marks]. An empty place means the piece's own seed.
    It only counts while the piece still has the seed it was made for, so a new seed, however it arrives, changes everything together again. Glyphs and Score read it. */
-const sdPart=q=>{const p=S.sdPin;return Array.isArray(p)&&p[0]===S.seed&&p[q]?p[q]:S.seed},sdA=()=>sdPart(1),sdM=()=>sdPart(2);
+let SDO=null;/* [placement seed, marks seed] while one half of a recast piece is worked out */
+const sdPart=q=>{if(SDO)return SDO[q-1];const p=S.sdPin;return Array.isArray(p)&&p[0]===S.seed&&p[q]?p[q]:S.seed},sdA=()=>sdPart(1),sdM=()=>sdPart(2);
 const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^salt)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;return((v^v>>>16)>>>0)/4294967296};
+/* What a re-roll keeps (Rin 12-26 20:52 UTC: "Keep the identity of the leading mark when moving it"). A fourth entry, 2, in sdPin marks pieces that keep this promise; older ones draw as they did.
+   Placement: the same letters, the same number of them and the same large letters, found in one drawing and set down in the places of the other.
+   Characters: the places never move, and a giant letter (Shape = Letter) stays itself, because the whole picture is cut out of it. */
+const glKeep=()=>glOn()&&Array.isArray(S.sdPin)&&S.sdPin[0]===S.seed&&S.sdPin[3]===2&&!!(S.sdPin[1]||S.sdPin[2]);
+function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.seed;const run=(p,q,raw)=>{SDO=[p,q,raw];try{return compute1(W,H,t)}finally{SDO=null}};
+ const I=run(s0,m);if(a===s0)return I;const P=run(a,s0,1),{cols,rows,C,K,A,Q,V,GR}=P,N=C.length,h=hash(a+'|cast'),used=new Uint8Array(N),cov=c=>GL[c]?GL[c].cov:0;
+ /* large letters, largest first, each in the first place of its size that the new pattern offers; if none does, a looser place */
+ P.B=null;if(I.B){P.B=[];const hv=S.gBigAt==='heavy'?(()=>{const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();return s.length?s[Math.floor(s.length*(1-Math.min(1,(+S.gBig||0)*1.15+.05)))]||0:0})():0;
+  for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=[];for(let j=0;j+n<=rows;j++)for(let i=0;i+n<=cols;i++)o.push([glH(i,j,h^n*7919),i,j]);o.sort((x,y)=>x[0]-y[0]);
+     for(const [need,low] of [[.6,hv],[.6,0],[.3,0],[0,0]]){for(const [,i,j] of o){if(low&&V[(j+(n>>1))*cols+i+(n>>1)]<low)continue;let f=0,best=-1,bv=-1,ok=true;for(let y=j;ok&&y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p]){ok=false;break}if(C[p]&&Q[p]!==2){f++;if(V[p]>bv){bv=V[p];best=p}}}
+       if(ok&&f>=n*n*need){hit=[i,j,n,b[3],best<0?b[4]:K[best],best<0?b[5]:A[best],b[6]];break}}if(hit)break}
+     if(hit){for(let y=hit[1];y<hit[1]+n;y++)for(let x=hit[0];x<hit[0]+n;x++)used[y*cols+x]=1;break}}
+   if(hit)P.B.push(hit)}}
+ /* the small letters: as many places as there are letters, the strongest of the new pattern */
+ const L=[],X=[];I.C.forEach((c,p)=>{if(c&&I.Q[p]!==2)(I.Q[p]===1?X:L).push([c,I.GR[p],cov(c)])});const n=L.length+X.length,F=[],E=[];
+ for(let p=0;p<N;p++){if(used[p]){C[p]='';continue}if(Q[p]===2)continue;(C[p]?F:E).push([V[p]+glH(p%cols,p/cols|0,h)*1e-4,p])}
+ const dn=(x,y)=>y[0]-x[0];F.sort(dn);if(F.length<n){E.sort(dn);F.push(...E.slice(0,n-F.length))}else for(const f of F.splice(n))C[f[1]]='';
+ const cells=F.map(f=>{const p=f[1],fresh=!C[p];if(fresh){K[p]=P.Zz[p]*.2;A[p]=.42}Q[p]=0;return{p,u:Math.max(0,V[p]),z:P.Zz[p],r:glH(p%cols,p/cols|0,h^31),q:glH(p%cols,p/cols|0,h^77)}});
+ X.forEach((c,i)=>{let b=0;for(let q=1;q<cells.length;q++)if(cells[q].u>.55?cells[b].u<=.55||cells[q].r>cells[b].r:cells[b].u<=.55&&cells[q].u>cells[b].u)b=q;const d=cells.splice(b,1)[0];if(d){C[d.p]=c[0];Q[d.p]=1;A[d.p]=1}});
+ const by=S.mix==='zones'?c=>c.z+(c.r-.5)*.06:S.mix==='layers'?c=>c.u+(c.r-.5)*.08:null;if(by)cells.sort((x,y)=>by(x)-by(y));
+ let at=0;for(const g of by?[...new Set(L.map(l=>l[1]))].sort((x,y)=>x-y):[null]){const l=g==null?L:L.filter(q=>q[1]===g),c=cells.slice(at,at+l.length),rnd=S.gPick==='random';at+=l.length;
+  l.sort((x,y)=>x[2]-y[2]||(x[0]<y[0]?-1:1));for(const o of c)o.s=rnd?o.q:o.u+(o.q-.5)*.14;c.sort((x,y)=>x.s-y.s);c.forEach((o,i)=>{if(l[i])C[o.p]=l[i][0]})}
+ return P}
 /* Grid style decides what Direction can mean: Radial has Around, Outward and Follow field; Irregular has no rows, so it follows the field.
    The choice you made for the other grids is kept and comes back. */
 const glGridK=()=>['staggered','radial','irregular'].includes(S.gGrid)?S.gGrid:'regular';

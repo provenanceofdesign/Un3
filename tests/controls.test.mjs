@@ -306,6 +306,38 @@ test('Glyphs and Score: placement, marks and colour can each be drawn again alon
   assert.deepEqual(ui, { h: 3, a: true, b: true, kept: true });
 });
 
+test('What a re-roll keeps: Placement keeps every letter and mark and the leading one, Characters and Marks keep the places', async () => {
+  const p = page;
+  const out = await p.evaluate(() => {
+    const T = __T, S = T.S, bag = L => L.slice().sort().join('|'), r = [], cv = document.createElement('canvas'); cv.width = 1096; cv.height = 793; const x = cv.getContext('2d');
+    const G = () => { const g = T.compute(1096, 793, 0); return { ids: bag(g.C.filter(Boolean).concat((g.B || []).map(b => b[3]))), lead: bag((g.B || []).map(b => b[2] + b[3])), at: g.C.map(c => c ? 1 : 0).join('') + JSON.stringify((g.B || []).map(b => b.slice(0, 3))), all: JSON.stringify([g.C, g.B]) }; };
+    /* the Hangul gate twice: by ink amount and at random */
+    for (const [k, ov] of [['gate', { gPick: 'ink' }], ['gate', { gPick: 'random' }], ['standing', {}], ['moonlit', {}], ['soup', {}], ['spill', {}], ['theatre', {}], ['babel', {}]]) {
+      T.presetApply(k); S.kind = 'glyphs'; S.seed = 'c4d009'; Object.assign(S, ov); S.sdPin = null; const a = G(); let c = null;
+      for (let i = 0; i < 3; i++) { S.sdPin = ['c4d009', 'p' + i, '', 2]; const q = G(); if (q.ids !== a.ids || q.lead !== a.lead) r.push(k + ' placement changed the letters'); if (q.at === a.at) r.push(k + ' did not move');
+        S.sdPin = ['c4d009', '', 'm' + i, 2]; const m = G(); if (m.at !== a.at) r.push(k + ' characters moved'); if (m.all === a.all) r.push(k + ' characters did not change');
+        S.sdPin = ['c4d009', 'p' + i, 'm0', 2]; const b = G(); if (c && b.ids !== c) r.push(k + ' second placement changed the letters'); c = b.ids; }
+    }
+    const C = T.kindCols(T.PAL.primary || T.PAL[S.palette]), sc = () => { const o = []; T.SV.draw(x, 1096, 793, C, { sid: T.hash(S.seed) }, null, { scene: o }); return o; }, id = m => m.fam + m.mat + (m.id || '');
+    for (const k of ['score8', 'score6', 'score7', 'score11', 'score23']) for (const sd of ['c4d009', '77aa10']) {
+      T.presetApply(k); S.kind = 'score'; S.seed = sd; S.sdPin = null; const a = sc(), foc = L => bag(L.filter(m => m.foc).map(id)), n = L => L.filter(m => m.role !== 'sign').length;
+      for (let i = 0; i < 3; i++) { S.sdPin = [sd, 'p' + i, '', 2]; const q = sc(); if (foc(q) !== foc(a)) r.push(k + ' lost its leading mark: ' + foc(a) + ' -> ' + foc(q)); if (bag(q.map(id)) !== bag(a.map(id))) r.push(k + ' ' + sd + ' placement changed the marks');
+        S.sdPin = [sd, '', 'm' + i, 2]; const m = sc(); if (n(m) !== n(a)) r.push(k + ' marks changed how many'); for (const f of a.filter(m => m.foc)) if (!m.some(z => z.foc && Math.hypot(z.cx - f.cx, z.cy - f.cy) < 90)) r.push(k + ' moved its leading place'); }
+    }
+    /* a scattered phrase that starts just off the page used to stop the drawing */
+    T.presetApply('score23'); S.kind = 'score'; S.seed = '77aa10'; S.sdPin = ['77aa10', '', 'r0277aa10']; if (!sc().length) r.push('empty'); return [...new Set(r)];
+  });
+  assert.deepEqual(out, []);
+  // chained from the menu: one step each, Undo and Redo give the very same pictures back, and so does a saved copy
+  const ui = await p.evaluate(async () => {
+    const T = __T, pic = () => __VARY.look(T.S).px, o = {}, N = JSON.stringify, U = document.getElementById('undo') || document.querySelector('[aria-label^="Undo"]'), Rd = document.getElementById('redo') || document.querySelector('[aria-label^="Redo"]'), w = () => new Promise(r => setTimeout(r, 120));
+    for (const [k, kd] of [['score8', 'score'], ['gate', 'glyphs']]) { __UNO.startFrom(k, 'c4d009'); await w(); const st = [[N(T.S.sdPin), pic()]], h = T.hist.length; for (const q of ['place', 'marks', 'place', 'colour']) { __WS.part(q); st.push([N(T.S.sdPin), pic()]); await w(); }
+      const steps = T.hist.length - h; let ok = T.S.sdPin[3] === 2; const copy = JSON.parse(N(T.S)); for (let i = 3; i >= 0; i--) { U.click(); await w(); ok = ok && pic() === st[i][1]; } const un = ok; for (let i = 1; i < 5; i++) { Rd.click(); await w(); ok = ok && pic() === st[i][1]; }
+      for (const q of Object.keys(T.S)) delete T.S[q]; Object.assign(T.S, copy); o[kd] = [steps, un, ok, pic() === st[4][1]]; } return o;
+  });
+  assert.deepEqual(ui, { score: [4, true, true, true], glyphs: [4, true, true, true] });
+});
+
 test('Glyphs: the original starting points stand beside the recomposed ones, and none is called old, new or version', async () => {
   const p = page;
   const L = await p.evaluate(() => Object.entries(__T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === 'glyphs').map(([k, v]) => [k, v.n]));
