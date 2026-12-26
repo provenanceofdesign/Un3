@@ -113,6 +113,7 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 | `tests/palette.test.mjs` | Aurora and Diagram stand out on every palette, words are readable, the background keeps its colour, and pieces from v141 are not redrawn. |
 | `tests/shell.test.mjs` | The web app registers its service worker, reopens with no network, and keeps the stored app when the server answers with an error page. |
 | `tests/quality.test.mjs` | Burst sources and Formula points move on the art with every panel closed, in one undo step, by mouse, touch and keyboard; names that assistive technology reads; chosen tiles and Save stay visible on small screens. |
+| `tests/clear.test.mjs` | Every slider says what its two ends do, closed sections name what they hold, Colour runs from ready-made palettes to single colours. |
 | `tests/surfaces.test.mjs` | Panels don't open on top of each other, turning the device carries the open panel over, the art stays whole while choosing a starting point, focus goes in and comes back, Undo brings back the starting point's name. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
