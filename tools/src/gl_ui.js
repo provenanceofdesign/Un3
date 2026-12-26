@@ -17,7 +17,7 @@ function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.
  const I=run(s0,m);if(a===s0)return I;const P=run(a,s0,1),{cols,rows,C,K,A,Q,V,GR}=P,N=C.length,h=hash(a+'|cast'),used=new Uint8Array(N),cov=c=>GL[c]?GL[c].cov:0;
  /* large letters, largest first, each in the first place of its size that the new pattern offers; if none does, a looser place */
  P.B=null;if(I.B){P.B=[];const hv=S.gBigAt==='heavy'?(()=>{const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();return s.length?s[Math.floor(s.length*(1-Math.min(1,(+S.gBig||0)*1.15+.05)))]||0:0})():0;
-  for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=[];for(let j=0;j+n<=rows;j++)for(let i=0;i+n<=cols;i++)o.push([glH(i,j,h^n*7919),i,j]);o.sort((x,y)=>x[0]-y[0]);
+  for(const b of I.B.slice().sort((x,y)=>y[2]-x[2])){let n=Math.min(b[2],cols,rows),hit=null;for(;n>0&&!hit;n--){const o=GLS.ord(cols,rows,n,h);
      for(const [need,low] of [[.6,hv],[.6,0],[.3,0],[0,0]]){for(const [,i,j] of o){if(low&&V[(j+(n>>1))*cols+i+(n>>1)]<low)continue;let f=0,best=-1,bv=-1,ok=true;for(let y=j;ok&&y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p]){ok=false;break}if(C[p]&&Q[p]!==2){f++;if(V[p]>bv){bv=V[p];best=p}}}
        if(ok&&f>=n*n*need){hit=[i,j,n,b[3],best<0?b[4]:K[best],best<0?b[5]:A[best],b[6]];break}}if(hit)break}
      if(hit){for(let y=hit[1];y<hit[1]+n;y++)for(let x=hit[0];x<hit[0]+n;x++)used[y*cols+x]=1;break}}
