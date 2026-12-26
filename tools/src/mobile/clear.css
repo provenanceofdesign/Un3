@@ -1,0 +1,15 @@
+/* ===== Clear controls (review proposal, see clear.js) ===== */
+/* what each end of a slider does, right under its two ends */
+.clE{display:none}
+html body.ws.loH.cl .crows:not(#_):not(#_) .tuner:not(#_):not(#_):has(+.clE){margin-bottom:0!important}
+html body.ws.cl .clE:not(#_):not(#_):not(#_){grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;margin:1px 0 calc(var(--hy-gap) + 2px);font:400 13px/1.25 var(--df-font);color:var(--df-sec);pointer-events:none}
+html body.ws.cl .clE:not(#_)>span:last-child{text-align:right}
+html body.ws.cl .tuner:is([hidden],.wsHide,[style*="display: none"],[style*="display:none"])+.clE:not(#_):not(#_):not(#_),html body.ws.cl .grp[hidden] .clE:not(#_):not(#_):not(#_){display:none}
+/* three sizes of words, each one step apart: the section, a group inside it, a control inside that */
+html body.ws.loH.cl .crows:not(#_):not(#_) .crow:not(.wsOneC,.wsFold,.wsOne) .crTx>b:not(#_),html body.ws.loH.cl .crows:not(#_):not(#_) .ctAdjL>.lbl:not(#_):not(#_),html body.ws.loH.cl .crows:not(#_):not(#_) .ctPal>.clH:not(#_):not(#_){font:600 17px/1.25 var(--df-font)!important;color:var(--df-pri)!important}
+html body.ws.loH.cl .crows:not(#_):not(#_) .crow:not(#_):not(.wsFold,.wsNoH,.wsOne,.wsOneC)+.crow:not(#_):not(.wsFold,.wsNoH,.wsOne,.wsOneC){margin-top:calc(var(--hy-gap)*1.5)!important}
+/* Colour: ready-made palettes first, then one colour, then all of them */
+html body.ws.cl .crows:not(#_) .ctPal:not(#_){margin-top:calc(var(--hy-gap)*1.5)}
+.ctPal>.clH{display:none}html body.ws.cl .ctPal>.clH{display:block;padding:0 0 10px}
+/* a closed section names what it holds */
+html body.ws.cl .hySec>span{font-size:14px}

@@ -84,6 +84,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
   t._ws=''}
  /* ---------- 3. sections ---------- */
  let cur={},busy=0;try{cur=JSON.parse(localStorage.getItem('uwSection')||'{}')||{}}catch(_){}
+ /* a closed section says what is inside (clear.js), or what it is set to */const inside=i=>window.UWCLEAR&&UWCLEAR.inside(kind(),i)||UWPROP.sum(kind(),i);
  const secOf=()=>{const L=secs(),c=L.find(s=>s[0]===cur[kind()]);return c||L[0]};
  const tabNow=()=>{if(phone()){const p=$('.bench .panels');return B.classList.contains('shOpen')?(p&&p.dataset.st)||'':''}const t=$('.tabs .tab[aria-selected=true]');return t?t.dataset.tab:''};
  const modeNow=()=>phone()?(B.dataset.dfMode==='motion'?'motion':''):(B.dataset.dfwMode==='motion'?'motion':'');
@@ -108,7 +109,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  const secA=mk('div','hySecs'),secB=mk('div','hySecs');const pgP=btn('hyPg hyPgP',''),pgM=btn('hyPg hyPgM',''),pgN=btn('hyPg hyPgN','');strip.append(gOwn,gAll,pgP,pgM,pgN);nav.append(strip);const tabs=()=>[...strip.querySelectorAll('.wsTab')];
  const chL='<path d="m15 18-6-6 6-6"/>',chR='<path d="m9 18 6-6-6-6"/>',chU='<path d="m18 15-6-6-6 6"/>',mid=()=>innerWidth>=600;
  const ix=mk('div','hyIx');ix.hidden=true;ix.setAttribute('role','dialog');ix.setAttribute('aria-label','All settings');const ixShow=on=>{if(on===!ix.hidden)return;ix.hidden=!on;pgM.setAttribute('aria-expanded',on);if(!on)return;ix.textContent='';const a=active();ix.append(mk('h4','',kname(kind())));
-   for(const it of items()){if(it[0]==='colour')ix.append(mk('h4','','Every medium'));const own=!SHARED.includes(it),b=btn('hyIxB',`<b>${it[1]}</b><span></span>`);b.lastChild.textContent=own?UWPROP.sum(kind(),it[0]):'';b.setAttribute('aria-current',it[0]===a);b.onclick=e=>{e.stopPropagation();ixShow(false);go(it[0],true)};ix.append(b)}
+   for(const it of items()){if(it[0]==='colour')ix.append(mk('h4','','Every medium'));const own=!SHARED.includes(it),b=btn('hyIxB',`<b>${it[1]}</b><span></span>`);b.lastChild.textContent=own?inside(it[0]):'';b.setAttribute('aria-current',it[0]===a);b.onclick=e=>{e.stopPropagation();ixShow(false);go(it[0],true)};ix.append(b)}
    (ix.querySelector('[aria-current=true]')||ix.querySelector('button')).focus({preventScroll:true})};
  B.append(ix);addEventListener('pointerdown',e=>{if(!ix.hidden&&!e.target.closest('.hyIx,.hyPgM'))ixShow(false)},true);ix.addEventListener('keydown',e=>{const L=[...ix.querySelectorAll('button')],i=L.indexOf(D.activeElement);if(e.key==='Escape'){e.stopPropagation();ixShow(false);pgM.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}});
  const at=()=>{const L=items(),a=active()||secOf()[0];return[L,Math.max(0,L.findIndex(i=>i[0]===a))]},step=d=>{const [L,i]=at();ixShow(false);go(L[(i+d+L.length)%L.length][0],true)};
@@ -122,7 +123,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
  /* closed sections above and below the open one, in the order they are read */
  function secUp(a,own){const P=$('.bench .panels');if(!P)return;if(secA.parentNode!==P)P.prepend(secA);if(secB.parentNode!==P||secB.nextElementSibling)P.append(secB);hideIf(secA,!own);hideIf(secB,!own);if(!own){if(title.parentNode!==P||title.previousElementSibling!==secA)secA.after(title);secK='';return}
   const L=secs(),i=L.findIndex(s=>s[0]===a),k=kind()+a;if(k!==secK){secK=k;const had=D.activeElement&&D.activeElement.matches('.hySec')?D.activeElement.dataset.s:'';secA.textContent=secB.textContent='';L.forEach((s,j)=>{if(j===i)return;const b=btn('hySec',`<b>${s[1]}</b><span></span>`);b.dataset.s=s[0];b.setAttribute('aria-expanded','false');b.onclick=e=>{e.stopPropagation();go(s[0]);const h=tName;h.tabIndex=-1;h.focus({preventScroll:true});title.scrollIntoView({block:'nearest'})};(j<i?secA:secB).append(b)});secA.after(title);if(had){/* focus followed the click */}}
-  for(const b of [...secA.children,...secB.children]){const t=UWPROP.sum(kind(),b.dataset.s);if(b.lastChild.textContent!==t)b.lastChild.textContent=t}}
+  for(const b of [...secA.children,...secB.children]){const t=inside(b.dataset.s);if(b.lastChild.textContent!==t)b.lastChild.textContent=t}}
  strip.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;const L=tabs(),i=L.indexOf(D.activeElement);if(i<0)return;e.preventDefault();L[(i+d+L.length)%L.length].focus()});
  /* ---------- 4. section title: name + what Randomize reaches ---------- */
  const title=mk('div','wsTitle');const tName=mk('h2','wsName'),tRand=btn('wsRand',ic('shuffle')+'<span>Randomize</span>'),tDone=btn('wsDone','Done','Done');title.append(tName,tRand,tDone);

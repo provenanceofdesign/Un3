@@ -13,7 +13,7 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
 (()=>{const {mk}=UWR;for(const [k,v] of [['gFont','one'],['gFonts',{}]]){if(!KEEP.includes(k))KEEP.push(k);DV[k]=v}
  setTimeout(()=>{try{Object.assign(NM,{gFont:'Font for each script',gFonts:'Font for each script'})}catch(_){}},0);
  const box=document.getElementById('fontk'),grp=box&&box.closest('.grp');if(!grp)return;
- const seg=mk('div','chips seg glFSeg'),btn={};for(const [k,n] of [['one','Unified'],['each','Individual']]){const b=mk('button','chip');b.type='button';b.innerHTML='<span>'+n+'</span>';b.onclick=e=>{e.stopPropagation();if((S.gFont||'one')===k)return;S.gFont=k;done()};seg.appendChild(b);btn[k]=b}
+ const seg=mk('div','chips seg glFSeg'),btn={};for(const [k,n] of [['one','One font'],['each','One per alphabet']]){const b=mk('button','chip');b.type='button';b.innerHTML='<span>'+n+'</span>';b.onclick=e=>{e.stopPropagation();if((S.gFont||'one')===k)return;S.gFont=k;done()};seg.appendChild(b);btn[k]=b}
  grp.insertBefore(seg,box);const list=mk('div','glFList');box.after(list);const note=mk('p','why glFNote');list.after(note);
  const done=()=>{S.preset='';save();req();try{recordSoon(0)}catch(_){}refresh()};
  const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];

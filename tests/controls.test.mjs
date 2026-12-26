@@ -107,13 +107,13 @@ test('Glyphs fonts: Individual keeps each script\'s font, and Unified comes back
   const pic = () => page.evaluate(() => { __T.G = __T.compute(400, 300, 0); const c = document.createElement('canvas'); c.width = 400; c.height = 300; __T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); });
   await page.evaluate(() => { __T.S.seed = 'demo'; __T.S.scripts = ['latin', 'greek']; __T.sync(); __T.req(); }); await page.waitForTimeout(300);
   const one = await pic(), press = n => page.evaluate(n => [...document.querySelectorAll('.glFSeg .chip')].find(b => b.textContent === n).click(), n);
-  await press('Individual'); await page.waitForTimeout(500);
+  await press('One per alphabet'); await page.waitForTimeout(500);
   const opts = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.glFRow select')].map(s => [s.dataset.script, [...s.options].map(o => o.value)])));
   assert.deepEqual(Object.keys(opts), ['latin', 'greek']); assert.ok(opts.latin.includes('gothic')); assert.ok(!opts.greek.includes('gothic'), 'only fonts that can write the script are offered');
   await page.evaluate(() => { const s = document.querySelector('.glFRow select[data-script=latin]'); s.value = 'gothic'; s.dispatchEvent(new Event('change')); });
   await page.waitForTimeout(2500); assert.notEqual(await pic(), one);
-  await press('Unified'); await page.waitForTimeout(2000); assert.equal(await pic(), one);
-  await press('Individual'); await page.waitForTimeout(500);
+  await press('One font'); await page.waitForTimeout(2000); assert.equal(await pic(), one);
+  await press('One per alphabet'); await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => document.querySelector('.glFRow select[data-script=latin]').value), 'gothic', 'the assignment is remembered');
 });
 
@@ -248,7 +248,7 @@ test('Navigation: every section and shared category is one step away on every si
 
 test('A control that cannot act is dimmed with its reason, keeps its value, is out of reach and is left alone by Randomize', async () => {
   const r = await page.evaluate(async () => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)), out = {}, grp = q => [...document.querySelectorAll(`.crow[data-row="${q}"] .grp`)].find(g => g.offsetHeight > 30);
-    const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]')).length }; };
+    const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]') && !e.hidden).length }; };
     const show = async (k, ch, sec) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind; Object.assign(T.S, ch); T.sync(); T.req(); await wait(500); UWWS.go(sec, true); await wait(450); };
     await show('chart3', {}, 'data'); out.points = look('kr_chN'); out.stray = look('kr_chCorr'); const before = [T.S.chN, T.S.warp];
     const rand = [...document.querySelectorAll('button.wsRand')].find(e => e.offsetParent), was = JSON.stringify(T.S); out.rolled = 0; for (let i = 0; i < 8; i++) { rand.click(); await wait(120); if (JSON.stringify(T.S) !== was) out.rolled++; if (T.S.chN !== before[0] || T.S.warp !== before[1]) { out.moved = [T.S.chN, T.S.warp]; break; } Object.assign(T.S, JSON.parse(was)); T.sync(); await wait(60); }
