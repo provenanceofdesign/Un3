@@ -33,7 +33,7 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  E['|Strength@motion']=['gentle','lively'];
  /* what a closed section holds: the nouns you would look for */
  const IN={glyphs:{write:'Alphabets, symbols, capitals',letters:'Font, size, spacing, rotation',form:'Outline, pattern, empty space',grid:'Rows, bends, line direction'},
-  score:{symbols:'Kind of notation, notes and shapes',draw:'Size, line, finish',staff:'Lines behind the notes',arrange:'Layout, repeats, empty space'},
+  score:{symbols:'Kind of notation, notes and shapes',draw:'Size, line, finish',staff:'Lines behind the notes',arrange:'Layout, motifs, focal marks'},
   burst:{pattern:'Rays, rings, waves, clouds',screen:'Cells across, angle, light and dark',cells:'Dot shape, size, stretch',tone:'How light and dark are drawn'},
   formula:{shape:'What it draws, and why',repeat:'Draw it again and again',look:'How it is drawn, how close',eq:'Everything, for exact work'},
   contours:{land:'Hills, islands, craters',water:'Sea, rivers, lakes',lines:'How many, how thick',shade:'Hilltops, patches',map:'Heights, names, trails, compass'},
