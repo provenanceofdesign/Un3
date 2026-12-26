@@ -94,6 +94,10 @@ Studio (v130): Studio keeps its own database and joins backups through `UWStore.
 | Moving to another device or browser | Back up on the old one, Restore on the new one. |
 | The browser cleared the site's data | Only a backup file brings it back. Web storage can be cleared by the browser; a Home Screen web app and the native app are treated better, but a backup is the safe copy. |
 
+## Feedback from testers
+
+Menu, Send feedback (`tools/src/feedback.js`). A note leaves only when Send is pressed, and holds the words, an optional name, the version, the device, the piece's seed and the last errors, all shown first. A picture goes only when its box is ticked. The address is in `tools/src/feedback.url`; while it is empty the note is shared or copied instead. The receiver is `tools/feedback/Code.gs`, a Google Apps Script bound to one private sheet. The app says Sent only after the script answers with the note's own id; until then the draft stays in localStorage `un3-feedback-draft`, and a repeated send is not added twice.
+
 ## Rolling back to v117
 
 1. Before rolling back, make a backup (Settings, Your work, Back up).

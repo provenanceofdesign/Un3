@@ -240,7 +240,7 @@ out=out.replace(_h,'<link rel="manifest" href="manifest.webmanifest"><link rel="
 i=out.rindex('</body>');out=out[:i]+'<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>\n'+out[i:]
 _n=out.count('localStorage.setItem(');out=out.replace('localStorage.setItem(','UWStore.lsSet(').replace('localStorage.getItem(','UWStore.lsGet(')
 assert _n>=20 and 'localStorage.setItem(' not in out
-i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n'+out[i:]
+i=out.rindex('</body>');out=out[:i]+'<script>\n'+open('store_ui.js').read()+'\n</script>\n<script>\nwindow.UW_FEEDBACK_TO=window.UW_FEEDBACK_TO||'+repr(open('feedback.url').read().strip())+';\n'+open('feedback.js').read()+'\n</script>\n'+out[i:]
 # 12-21 Un³ = ▏ opening (Rin approved 12-21, thread "Core creative UX/UI"): replaces the "& undefined" splash.
 # bridge into the app's main scope (same place the test hook goes), then data + flubber (MIT) + the opening module at the end of <body>
 _i=out.rindex('}\n</script>');out=out[:_i]+open('opening/bridge.js').read()+'\n'+open('ws_core.js').read()+'\n'+open('vary.js').read()+'\n'+out[_i:]
