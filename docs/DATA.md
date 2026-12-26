@@ -25,7 +25,7 @@ Record fields that start with `_` belong to the store: `_v` is the schema the re
 
 1. A save is reported as successful only after its transaction completed and the record was read back equal. Otherwise the caller gets an error with a code: `quota`, `newer`, `blocked`, `unavailable` or `failed`.
 2. Nothing is deleted to make room except undo history, oldest steps first, and the person is told.
-3. If IndexedDB cannot be used, the same code runs on the pre-schema localStorage keys (mode `ls`). If nothing can be stored, mode is `none`.
+3. If IndexedDB cannot be used, the same code runs on the pre-schema localStorage keys (mode `ls`). If nothing can be stored, mode is `none`. Opening gets 20 seconds; after 4 the person is told the Collection is still opening, and pieces collected meanwhile wait in the queue. If it still does not open on a device that has work in IndexedDB (localStorage `un3-durable`), the person is told that too, because only the old frozen copy can be shown. Pieces and undo steps made in that session join IndexedDB at the next start (localStorage `un3-meanwhile` marks the steps). A rename or removal of an older piece made in that session does not carry over: the stored piece comes back as it was.
 4. A database written by a newer schema is opened by nobody: mode is `newer`, nothing is written, and the person is told to update.
 5. A record with the wrong shape goes to `quarantine`. A record whose checksum does not match is still shown and is listed in `UWStore.health.issues`.
 
@@ -88,6 +88,7 @@ Studio (v130): Studio keeps its own database and joins backups through `UWStore.
 | --- | --- |
 | A save failed | The banner says why. The artwork is still on screen. Free space, then collect again, or export the image. |
 | Collection looks empty after an update | Settings, Your work shows the storage in use. The pre-schema copy is still in localStorage; reopening the app runs the union again. `UWStore.legacyCopy()` in the console returns it in backup form. |
+| "Your Collection could not be opened" | Close and reopen the app. The pieces are still in IndexedDB; Settings, Copy a report says why it did not open. |
 | "items could not be read" | Settings, Your work, Export unreadable items. The file holds them exactly as found. |
 | The web address changed | Work stays with the old address. Back up there before the change, Restore at the new one. On 24 Dec 2026 the address became https://un3.provenanceof.design/; work saved only in a browser at the earlier GitHub address can't be reached from the new one. |
 | Moving to another device or browser | Back up on the old one, Restore on the new one. |

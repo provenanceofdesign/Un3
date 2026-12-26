@@ -110,7 +110,7 @@ test('A finger picks a curtain with every panel closed; empty sky lets go again'
 
 test('The zoom number is the size you see', async () => {
   const p = await page(1470, 900); await preset(p, 'city0'); const T = () => p.locator('.hyZt').textContent(), W = () => p.evaluate(() => document.getElementById('cv').getBoundingClientRect().width), full = await W();
-  assert.equal(await T(), 'Fit 100%'); await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 1000); assert.equal(await T(), `Fit ${Math.round(await W() / full * 100)}%`);
+  assert.equal(await T(), '100%'); await p.evaluate(() => UWTRY.show(true, 'pal')); await wait(p, 1000); assert.equal(await T(), `${Math.round(await W() / full * 100)}%`);
   await p.evaluate(() => UWVIEW.by(2)); await wait(p, 500); assert.ok(Math.abs(parseInt(await T()) - await W() / full * 100) <= 1); await p.context().close();
 });
 
@@ -123,11 +123,22 @@ test('A starting point brings its whole look: one colour and glow do not stay fr
 
 test('The big letter in Glyphs stands in the middle; pieces made before v142 keep theirs where it was', async () => {
   const p = await page(1100, 760); const at = rver => p.evaluate(rver => {
-    const mid = []; for (const k of ['sigil', 'hymn']) for (let i = 0; i < 8; i++) { __T.presetApply(k); Object.assign(__T.S, { kind: 'glyphs', seed: (i * 7919 + 4096).toString(16).padStart(6, '0'), rver, bloom: 0, palette: 'ink', pwBase: 'ink' });
+    const mid = []; for (const k of ['sigil', 'hymn']) for (let i = 0; i < 8; i++) { __T.presetApply(k); Object.assign(__T.S, { ...(k === 'sigil' ? { scripts: ['runic', 'geo', 'math', 'box'], mix: 'layers', field: 'waves', scale: 2.2, warp: .6, contrast: 1.3, sparsity: .2, cell: 11 } : { scripts: ['latin', 'greek'], mix: 'zones', field: 'rings', scale: 1.8, warp: .9, contrast: 1.7, sparsity: .25, cell: 15 }), mask: 'glyph', gShare: null, gBig: 0, gPick: 'ink', kind: 'glyphs', seed: (i * 7919 + 4096).toString(16).padStart(6, '0'), rver, bloom: 0, palette: 'ink', pwBase: 'ink' });
       const c = document.createElement('canvas'); c.width = 300; c.height = 218; const x = c.getContext('2d', { willReadFrequently: true }); __T.G = __T.compute(1100, 800, 0); __T.draw(x, 1100, 800, 300 / 1100);
       const d = x.getImageData(0, 0, 300, 218).data; let a = 300, b = 0; for (let q = 0; q < d.length; q += 4) if (d[q] > 60) { const X = q / 4 % 300; a = Math.min(a, X); b = Math.max(b, X); } mid.push((a + b) / 600); }
     return mid.sort((a, b) => a - b)[8]; }, rver);
   const now = await at('2026-12-25.glmask'), old = await at('2026-12-21.sems'); assert.ok(Math.abs(now - .5) < .05, `centre ${now}`); assert.ok(old < .4, `old pieces stay at ${old}`); await p.context().close();
+});
+
+test('Score: beamed groups have two, three or four notes; pieces from before keep their four', async () => {
+  const p = await page(1100, 760); const counts = rver => p.evaluate(rver => { const seen = new Set(), S0 = __T.S; for (let i = 0; i < 12; i++) { __T.PRESETS.score5 = UW_RETIRED.score5; __T.presetApply('score5'); delete __T.PRESETS.score5; Object.assign(__T.S, { kind: 'score', seed: 'b' + i, rver, svNot: ['notes'], svDen: 1, svEmpty: 0 }); const scene = [], x = document.createElement('canvas').getContext('2d'); __T.SV.draw(x, 900, 650, { ink: '#000', acc: '#f00' }, { sid: 1000 + i }, null, { still: 1, scene }); for (const m of scene) if (m.notes) seen.add(m.notes); } return [...seen].sort(); }, rver);
+  assert.deepEqual(await counts('2026-12-25.score'), [2, 3, 4]); assert.deepEqual(await counts('2026-12-25.palette'), [4]); await p.context().close();
+});
+
+test('Score: motifs, focal marks, Columns and the two seeds change the picture and can be undone by their defaults', async () => {
+  const p = await page(1100, 760); const r = await p.evaluate(() => { const pic = ch => { __T.presetApply('score2'); Object.assign(__T.S, { kind: 'score', seed: 'demo', rver: __T.RVER }, ch); const c = document.createElement('canvas'); c.width = 400; c.height = 300; __T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); };
+    const base = pic({}); return { same: pic({ svMot: 0, svDev: .9, svFocus: 0, sdPin: null }) === base, diff: new Set([base, ...[{ svMot: 2 }, { svFocus: 1 }, { svArr: 'columns' }, { sdPin: ['demo', 'x', ''] }, { sdPin: ['demo', '', 'x'] }].map(pic)]).size }; });
+  assert.deepEqual(r, { same: true, diff: 6 }); await p.context().close();
 });
 
 test('Draw again adds no step when nothing in the piece is random; Randomize is one step and never empty', async () => {
@@ -142,12 +153,68 @@ test('A word topic that comes with a starting point leaves with it; one the pers
   assert.deepEqual([r[0], r[1], r[4], r[5], r[6], r[7]], ['mood', null, null, 'food', 'mood', 'food']); await p.context().close();
 });
 
+test('Formula shows on every palette: light on a pale ground is drawn as ink and the other way round; pieces from before keep theirs', async () => {
+  const p = await page(1100, 760); const see = (k, pal, rver) => p.evaluate(([k, pal, rver]) => { __T.presetApply(k); Object.assign(__T.S, { kind: 'formula', palette: pal, pwBase: pal }); if (rver) __T.S.rver = rver; return [__VARY.seen(__T.S), __T.S.fmBlend]; }, [k, pal, rver]);
+  for (const [k, pal, blend] of [['fs0', 'paper', 'screen'], ['fs2', 'bauhaus', 'screen'], ['fs3', 'paper', 'screen'], ['fs5', 'ink', 'multiply'], ['fs5', 'neon', 'multiply']]) {
+    const now = await see(k, pal), old = await see(k, pal, '2026-12-21.sems'); assert.ok(now[0] >= .003, `${k} on ${pal}: ${now[0]}`); assert.ok(old[0] < .003, `${k} on ${pal} was ${old[0]}`); assert.equal(now[1], blend, 'the choice itself stays'); }
+  await p.setViewportSize({ width: 1470, height: 900 }); await p.evaluate(() => { __UNO.startFrom('fs0', 'a1'); __T.S.palette = __T.S.pwBase = 'paper'; __T.sync(); __T.req(); }); await wait(p, 400);
+  await p.locator('button:visible', { hasText: /^Flair$/ }).first().click(); await wait(p, 400); assert.equal(await p.locator('.why.fall:visible').textContent(), 'Drawn as Multiply on this light background, so the marks show.');
+  await p.context().close();
+});
+
+test('Surprise shows every starting point of a medium before one comes back, and never the same one twice in a row', async () => {
+  const p = await page(1470, 900); for (const kd of ['chart', 'burst']) { const r = await p.evaluate(kd => { const L = Object.keys(__WS.PRESETS).filter(k => __WS.PRESETS[k].kind === kd), form = S => JSON.stringify(Object.keys(S).filter(k => /^(bx|ch)[A-Z]/.test(k)).sort().map(k => [k, S[k]]));
+    __UNO.startFrom(L[0], 'q'); const o = []; for (let i = 0; i < L.length * 2; i++) { __WS.piece(); o.push(form(__T.S)); } return [L.length, o]; }, kd);
+    assert.equal(new Set(r[1].slice(0, r[0] - 1)).size, r[0] - 1, kd); for (let i = 1; i < r[1].length; i++) assert.notEqual(r[1][i], r[1][i - 1], kd); }
+  await p.context().close();
+});
+
+test('Glow leaves the ground in the palette\'s own colour; pieces from before keep the lighter one', async () => {
+  const p = await page(1100, 760); const off = (pal, rver) => p.evaluate(([pal, rver]) => { __T.presetApply('rain'); Object.assign(__T.S, { kind: 'glyphs', palette: pal, pwBase: pal, seed: 'a1', bloom: .6, sparsity: .95 }); if (rver) __T.S.rver = rver;
+    const c = document.createElement('canvas'); c.width = 220; c.height = 147; const x = c.getContext('2d'); __T.G = __T.compute(1100, 733, 0); __T.draw(x, 1100, 733, .2); const d = x.getImageData(0, 0, 220, 147).data, n = {}; for (let i = 0; i < d.length; i += 4) { const k = [d[i], d[i + 1], d[i + 2]].join(); n[k] = (n[k] || 0) + 1; }
+    const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number), bg = __T.PAL[pal].bg; return Math.max(...top.map((v, i) => Math.abs(v - parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16)))); }, [pal, rver]);
+  for (const pal of ['fog', 'dusk', 'terra', 'neon', 'paper']) assert.ok(await off(pal) <= 2, pal); assert.ok(await off('fog', '2026-12-25.glmask') > 40, 'old pieces keep theirs'); await p.context().close();
+});
+
 test('Randomize where the part has no say in the picture changes nothing, adds no step and says so; elsewhere every press shows', async () => {
   const p = await page(1470, 900);
   const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), P = Object.keys(__T.PRESETS), city = P.find(k => __T.PRESETS[k].kind === 'city'); let told = 0; addEventListener('uw:nothingrandom', () => told++);
     for (const [k, extra, n] of [[city, {}, 10], [city, { cyLay: 'abstract' }, 6], ['fs6', {}, 8], ['bx0', {}, 6]]) { __UNO.startFrom(k, 'n1'); Object.assign(__T.S, extra); __T.sync(); __T.record(); await w(60); const L = UWWS.secs();
       for (let i = 0; i < n; i++) { UWWS.go(L[i % L.length][0], true); await w(5); const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told; const b = [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize'); if (!b) continue; b.click(); await w(5);
-        o.push({ k, s: L[i % L.length][0], step: __T.hist.length - h, same: __VARY.same(was, __T.S), kept: JSON.stringify(was) === JSON.stringify(__T.S), told: told - t0 }); } } return o; });
+        o.push({ k, s: L[i % L.length][0], step: __T.hist.length - h, same: __VARY.same(was, __T.S), kept: Object.keys({ ...was, ...__T.S }).every(k => JSON.stringify(was[k]) === JSON.stringify(__T.S[k])), told: told - t0 }); } } return o; });
   assert.ok(r.length > 20); for (const e of r) { if (e.same) { assert.equal(e.step, 0, JSON.stringify(e)); assert.ok(e.kept, JSON.stringify(e)); assert.equal(e.told, 1, JSON.stringify(e)); } else { assert.equal(e.step, 1, JSON.stringify(e)); assert.equal(e.told, 0); } }
   await p.context().close();
+});
+
+test('Randomize: a change too small to see is rolled again, and never becomes a step', async () => {
+  const p = await page(1470, 900);
+  const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), same = __VARY.same; let told = 0; addEventListener('uw:nothingrandom', () => told++);
+    for (const every of [true, false]) { __UNO.startFrom('fs6', 'n1'); __T.sync(); __T.record(); await w(60); UWWS.go(UWWS.secs().find(l => l[0] === 'look')[0], true); await w(5);
+      let asked = 0; __VARY.same = () => { asked++; return every || asked === 1; }; const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told;
+      [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); await w(5);
+      o.push({ asked, step: __T.hist.length - h, told: told - t0, kept: Object.keys({ ...was, ...__T.S }).every(k => JSON.stringify(was[k]) === JSON.stringify(__T.S[k])) }); __VARY.same = same; } return o; });
+  assert.ok(r[0].asked > 0); assert.deepEqual([r[0].step, r[0].told, r[0].kept], [0, 1, true]); assert.ok(r[1].asked >= 2); assert.deepEqual([r[1].step, r[1].told, r[1].kept], [1, 0, false]);
+  await p.context().close();
+});
+
+test('Glow starts off where it only thins the ink: pale grounds and City; dark grounds and Aurora keep it, and a start that brings its own keeps that', async () => {
+  const p = await page(1100, 760); const g = await p.evaluate(() => Object.fromEntries(Object.keys(__T.PRESETS).map(k => { __T.S.bloom = .33; __T.presetApply(k); const q = __T.PAL[__T.S.palette].bg; return [k, [__T.PRESETS[k].kind || 'glyphs', __T.S.bloom, __T.PRESETS[k].bloom, relL(hex(q)) > .35]]; })));
+  for (const [k, [kind, now, own, pale]] of Object.entries(g)) assert.equal(now, own != null ? own : kind === 'aurora' ? .6 : kind === 'city' || pale ? 0 : .6, k); await p.context().close();
+});
+
+test('Formula: a palette close to its ground steps away from it; one that stands off is drawn as before, and so are older pieces', async () => {
+  const p = await page(1100, 760); const see = (k, pal, rver) => p.evaluate(([k, pal, rver]) => { __T.presetApply(k); Object.assign(__T.S, { kind: 'formula', palette: pal, pwBase: pal, seed: 'h' }); if (rver) __T.S.rver = rver; const L = __VARY.look(__T.S); return [L.seen, L.px]; }, [k, pal, rver]);
+  for (const k of ['fs1', 'fs7']) { const now = await see(k, 'pastel'), old = await see(k, 'pastel', '2026-12-25.palette'); assert.ok(now[0] > old[0] * 2, `${k}: ${old[0]} to ${now[0]}`); }
+  for (const [k, pal] of [['fs3', 'ink'], ['fs0', 'neon'], ['fs5', 'paper'], ['fs6', 'pastel']]) assert.equal((await see(k, pal))[1], (await see(k, pal, '2026-12-25.palette'))[1], `${k} on ${pal}`); await p.context().close();
+});
+
+test('Surprise me: every medium gives something to see in one step, stays with its starting points\' own identity and does not repeat itself', async () => {
+  const p = await page(1100, 760); const r = await p.evaluate(async () => { const P = __T.PRESETS, o = []; for (const kd of [...new Set(Object.values(P).map(q => q.kind || 'glyphs'))]) { __UNO.startFrom(Object.keys(P).find(k => (P[k].kind || 'glyphs') === kd), 'q'); let prev = null; for (let i = 0; i < 5; i++) { const h = __T.hist.length; __WS.piece(); await new Promise(r => setTimeout(r, 5)); const L = __VARY.look(__T.S); o.push([kd, __T.S.kind, __T.hist.length - h, L.seen >= .003, !!prev && prev.px === L.px]); prev = L; } } return o; });
+  assert.equal(r.length, 50); for (const [kd, now, n, ok, same] of r) { assert.equal(now, kd); assert.equal(n, 1, kd); assert.ok(ok, kd + ' has something to see'); assert.ok(!same, kd + ' repeats'); } await p.context().close();
+});
+
+test('Glow leaves Chart its ground and its panel; a surprise City never scatters the town', async () => {
+  const p = await page(1100, 760); const r = await p.evaluate(() => { const T = __T, o = []; for (const [k, q] of [['chart0', 'dusk'], ['chart3', 'klein'], ['chart1', 'terra'], ['chart0', 'fog']]) { if (!T.PRESETS[k] || !T.PAL[q]) continue; const px = b => { T.presetApply(k); Object.assign(T.S, { kind: 'chart', palette: q, pwBase: q, bloom: b, seed: 'g' }); const c = document.createElement('canvas'); c.width = 330; c.height = 220; const g = c.getContext('2d'); T.G = T.compute(1100, 733, 0); T.draw(g, 1100, 733, .3); const d = g.getImageData(0, 0, 330, 220).data, m = {}; for (let i = 0; i < d.length; i += 4) { const z = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; m[z] = (m[z] || 0) + 1; } return [d.slice(110 * 330 * 4 + 16, 110 * 330 * 4 + 19).join(), Object.entries(m).sort((a, b) => b[1] - a[1])[0][0], d]; }; const a = px(0), b = px(.6), v = a[1].split(',').map(Number), at = [0, 1, 2].map(c => { const L = []; for (let i = 0; i < a[2].length; i += 4) if (v.every((x, j) => a[2][i + j] === x)) L.push(b[2][i + c]); return L.sort((x, y) => x - y)[L.length >> 1]; }); /* the same panel pixels, with Glow */ o.push([k, q, a.slice(0, 2), [b[0], at.join()]]); }
+    __UNO.startFrom('city0', 'q'); let far = 0; for (let i = 0; i < 25; i++) { __WS.piece(); if (T.S.cyArr === 'scattered' || T.S.cyLay === 'abstract') far++; } return { o, far }; });
+  assert.ok(r.o.length >= 3); const near = (a, b) => a.split(',').every((v, i) => Math.abs(v - b.split(',')[i]) <= 3); for (const [k, q, a, b] of r.o) { assert.ok(near(a[0], b[0]), `${k} on ${q}: ground ${a[0]} to ${b[0]}`); assert.ok(near(a[1], b[1]), `${k} on ${q}: panel ${a[1]} to ${b[1]}`); } assert.equal(r.far, 0); await p.context().close();
 });

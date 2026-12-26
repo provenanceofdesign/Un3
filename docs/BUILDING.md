@@ -75,7 +75,22 @@ Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in 
 
 Surprise me (v139): a roll is drawn small and measured (`__VARY.seen`: the share of the picture that stands out from what is next to it). Under 0.003 there is next to nothing to see, so it is rolled again, at most five times, and the clearest is kept. It is one step in History and only the kept roll reaches the medium memory.
 
+Palettes (creative review, renderer `2026-12-25.palette`): `tools/src/tone.js` decides how a palette's own colours are laid on its own background. A colour that has to be read (`tnHold`) moves away from the background in lightness only, on its own hue; one that only has to be seen gets width (`tnWide`) or coverage instead. Aurora on a background that is not dark is drawn by `aurora/pigment.js`: light adds up on a dark sky, pigment covers a pale one. Diagram asks `dgTones` for its words, nodes, connections, hatching and guides. Both apply to new pieces only; `tests/palette.test.mjs` checks every palette.
+
 Problem reports (v139): `tools/src/report.js` keeps the last six errors of the session in memory. Settings, Something wrong?, Copy a report puts them on the clipboard with the version, device and storage state. Nothing is sent, and the message and names are left out.
+
+### Starting point candidates and families (12-25)
+
+- `tools/src/starts_1225.js` lists the Burst, Formula and Chart candidates. They are settings only, so removing one is one deleted line (and its line in `family_bfc.js`).
+- `tools/src/family_bfc.js` holds `UW_FAM[key](r)`: the ordinary settings a starting point may take when Surprise me composes it again. Burst rolls are snapped to the slider stops, so any result can be rebuilt by hand. `UW_FIT[key](p)` places Burst sources on tall frames.
+- `tools/src/chart_rp.py` patches Chart's words: larger on tall frames, an ink of at least 4.5:1, drawn after Glow. It applies from renderer `2026-12-25.starts` on. Older pieces keep their drawing.
+- Formula keeps worked-out curve points between frames, counted in bytes: at most 24 MB on a computer and 14 MB on a touch device, oldest dropped first, emptied when the app goes to the background (`FM.kept` reports the size).
+- `check_presets` reads the Burst placement pad through `data-xykey`, and Formula's hidden term values through `data-fmkey`. A new control that sets several values needs one of the two, or its starting points will be reported as not reproducible.
+- Ferry route (`chart14`) is parked: it is no longer offered, but its values stay in the source and a saved Ferry route still draws the same.
+- Surprise me: `UW_FAM[key](r)` composes a starting point again; about half the time `UW_CROSS[kind]` brings a structure in from another starting point of the medium. A piece that is no longer a starting point goes through `UW_ALIKE[kind]`, which moves a few of its own numbers. `UW_FIRM.chart` lifts text and marker sizes that would leave a near-empty chart. All of them write ordinary settings only.
+- Formula's sections are `fm_make.js` (Equation, Repeat, Look) and Every number, which holds the older controls for exact work. `fm_say.js` holds the words: for each shape, the equation, the same thing said plainly, what each part is and what its number does now, and the small machine that draws the line. `fm_pic.js` holds the shapes and repeats themselves. None of them has state of its own: they write the settings the equation editor reads. A sentence that counts something must be worked out from the numbers, and `tests/equation.test.mjs` counts it again on the drawing.
+- "Draw it again" is grey when the piece holds nothing random. The rule is `chance()` in `ws_core.js`; `return true` there restores the old behaviour.
+- While a finger moves, `live_rp.py` copies the draft with low smoothing. High smoothing cost about 85 ms a frame in every medium. The finished picture is unaffected.
 
 ## Tests
 
@@ -90,7 +105,16 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 | `tests/backup.test.mjs` | Backups proven by restoring into a clean app on another origin: work of every kind looks the same, restores that are repeated or cut off, failures named, older files |
 | `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
+| `tests/equation.test.mjs` | Every count in Formula's sentences is counted again on the drawing; every part of every equation says what it is; looking changes nothing; one change is one Undo step; every row shown changes the picture; the rows work by touch. |
+| `tests/surprise.test.mjs` | The four actions in the Surprise menu change what they say and nothing more, and work by keyboard. |
+| `tests/chance.test.mjs` | Draw it again is grey only where nothing is random. |
+| `tests/speed.test.mjs` | The curve cache stays under its limit, and is emptied in the background. |
+| `tests/chart.test.mjs` | Glow leaves Chart's panel its colour, and older pieces keep their light. |
+| `tests/palette.test.mjs` | Aurora and Diagram stand out on every palette, words are readable, the background keeps its colour, and pieces from v141 are not redrawn. |
 | `tests/shell.test.mjs` | The web app registers its service worker, reopens with no network, and keeps the stored app when the server answers with an error page. |
+| `tests/quality.test.mjs` | Burst sources and Formula points move on the art with every panel closed, in one undo step, by mouse, touch and keyboard; names that assistive technology reads; chosen tiles and Save stay visible on small screens. |
+| `tests/clear.test.mjs` | Every slider says what its two ends do, closed sections name what they hold, Colour runs from ready-made palettes to single colours. |
+| `tests/surfaces.test.mjs` | Panels don't open on top of each other, turning the device carries the open panel over, the art stays whole while choosing a starting point, focus goes in and comes back, Undo brings back the starting point's name. |
 | `tests/perf/*.mjs` | Measurement scripts. They print numbers and never fail the build. |
 
 The tests run in headless Chrome. Chrome is not Safari: the app on iPhone, iPad and Mac runs in WebKit. Passing tests here do not verify behaviour on devices.

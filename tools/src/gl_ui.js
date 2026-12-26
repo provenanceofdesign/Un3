@@ -4,6 +4,9 @@
    Rin: "Rotation is measured from Direction and adds to it, never overrides it." Warp and Follow field share one field.
    Every new key defaults to today's drawing, so saved pieces and starting points look exactly as before. ===== */
 const glOn=()=>!S.kind||S.kind==='glyphs';
+/* Placement and characters each have their own chance (Rin 12-25 20:56 UTC): S.sdPin = [the piece's seed, seed for placement, seed for the marks]. An empty place means the piece's own seed.
+   It only counts while the piece still has the seed it was made for, so a new seed, however it arrives, changes everything together again. Glyphs and Score read it. */
+const sdPart=q=>{const p=S.sdPin;return Array.isArray(p)&&p[0]===S.seed&&p[q]?p[q]:S.seed},sdA=()=>sdPart(1),sdM=()=>sdPart(2);
 const glH=(i,j,salt)=>{let v=(Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^salt)>>>0;v=Math.imul(v^v>>>15,2246822507)>>>0;v=Math.imul(v^v>>>13,3266489909)>>>0;return((v^v>>>16)>>>0)/4294967296};
 /* Grid style decides what Direction can mean: Radial has Around, Outward and Follow field; Irregular has no rows, so it follows the field.
    The choice you made for the other grids is kept and comes back. */
@@ -11,16 +14,16 @@ const glGridK=()=>['staggered','radial','irregular'].includes(S.gGrid)?S.gGrid:'
 const GLDIRS={regular:['rows','field','circles'],staggered:['rows','field','circles'],radial:['circles','out','field'],irregular:['field']};
 const glDir=()=>{const L=GLDIRS[glGridK()],d=S.gDir||'rows';return L.includes(d)?d:L[0]};
 /* Bend the grid: moves the cells themselves along a slow wave (Warp only bends the pattern they show) */
-function glBendFn(W,H){const A=+S.gBend||0;if(!A)return null;const h=hash(S.seed+'|bend'),M=Math.min(W,H),L=M*.42,amp=M*.16*A,s=t=>t*t*(3-2*t);
+function glBendFn(W,H){const A=+S.gBend||0;if(!A)return null;const h=hash(sdA()+'|bend'),M=Math.min(W,H),L=M*.42,amp=M*.16*A,s=t=>t*t*(3-2*t);
  const N=(x,y,q)=>{const i=Math.floor(x),j=Math.floor(y),u=s(x-i),v=s(y-j),g=(a,b)=>glH(a+50,b+50,h^q);return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v-.5};
  return(x,y)=>[x+amp*2*N(x/L,y/L,7),y+amp*2*N(x/L+3.7,y/L+1.9,91)]}
 /* cells of the Radial and Irregular grids, and of any bent one: [i, j, x, y], where i,j is the pattern cell shown there. null = the plain grid */
 function glCells(g,W,H){if(!glOn())return null;const k=glGridK(),b=glBendFn(W,H);if(!b&&(k==='regular'||k==='staggered'))return null;const ox=(W-g.cols*g.cw)/2,oy=(H-g.rows*g.ch)/2,out=[];
  if(k==='radial'){const R=Math.hypot(W,H)/2+g.ch;for(let r=0,ri=0;r<R;r+=g.ch,ri++){const n=ri?Math.max(6,Math.round(6.283185*r/g.cw)):1,a0=(ri&1)?Math.PI/n:0;for(let q=0;q<n;q++){const a=a0+q/n*6.283185,x=W/2+r*Math.cos(a),y=H/2+r*Math.sin(a),i=Math.floor((x-ox)/g.cw),j=Math.floor((y-oy)/g.ch);if(i>=0&&j>=0&&i<g.cols&&j<g.rows)out.push([i,j,x,y])}}}
- else{const h=hash(S.seed+'|irr'),ir=k==='irregular',st=k==='staggered';for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){let x=ox+(i+.5+(st&&(j&1)?.5:0))*g.cw-(st?g.cw*.25:0),y=oy+(j+.5)*g.ch;if(ir){x+=(glH(i,j,h)-.5)*g.cw*.95;y+=(glH(i,j,h^5077)-.5)*g.ch*.95}out.push([i,j,x,y])}}
+ else{const h=hash(sdA()+'|irr'),ir=k==='irregular',st=k==='staggered';for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){let x=ox+(i+.5+(st&&(j&1)?.5:0))*g.cw-(st?g.cw*.25:0),y=oy+(j+.5)*g.ch;if(ir){x+=(glH(i,j,h)-.5)*g.cw*.95;y+=(glH(i,j,h^5077)-.5)*g.ch*.95}out.push([i,j,x,y])}}
  if(b)for(const c of out){const q=b(c[2],c[3]);c[2]=q[0];c[3]=q[1]}return out}
 function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=glDir();const A=S.gRotA==null?.5:+S.gRotA;
- const h=hash(S.seed+'|rot');let off=null;
+ const h=hash(sdA()+'|rot');let off=null;
  if(m==='tilted'&&A){const a=(h&1?1:-1)*A*Math.PI/6;off=()=>a}
  else if(m==='scattered'&&A)off=(i,j)=>(glH(i,j,h)*2-1)*A*Math.PI;
  let base=null;
@@ -29,12 +32,12 @@ function glRotFn(g,W,H){if(!glOn())return null;const m=S.gRot||'aligned',d=glDir
  else if(d==='out')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2);
  else if(d==='circles')base=(i,j,x,y)=>Math.atan2(y-H/2,x-W/2)+Math.PI/2;
  if(!off&&!base)return null;return(i,j,x,y)=>(base?base(i,j,x,y):0)+(off?off(i,j):0)}
-function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;const h=hash(S.seed+'|size');return(i,j)=>1-A*.7*glH(i,j,h)}
+function glVarFn(){if(!glOn())return null;const A=+S.gVar||0;if(!A)return null;const h=hash(sdA()+'|size');return(i,j)=>1-A*.7*glH(i,j,h)}
 function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')return null;
  return c=>{const u=m==='upper'?c.toUpperCase():c.toLowerCase();if(u===c||[...u].length!==1)return c;if(!GL[u])try{ensureGL(u)}catch(_){return c}return u}}
 (()=>{const {mk,grp,chipset,tuner,mount,refreshRows}=UWR,TAU=Math.PI*2;
- const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null,gShare:null,gPut:[],gTrk:null,gLead:null,gBig:0,gBigN:4,gBigAt:'any'};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
- setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness',gShare:'Empty space',gPut:'Places',gTrk:'Letter spacing',gLead:'Line spacing',gBig:'Large letters',gBigN:'Largest letter',gBigAt:'Where large letters go'})}catch(_){}},0);
+ const NEW={gRot:'aligned',gRotA:.5,gDir:'rows',gPick:'ink',gCase:'as',gVar:0,gGrid:'regular',gBend:0,gEdge:null,gShare:null,gPut:[],gTrk:null,gLead:null,gBig:0,gBigN:4,gBigAt:'any',gGiN:1,gGiS:1,sdPin:null};for(const k in NEW){if(!KEEP.includes(k))KEEP.push(k);DV[k]=NEW[k]}
+ setTimeout(()=>{try{Object.assign(NM,{gRot:'Rotation',gRotA:'Rotation amount',gDir:'Direction',gPick:'Character choice',gCase:'Case',gVar:'Size variety',gGrid:'Grid style',gBend:'Bend the grid',gEdge:'Edge softness',gShare:'Empty space',gPut:'Places',gTrk:'Letter spacing',gLead:'Line spacing',gBig:'Large letters',gBigN:'Largest letter',gBigAt:'Where large letters go',gGiN:'Giant letters',gGiS:'Giant letter size'})}catch(_){}},0);
  /* Rin 12-11 3:31 PM starting-point captions (the "X-led" labels stay internal) */
  const CAP={babel:'A collision of scripts',scripture:'Rhythms of written text',sigil:'Characters within a character',static:'Fine-grained visual noise',rain:'Falling streams of letters',neon:'Luminous typography'};
  const pM=document.querySelector('.panel[data-panel="marks"]'),pL=document.querySelector('.panel[data-panel="layout"]');if(!pM||!pL)return;
@@ -53,6 +56,8 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  const pvGrid=m=>(x,W,H,C)=>{if(m!=='radial'&&m!=='irregular')return grid(x,W,H,C,(i,j)=>({dx:m==='staggered'&&j?W*.11:0}));x.fillStyle=C.ink;const dot=(a,b)=>{x.beginPath();x.arc(a,b,H*.035,0,TAU);x.fill()};
   if(m==='radial'){dot(W/2,H/2);for(let r=1;r<4;r++)for(let q=0;q<r*6;q++)dot(W/2+Math.cos(q/(r*6)*TAU)*r*H*.13,H/2+Math.sin(q/(r*6)*TAU)*r*H*.13)}else for(let j=0;j<5;j++)for(let i=0;i<8;i++)dot(W*(.12+.108*i)+(glH(i,j,9)-.5)*W*.1,H*(.14+.18*j)+(glH(i,j,77)-.5)*H*.17)};
  const pvSpc=(a,b)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(H*.2)}px serif`;const L='AaBbCcDdEe';for(let j=-3;j<4;j++)for(let i=-7;i<8;i++)x.fillText(L[(i*3+j*5+70)%10],W/2+i*H*.19*a,H/2+j*H*.22*b)};
+ /* small letters gather on the left; one big letter goes among them, or into the open space */
+ const pvAt=at=>(x,W,H,C)=>{const u=H/8,n=3,cx=at==='heavy'?W*.3:W*.72,cy=H*(at==='heavy'?.52:.42),L='AaBbCcDdEe';x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(u*.8)}px serif`;for(let j=0;j<8;j++)for(let i=0;i<Math.floor(W/u);i++){const X=(i+.5)*u,Y=(j+.5)*u;if(Math.abs(X-cx)<u*n*.55&&Math.abs(Y-cy)<u*n*.55)continue;const d=1.25-Math.hypot((X-W*.3)/(W*.42),(Y-H*.52)/(H*.62));if((i*37+j*61)%19/19>d)continue;x.fillText(L[(i*3+j*7)%10],X,Y)}x.font=`${Math.round(u*n)}px serif`;x.fillText('A',cx,cy)};
  const pvBig=(b,N)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';const u=H/8,L='AaBbCcDdEe',n=b?Math.max(2,Math.min(6,N)):0;for(let j=0;j<8;j++)for(let i=0;i<Math.floor(W/u);i++){if(n&&i>=2&&i<2+n&&j>=1&&j<1+n)continue;x.font=`${Math.round(u*.8)}px serif`;x.fillText(L[(i*3+j*7)%10],(i+.5)*u,(j+.5)*u)}if(n){x.font=`${Math.round(u*n*.9)}px serif`;x.fillText('A',(2+n/2)*u,(1+n/2)*u)}};
  const pvPut=()=>(x,W,H,C)=>{const P=GLS.put();x.fillStyle=C.ink;for(let j=0;j<9;j++)for(let i=0;i<16;i++){const X=(i+.5)/16,Y=(j+.5)/9;let s=.5;for(const p of P){const t=Math.max(0,1-Math.hypot((X-p[1])*1.3,(Y-p[2])*.8)/Math.max(.05,p[3]));s+=(p[0]==='clear'?-1:p[0]==='gather'?.8:1.4)*t}if(s<=.1)continue;x.beginPath();x.arc(X*W,Y*H,Math.min(W/16,H/9)*.36*Math.min(1.9,s),0,TAU);x.fill()}};
  const R={},times=q=>(+q).toFixed(2)+'×';
@@ -66,7 +71,7 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
   {id:'gspc',n:'Spacing',q:'How much air between letters and lines?',hide:()=>!glOn(),tags:()=>S.gTrk==null&&S.gLead==null?['Normal']:['Letters '+times(GLS.track()),'Lines '+times(GLS.lead())],pv:()=>pvSpc(GLS.track(),GLS.lead()),
    build(b){R.tk=tuner(grp(b,null),'gTrk','Between letters',.7,3,.05,times,()=>GLS.track(),q=>set('gTrk',q===1?null:q),commit);const G=grp(b,null);R.ld=tuner(G,'gLead','Between lines',.7,3,.05,times,()=>GLS.lead(),q=>set('gLead',q===1?null:q),commit);G.querySelector('.why').textContent='The letters keep their size. Only the space around them changes.'},up(){R.tk.refresh();R.ld.refresh()}},
   {id:'gbig',n:'Large letters',q:'Do some characters stand out in size?',hide:()=>!glOn(),tags:()=>S.gGrid==='radial'?['Not on a radial grid']:[+S.gBig?pct(+S.gBig):GLS.put().some(p=>p[0]==='large')?'Where you placed them':'None',...(GLS.bigOn()?['Up to '+num('gBigN')+' lines tall']:[])],pv:()=>pvBig(GLS.bigOn(),num('gBigN')),
-   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,12,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},()=>null);R.baG=H},
+   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,24,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},k=>pvAt(k));R.baG=H},
    up(){const rd=S.gGrid==='radial';R.bg.L.hidden=rd;const t=R.bg.inp.nextElementSibling;if(t&&t.classList.contains('tuner'))t.style.display=rd?'none':'';R.bnG.hidden=!GLS.bigOn();R.bnG.style.display=GLS.bigOn()?'':'none';const w=!rd&&+S.gBig>0;R.baG.hidden=!w;R.baG.style.display=w?'':'none';if(!rd)R.bg.refresh();R.bn.refresh();R.ba.refresh();
     R.bgW.querySelector('.why').textContent=rd?'Large letters need a grid with rows. Pick another Grid style and they come back.':'One character takes the space of several, so nothing overlaps. To choose the spot yourself, use Places in Composition.'}},
   {id:'gvar',n:'Size variety',q:'Do the characters vary in size?',hide:()=>!glOn(),tags:()=>[+S.gVar?pct(+S.gVar):'Even'],pv:()=>pvVar(+S.gVar||0),
@@ -83,7 +88,9 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  const GN={regular:'Regular',staggered:'Staggered',radial:'Radial',irregular:'Irregular'},dirN=()=>({rows:'Rows',field:'Follow field',out:'Outward',circles:glGridK()==='radial'?'Around':'Circles'});
  const moveRow={id:'gmove',n:'Pattern position',q:'Which part of the pattern do you see?',hide:()=>!glOn(),tags:()=>[(+S.panX||+S.panY)?'Moved':'Centred'],pv:()=>pvGrid('regular'),
    build(b){const G=grp(b,null);R.px=tuner(G,'panX','Across',-2,2,.01,pct,()=>+S.panX||0,q=>set('panX',+q),commit);R.py=tuner(G,'panY','Down',-2,2,.01,pct,()=>+S.panY||0,q=>set('panY',+q),commit)},up(){R.px.refresh();R.py.refresh()}};
- const comp=[moveRow,edgeRow,{h:'Spatial organization'},
+ const giantRow={id:'ggiant',n:'Giant letters',q:'How many letters shape the picture, and how big?',hide:()=>!glOn()||S.mask!=='glyph',tags:()=>[num('gGiN')===1?'One letter':num('gGiN')+' letters',...(num('gGiS')!==1?[times(num('gGiS'))]:[])],pv:()=>pvBig(true,5),
+   build(b){const G=grp(b,null);R.gn=tuner(G,'gGiN','How many',1,6,1,q=>String(Math.round(q)),()=>num('gGiN'),q=>set('gGiN',Math.round(q)),commit);G.querySelector('.why').textContent='Where two letters overlap the tone turns over, so both stay readable.';R.gs=tuner(grp(b,null),'gGiS','Size',.6,2.2,.05,times,()=>num('gGiS'),q=>set('gGiS',+q),commit)},up(){R.gn.refresh();R.gs.refresh()}};
+ const comp=[moveRow,edgeRow,giantRow,{h:'Spatial organization'},
   {id:'ggrid',n:'Grid style',q:'How are the cells laid out?',hide:()=>!glOn(),tags:()=>[GN[glGridK()],...(+S.gBend?['Bent '+pct(+S.gBend)]:[])],pv:()=>pvGrid(S.gGrid||'regular'),
    build(b){const G=grp(b,null);R.gg=ch(G,'gGrid',GN,k=>pvGrid(k));R.gb=tuner(grp(b,null),'gBend','Bend the grid',0,1,.01,q=>q?pct(q):'None',()=>+S.gBend||0,q=>set('gBend',q),commit)},up(){R.gg.refresh();R.gb.refresh()}},
   {id:'gdir',n:'Direction',q:'Which way do the characters face?',hide:()=>!glOn(),tags:()=>[dirN()[glDir()]],pv:()=>pvDir(glDir()),

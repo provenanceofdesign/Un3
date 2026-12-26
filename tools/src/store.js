@@ -20,14 +20,19 @@
      2. Nothing is deleted to make room except undo history, and only history's oldest steps.
      3. If IndexedDB cannot be used, the same API runs on the old localStorage keys (mode "ls"), so the app
         behaves as before but reports failures. If nothing can be written at all, mode is "none".
+        A slow start is not a failure: opening is given OPEN_TIMEOUT, and after OPEN_SLOW the person is told it is
+        on its way. Falling back while a durable store exists shows only the old frozen copy, so it is announced,
+        and what is made in that session (pieces and undo steps) joins the durable store at the next start.
      4. Migration copies, reads back, compares, and only then retires legacy history. It runs again on every
         start while a legacy copy exists, as a union: nothing in the durable store is ever overwritten by it.
    ================================================================================================= */
 (() => {
   'use strict';
-  const SCHEMA = 1, DBN = 'un3', OPEN_TIMEOUT = 4000, HIST_MAX = 300, THUMBS_KEPT = 80;
+  const SCHEMA = 1, DBN = 'un3', OPEN_SLOW = 4000, OPEN_TIMEOUT = 20000, HIST_MAX = 300, THUMBS_KEPT = 80;
   const RETIRE_LEGACY_COLLECTION = false; // switch on only after migration is verified on real devices
   const LEG = { pieces: 'glyphloom-favs', palettes: 'glyphloom-pals', colourways: 'uwColourways', hist: 'glyphloom-hist', histmeta: 'glyphloom-histmeta' };
+  /* DURABLE: this device has work in IndexedDB. MEANWHILE: undo steps under the legacy keys were made during a fallback. */
+  const DURABLE = 'un3-durable', MEANWHILE = 'un3-meanwhile';
   const COLL = ['pieces', 'palettes', 'colourways'];
   const STORES = ['pieces', 'palettes', 'colourways', 'history', 'meta', 'quarantine'];
 
@@ -85,7 +90,7 @@
   const past = []; /* problems raised before anyone was listening (the storage UI loads last) are replayed to it */
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); if (ev === 'problem') for (const p of past) { try { fn(p); } catch (_) {} } };
   const emit = (ev, d) => { for (const fn of listeners[ev] || []) { try { fn(d); } catch (e) { console.error('UWStore listener', ev, e); } } };
-  const health = { mode: 'starting', settings: true, history: true, issues: brokenLocal.map(k => ({ store: 'local', id: k, why: 'unparseable' })), persisted: null, lastError: null };
+  const health = { mode: 'starting', settings: true, history: true, issues: brokenLocal.map(k => ({ store: 'local', id: k, why: 'unparseable' })), persisted: null, lastError: null, slow: false };
   /** Tell the person, once per kind per session, that something is not being saved. */
   const warned = new Set();
   const problem = (kind, code, detail) => { health.lastError = { kind, code, detail: String(detail || ''), t: Date.now() }; if (kind === 'settings') health.settings = false; if (kind === 'history') health.history = false; console.warn('UWStore problem', kind, code, detail || ''); const first = !warned.has(kind); warned.add(kind); const p = { kind, code, first }; past.push(p); emit('problem', p); };
@@ -105,8 +110,9 @@
     try { out = fn(t); } catch (e) { try { t.abort(); } catch (_) {} rej(wrap(e)); }
   });
   const openDb = () => new Promise((res, rej) => {
-    let done = false; const fin = (f, v) => { if (!done) { done = true; clearTimeout(timer); f(v); } };
+    let done = false; const fin = (f, v) => { if (!done) { done = true; clearTimeout(timer); clearTimeout(slow); f(v); } };
     const timer = setTimeout(() => fin(rej, new StoreError('unavailable', 'IndexedDB did not answer in ' + OPEN_TIMEOUT + ' ms')), OPEN_TIMEOUT);
+    const slow = setTimeout(() => { health.slow = true; emit('slow', {}); }, OPEN_SLOW);
     let r;
     try { if (typeof indexedDB === 'undefined' || !indexedDB) throw new StoreError('unavailable', 'no IndexedDB'); r = indexedDB.open(DBN, SCHEMA); }
     catch (e) { return fin(rej, wrap(e)); }
@@ -203,14 +209,28 @@
         }
       } else prev.history = { n: 0, at: Date.now() };
       report.history = prev.history;
-    }
+    } else if (LS.get(MEANWHILE)) await mergeMeanwhile();
     if (report.ran) { prev.runs = (prev.runs || 0) + 1; prev.at = Date.now(); prev.v = SCHEMA; }
     await metaSet('migration', prev);
     /* retire only what has just been verified in the durable store */
-    if (prev.history && !prev.history.broken) { LS.del(LEG.hist); LS.del(LEG.histmeta); }
+    if (prev.history && !prev.history.broken) { LS.del(LEG.hist); LS.del(LEG.histmeta); LS.del(MEANWHILE); }
     if (RETIRE_LEGACY_COLLECTION) for (const name of COLL) if (prev.sigs[name] && prev.sigs[name] === sig(LS.get(LEG[name]))) LS.del(LEG[name]);
     S.migration = { ...prev, last: report };
     return report;
+  }
+
+  /** Undo steps made while the durable store could not be opened: add them after the stored ones. Keys come from each step's own time, so a repeat adds nothing twice. */
+  async function mergeMeanwhile() {
+    const H = legacyParse(LEG.hist), M = legacyParse(LEG.histmeta), hs = H.val && Array.isArray(H.val.hist) ? H.val.hist : [];
+    if (!hs.length) return;
+    const hm = Array.isArray(M.val) && M.val.length === hs.length ? M.val : hs.map((_, i) => ({ t: 0, p: i - 1 }));
+    const was = await metaGet('histHi'), cur = typeof was === 'number' && was >= 0 ? await tx(['history'], 'readonly', t => { const o = {}; t.objectStore('history').get(was).onsuccess = e => { o.v = e.target.result; }; return o; }) : {};
+    const same = cur.v && stable(cur.v.s) === stable(hs[0]); /* the session opened on the step that was already current */
+    const now = Date.now(), qs = hs.map((_, i) => i === 0 && same ? was : ((hm[i].t || now) * 1000 + i)), ents = [];
+    hs.forEach((s, i) => { if (!s || !s.seed || (i === 0 && same)) return; const m = hm[i], e = { q: qs[i], s, t: m.t || now, pq: m.p >= 0 && m.p < i ? qs[m.p] : (cur.v ? was : -1) }; if (m.pr) e.pr = m.pr; if (m.sur) e.sur = 1; if (m.star) e.star = true; if (m.th) e.th = m.th; ents.push(e); });
+    if (!ents.length) return;
+    const hi = Math.min(hs.length - 1, Math.max(0, H.val.hi | 0));
+    await tx(['history', 'meta'], 'readwrite', t => { for (const e of ents) t.objectStore('history').put(e); t.objectStore('meta').put({ k: 'histHi', v: qs[hi] }); });
   }
 
   /* ================= backends ================= */
@@ -222,6 +242,7 @@
       const rows = await tx(['history'], 'readonly', t => { const o = []; t.objectStore('history').getAll().onsuccess = e => o.push(...e.target.result); return o; });
       S.history.entries = rows.filter(e => e && typeof e.q === 'number' && isObj(e.s) && e.s.seed).sort((a, b) => a.q - b.q);
       S.history.hiQ = (await metaGet('histHi')); if (typeof S.history.hiQ !== 'number') S.history.hiQ = -1;
+      if (COLL.some(n => S[n].length)) LS.set(DURABLE, '1');
     },
     async put(name, rec) {
       const row = { ...clone(rec), _v: SCHEMA, _t: Date.now() }; row._sum = sumOf(row);
@@ -277,7 +298,11 @@
       const err = wrap(e); health.openError = { code: err.code, message: err.message };
       if (db) { try { db.close(); } catch (_) {} db = null; }
       if (err.code === 'newer') { S.mode = 'newer'; B = NONE; problem('store', 'newer', err.message); }
-      else if (LS.ok) { S.mode = 'ls'; B = LSB; S.pieces = []; S.palettes = []; S.colourways = []; await B.load(); LSB._h = S.history.entries.slice(); LSB._hi = S.history.hiQ; problem('store', 'fallback', err.message); }
+      else if (LS.ok) { S.mode = 'ls'; B = LSB; S.pieces = []; S.palettes = []; S.colourways = []; await B.load(); LSB._h = S.history.entries.slice(); LSB._hi = S.history.hiQ; 
+        const away = !!LS.get(DURABLE) || health.slow; /* work may be in the store that did not open */
+        if (away && !S.history.entries.length) LS.set(MEANWHILE, '1');
+        problem('store', away ? 'away' : 'fallback', err.message);
+      }
       else { S.mode = 'none'; B = NONE; problem('store', 'unavailable', err.message); }
     }
     health.mode = S.mode;
@@ -295,7 +320,7 @@
   const put = (name, rec) => queued(async () => {
     guard(); if (!VALID[name] || !VALID[name](rec)) throw new StoreError('failed', 'not a valid ' + name + ' record');
     try { await B.put(name, rec); } catch (e) { throw wrap(e); }
-    if (B === IDB) { const a = S[name], i = a.findIndex(r => r.id === rec.id); if (i >= 0) a[i] = clone(rec); else { a.push(clone(rec)); a.sort(ORDER[name]); } await B.undel(name, rec.id).catch(() => {}); }
+    if (B === IDB) { const a = S[name], i = a.findIndex(r => r.id === rec.id); if (i >= 0) a[i] = clone(rec); else { a.push(clone(rec)); a.sort(ORDER[name]); } LS.set(DURABLE, '1'); await B.undel(name, rec.id).catch(() => {}); }
     emit('changed', { store: name });
     return true;
   });

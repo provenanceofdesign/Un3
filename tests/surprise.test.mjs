@@ -1,0 +1,27 @@
+// The four distances of Surprise me (Rin 12-25 22:06 UTC): same settings, a variation, another composition, another medium. And: whatever a surprise makes can be rebuilt by hand.
+import { test, before, after } from 'node:test'; import assert from 'node:assert/strict';
+import { serve, launch, open } from './helpers.mjs';
+let srv, browser; before(async () => { srv = await serve(); browser = await launch(); }); after(async () => { await browser?.close(); await srv?.close(); });
+const page = async () => open(await browser.newContext({ viewport: { width: 1360, height: 900 } }), srv.origin);
+const START = { glyphs: 'babel', burst: 'bx12', formula: 'fs11', chart: 'chart8', contours: 'cont1', flow: 'flow3' };
+
+test('each action changes what it says and nothing more', async () => {
+  const p = await page(); const r = await p.evaluate(START => { const out = [], N = JSON.stringify, LOOK = ['palette', 'pwBase', 'mono', 'contrast', 'bloom', 'sparks'];
+    for (const kd in START) { const k = __T.PRESETS[START[kd]] ? START[kd] : Object.keys(__T.PRESETS).find(k => (__T.PRESETS[k].kind || 'glyphs') === kd); __UNO.startFrom(k, 'q'); __T.record(); const now = () => __WS.now(), a = now();
+      if (__WS.version()) { const b = now(); for (const q in b) if (q !== 'seed' && N(a[q]) !== N(b[q])) out.push(kd + ' draw again changed ' + q); }
+      for (let i = 0; i < 4; i++) { const c = now(), h = __T.hist.length, l = __VARY.look(__T.S); __WS.vary(); const d = now(); if (d.kind !== kd) out.push(kd + ' variation left the medium'); for (const q of LOOK) if (N(c[q]) !== N(d[q])) out.push(kd + ' variation changed ' + q); if (__T.hist.length !== h + 1) out.push(kd + ' variation took ' + (__T.hist.length - h) + ' steps'); const m = __VARY.look(__T.S); if (m.px === l.px) out.push(kd + ' variation is the same picture'); if (m.seen < .003) out.push(kd + ' variation is empty'); }
+      __WS.piece(); if (__T.S.kind !== kd) out.push(kd + ' piece left the medium'); __WS.medium(); if (__T.S.kind === kd) out.push(kd + ' medium stayed'); }
+    return out; }, START);
+  assert.deepEqual(r, []); assert.deepEqual(p.errors, []); await p.context().close(); });
+
+test('the menu names all four, nearest first, and works by keyboard', async () => {
+  const p = await page(); await p.evaluate(() => __UNO.startFrom('fs11', 'q')); await p.click('.wsNew'); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.wsMi')].map(b => b.dataset.f)), ['version', 'vary', 'piece', 'medium']);
+  const names = await p.evaluate(() => [...document.querySelectorAll('.wsMi b')].map(b => b.textContent)); assert.equal(names[1], 'A variation'); assert.equal(names[2], 'Another Formula piece'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => __T.S.kind + '/' + __T.S.palette), 'formula/' + await p.evaluate(() => __T.PRESETS.fs11.palette)); await p.context().close(); });
+
+for (const kd of ['burst', 'chart']) test(`${kd}: what surprises and variations make sits where the visible controls can stop`, async () => {
+  const p = await page(); const r = await p.evaluate(async kd => { const out = new Set(), wait = t => new Promise(r => setTimeout(r, t)), S = () => __T.S, deep = (o, k) => k.split('.').reduce((a, q) => a == null ? a : a[q], o);
+    __UNO.startFrom(Object.keys(__T.PRESETS).find(k => __T.PRESETS[k].kind === kd), 'q');
+    for (let i = 0; i < 40; i++) { i % 3 === 2 ? __WS.vary() : __WS.piece(); await wait(30); __WS.rows();
+      for (const e of document.querySelectorAll(`.wsSec[data-k=${kd}] input[type=range][data-key], .wsSec[data-k=${kd}] input[type=range][id]`)) { const k = e.dataset.key || e.id, v = deep(S(), k); if (typeof v !== 'number' || e.hidden || e.dataset.inv != null || e.closest('.crow,.grp').hidden) continue; if (v < +e.min - 1e-9 || v > +e.max + 1e-9) out.add(`${k}: ${v} is outside ${e.min} to ${e.max}`); else { const st = +e.step || .01, q = (v - +e.min) / st; if (Math.abs(q - Math.round(q)) > 1e-4) out.add(`${k}: ${v} is between stops of ${st}`); } } }
+    return [...out]; }, kd);
+  assert.deepEqual(r, []); await p.context().close(); });

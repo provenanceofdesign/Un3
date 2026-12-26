@@ -107,13 +107,13 @@ test('Glyphs fonts: Individual keeps each script\'s font, and Unified comes back
   const pic = () => page.evaluate(() => { __T.G = __T.compute(400, 300, 0); const c = document.createElement('canvas'); c.width = 400; c.height = 300; __T.draw(c.getContext('2d'), 400, 300, 1); return c.toDataURL(); });
   await page.evaluate(() => { __T.S.seed = 'demo'; __T.S.scripts = ['latin', 'greek']; __T.sync(); __T.req(); }); await page.waitForTimeout(300);
   const one = await pic(), press = n => page.evaluate(n => [...document.querySelectorAll('.glFSeg .chip')].find(b => b.textContent === n).click(), n);
-  await press('Individual'); await page.waitForTimeout(500);
+  await press('One per alphabet'); await page.waitForTimeout(500);
   const opts = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.glFRow select')].map(s => [s.dataset.script, [...s.options].map(o => o.value)])));
   assert.deepEqual(Object.keys(opts), ['latin', 'greek']); assert.ok(opts.latin.includes('gothic')); assert.ok(!opts.greek.includes('gothic'), 'only fonts that can write the script are offered');
   await page.evaluate(() => { const s = document.querySelector('.glFRow select[data-script=latin]'); s.value = 'gothic'; s.dispatchEvent(new Event('change')); });
   await page.waitForTimeout(2500); assert.notEqual(await pic(), one);
-  await press('Unified'); await page.waitForTimeout(2000); assert.equal(await pic(), one);
-  await press('Individual'); await page.waitForTimeout(500);
+  await press('One font'); await page.waitForTimeout(2000); assert.equal(await pic(), one);
+  await press('One per alphabet'); await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => document.querySelector('.glFRow select[data-script=latin]').value), 'gothic', 'the assignment is remembered');
 });
 
@@ -153,7 +153,7 @@ test('Accents come from the starting point, not from the piece before', async ()
 });
 
 test('Glyphs: Empty space is the share of the form that is blank, whatever the arrangement', async () => {
-  const blank = (k, ch) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: 'glyphs', seed: 'demo', rver: T.RVER, contours: 0 }, ch); T.S = A; const g = T.compute(800, 600, 0); let a = 0, b = 0; g.C.forEach((c, i) => { if (g.MM[i] > .5) { a++; if (!c) b++; } }); return b / a; } finally { T.S = S0; } }, [k, ch]);
+  const blank = (k, ch) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.S; try { const A = T.presetApply(k, JSON.parse(JSON.stringify(S0))); Object.assign(A, { kind: 'glyphs', seed: 'demo', rver: T.RVER, contours: 0, gBig: 0 }, ch); T.S = A; const g = T.compute(800, 600, 0); let a = 0, b = 0; g.C.forEach((c, i) => { if (g.MM[i] > .5) { a++; if (!c) b++; } }); return b / a; } finally { T.S = S0; } }, [k, ch]);
   for (const k of ['babel', 'sigil', 'bloom']) for (const field of ['flow', 'cells', 'rings', 'strata']) for (const sparsity of [.2, .6]) {
     const v = await blank(k, { field, sparsity, gShare: 'keep' }); assert.ok(Math.abs(v - sparsity) < .02, `${k} ${field}: asked ${sparsity}, got ${v}`);
   }
@@ -248,7 +248,7 @@ test('Navigation: every section and shared category is one step away on every si
 
 test('A control that cannot act is dimmed with its reason, keeps its value, is out of reach and is left alone by Randomize', async () => {
   const r = await page.evaluate(async () => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)), out = {}, grp = q => [...document.querySelectorAll(`.crow[data-row="${q}"] .grp`)].find(g => g.offsetHeight > 30);
-    const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]')).length }; };
+    const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]') && !e.hidden).length }; };
     const show = async (k, ch, sec) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind; Object.assign(T.S, ch); T.sync(); T.req(); await wait(500); UWWS.go(sec, true); await wait(450); };
     await show('chart3', {}, 'data'); out.points = look('kr_chN'); out.stray = look('kr_chCorr'); const before = [T.S.chN, T.S.warp];
     const rand = [...document.querySelectorAll('button.wsRand')].find(e => e.offsetParent), was = JSON.stringify(T.S); out.rolled = 0; for (let i = 0; i < 8; i++) { rand.click(); await wait(120); if (JSON.stringify(T.S) !== was) out.rolled++; if (T.S.chN !== before[0] || T.S.warp !== before[1]) { out.moved = [T.S.chN, T.S.warp]; break; } Object.assign(T.S, JSON.parse(was)); T.sync(); await wait(60); }
@@ -284,4 +284,101 @@ test('Surprise me never hands over an empty picture, stays one step, and leaves 
   await preset('fs3'); await page.evaluate(() => { __T.S.seed = 'mine01'; __WS.medium(); });
   assert.equal(await page.evaluate(() => JSON.parse(UWStore.lsGet('glyphloom-typemem')).formula.__seed), 'mine01');
   assert.deepEqual(page.errors, []);
+});
+
+test('Glyphs and Score: placement, marks and colour can each be drawn again alone, and a new seed changes everything together', async () => {
+  const p = page;
+  const out = await p.evaluate(() => {
+    const T = __T, r = {}, N = JSON.stringify;
+    const g = () => { const q = T.compute(900, 640, 0); return { blank: q.C.map(c => c ? 1 : 0).join(''), v: N([...q.V].map(x => +x.toFixed(4))), chars: q.C.join('|') + N((q.B || []).map(b => b[3])), order: N((q.B || []).map(b => b.slice(0, 3))) }; };
+    for (const k of ['tongues', 'biolum', 'palimpsest', 'scripture', 'moonlit']) {
+      T.presetApply(k); const S = T.S; S.kind = 'glyphs'; S.seed = 'c4d009'; S.sparks = 0; S.sdPin = null; const a = g();
+      S.sdPin = ['c4d009', '', 'aa11bb']; const m = g(); S.sdPin = ['c4d009', 'bb22cc', '']; const pl = g(); S.sdPin = ['c4d009', '', '']; const same = g(); S.sdPin = ['old', 'x1', 'x2']; const stale = g();
+      r[k] = { marksKeepPlace: m.chars !== a.chars && (k === 'palimpsest' || m.v === a.v), placeMoves: pl.v !== a.v, same: N(same) === N(a), stale: N(stale) === N(a) };
+    }
+    return r;
+  });
+  for (const [k, v] of Object.entries(out)) assert.deepEqual(v, { marksKeepPlace: true, placeMoves: true, same: true, stale: true }, k);
+  // from the menu: one step in History each, the pieces that should stay do
+  const ui = await p.evaluate(() => {
+    const T = __T; T.presetApply('score8'); T.S.kind = 'score'; T.S.seed = 'c4d009'; T.sync(); const last = T.hist[T.hist.length - 1]; __WS.part('place'); const a = T.S.sdPin.slice(); __WS.part('marks'); const b = T.S.sdPin.slice(); const pin = JSON.stringify(b); __WS.part('colour'); return { h: T.hist.length - 1 - T.hist.lastIndexOf(last), a: a[1] !== '' && a[2] === '', b: b[1] === a[1] && b[2] !== '', kept: JSON.stringify(T.S.sdPin) === pin && T.S.seed === 'c4d009' };
+  });
+  assert.deepEqual(ui, { h: 3, a: true, b: true, kept: true });
+});
+
+test('Glyphs: the original starting points stand beside the recomposed ones, and none is called old, new or version', async () => {
+  const p = page;
+  const L = await p.evaluate(() => Object.entries(__T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === 'glyphs').map(([k, v]) => [k, v.n]));
+  const n = L.map(q => q[1]); for (const q of ['Manuscript', 'Deep sea', 'Desert script', 'Sigil', 'Blackletter hymn']) assert.ok(n.includes(q), q);
+  assert.equal(new Set(n).size, n.length); assert.ok(!n.some(q => /\b(old|new|original|version|v?\d)\b/i.test(q)));
+});
+
+test('Glyphs: a new colour keeps every letter and every place, on dark and pale palettes', async () => {
+  const p = page;
+  const bad = await p.evaluate(() => {
+    const T = __T, o = [], g = () => { const q = T.compute(900, 640, 0); return q.C.join('|') + JSON.stringify((q.B || []).map(b => b.slice(0, 4))); };
+    for (const k of ['tongues', 'spill', 'scripture', 'caravan']) for (let i = 0; i < 4; i++) { T.presetApply(k); T.S.kind = 'glyphs'; T.S.seed = 'c4d009'; T.sync(); const a = g(), was = T.S.palette; __WS.part('colour'); if (g() !== a || T.S.palette === was) o.push(k + ' ' + T.S.palette); }
+    return o;
+  });
+  assert.deepEqual(bad, []);
+});
+
+test('Glyphs and Score: a pale palette puts away the Glow a dark start came with, and leaves a Glow set by hand', async () => {
+  const p = page;
+  const r = await p.evaluate(() => {
+    const T = __T, o = {}, pick = k => { __WS.pal(k); return +T.S.bloom || 0; };
+    for (const [kind, k] of [['glyphs', 'tongues'], ['score', 'score8']]) {
+      T.presetApply(k); T.S.kind = kind; T.S.palette = 'ember'; T.S.bloom = .6; o[kind] = [pick('pastel'), pick('bauhaus'), pick('ember')];
+      T.S.bloom = .3; o[kind].push(pick('pastel'), pick('ember')); T.S.bloom = 0; o[kind].push(pick('pastel'), pick('ember'));
+    }
+    return o;
+  });
+  for (const k of ['glyphs', 'score']) assert.deepEqual(r[k], [0, 0, .6, .3, .3, 0, 0], k);
+});
+
+test('Letter styles are one row that slides: the chosen one stays in sight, looking along the row and pulling it choose nothing', async () => {
+  for (const [w, h, touch] of [[1360, 900, false], [390, 844, true]]) {
+    const p = await open(await br.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), srv.origin);
+    await p.evaluate(() => { __UNO.startFrom('babel', 'q'); UWWS.go('letters', true); }); await p.waitForTimeout(700);
+    const row = () => p.evaluate(() => { const b = document.getElementById('fontk'), r = b.getBoundingClientRect(), c = b.querySelector('[aria-pressed=true]').getBoundingClientRect(); return { rows: new Set([...b.children].filter(e => !e.hidden).map(e => Math.round(e.getBoundingClientRect().top))).size, slides: b.scrollWidth > b.clientWidth + 40, left: Math.round(b.scrollLeft), seen: c.left >= r.left - 1 && c.right <= r.right + 1, font: __T.S.font, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    let a = await row(); assert.equal(a.rows, 1); assert.ok(a.slides); assert.ok(a.seen); assert.ok(a.wide);
+    await p.evaluate(() => { __T.S.font = Object.keys(__T.TYPES || {}).pop() || document.querySelector('#fontk').lastElementChild.dataset.k; __T.sync(); }); await p.waitForTimeout(900); a = await row(); assert.ok(a.seen, 'the last style is brought into sight'); assert.ok(a.left > 40);
+    await p.evaluate(() => { document.getElementById('fontk').scrollLeft = 0; __T.sync(); }); await p.waitForTimeout(500); const b = await row(); assert.equal(b.left, 0, 'looking along the row is left alone'); assert.equal(b.font, a.font);
+    if (!touch) { const r = await p.evaluate(() => { const r = document.getElementById('fontk').getBoundingClientRect(); return [r.right - 40, r.top + r.height / 2]; }); await p.mouse.move(r[0], r[1]); await p.mouse.down(); await p.mouse.move(r[0] - 150, r[1], { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200); const c = await row(); assert.ok(c.left > 100, 'pulled'); assert.equal(c.font, a.font); await p.mouse.click(r[0] - 160, r[1]); await p.waitForTimeout(300); assert.notEqual((await row()).font, a.font, 'a click still chooses'); }
+    assert.deepEqual(p.errors, []); await p.context().close(); }
+});
+
+test('The Menu button is the Un³ logo and is still called Menu; the medium follows it as an equation', async () => {
+  for (const [w, h, s] of [[1360, 900, '.dfwMenu'], [390, 844, '.dfHead .dfMenu'], [320, 640, '.dfHead .dfMenu']]) {
+    const p = await open(await br.newContext({ viewport: { width: w, height: h } }), srv.origin);
+    const r = await p.evaluate(s => { const b = document.querySelector(s), v = b.querySelector('svg.uwLogo'), q = v.getBoundingClientRect(), c = b.getBoundingClientRect(); return { name: b.getAttribute('aria-label'), n: v.querySelectorAll('path').length, h: q.height, in: q.left >= c.left && q.right <= c.right, tall: c.height, wide: document.documentElement.scrollWidth <= innerWidth, eq: [...document.querySelectorAll('.wsMed span')].map(e => e.textContent).slice(0, 2).join(' '), said: document.querySelector('.wsMed').getAttribute('aria-label') }; }, s);
+    assert.equal(r.name, 'Menu'); assert.equal(r.n, 3); assert.match(r.eq, /^= \w+/); assert.doesNotMatch(r.said, /=/); assert.ok(r.h >= 24); assert.ok(r.in && r.wide); assert.ok(r.tall >= 44); await p.context().close(); }
+});
+
+test('Score: every starting point has a way to vary, stays itself, and never comes out empty', async () => {
+  const p = page;
+  const r = await p.evaluate(() => {
+    const T = __T, bad = [], names = [], keep = JSON.stringify(T.S);
+    for (const [k, v] of Object.entries(T.PRESETS)) if (v.kind === 'score') {
+      names.push(v.n); if (!UW_FAM[k]) { bad.push(k + ' has no family'); continue; }
+      let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, sigs = new Set();
+      for (let i = 0; i < 6; i++) { T.presetApply(k); T.S.kind = 'score'; T.S.seed = 'c4d00' + i; const f = UW_FAM[k](r); for (const key in f) if (!(key in T.S)) bad.push(k + ' ' + key); Object.assign(T.S, f); const l = __VARY.look(T.S); sigs.add(l.px); if (__VARY.seen(T.S) < .001) bad.push(k + ' empty ' + i); }
+      if (sigs.size < 6) bad.push(k + ' repeats');
+    }
+    T.S = JSON.parse(keep); return { bad, names };
+  });
+  assert.deepEqual(r.bad, []); assert.equal(new Set(r.names).size, r.names.length); assert.ok(r.names.length >= 37);
+});
+
+test('Glyphs: the choice of where large letters go shows two different pictures', async () => {
+  const p = page;
+  const r = await p.evaluate(async () => {
+    const T = __T, keep = JSON.stringify(T.S), W = ms => new Promise(r => setTimeout(r, ms));
+    T.presetApply('biolum'); T.S.kind = 'glyphs'; T.sync(); await W(200);
+    const h = [...document.querySelectorAll('.insp button[aria-expanded=false]')].find(b => b.offsetParent && /^Letters/.test(b.textContent.trim())); if (h) h.click(); await W(200);
+    const box = document.querySelector('[data-key=gBigAt]'); box.scrollIntoView({ block: 'center' }); await W(400);
+    const out = [...box.querySelectorAll('canvas')].map(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) > 40) n++; return [n, c.toDataURL()]; });
+    T.S = JSON.parse(keep); T.sync(); return { ink: out.map(x => x[0]), same: out[0][1] === out[1][1] };
+  });
+  assert.ok(r.ink.every(n => n > 100), JSON.stringify(r.ink)); assert.equal(r.same, false);
 });

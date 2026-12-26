@@ -116,7 +116,7 @@ body.dfUI .crTags i{background:var(--df-surf)!important}
 body.dfUI .shbar{border-bottom:1px solid var(--df-bord)!important}
 /* selection = soft fill + Semibold (one solid fill per screen is the commit action) */
 body.dfUI .bench .chip[aria-pressed=true],body.dfUI .svList .chip.svLi[aria-pressed=true]{background:var(--df-ctrl)!important;color:var(--df-pri)!important;font-weight:600!important;border-color:transparent!important}
-body.dfUI .bench .chip[aria-pressed=true] svg{stroke:var(--df-pri)!important}
+body.dfUI .bench .chip[aria-pressed=true] svg:not(.wsPx){stroke:var(--df-pri)!important}
 body.dfUI .stabs button[data-st][aria-selected=true]{color:var(--df-pri)!important;background:var(--df-ctrl)!important;font-weight:600!important}
 body.dfUI .stabs button[data-st][aria-selected=true] svg{stroke:var(--df-pri)!important}
 body.dfUI.m-sel .panel[data-panel="kind"] .chip.pv[data-k]{background:var(--df-surf)!important;color:var(--df-pri)!important}

@@ -9,8 +9,8 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  const PP={rays:{rays:12,sharp:3,falloff:.6,rayvar:0,curve:0,ring:0,ringr:.7,twist:0},rings:{spacing:.05,falloff:1},spiral:{spacing:.06,arms:3},waves:{direction:0,wavelength:.08,warp:.5},gradient:{direction:90},cloud:{scale:.6,seed:3},grain:{rough:1.4,seed:3}};
  const SCR={square:'Square',staggered:'Staggered',radial:'Radial',scattered:'Scattered'},COMB={brightest:'Brightest',add:'Add',interfere:'Interfere'};
  const MIX={shuffled:'Shuffled',tone:'By tone',source:'By source'},APP={solid:'Solid',outline:'Outline',soft:'Soft'},MOD={size:'Size',opacity:'Opacity',weight:'Weight',density:'Density'};
- const ORI={upright:'Upright',screen:'Follow screen',field:'Follow field',radial:'Radial',tangential:'Tangential',random:'Random'};
- const MAPS={intensity:{n:'By intensity',ord:1,d:'Colour follows how strong the tone is at each cell.'},position:{n:'By position',ord:1,d:'Colour runs across the canvas.'},source:{n:'By source',d:'Each source takes the next palette colour.'},shape:{n:'By shape',d:'Each cell shape takes its own colour.'},region:{n:'By region',d:'Soft patches of colour, independent of the tone.'},random:{n:'Random',d:'Each cell picks a palette colour at random.'},function:{n:'By function',ord:1,d:'A wave of the intensity picks the colour.'}};
+ const ORI={upright:'Upright',screen:'Along the grid',field:'Along the pattern',radial:'Outward',tangential:'Around the source',random:'Random'};
+ const MAPS={intensity:{n:'By light and dark',ord:1,d:'Colour follows how strong the tone is at each cell.'},position:{n:'By position',ord:1,d:'Colour runs across the canvas.'},source:{n:'By source',d:'Each source takes the next palette colour.'},shape:{n:'By shape',d:'Each cell shape takes its own colour.'},region:{n:'By region',d:'Soft patches of colour, independent of the tone.'},random:{n:'Random',d:'Each cell picks a palette colour at random.'},function:{n:'In ripples',ord:1,d:'A wave of the light and dark picks the colour.'}};
  const DV0={bxShape:['dot'],bxChars:'UNWRITTEN',bxCharsAll:false,bxMix:'shuffled',bxApp:'solid',bxCell:1,bxLo:0,bxHi:1.1,bxAsp:0,bxMod:'size',bxForm:'none',bxFX:null,bxFY:null,bxFS:1,bxFR:0,bxFN:1,bxFG:1.15,bxFA:'row',bxPat:'rays',bxP:{},bxSrc:[[.5,.45,1,1]],bxComb:'brightest',bxScr:'staggered',bxAng:0,bxDen:60,bxRc:'each',bxSpokes:'off',bxOri:'upright',bxEmpty:0,bxBal:1,bxPl:1,bxPlOff:.3,bxPlAng:30,bxRng:{},bxOrder:[],bxOref:'nearest',bxResp:null};
  /* burst3 (Rin's Marks review 12-12): a range per modulation, explicit shape order, stretch + rotation from the resulting geometry */
  const RLIM={size:[0,1.5],opacity:[0,1],weight:[0,1.5],density:[0,1]},RDEF={size:[0,1.1],opacity:[.15,1],weight:[.1,1.1],density:[.15,1]};
@@ -89,6 +89,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
  function rcOf(v){if(!usesSrc(v))return'art';const r=v.bxRc||'each';if(r==='first')return's0';if(r==='art'||r==='each')return r;const k=posOfRef(v,r);return k>=0?'s'+k:k===-2?'s0':'each'}
  function orefOf(v){const r=v.bxOref||'nearest';if(r==='nearest'||r==='strongest')return r;const k=posOfRef(v,r);return k>=0?'s'+k:k===-2?'s0':'nearest'}
  const v6=v=>{const i=RVERS.indexOf(v.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf('2026-12-12.burst6')};
+ const v7=v=>{const i=RVERS.indexOf(v.rver||'legacy');return(i<0?RVERS.length:i)>=RVERS.indexOf('2026-12-25.starts')};
  const STROKED=v=>v.bxShape.filter(s=>s==='line'||s==='cross'||v.bxApp==='outline');
  const modOf=v=>v.bxMod==='weight'&&v6(v)&&!STROKED(v).length?'size':v.bxMod;
  function count(v,W,H,g){return(v.bxScr==='staggered'||v.bxScr==='scattered'?1.155:v.bxScr==='radial'?1.1:1)*W*H/(g*g)}
@@ -100,7 +101,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
   const tt=o.still?0:(o.t||0),F=field(v,X,Y,N,H/W,tt);let fd=null;
   if(v.bxOri==='field'&&!symmetric(v)){const e=.002,Xe=X.map(q=>q+e),Ye=Y.map(q=>q+e),Fx=field(v,Xe,Y,N,H/W,tt).T,Fy=field(v,X,Ye,N,H/W,tt).T;fd=new Float32Array(N);for(let i=0;i<N;i++)fd[i]=Math.atan2(Fy[i]-F.T[i],Fx[i]-F.T[i])+Math.PI/2}
   const form=formXf(v.bxForm&&v.bxForm!=='none'&&SV.formOf?SV.formOf({svForm:v.bxForm},W,H,o.sid):null,v,W,H);if(info){info.form=form;info.W=W;info.H=H}
-  const bal=Math.max(.05,+v.bxBal||1),empty=clamp(+v.bxEmpty||0,0,1),V3=v3(v),V4=v4(v),V6=v6(v),R3=rng(v,modOf(v)),lo=V3?Math.max(0,R3[0]):Math.max(0,+v.bxLo||0),hi=V3?Math.max(0,R3[1]):Math.max(0,v.bxHi==null?1.1:+v.bxHi),cellk=Math.max(0,v.bxCell==null?1:+v.bxCell),mod=modOf(v),shapes=order(v),mix=v.bxMix,app=v.bxApp,asp=Math.pow(2,+v.bxAsp||0);
+  const bal=Math.max(.05,+v.bxBal||1),empty=clamp(+v.bxEmpty||0,0,1),V3=v3(v),V4=v4(v),V6=v6(v),V7=v7(v),R3=rng(v,modOf(v)),lo=V3?Math.max(0,R3[0]):Math.max(0,+v.bxLo||0),hi=V3?Math.max(0,R3[1]):Math.max(0,v.bxHi==null?1.1:+v.bxHi),cellk=Math.max(0,v.bxCell==null?1:+v.bxCell),mod=modOf(v),shapes=order(v),mix=v.bxMix,app=v.bxApp,asp=Math.pow(2,+v.bxAsp||0);
   const pal=(typeof PALE==='function'?PALE():PAL[S.palette])||{bg:'#111',s:['#fff'],a:'#f80'},P0=palCols(pal),bgc=hex(pal.bg),P1=P0.filter(c=>cRatio(hex(c),bgc)>=2),P=P1.length>=2?P1:P0,m=mapEff(v),col=cmColourer(m,P,C.ink,pal.bg),src=v.bxSrc,ch=chars(v),ori=symmetric(v)?'upright':(v4(v)&&((v.bxOri==='screen'&&v.bxScr==='scattered')||((v.bxOri==='radial'||v.bxOri==='tangential')&&!usesSrc(v))))?'upright':v.bxOri;
   const nearest=(px,py)=>{let b=0,bd=1e18;for(let s=0;s<src.length;s++){const d=(px-src[s][0])**2+(py-src[s][1])**2;if(d<bd){bd=d;b=s}}return b};
   const regionK=Math.max(1,col.list.length);
@@ -111,7 +112,7 @@ const BU=(()=>{const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
    const V5=v5(v),ka=V5?sp.KA[i]:i,kb=V5?sp.KB[i]:0,rr=V5?h2(ka,kb,seed*3+SALT.density+(plate?plate.i*17:0)):h2(i,7,seed+(plate?plate.i:0)),ro=V5?h2(ka,kb,seed*3+SALT.orient):rr,rs=V5?h2(ka,kb,seed*3+SALT.shape):h2(i,13,seed),rc=V5?h2(ka,kb,(m.rseed!=null?(+m.rseed|0)*101:seed*3)+SALT.colour):rs;let s,al=1;
    if(V3&&mod==='density'){if(rr>clamp(lo+(hi-lo)*u,0,1))continue;s=g*cellk*(v6(v)?1:.8)}else if(V3&&mod==='opacity'){s=g*cellk;al=clamp(lo+(hi-lo)*u,0,1)}else if(V3&&mod==='weight'){s=g*cellk}else if(mod==='density'){if(rr>u)continue;s=g*cellk*(lo+(hi-lo)*.7)}else if(mod==='opacity'){s=g*cellk*hi;al=clamp(lo+(hi-lo)*u,0,1)}else if(mod==='weight'){s=g*cellk*.5*2}else s=g*cellk*(lo+(hi-lo)*u);
    if(mod!=='weight'&&s<.25/k)continue;if(al<=.004)continue;
-   const px=sp.X[i],py=sp.Y[i];if(form&&!form.inside(px*k,py*k)&&!form.inside(px,py))continue;
+   const px=sp.X[i],py=sp.Y[i];if(form&&!form.inside(px,py)&&(V7||!form.inside(px*k,py*k)))continue;/* V7: the form is in frame units. Older pieces also tested it in screen pixels, which drew it a second time on sharp screens */
    let si=0;if(shapes.length>1){if(mix==='tone')si=Math.min(shapes.length-1,Math.floor(u*shapes.length));else if(mix==='source')si=(sid(src,nearest(X[i],Y[i]))-1)%shapes.length;else si=Math.floor(rs*shapes.length)%shapes.length}
    const sh=shapes[si];let c;
    if(plate)c=plate.col;else{const by=m.by,rev=q=>m.rev?1-q:q,AS=m.assign||{},asg=(L,k,d)=>{const a=Array.isArray(L)?L[k]:null;return a!=null&&isFinite(a)?col.cat(+a,col.list.length):d()};

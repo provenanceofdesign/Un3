@@ -41,12 +41,12 @@ const WS_ICON={
 const WS_SEC={
  glyphs:[['write','Writing','languages','marks',['ws','sym','mix','gpick','gcase']],
   ['letters','Letters','text','marks',['font','size','gvar','gbig','gspc','grot']],
-  ['form','Shape','shapes','layout',['out','gedge','arr','gmove','dist','gput']],
+  ['form','Shape','shapes','layout',['out','ggiant','gedge','arr','gmove','dist','gput']],
   ['grid','Grid','grid','layout',['ggrid','gdir']]],
  score:[['symbols','Symbols','music','marks',['svsys','svnot','svabs','svbal','svacc']],
   ['draw','Drawing','pen','marks',['svapp','svsize','svline']],
   ['staff','Staff','lines','layout',['svscf','svaln']],
-  ['arrange','Spread','spread','layout',['svform','svarr','svdist']]],
+  ['arrange','Spread','spread','layout',['svform','svarr','svmot','svdist']]],
  contours:[['land','Land','mountain','layout',['kr_ctLand','kr_ctTer','kr_ctSrcR']],
   ['water','Water','water','layout',['kr_ctSea','kr_ctWat']],
   ['lines','Lines','spline','marks',['kr_ctLv','kr_ctW']],
@@ -63,11 +63,12 @@ const WS_SEC={
   ['points','Points','dot','marks',['kr_chDot','kr_chCon','kr_chAcc']],
   ['back','Backdrop','layers','marks',['kr_chField','kr_chAxes']],
   ['words','Words','text','marks',['kr_chLab','kr_chWords','kr_chType']]],
- formula:[['eq','Equation','sigma','layout',['.fmSys','eq','dom','frm']],
-  ['layers','Layers','layers','layout',['lay','disp']],
-  ['draw','Drawing','pen','marks',['.fmAdapt','mrep','mscale','mapp','msamp','mvar']]],
+ formula:[['shape','Equation','sigma','layout',['mshape']],
+  ['repeat','Repeat','layers','layout',['mrepeat']],
+  ['look','Look','pen','marks',['mlook']],
+  ['eq','Every number','sliders','layout',['.fmSys','eq','dom','frm','lay','disp','.fmAdapt','mrep','mscale','mapp','msamp','mvar']]],
  burst:[['pattern','Pattern','burst','layout',['bpat','bsrc','bform']],
-  ['screen','Screen','dots','layout',['bscr','bdist']],
+  ['screen','Grid','dots','layout',['bscr','bdist']],
   ['cells','Cells','box','marks',['bshape','bmix','bapp','bsize','bprop','bori']],
   ['tone','Tone','shade','marks',['bmod','brng']]],
  flow:[['current','Current','wind','layout',['kr_flField','kr_flSrc']],
@@ -83,14 +84,14 @@ const WS_MOVE=[['kr_dgSz','Nodes','kr_dgNode'],['kr_dgSz','Arrowheads','kr_dgArr
  ['kr_cyProp','Overall height','kr_cySky'],['kr_ctRel','Water','kr_ctSea']];
 /* names that say what changes in the picture. Row id or 'row/label' */
 const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'Empty space and detail',ggrid:'Grid',grot:'Rotation of each letter',gdir:'Direction of the lines',gpick:'Which letter goes where',
- svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
+ svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svmot:'Motifs and focal marks',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
  kr_ctTer:'Relief of the land',kr_ctSrcR:'Peaks and valleys',kr_ctLv:'Contour lines','kr_ctSrcR/Background land':'Land around them',kr_ctAcc:'Labels in the accent colour',kr_ctTr:'Summits and trails',
  kr_cyWorld:'City or miniature',kr_cyArr:'Position in the frame',kr_cyPut:'Placed by you',kr_cySky:'Building heights',kr_cyProg:'Where the tall ones stand',kr_cyDen:'Built-up area',kr_cyMass:'Buildings per block',kr_cyRep:'Drawn as',kr_cyTone:'Colour by',kr_cyAcc:'Buildings in the accent colour',
  'kr_cyProg/Order':'How strictly','kr_cyProg/Emphasis':'Extra height at the peak',
  kr_chRel:'What the points do',kr_chCorr:'How far they stray',kr_chN:'How many',kr_chBand:'Spread around the line',kr_chAcc:'Points in the accent colour',kr_chCon:'Joined by',
  dom:'How much is drawn',disp:'Wobble',frm:'Zoom and position',mrep:'Drawn as',mscale:'Size and weight',mapp:'Finish',msamp:'Precision',mvar:'Changes along the way',
- bscr:'Grid of cells',bpat:'Pattern',bsrc:'Sources',bform:'Form',bdist:'Light and dark',bmod:'Tone shown by',brng:'From light to dark',bmix:'Mixing shapes',bprop:'Stretch',bori:'Which way cells face','bscr/Screen angle':'Grid angle','bscr/Screen density':'Cells across',
- 'bdist/Intensity cutoff':'Leave out faint cells','bdist/Midtone response':'Midtones','bdist/Response curve':'Curve',
+ bscr:'Grid of cells',bpat:'Pattern',bsrc:'Sources',bform:'Form',bdist:'Light and dark',bmod:'Tone shown by',brng:'From light to dark',bmix:'Mixing shapes',bprop:'Stretch',bori:'Which way cells face',
+ 'bdist/Intensity cutoff':'Leave out faint cells','bdist/Midtone response':'Midtones','bdist/Response curve':'Curve','bpl/Misregistration':'Out of line','bpl/Screen angle between plates':'Angle between plates',
  kr_flField:'Current',kr_flSrc:'Placed by you',kr_flSeed:'Where paths begin',kr_flConv:'Merging',kr_flAcc:'Paths in the accent colour',kr_flAnn:'Numbers',kr_flGrid:'Grid behind',
  kr_dgLay:'Arrangement',kr_dgNodes:'Nodes',kr_dgN:'Connections',kr_dgArr:'Connections',kr_dgBend:'Bend',kr_dgNode:'Nodes',kr_dgAcc:'Nodes in the accent colour',kr_dgHatch:'Hatching',kr_dgAnn:'Lettering',
  'kr_dgAnn/Size':'Text size','kr_dgSz/Words':'Label scale','kr_dgSz/Nodes':'Node size','kr_dgSz/Arrowheads':'Arrowhead size'};
@@ -99,4 +100,4 @@ const WS_FOLD=new Set(['ws','sym','gput','svnot','svabs','svapp','kr_ctSrcR','kr
 const WS_MULTI=['scripts','marks','svNot','svAbs','bxShape','kr_ctSh_ctSh','kr_ctFurn_ctFurn','kr_cyForms_cyShape','kr_cyRep_cyRep','kr_auSym_auSym','kr_auSky_auSky','svPoolN','svPoolA','kr_cyDet_cyLife'];
 
 /* settings whose controls don't carry their key: row > keys (used by a section's Randomize) */
-const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};
+const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],mshape:['fmSys','fmP','fmFrame'],mrepeat:['fmEv','fmCopies','fmL','fmTurn','fmShrink','fmDisp'],mlook:['fmM','fmFrame'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};

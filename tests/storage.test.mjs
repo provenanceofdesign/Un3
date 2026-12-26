@@ -228,7 +228,7 @@ test('backup and restore: a round trip brings everything back and never deletes'
 test('Settings shows Your work, and Back up produces a readable file', { timeout: 120000 }, async () => {
   const ctx = await br.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, acceptDownloads: true }); await seedLS(ctx, legacy(5, 4));
   const page = await app(ctx); await page.evaluate(() => window.__uwStoreUI.build());
-  const txt = await page.evaluate(() => document.querySelector('#moreSheet .uwWork').textContent); assert.match(txt, /5 pieces, 2 palettes, 1 Colourway saved on this device/); assert.match(txt, /Never backed up/);
+  const txt = await page.evaluate(() => document.querySelector('#moreSheet .uwWork').textContent); assert.match(txt, /5 pieces, 2 palettes, 1 colour set saved on this device/); assert.match(txt, /Never backed up/);
   await page.evaluate(() => document.body.classList.add('sheet-more'));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.querySelector('.uwWork .uwBtn.pri').click())]);
   const file = path.join(BUILD, 'dl-backup.json'); await dl.saveAs(file); const body = JSON.parse(fs.readFileSync(file, 'utf8')); fs.unlinkSync(file);
@@ -285,4 +285,46 @@ test('Copy a report: version, device and errors are in it, the message and names
   await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }); [...document.querySelectorAll('.uwWork .uwBtn')].find(b => b.textContent === 'Copy a report').click(); }); await p.waitForTimeout(500);
   assert.match(await p.evaluate(() => document.querySelector('.uwWork textarea').value), /Un³ problem report/, 'where copying is refused the text is there to select');
   await ctx.close();
+});
+
+/* A device whose storage answers late (or never): indexedDB.open('un3') is held back for `ms` (0 = no answer at all). */
+const lateOpen = (page, ms) => page.addInitScript(ms => {
+  const real = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (name, ...v) {
+    if (name !== 'un3') return real.call(this, name, ...v);
+    const f = { result: undefined, error: null }, self = this;
+    if (ms) setTimeout(() => { const r = real.call(self, name, ...v); for (const k of ['onupgradeneeded', 'onsuccess', 'onerror', 'onblocked']) r[k] = e => { try { f.result = r.result; } catch (_) {} f.error = r.error; if (f[k]) f[k](e); }; }, ms);
+    return f;
+  };
+}, ms);
+const lateApp = async (ctx, ms) => { const p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(String(e))); await lateOpen(p, ms); await p.goto(srv.origin + '/build/test.html' + Q); await p.waitForFunction(() => window.__T && window.UWStore); return p; };
+/* one piece from before the storage change (frozen copy in localStorage) and one collected since */
+const oldAndNew = async () => { const ctx = await fresh(); await seedLS(ctx, legacy(1, 0)); const page = await app(ctx); assert.equal((await collect(page, 'bb0001')).ok, true); assert.equal((await shown(page)).cards, 2); await page.close(); return ctx; };
+
+test('storage that answers late: the Collection still arrives whole, and says it is on its way', { timeout: 120000 }, async () => {
+  const ctx = await oldAndNew(), page = await lateApp(ctx, 6000);
+  await page.waitForFunction(() => /still opening/i.test((document.querySelector('#uwAlert.on') || {}).textContent || ''), null, { timeout: 5900 });
+  await settle(page);
+  const s = await shown(page); assert.equal(s.mode, 'idb'); assert.equal(s.cards, 2, 'the newer piece is there');
+  await page.waitForFunction(() => !document.querySelector('#uwAlert.on'), null, { timeout: 3000 });
+  assert.deepEqual(page.errors, []); await ctx.close();
+});
+
+test('a piece collected while storage is still opening is saved once it does', { timeout: 120000 }, async () => {
+  const ctx = await oldAndNew(); let page = await lateApp(ctx, 7000);
+  const r = await collect(page, 'bb0002'); assert.equal(r.ok, true); assert.equal((await idbAll(page, 'pieces')).length, 3);
+  await page.close(); page = await app(ctx); assert.equal((await shown(page)).cards, 3); await ctx.close();
+});
+
+test('storage that never answers: the person is told, and what they make then comes back later', { timeout: 120000 }, async () => {
+  const ctx = await oldAndNew(); let page = await lateApp(ctx, 0); await settle(page);
+  let s = await shown(page); assert.equal(s.mode, 'ls'); assert.match(s.alert, /could not be opened/i); assert.match(s.alert, /nothing (is|was) (lost|deleted)/i);
+  assert.equal((await collect(page, 'bb0003')).ok, true);
+  const steps = await page.evaluate(async () => { const T = window.__T; for (const x of ['cc0001', 'cc0002']) { T.S.seed = x; T.sync(); T.req(); await new Promise(r => setTimeout(r, 900)); } await UWStore.flush(); return UWStore.lsGet('glyphloom-hist'); });
+  assert.match(steps, /cc0002/, 'its undo steps are kept');
+  await page.close(); page = await app(ctx); s = await shown(page);
+  assert.equal(s.mode, 'idb'); assert.equal(s.cards, 3, 'old, new and the one made meanwhile');
+  const H = await idbAll(page, 'history'); assert.ok(H.some(e => e.s.seed === 'cc0001') && H.some(e => e.s.seed === 'cc0002'), 'undo steps made meanwhile are merged, not wiped');
+  assert.equal(new Set(H.map(e => e.q)).size, H.length); const n = H.length;
+  await page.close(); page = await app(ctx); assert.equal((await idbAll(page, 'history')).length, n, 'merged once'); await ctx.close();
 });
