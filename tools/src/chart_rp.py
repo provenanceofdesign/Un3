@@ -24,6 +24,12 @@ _CH("shadeC(near(px,py),light?.55:1.35)","shadeC(near(px,py),light||V7&&chLum(ne
 _CH("x.translate(X0-fs*4.4,","x.translate(X0-fs*(TU>1&&AXM==='hidden'?3:4.4),")
 # labels pick the dark or the light by the contrast it gives, not by a fixed halfway point
 _CH("dk=lb>.48,","dk=lb>(V7?.42:.48),")
+# 2026-12-26.read: a label over a cloud is measured against the pixels behind it, not their average. Its halo grows only as strong as the hardest tenth of them needs
+_CH("let sum=0,n=0;for(let iy=0;iy<3;iy++)","let sum=0,n=0;LS=[];for(let iy=0;iy<3;iy++)")
+_CH("sum+=L2(c)/255;n++}","sum+=L2(c)/255;n++;LS.push(c)}")
+_CH("const fdat=f.getImageData","let LS=[];const RD=rverAtLeast('2026-12-26.read'),ldRGB=c=>(c[0]==='#'?hex(c):c.match(/\\d+/g).slice(0,3).map(Number)),worst=(c,h,a)=>{const q=LS.map(b=>cRatio(ldRGB(c),b.map(v=>v+(h-v)*a))).sort((u,v)=>u-v);return q[LS.length*.1|0]};const fdat=f.getImageData")
+_CH("dk=lb>(V7?.42:.48),tc=dk?DARK:LITE,hc=dk?'rgba(255,255,255,.6)':'rgba(0,0,0,.55)';","dk=lb>(V7?.42:.48),tc=dk?DARK:LITE;let hA=dk?.6:.55;if(RD)while(hA<.95&&worst(tc,dk?255:0,hA)<5.5)hA+=.05;const hc=dk?`rgba(255,255,255,${hA})`:`rgba(0,0,0,${hA})`;")
+_CH("x.lineWidth=fs*.2;x.strokeStyle=hc;","x.lineWidth=fs*(RD?.2+(hA-.55)*.6:.2);x.strokeStyle=hc;")
 _i=out.index("function drawKind(x,W,H)")
 out=out[:_i]+"""const chLum=c=>relL(c[0]==='#'?hex(c):c.match(/\\d+/g).slice(0,3).map(Number));
 const chTall=(W,H)=>H>W?Math.min(1.5,1+(H/W-1)):1;

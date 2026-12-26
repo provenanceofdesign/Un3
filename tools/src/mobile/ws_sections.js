@@ -51,7 +51,7 @@ const WS_SEC={
   ['water','Water','water','layout',['kr_ctSea','kr_ctWat']],
   ['lines','Lines','spline','marks',['kr_ctLv','kr_ctW']],
   ['shade','Shading','shade','marks',['kr_ctRel','kr_ctSh']],
-  ['map','Map','map','marks',['kr_ctLab','kr_ctAcc','kr_ctTr','kr_ctFurn']]],
+  ['map','Map','map','marks',['kr_ctLab','kr_ctTr','kr_ctFurn','kr_ctAcc']]],
  city:[['scene','Scene','frame','layout',['kr_cyWorld','kr_cyView','kr_cyArr','kr_cyPut']],
   ['heights','Skyline','bars','layout',['kr_cySky','kr_cyProg']],
   ['streets','Streets','road','layout',['kr_cyLay','kr_cyBlock','kr_cyDen','kr_cyMass','kr_cyLife','kr_cyMSt','kr_cyMLand','kr_cyMDet']],
@@ -81,7 +81,7 @@ const WS_SEC={
   ['words','Words','text','marks',['kr_dgWords','kr_dgAnn','kr_dgSz']]]};
 /* a property that sat in a mixed row goes to the row it belongs with: [row it was in, its label, new row, first or last] */
 const WS_MOVE=[['kr_dgSz','Nodes','kr_dgNode'],['kr_dgSz','Arrowheads','kr_dgArr'],['kr_dgSz','Line weight','kr_dgArr'],['kr_dgSz','Words','kr_dgAnn'],
- ['kr_cyProp','Overall height','kr_cySky'],['kr_ctRel','Water','kr_ctSea']];
+ ['kr_cyProp','Overall height','kr_cySky'],/* v161: how close the city is belongs with the camera, how wide the light is with the curtains */['kr_cyBlock','Scale','kr_cyView'],['kr_auRay','Curtain width','kr_auCur'],['kr_ctRel','Water','kr_ctSea']];
 /* names that say what changes in the picture. Row id or 'row/label' */
 const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'Empty space and detail',ggrid:'Grid',grot:'Rotation of each letter',gdir:'Direction of the lines',gpick:'Which letter goes where',
  svscf:'Lines behind the notes',svaln:'How notes sit on the lines',svbal:'Notes and shapes',svacc:'Notes in the accent colour',svform:'Form',svarr:'Arrangement',svmot:'Motifs and focal marks',svdist:'Empty space and density','svdist/Phrasing':'Rhythm',
@@ -90,14 +90,14 @@ const WS_NAME={gvar:'Size variety',gput:'Places',out:'Form',arr:'Pattern',dist:'
  'kr_cyProg/Order':'How strictly','kr_cyProg/Emphasis':'Extra height at the peak',
  kr_chRel:'What the points do',kr_chCorr:'How far they stray',kr_chN:'How many',kr_chBand:'Spread around the line',kr_chAcc:'Points in the accent colour',kr_chCon:'Joined by',
  dom:'How much is drawn',disp:'Wobble',frm:'Zoom and position',mrep:'Drawn as',mscale:'Size and weight',mapp:'Finish',msamp:'Precision',mvar:'Changes along the way',
- bscr:'Grid of cells',bpat:'Pattern',bsrc:'Sources',bform:'Form',bdist:'Light and dark',bmod:'Tone shown by',brng:'From light to dark',bmix:'Mixing shapes',bprop:'Stretch',bori:'Which way cells face',
+ bscr:'Grid of cells',bpat:'Pattern',bsrc:'Sources',bform:'Form',bdist:'Which cells are drawn',bmod:'Brightness shown by',brng:'From light to dark',bmix:'Mixing shapes',bprop:'Stretch',bori:'Which way cells face',
  'bdist/Intensity cutoff':'Leave out faint cells','bdist/Midtone response':'Midtones','bdist/Response curve':'Curve','bpl/Misregistration':'Out of line','bpl/Screen angle between plates':'Angle between plates',
  kr_flField:'Current',kr_flSrc:'Placed by you',kr_flSeed:'Where paths begin',kr_flConv:'Merging',kr_flAcc:'Paths in the accent colour',kr_flAnn:'Numbers',kr_flGrid:'Grid behind',
- kr_dgLay:'Arrangement',kr_dgNodes:'Nodes',kr_dgN:'Connections',kr_dgArr:'Connections',kr_dgBend:'Bend',kr_dgNode:'Nodes',kr_dgAcc:'Nodes in the accent colour',kr_dgHatch:'Hatching',kr_dgAnn:'Lettering',
- 'kr_dgAnn/Size':'Text size','kr_dgSz/Words':'Label scale','kr_dgSz/Nodes':'Node size','kr_dgSz/Arrowheads':'Arrowhead size'};
+ kr_dgLay:'Arrangement',kr_dgNodes:'Nodes',kr_dgN:'How many connections',kr_dgArr:'Shape of connections',kr_dgBend:'Bend',kr_dgNode:'Nodes',kr_dgAcc:'Nodes in the accent colour',kr_dgHatch:'Hatching',kr_dgAnn:'Lettering',
+ 'kr_dgAnn/Size':'Size of everything','kr_dgSz/Words':'Size of the words','kr_dgN/Connections':'How many connections','kr_flField/Turbulence':'Turbulence strength','kr_flSp/Spacing':'Space between paths','kr_auRay/Curtain width':'Width of every curtain','kr_chRel/Trend':'Direction','kr_dgSz/Nodes':'Node size','kr_dgSz/Arrowheads':'Arrowhead size'};
 /* rows with a lot inside open on demand, everything else is always in view */
 const WS_FOLD=new Set(['ws','sym','gput','svnot','svabs','svapp','kr_ctSrcR','kr_cyPut','kr_auCur','kr_auMoon','kr_auCld','kr_auSym','kr_flSrc','msamp','mvar','bsrc','bform','bpl','ways','map','hl','fill']);
 const WS_MULTI=['scripts','marks','svNot','svAbs','bxShape','kr_ctSh_ctSh','kr_ctFurn_ctFurn','kr_cyForms_cyShape','kr_cyRep_cyRep','kr_auSym_auSym','kr_auSky_auSky','svPoolN','svPoolA','kr_cyDet_cyLife'];
 
 /* settings whose controls don't carry their key: row > keys (used by a section's Randomize) */
-const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],mshape:['fmSys','fmP','fmFrame'],mrepeat:['fmEv','fmCopies','fmL','fmTurn','fmShrink','fmDisp'],mlook:['fmM','fmFrame'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};
+const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev','cell'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],mshape:['fmSys','fmP','fmFrame'],mrepeat:['fmEv','fmCopies','fmL','fmTurn','fmShrink','fmDisp'],mlook:['fmM','fmFrame'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};
