@@ -14,7 +14,7 @@ for (const L of [['glyphs', 'score', 'burst'], ['contours', 'aurora', 'city'], [
   const p = await page(), miss = [];
   for (const k of L) { await kind(p, k);
     for (const s of await p.evaluate(() => UWWS.secs().map(s => s[0]))) { await go(p, s);
-      miss.push(...await p.evaluate(() => [...document.querySelectorAll('.bench .tuner')].filter(t => t.checkVisibility()).map(t => { const e = t.nextElementSibling, ok = e && e.matches('.clE') && e.checkVisibility() && [...e.children].every(x => x.textContent && x.scrollWidth <= x.clientWidth + 1); return ok ? '' : t.getAttribute('aria-label'); }).filter(Boolean)));
+      miss.push(...await p.evaluate(() => [...document.querySelectorAll('.bench .tuner')].filter(t => t.checkVisibility()).map(t => { const e = t.nextElementSibling; if (e && e.matches('.cmSee') && e.checkVisibility() && e.width > 40) return null; const ok = e && e.matches('.clE') && e.checkVisibility() && [...e.children].every(x => x.textContent && x.scrollWidth <= x.clientWidth + 1); return ok ? '' : t.getAttribute('aria-label'); }).filter(Boolean)));
       const said = await p.evaluate(() => [...document.querySelectorAll('.hySec>span')].filter(e => e.checkVisibility()).map(e => [e.textContent, e.scrollWidth <= e.clientWidth + 1])); assert.ok(said.length && said.every(([t, fits]) => t && fits), k + ' ' + JSON.stringify(said)); } }
   assert.deepEqual([...new Set(miss)].filter(n => !PLAIN.test(n)), []); await p.context().close();
 });
@@ -27,4 +27,19 @@ test('phone: the ends fit in the drawer and hide with their slider', async () =>
   const p = await page({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await kind(p, 'burst'); await go(p, 'pattern');
   const r = await p.evaluate(() => [...document.querySelectorAll('.clE')].filter(e => e.checkVisibility()).map(e => [e.previousElementSibling.checkVisibility(), e.getBoundingClientRect().right <= innerWidth]));
   assert.ok(r.length > 4 && r.every(q => q[0] && q[1]), JSON.stringify(r)); await p.context().close();
+});
+test('Colour shows what it does: strips under the sliders, two pictures for the colours, square pictures for how they move', async () => {
+  const p = await page(); await kind(p, 'glyphs'); await go(p, 'colour');
+  const S = () => p.evaluate(() => JSON.stringify(__T.S)), s0 = await S();
+  const L = await p.evaluate(() => ['pwHue', 'pwWarm', 'pwViv', 'pwCon', 'contrast'].map(id => { const c = document.getElementById(id).nextElementSibling._see, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 40) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return [c.checkVisibility(), seen.size > 8]; }));
+  assert.deepEqual(L, Array(5).fill([true, true]));
+  const sq = await p.evaluate(() => [...document.querySelectorAll('.ctLinks>.chip')].map(b => { const r = b.getBoundingClientRect(); return [b.getAttribute('aria-label'), Math.abs(r.width - r.height) < 1.5, r.width >= 44, b.textContent]; }));
+  assert.deepEqual(sq, ['Even spread', 'Opposites', 'Neighbours', 'Free'].map(n => [n, true, true, '']));
+  assert.equal(await S(), s0, 'looking changes nothing');
+  /* the strip is pressed like its slider: right of the middle is warmer, and Undo takes it back in one step */
+  const c = p.locator('#pwWarm+.tuner+.cmSee'); await c.scrollIntoViewIfNeeded(); const b = await c.boundingBox(); await p.mouse.click(b.x + b.width * .8, b.y + b.height / 2); await wait(p, 900);
+  assert.ok(await p.evaluate(() => +__T.S.pwWarm > 0)); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('Control+z'); await wait(p, 500); assert.equal(await p.evaluate(() => +__T.S.pwWarm || 0), 0);
+  await p.locator('.cmTwo>button', { hasText: 'One colour' }).click(); await wait(p, 400); assert.equal(await p.evaluate(() => !!__T.S.mono), true);
+  assert.equal(await p.locator('.cmTwo>button[aria-pressed=true]').innerText(), 'One colour'); await p.locator('.cmTwo>button', { hasText: 'Whole palette' }).click(); await wait(p, 400); assert.equal(await p.evaluate(() => !!__T.S.mono), false);
+  await p.context().close();
 });

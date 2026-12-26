@@ -38,7 +38,7 @@
     requestAnimationFrame(() => al.classList.add('on')); clearTimeout(alT); if (ms) alT = setTimeout(() => al.classList.remove('on'), ms);
   };
   const WHY = { quota: 'Storage on this device is full.', newer: 'It was saved by a newer version of Un³. Update the app first.', unavailable: 'This browser is not letting Un³ store anything right now.', blocked: 'Another Un³ window is in the way. Close it and try again.', failed: 'Storage did not accept it. Try again.' };
-  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colourway not saved', ''], remove: ['Not removed', ' It is still there.'], studio: ['Not saved to Studio', ' Your artwork is still on screen, so you can try again or export it.'] };
+  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colours not saved', ''], remove: ['Not removed', ' It is still there.'], studio: ['Not saved to Studio', ' Your artwork is still on screen, so you can try again or export it.'] };
   addEventListener('uw:savefail', e => { const d = e.detail || {}, w = WHAT[d.what] || ['Not saved', '']; alert_(w[0] + '.', (WHY[d.code] || WHY.failed) + w[1]); });
   U.on('problem', p => {
     if (!p.first) return;
@@ -57,7 +57,7 @@
   async function paint() {
     if (!sec) return;
     const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length, st: window.UWST ? UWST.items().length : 0 };
-    const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'Colourway'], [c.st, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1]));
+    const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'colour set'], [c.st, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1]));
     stat.textContent = list.length ? list.join(', ') + ' saved on this device.' : 'Nothing collected yet.';
     const last = await U.metaGet('lastBackup'), parts = [];
     parts.push(last && last.at ? 'Last backup: ' + day(last.at) + '.' : (c.p || c.st ? 'Never backed up.' : ''));

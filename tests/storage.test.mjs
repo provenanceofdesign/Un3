@@ -228,7 +228,7 @@ test('backup and restore: a round trip brings everything back and never deletes'
 test('Settings shows Your work, and Back up produces a readable file', { timeout: 120000 }, async () => {
   const ctx = await br.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, acceptDownloads: true }); await seedLS(ctx, legacy(5, 4));
   const page = await app(ctx); await page.evaluate(() => window.__uwStoreUI.build());
-  const txt = await page.evaluate(() => document.querySelector('#moreSheet .uwWork').textContent); assert.match(txt, /5 pieces, 2 palettes, 1 Colourway saved on this device/); assert.match(txt, /Never backed up/);
+  const txt = await page.evaluate(() => document.querySelector('#moreSheet .uwWork').textContent); assert.match(txt, /5 pieces, 2 palettes, 1 colour set saved on this device/); assert.match(txt, /Never backed up/);
   await page.evaluate(() => document.body.classList.add('sheet-more'));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.querySelector('.uwWork .uwBtn.pri').click())]);
   const file = path.join(BUILD, 'dl-backup.json'); await dl.saveAs(file); const body = JSON.parse(fs.readFileSync(file, 'utf8')); fs.unlinkSync(file);
