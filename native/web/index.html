@@ -6219,7 +6219,7 @@ flow(x,W,H,r,C,o){const AU=S.kind==='aurora',g=Math.max(24,o.cs*4.2),sid=o.sid;l
     const hh=hsc*(.25+fbm2(n2,u*2.5+k*.37+drift,py/H*2+k)*1.4)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+k):1),stv=Math.pow(fbm2(n2,u*30+k*3.1+drift*2.5,py/H*5+k*.7),.6+AT*3.2)*(1+AT*1.4),zm=sstep(.12+AG*.48,.42+AG*.48,fbm2(n2,u*1.3+7.7,py/H*1.3+3.1+drift*.2))*sstep(0,.25,py/H)*sstep(1,.7,py/H),al=Math.min(1,(.09+stv*.9)*e*dens*zm*((o.hl&&hr(sid,k,57)<.3*o.hk)?1.4:1));
     if(al<.02)continue;a.globalAlpha=al;a.fillStyle=gr;a.save();a.translate(px,py);a.scale(1,hh);a.fillRect(-rw/2,-1,rw,1.004);a.restore();a.globalAlpha=al*.45;a.fillStyle=AX.rgba((o.hl&&hr(sid,k,57)<.3*o.hk)?(C.acc):c0,.9);a.fillRect(px-rw/2,py-hsc*.06,rw,hsc*.06)}
    continue}
-  x.strokeStyle=(o.hl&&hr(sid,k,57)<.3*o.hk)?C.acc:C.ink;
+  x.strokeStyle=(o.hl&&hr(sid,k,57)<.3*o.hk)?C.acc:C.ink;if(SIGF)SIGF.push([pts,x.strokeStyle,lw,dsep]);
   const TP=S.flTaper||'ends';for(let i=1;i<N;i++){const t=i/(N-1),e=TP==='none'?1:TP==='tip'?Math.min(1,(1-t)*1.5+.03):Math.min(1,Math.min(t,1-t)*6),bw=o.br?1+o.br*.9*Math.sin(o.ph-i*.09+k*.5):1;x.globalAlpha=(.2+.8*e)*FA[i];x.lineWidth=Math.max(.3,lw*(.3+.7*e)*bw);x.beginPath();x.moveTo(pts[2*i-2],pts[2*i-1]);x.lineTo(pts[2*i],pts[2*i+1]);x.stroke()}
   {const EN=S.flEnds||'none';if(EN!=='none'&&N>6){x.save();x.globalAlpha=1;x.fillStyle=x.strokeStyle;if(EN==='dots'){x.beginPath();x.arc(pts[0],pts[1],Math.max(2,lw*1.5),0,6.283185);x.fill()}else{const i=N-1,j=Math.max(0,N-5),a=Math.atan2(pts[2*i+1]-pts[2*j+1],pts[2*i]-pts[2*j]),s=Math.max(5,lw*3.4),ex=pts[2*i],ey=pts[2*i+1];x.beginPath();x.moveTo(ex+Math.cos(a)*s*.35,ey+Math.sin(a)*s*.35);x.lineTo(ex-Math.cos(a-.45)*s,ey-Math.sin(a-.45)*s);x.lineTo(ex-Math.cos(a+.45)*s,ey-Math.sin(a+.45)*s);x.closePath();x.fill()}x.restore()}}
   // Drift: a soft comet travels along every line, like a wind map. Highlights colour some comets (or, when still, a few dots on the lines)
@@ -6238,7 +6238,7 @@ flow(x,W,H,r,C,o){const AU=S.kind==='aurora',g=Math.max(24,o.cs*4.2),sid=o.sid;l
     const hh=hsc*(.25+fbm2(n2,u*2.5+k*.37+drift,py/H*2+k)*1.4)*(o.br?1+o.br*.5*Math.sin(o.ph*1.3+u*9+k):1),stv=Math.pow(fbm2(n2,u*30+k*3.1+drift*2.5,py/H*5+k*.7),.6+AT*3.2)*(1+AT*1.4),zm=sstep(.12+AG*.48,.42+AG*.48,fbm2(n2,u*1.3+7.7,py/H*1.3+3.1+drift*.2))*sstep(0,.25,py/H)*sstep(1,.7,py/H),al=Math.min(1,(.09+stv*.9)*e*dens*zm*((o.hl&&hr(sid,k,57)<.3*o.hk)?1.4:1));
     if(al<.02)continue;a.globalAlpha=al;a.fillStyle=gr;a.save();a.translate(px,py);a.scale(1,hh);a.fillRect(-rw/2,-1,rw,1.004);a.restore();a.globalAlpha=al*.45;a.fillStyle=AX.rgba((o.hl&&hr(sid,k,57)<.3*o.hk)?(C.acc):c0,.9);a.fillRect(px-rw/2,py-hsc*.06,rw,hsc*.06)}
    continue}
-  x.strokeStyle=(o.hl&&hr(sid,k,57)<.3*o.hk)?C.acc:C.ink;
+  x.strokeStyle=(o.hl&&hr(sid,k,57)<.3*o.hk)?C.acc:C.ink;if(SIGF)SIGF.push([pts,x.strokeStyle,lw,dsep]);
   const TP=S.flTaper||'ends';for(let i=1;i<N;i++){const t=i/(N-1),e=TP==='none'?1:TP==='tip'?Math.min(1,(1-t)*1.5+.03):Math.min(1,Math.min(t,1-t)*6),bw=o.br?1+o.br*.9*Math.sin(o.ph-i*.09+k*.5):1;x.globalAlpha=.2+.8*e;x.lineWidth=Math.max(.3,lw*(.3+.7*e)*bw);x.beginPath();x.moveTo(pts[2*i-2],pts[2*i-1]);x.lineTo(pts[2*i],pts[2*i+1]);x.stroke()}
   {const EN=S.flEnds||'none';if(EN!=='none'&&N>6){x.save();x.globalAlpha=1;x.fillStyle=x.strokeStyle;if(EN==='dots'){x.beginPath();x.arc(pts[0],pts[1],Math.max(2,lw*1.5),0,6.283185);x.fill()}else{const i=N-1,j=Math.max(0,N-5),a=Math.atan2(pts[2*i+1]-pts[2*j+1],pts[2*i]-pts[2*j]),s=Math.max(5,lw*3.4),ex=pts[2*i],ey=pts[2*i+1];x.beginPath();x.moveTo(ex+Math.cos(a)*s*.35,ey+Math.sin(a)*s*.35);x.lineTo(ex-Math.cos(a-.45)*s,ey-Math.sin(a-.45)*s);x.lineTo(ex-Math.cos(a+.45)*s,ey-Math.sin(a+.45)*s);x.closePath();x.fill()}x.restore()}}
   // Drift: a soft comet travels along every line, like a wind map. Highlights colour some comets (or, when still, a few dots on the lines)
@@ -6333,7 +6333,7 @@ function chInk(ink,p,light){const bg=hex(p.bg),pl=light?bg.map(v=>(v+510)/3):bg.
  const k=own.length===3?own:hex(ink);if(R(k)>=4.5)return rgb(k);let c=[...p.s,p.a].map(hex).sort((a,b)=>R(b)-R(a))[0];const far=R([10,10,12])>=R([255,255,255])?[10,10,12]:[255,255,255];if(R(c)<4.5&&(relL(c)<relL(bg))!==(far[0]<99))c=[...p.s,p.a].map(hex).filter(q=>(relL(q)<relL(bg))===(far[0]<99)).sort((a,b)=>R(b)-R(a))[0]||far;
  for(let n=0;n<24&&R(c)<4.5;n++)c=c.map((v,j)=>v+(far[j]-v)*.15);return rgb(c)}
 function drawKind(x,W,H){const p=PALE(),C=kindCols(p),r=rng(hash(S.seed+'|'+S.kind));
- const am=S.amt==null?.5:+S.amt,o={d:1-S.sparsity,sc:+S.scale||2.4,w:+S.warp||0,cs:Math.max(2,+S.cell||14)*uwCellK(W,H),t:T*6,ph:PH,br:S.move==='breathe'?am:0,sw:S.move==='swirl'?am:0,live:!!S.drift&&(!S.move||S.move==='drift'),sid:hash(S.seed+'|k'),hl:SPK()>0,hk:SPK()*2};x.save();x.lineCap='round';try{KDRAW[S.kind](x,W,H,r,C,o)}finally{x.restore()}}
+ const am=S.amt==null?.5:+S.amt,o={d:1-S.sparsity,sc:+S.scale||2.4,w:+S.warp||0,cs:Math.max(2,+S.cell||14)*uwCellK(W,H),t:T*6,ph:PH,br:S.move==='breathe'?am:0,sw:S.move==='swirl'?am:0,live:!!S.drift&&(!S.move||S.move==='drift'),sid:hash(S.seed+'|k'),hl:SPK()>0,hk:SPK()*2};if(sigOn()){o.live=false;if(SIGO[S.kind])SIGO[S.kind](o)}x.save();x.lineCap='round';try{KDRAW[S.kind](x,W,H,r,C,o)}finally{x.restore()}}
 function draw(ctx,W,H,k){
  const p=PALE(),lu=lut(p),g=G;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';
@@ -6390,7 +6390,7 @@ const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
 /* ===== Signature motion (Rin 12-27: "All of them GOOD!!!!!"). Play keeps the piece where it is and moves what belongs to its medium.
    The layout clock T and the phase PH stay put while it plays, so nothing reshuffles; each medium reads SG, seconds of play.
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
-let SG=0;const SIGPRE={},SIGPOST={},SIGG={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
+let SG=0,SIGF=null,SIGD=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
 function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
@@ -6405,6 +6405,28 @@ SIGG.glyphs=g=>{if(!g||!g.C||!g.cols)return g;const P=9,n=g.C.length,C=g.C.slice
  for(let q=0;q<n;q++){if(!C[q])continue;const i=q%g.cols,j=(q/g.cols)|0,ph=j/g.rows*.85+i/g.cols*.2+sigH(i,j+7)*.06,u=SG/P+1-ph,gen=Math.floor(u);if(gen<1)continue;
   C[q]=pool[Math.max(0,Math.min(pool.length-1,at.get(g.C[q])+Math.round((sigH(q,gen)-.5)*2*sp)))];const f=u-gen;if(f<.12)A[q]=Math.min(1,A[q]+(1-f/.12)*.45)}
  return Object.assign({},g,{C,A})};
+/* Flow: Currents. The lines stay; water runs along them. Each line carries a few soft drops with short trails, quicker where the
+   lines are short and tight, slower where they are long. They fade in over the first second, so the first frame is the still. */
+SIGPRE.flow=()=>{SIGF=[];return()=>{SIGF=null}};
+SIGPOST.flow=(x,W,H)=>{const L=SIGF||[],fade=Math.min(1,SG/1.2);if(!L.length||fade<=0)return;x.lineCap='round';
+ L.forEach(([p,col,lw,ds],k)=>{const N=p.length/2;if(N<8)return;let len=0;const cum=new Float32Array(N);for(let i=1;i<N;i++){len+=Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);cum[i]=len}
+  const gap=Math.max(ds*5,90),n=Math.max(1,Math.round(len/gap)),v=Math.max(ds*1.6,32)*(.75+.5*sigH(k,3)),at=d=>{let a=0,b=N-1;while(b-a>1){const m=(a+b)>>1;cum[m]<d?a=m:b=m}const f=(d-cum[a])/((cum[b]-cum[a])||1);return[p[2*a]+(p[2*b]-p[2*a])*f,p[2*a+1]+(p[2*b+1]-p[2*a+1])*f]};
+  x.strokeStyle=col;x.fillStyle=col;
+  for(let m=0;m<n;m++){const head=((SG*v+(m+sigH(k,m))*len/n)%len+len)%len,tl=Math.min(head,ds*1.8);
+   const e=Math.min(1,Math.min(head,len-head)/(ds*1.5));if(e<=.02)continue;
+   for(let s=0;s<6;s++){const d0=head-tl*s/6,d1=head-tl*(s+1)/6;if(d1<0)break;const a=at(d0),b=at(d1),f=1-s/6;x.globalAlpha=fade*e*f*.9;x.lineWidth=Math.max(.8,lw*(1.2+1.6*f));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}}})};
+/* Diagram: Signals. A signal leaves every node that nothing points to, runs down each arrow in turn and lights the node it reaches,
+   so the relationships happen in order. Then a pause, and again. Before the first signal leaves, the picture is the still. */
+SIGPRE.diagram=()=>{SIGD={e:[],n:null};return()=>{SIGD=null}};
+SIGPOST.diagram=(x,W,H)=>{const D=SIGD;if(!D||!D.n||!D.e.length)return;const n=D.n.length,hop=1.1,inn=new Array(n).fill(0);for(const e of D.e)inn[e[1]]++;
+ const dep=new Array(n).fill(1e9);for(let i=0;i<n;i++)if(!inn[i])dep[i]=0;if(!dep.some(v=>!v))dep[0]=0;
+ for(let k=0;k<n;k++)for(const e of D.e)if(dep[e[0]]+1<dep[e[1]])dep[e[1]]=dep[e[0]]+1;
+ const md=Math.max(...dep.filter(v=>v<1e9)),per=(md+1)*hop+2.2,t=SG<.6?-1:((SG-.6)%per),L=D.L||8;
+ for(const [a,b,pts,col,lw] of D.e){if(dep[a]>=1e9||!pts.length)continue;const q=(t-dep[a]*hop)/hop;if(q<0||q>1)continue;const i=Math.min(pts.length-1,q*(pts.length-1)),i0=Math.floor(i),f=i-i0,p0=pts[i0],p1=pts[Math.min(pts.length-1,i0+1)],px=p0[0]+(p1[0]-p0[0])*f,py=p0[1]+(p1[1]-p0[1])*f;
+  x.fillStyle=col;x.globalAlpha=.22;x.beginPath();x.arc(px,py,L*.75,0,6.2832);x.fill();x.globalAlpha=1;x.beginPath();x.arc(px,py,Math.max(2.2,lw*2.2,L*.34),0,6.2832);x.fill()}
+ for(let i=0;i<n;i++){if(dep[i]>=1e9)continue;const q=t-dep[i]*hop;if(q<0||q>1.6)continue;const g=Math.exp(-q*2.2),p=D.n[i],col=(D.e.find(e=>e[1]===i||e[0]===i)||[])[3]||'#888';
+  x.globalAlpha=.35*g;x.strokeStyle=col;x.lineWidth=Math.max(1.5,L*.22);x.beginPath();if(D.box&&D.box[i]){const b=D.box[i],m=L*.35*(1+q);x.rect(b[0]-m,b[1]-m,b[2]+2*m,b[3]+2*m)}else x.arc(p[0],p[1],D.nr[i]+L*.3*(1+q*2),0,6.2832);x.stroke()}
+ x.globalAlpha=1};
 window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT};
 
 function loop(ts){if(!S.drift){anim=0;return}if(ts-lastT>(sigOn()?33:45)){const sp=S.speed||1,dt=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;SCLK+=dt;if(sigOn())SG+=dt;else if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
@@ -9790,7 +9812,7 @@ function dgGraphV2(x,W,H,r,C,o,E){
   else if(AR==='elbow'){const hz=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1]),t=.5+(SS(k,11)-.5)*.5*Math.min(1,bend*2);let Q;if(hz){const ex=A[0]+(B[0]-A[0])*t;p0=clipEnd(a,ex,A[1]);p1=clipEnd(b,ex,B[1]);Q=[p0,[ex,p0[1]],[ex,p1[1]],p1];an=p1[0]>=ex?0:Math.PI}else{const ey=A[1]+(B[1]-A[1])*t;p0=clipEnd(a,A[0],ey);p1=clipEnd(b,B[0],ey);Q=[p0,[p0[0],ey],[p1[0],ey],p1];an=p1[1]>=ey?Math.PI/2:-Math.PI/2}
    x.moveTo(...Q[0]);for(let q=1;q<4;q++)x.lineTo(...Q[q]);for(let q=0;q<3;q++)for(let t=0;t<1;t+=.08)pts.push([Q[q][0]+(Q[q+1][0]-Q[q][0])*t,Q[q][1]+(Q[q+1][1]-Q[q][1])*t])}
   else{p0=clipEnd(a,mx,my);p1=clipEnd(b,mx,my);[mx,my]=dgQuadFit(p0,[mx,my],p1,CB);p0=clipEnd(a,mx,my);p1=clipEnd(b,mx,my);x.moveTo(...p0);x.quadraticCurveTo(mx,my,...p1);an=Math.atan2(p1[1]-my,p1[0]-mx);for(let t=0;t<=1;t+=.04)pts.push([(1-t)*(1-t)*p0[0]+2*(1-t)*t*mx+t*t*p1[0],(1-t)*(1-t)*p0[1]+2*(1-t)*t*my+t*t*p1[1]])}
-  x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);ENDS.push([a,b,p0,p1]);SMP.push(...pts)});
+  x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);ENDS.push([a,b,p0,p1]);SMP.push(...pts);if(SIGD)SIGD.e.push([a,b,pts,col,lwE])});
  /* nodes */
  const hatch=(bx,by,bw,bh)=>{if(HT==='none')return;const hs=Math.max(3,W/(14+o.sc*16));x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.strokeStyle=bkC;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);
   if(HT==='dots'){const rr=Math.max(.8,lw0*.9);for(let py=by+hs/2;py<by+bh;py+=hs)for(let px=bx+hs/2;px<bx+bw;px+=hs){x.beginPath();x.arc(px,py,rr,0,TAU);x.fill()}}
@@ -9814,6 +9836,7 @@ function dgGraphV2(x,W,H,r,C,o,E){
  if(DM!=='none'){const BL=[bot[0]||pick[NN%pick.length],bot[1]||pick[(NN+1)%pick.length],bot[2]||pick[(NN+2)%pick.length]].map(cs),xs=N.map(p=>p[0]),a0=Math.min(...xs),a1=Math.max(...xs),sp=a0+(a1-a0)*(.3+SS(3,12)*.3),yb=Y1+H*.07;
   const dim=(x1,x2,y,t)=>{x.strokeStyle=C.ink;x.lineWidth=lw0;x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.moveTo(x1,y-L*.35);x.lineTo(x1,y+L*.35);x.moveTo(x2,y-L*.35);x.lineTo(x2,y+L*.35);x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(t,(x1+x2)/2,y-L*.5)};
   if(DM==='split'||DM==='both'){dim(a0,sp,yb,BL[0]);dim(sp,a1,yb,BL[1])}if(DM==='total'||DM==='both')dim(a0,a1,yb+(DM==='both'?H*.08:0),BL[2])}
+ if(SIGD){SIGD.n=N.map(p=>[p[0],p[1]]);SIGD.nr=NS==='dots'?N.map((_,i)=>nrOf(i)):N.map((_,i)=>Math.max(BW[i],BHn[i])/2);SIGD.box=NS!=='dots'?BX:null;SIGD.L=L}
  window.__dgLast={ends:ENDS,nodes:N.length,edges:E2.map(e=>e[0]+'>'+e[1]).join(' ')}}
 /* Lanes (today's Design process) with the 12-14 corrections: same random stream and look as the base renderer, plus
    - the lane box makes room for its lane words (no words cut at the canvas edge)
