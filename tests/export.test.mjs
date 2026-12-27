@@ -82,7 +82,7 @@ test('Pictures from earlier versions open, and files that cannot be opened say w
 
 test('A picture made on a phone keeps its shape in Studio, and a moving piece opens at the moment it shows', { timeout: 120000 }, async () => {
   const a = await device(390, 844); await a.evaluate(() => { __T.presetApply('aur1'); __T.S.kind = 'aurora'; __T.S.drift = true; __T.S.speed = 2; __T.sync(); __T.req(); document.getElementById('drift').click(); document.getElementById('drift').click(); }); await a.waitForTimeout(900);
-  await a.evaluate(() => { if (__T.S.drift) document.getElementById('drift').click(); }); const was = await look(a), png = await make(a), j = chunk(png).json; assert.ok(j.at[0] > 0, 'it had moved'); await a.context().close();
+  await a.evaluate(() => { if (__T.S.drift) document.getElementById('drift').click(); }); const was = await look(a), png = await make(a), j = chunk(png).json; /* a medium with its own motion moves on its own clock (at[3]) and keeps its layout (at[0] stays) */ assert.ok(j.at[0] > 0 || j.at[3] > 0, 'it had moved'); await a.context().close();
   const same = await device(390, 844); await choose(same, file('ph.png', png)); await press(same, 'Open to edit'); assert.equal(await look(same), was, 'the same moment'); await same.context().close();
   const b = await device(); await choose(b, path.join(BUILD, 'ph.png')); await press(b, 'Add to Studio'); await b.waitForFunction(() => /Added to Studio/.test(document.querySelector('.uwWork .uwBox').textContent));
   const it = await b.evaluate(() => { const i = UWST.items()[0]; return [i.W, i.H, i.s.seed]; }); assert.deepEqual(it, [j.W, j.H, j.s.seed]); fs.unlinkSync(path.join(BUILD, 'ph.png'));

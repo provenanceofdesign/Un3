@@ -176,6 +176,7 @@ exec(open('gl25_rp.py').read())  # Glyphs recomposition 12-25 (proposal): overla
 exec(open('ink_rp.py').read())  # one ink order for every device
 exec(open('picks_rp.py').read())  # Groups in the picker for Glyphs and Score (12-26)
 exec(open('gl_draft_rp.py').read())  # Glyphs drawn lighter while a control or the art is held (12-26)
+exec(open('centre_rp.py').read())  # Glyphs letters in the middle of their place, very large ones cropped at any edge (12-27)
 exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
 exec(open('dgframe_rp.py').read())  # creative review 12-25: Diagram keeps its proportions at every canvas size
 exec(open('name_rp.py').read())  # v129: the app is called Un³
@@ -320,6 +321,9 @@ _r="const RVER='2026-12-26.fill';";assert out.count(_r)==1;out=out.replace(_r,"c
 # Words and arrows that read (Rin's v160 brief, section 6): Chart labels hold against the brightest and darkest parts of a cloud, short Diagram arrows keep their direction. Older pieces draw as they did.
 _r="'2026-12-26.ink'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.ink','2026-12-26.read'];")
 _r="const RVER='2026-12-26.ink';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.read';")
+# 2026-12-27.centre: Glyphs letters stand in the middle of their place, and very large ones near an edge run off it (gl_space.js)
+_r="'2026-12-26.read'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.read','2026-12-27.centre'];")
+_r="const RVER='2026-12-26.read';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-27.centre';")
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 exec(open('steady_rp.py').read())  # small pictures stay put (Rin 12-26, phone)
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.
@@ -327,6 +331,8 @@ _p="if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=";assert out.count(_p)==1
 out=out.replace(_p,"if(Array.isArray(p[q]))t[q]=p[q].slice();if(window.UW_FIT&&UW_FIT[k])Object.assign(t,UW_FIT[k](p));{const b0=")
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
+exec(open('sig_rp.py').read())  # signature motion per medium (Rin 12-27), playback only
+exec(open('play_rp.py').read())  # playing uses less of the computer (audit 12-27), playback only
 exec(open('editor_rp.py').read())  # the editor (v164), over the workspace
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.UW_PLAIN=!/[?&]editor/.test(location.search);window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)

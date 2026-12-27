@@ -21,7 +21,7 @@ function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.
      for(const [need,low] of [[.6,hv],[.6,0],[.3,0],[0,0]]){for(const [,i,j] of o){if(low&&V[(j+(n>>1))*cols+i+(n>>1)]<low)continue;let f=0,best=-1,bv=-1,ok=true;for(let y=j;ok&&y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p]){ok=false;break}if(C[p]&&Q[p]!==2){f++;if(V[p]>bv){bv=V[p];best=p}}}
        if(ok&&f>=n*n*need){hit=[i,j,n,b[3],best<0?b[4]:K[best],best<0?b[5]:A[best],b[6]];break}}if(hit)break}
      if(hit){for(let y=hit[1];y<hit[1]+n;y++)for(let x=hit[0];x<hit[0]+n;x++)used[y*cols+x]=1;break}}
-   if(hit)P.B.push(hit)}}
+   if(hit){if(!b[8])hit[7]=GLS.hang(hit[0],hit[1],hit[2],P,used,h);hit[8]=b[8];P.B.push(hit)}}}
  /* the small letters: as many places as there are letters, the strongest of the new pattern */
  const L=[],X=[];I.C.forEach((c,p)=>{if(c&&I.Q[p]!==2)(I.Q[p]===1?X:L).push([c,I.GR[p],cov(c)])});const n=L.length+X.length,F=[],E=[];
  for(let p=0;p<N;p++){if(used[p]){C[p]='';continue}if(Q[p]===2)continue;(C[p]?F:E).push([V[p]+glH(p%cols,p/cols|0,h)*1e-4,p])}
