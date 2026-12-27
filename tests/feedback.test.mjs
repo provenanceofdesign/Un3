@@ -99,7 +99,7 @@ async function receiver(G) {
 /* the app only accepts https addresses, so the test hands it one and the browser goes to the local server in its place */
 const start = async (vp, R) => {
   const ctx = await br.newContext({ viewport: vp, hasTouch: vp.width < 800 });
-  await ctx.addInitScript(u => { if (!u) return; window.UW_FEEDBACK_TO = 'https://feedback.test/exec'; const f = window.fetch; window.fetch = (a, b) => f(a === 'https://feedback.test/exec' ? u : a, b); }, R ? R.url : '');
+  await ctx.addInitScript(u => { if (!u) { window.UW_FEEDBACK_TO = ''; return; } window.UW_FEEDBACK_TO = 'https://feedback.test/exec'; const f = window.fetch; window.fetch = (a, b) => f(a === 'https://feedback.test/exec' ? u : a, b); }, R ? R.url : '');
   const p = await open(ctx, srv.origin, 'test.html', { query: '?keep&nosplash' }); await p.waitForFunction(() => window.UWFEED && window.UWStore); await p.waitForTimeout(1500); return p;
 };
 /* a person's pace: on a phone the panel is still sliding away while the Menu opens */
@@ -191,7 +191,7 @@ test('keyboard only: opens, stays inside, and closes', { timeout: 60000 }, async
 });
 
 test('with no address yet the note is only copied, and the form says so', { timeout: 60000 }, async () => {
-  const p = await start(WIDE, null); if (await p.evaluate(() => !!window.UW_FEEDBACK_TO)) return p.context().close(); /* a build with an address built in */
+  const p = await start(WIDE, null);
   await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.origin }); const asked = []; p.on('request', r => { if (r.method() === 'POST') asked.push(r.url()); });
   await enter(p); assert.match(await text(p), /isn’t connected[\s\S]*nothing is sent/); await p.fill('#uwFb textarea', 'Hello'); await p.click('#uwFb [data-k=idea]'); await send(p); await wait(p, 'Copied'); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'I wish I could…\n\nHello'); assert.deepEqual(asked, []); await p.context().close();
 });
