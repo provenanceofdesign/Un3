@@ -6433,7 +6433,7 @@ const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u
 /* Contours: Tide. The land stays; the sea climbs through the lines and falls back. Labels and lines stay where they are (fixed-height lines with a Sea height). */
 SIGPRE.contours=()=>{const k=S.ctSeaH,has=k!=null&&k!=='';let b=has?+k:0;if(!has)try{b=Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0))}catch(_){}
  const w=Math.sin(SG*Math.PI*2/16);let v=b>0?Math.max(.01,Math.min(.95,b+.09*w)):.16*(1-Math.cos(SG*Math.PI*2/16))/2;if(SIGT.amt>.01){const hi=Math.min(.6,Math.max(b,.05)+.22),lo=Math.max(.005,b-.15);v+=(lo+(hi-lo)*Math.max(0,Math.min(1,(.9-SIGT.y)/.8))-v)*SIGT.amt}
- if(Math.abs(v-b)<1e-4)return null;S.ctSeaH=+v.toFixed(4);return()=>{S.ctSeaH=k}};
+ if(Math.abs(v-b)<1e-4)return null;let hq=null,h0;try{hq=UWGEO.sig(S);h0=UWGEO.HS.get(hq)}catch(_){}S.ctSeaH=+v.toFixed(4);return()=>{S.ctSeaH=k;if(hq!=null)try{if(h0===undefined)UWGEO.HS.delete(hq);else UWGEO.HS.set(hq,h0)}catch(_){}}};
 /* Glyphs: Rewriting. Every letter keeps its place, size and tone. A slow wave passes down the page and writes each one over with another
    letter of the same piece, a little brighter as it is written. Nothing has been rewritten at the start, so the first frame is the still. */
 const sigH=(a,b)=>{let h=Math.imul(a,374761393)+Math.imul(b,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
