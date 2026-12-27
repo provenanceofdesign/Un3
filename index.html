@@ -6347,7 +6347,7 @@ function chInk(ink,p,light){const bg=hex(p.bg),pl=light?bg.map(v=>(v+510)/3):bg.
  const k=own.length===3?own:hex(ink);if(R(k)>=4.5)return rgb(k);let c=[...p.s,p.a].map(hex).sort((a,b)=>R(b)-R(a))[0];const far=R([10,10,12])>=R([255,255,255])?[10,10,12]:[255,255,255];if(R(c)<4.5&&(relL(c)<relL(bg))!==(far[0]<99))c=[...p.s,p.a].map(hex).filter(q=>(relL(q)<relL(bg))===(far[0]<99)).sort((a,b)=>R(b)-R(a))[0]||far;
  for(let n=0;n<24&&R(c)<4.5;n++)c=c.map((v,j)=>v+(far[j]-v)*.15);return rgb(c)}
 function drawKind(x,W,H){const p=PALE(),C=kindCols(p),r=rng(hash(S.seed+'|'+S.kind));
- const am=S.amt==null?.5:+S.amt,o={d:1-S.sparsity,sc:+S.scale||2.4,w:+S.warp||0,cs:Math.max(2,+S.cell||14)*uwCellK(W,H),t:T*6,ph:PH,br:S.move==='breathe'?am:0,sw:S.move==='swirl'?am:0,live:!!S.drift&&(!S.move||S.move==='drift'),sid:hash(S.seed+'|k'),hl:SPK()>0,hk:SPK()*2};if(sigOn()){o.live=false;if(SIGO[S.kind])SIGO[S.kind](o)}x.save();x.lineCap='round';try{KDRAW[S.kind](x,W,H,r,C,o)}finally{x.restore()}}
+ const am=S.amt==null?.5:+S.amt,o={d:1-S.sparsity,sc:+S.scale||2.4,w:+S.warp||0,cs:Math.max(2,+S.cell||14)*uwCellK(W,H),t:T*6,ph:PH,br:S.move==='breathe'?am:0,sw:S.move==='swirl'?am:0,live:!!S.drift&&(!S.move||S.move==='drift'),sid:hash(S.seed+'|k'),hl:SPK()>0,hk:SPK()*2};if(sigOn()){o.live=false;if(x&&x.canvas&&x.canvas.id==='cv'&&SIGO[S.kind])SIGO[S.kind](o)}x.save();x.lineCap='round';try{KDRAW[S.kind](x,W,H,r,C,o)}finally{x.restore()}}
 function draw(ctx,W,H,k){
  const p=PALE(),lu=lut(p),g=G;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';
@@ -6387,7 +6387,7 @@ const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');let W=0,H=0,dpr=1,pendi
 function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.devicePixelRatio||1;dpr=Math.max(Math.min(2,r),Math.min(3,r,Math.sqrt(4.2e6/Math.max(1,W*H))))}cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
-function withMotion(f){if(sigOn()){const k=sigKind(),pre=SIGPRE[k],back=pre&&pre();try{const r=f();if(SIGPOST[k])try{cx.save();cx.setTransform(dpr,0,0,dpr,0,0);SIGPOST[k](cx,W,H)}finally{cx.restore()}return r}finally{if(back)back()}}if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
+function withMotion(f){sigSeen();if(sigOn()){const k=sigKind(),pre=SIGPRE[k],back=pre&&pre();try{const r=f();if(SIGPOST[k])try{cx.save();cx.setTransform(dpr,0,0,dpr,0,0);SIGPOST[k](cx,W,H)}finally{cx.restore()}return r}finally{if(back)back()}}if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
 function render(){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(sigOn()&&SIGG[sigKind()])G=SIGG[sigKind()](G);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();GLD.on=GLD.want(G);try{draw(q,W,H,k)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now(),gd=GLD.on=uwLive.on()&&GLD.want(G);try{draw(cx,W,H,dpr)}finally{GLD.on=false}uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax||gd){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
 /* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
    Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
@@ -6406,7 +6406,9 @@ const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
 let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null,SIGM=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
-function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
+/* a new piece starts from its still. Checked only where the piece itself is drawn: thumbnails borrow S.kind for a moment */
+let SIGKEY='';function sigSeen(){const ky=S.kind+'|'+S.seed+'|'+S.preset;if(ky!==SIGKEY){SIGKEY=ky;if(!S.drift)SG=0}}
+function sigOn(){return(!!S.drift||SG>0)&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
 /* Contours: Tide. The land stays; the sea climbs through the lines and falls back. Labels and lines stay where they are (fixed-height lines with a Sea height). */
 SIGPRE.contours=()=>{const k=S.ctSeaH,has=k!=null&&k!=='';let b=has?+k:0;if(!has)try{b=Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0))}catch(_){}
@@ -6482,7 +6484,7 @@ SIGO.formula=o=>{o.live=true;o.t=SG*14};
 Object.assign(SIGT,{clk:0,fl:0,ar:1,tx:0,ty:0,id:null});const SIGTOUCH={glyphs:1,contours:1,score:1,diagram:1,flow:1,burst:1};
 function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0,T.amt-dt*1.5);if(T.amt>0)T.clk+=dt;T.fl+=dt*2.5*T.amt}
 (()=>{const cvE=()=>document.getElementById('cv'),pos=e=>{const r=cvE().getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]},live=new Set();
- const mine=e=>{const c=cvE();if(!c||!sigOn()||!SIGTOUCH[sigKind()])return false;const t=e.target;if(t!==c&&!(t&&t.closest&&t.closest('canvas,svg')&&!t.closest('button,[role=button],input,select,textarea,.sm,.bench')))return false;const [x,y]=pos(e);return x>=0&&x<=1&&y>=0&&y<=1};
+ const mine=e=>{const c=cvE();if(!c||!S.drift||!sigOn()||!SIGTOUCH[sigKind()])return false;const t=e.target;if(t!==c&&!(t&&t.closest&&t.closest('canvas,svg')&&!t.closest('button,[role=button],input,select,textarea,.sm,.bench')))return false;const [x,y]=pos(e);return x>=0&&x<=1&&y>=0&&y<=1};
  addEventListener('pointerdown',e=>{if(!mine(e)){return}live.add(e.pointerId);if(live.size>1){SIGT.down=false;SIGT.id=null;return}const [x,y,r]=pos(e);Object.assign(SIGT,{id:e.pointerId,down:true,x,y,tx:x,ty:y,t0:performance.now(),ar:r.height/r.width});e.stopImmediatePropagation();e.preventDefault()},true);
  addEventListener('pointermove',e=>{if(SIGT.id!==e.pointerId||!SIGT.down)return;const [x,y]=pos(e);SIGT.x=x;SIGT.y=y;e.stopImmediatePropagation()},true);
  const end=e=>{live.delete(e.pointerId);if(SIGT.id!==e.pointerId)return;if(SIGT.down&&performance.now()-SIGT.t0<350&&Math.hypot(SIGT.x-SIGT.tx,SIGT.y-SIGT.ty)<.04)SIGT.tap=SG||1e-3;SIGT.down=false;SIGT.id=null;e.stopImmediatePropagation()};
@@ -6492,7 +6494,7 @@ function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0
    app in the background. Time stands still meanwhile, so it carries on from the same moment. */
 function uwCovered(){if(document.hidden)return true;const c=document.getElementById('cv');if(!c||!c.offsetWidth)return true;const B=document.body.classList;if(B.contains('album-open')||B.contains('histOpen')||B.contains('sheet-more')||B.contains('smAway'))return true;const pk=document.getElementById('smPick');return!!(pk&&!pk.hidden&&pk.offsetWidth)}
 window.uwCovered=uwCovered;
-window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT,tick:sigTick};
+window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT,tick:sigTick,hold:v=>{SG=+v||0;SIGKEY=S.kind+'|'+S.seed+'|'+S.preset}};
 
 /* Signature motion, in the editor (Rin 12-27): Motion is the first thing under Flair (Effects on a phone), with its name, what it does,
    what a finger does while it plays, and Play. Play also sits on the canvas, so it is always one tap away. The words come from here,
@@ -6527,7 +6529,7 @@ const UWSIG=(()=>{const N={glyphs:['Rewriting','The letters stay put. A slow wav
 
 function loop(ts){if(!S.drift){anim=0;return}if(uwCovered()){lastT=ts;anim=requestAnimationFrame(loop);return}if(ts-lastT>(sigOn()?33:45)){const sp=S.speed||1,dt=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;SCLK+=dt;if(sigOn()){SG+=dt;sigTick(dt)}else if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>'};
-function setDrift(on){const was=sigOn();if(on&&!S.drift)SG=0;S.drift=on;if(was&&!on)setTimeout(()=>{try{render()}catch(_){}},0);const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
+function setDrift(on){S.drift=on;const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
 const SPEEDS=[0.5,1,2,4];
 const MOVES={drift:'Drift',breathe:'Breathe',swirl:'Swirl'};const MOVEL={glyphs:['Flow','Pulse','Twist'],smear:['Glide','Swell','Bob'],ink:['Ripple','Grow','Swing'],poster:['Slide','Pulse','Rock'],burst:['Spin','Ripple','Twist'],contours:['Slide','Rise','Warp'],city:['Traffic','Rise','Wave'],flow:['Gusts','Pulse','Sway'],aurora:['Drift','Flare','Ripple'],chart:['Wander','Pulse','Orbit'],diagram:['Flow','Arch','Sway']};const MOVET={Flow:'Everything flows along slowly',Pulse:'Grows and shrinks in a steady beat',Twist:'Twists back and forth',Glide:'Smears glide sideways',Swell:'Smears swell thicker and thinner',Bob:'Smears bob up and down',Ripple:'A ripple runs through it',Grow:'Shapes grow and shrink',Swing:'Shapes swing on their spot',Slide:'Slides slowly across',Rock:'Shapes rock side to side',Spin:'The rays turn around the centre',Rise:'Rises and falls in a wave',Warp:'The lines bend and warp',Traffic:'Cars drive and windows flicker',Wave:'A wave rolls across the rooftops',Gusts:'Gusts of wind run along the lines',Sway:'Lines sway side to side',Drift:'The lights drift across the sky',Flare:'The curtains flare taller and shorter',Wander:'The colour clouds wander',Orbit:'The colour clouds circle around',Arch:'The arrows arch higher and lower'};const moveName=k=>{const L=MOVEL[S.kind==='score'?(S.scStyle||'smear'):S.kind]||['Drift','Breathe','Swirl'];return L[['drift','breathe','swirl'].indexOf(k)]||MOVES[k]};
 function moveIcon(x,v){const p=PALE()||PAL.ember,lu=lut(p);x.setTransform(2,0,0,2,0,0);x.fillStyle=p.bg;x.fillRect(0,0,76,48);x.lineCap='round';x.lineWidth=1.6;
@@ -7354,12 +7356,12 @@ $('saveTxt').onclick=()=>saveFile(fname('txt'),exportText());
    A file can come from anyone, so recipeClean keeps only known settings of the right kind. ===== */
 const RECIPE_V=2;
 function recipeNow({message=true}={}){const p=pieceNow(),s=p.settings,q=PAL[S.palette];if(!message&&!S.secretWeave)s.secret='';/* letters drawn in the art stay: they are part of the picture */
- const o={v:RECIPE_V,app:window.UW_BUILD||'',s,W,H,speed:p.speed,at:[T,PH,SCLK]};if(s.secret)o.m=s.secret;for(const k of['palData','palBase'])if(p[k])o[k]=p[k];if(q)o.pal=palUse(q);return o}
+ const o={v:RECIPE_V,app:window.UW_BUILD||'',s,W,H,speed:p.speed,at:[T,PH,SCLK,window.__SIG?+__SIG.SG||0:0]};if(s.secret)o.m=s.secret;for(const k of['palData','palBase'])if(p[k])o[k]=p[k];if(q)o.pal=palUse(q);return o}
 const palUse=q=>{const o=palCopy(q);if(q.cols)o.cols=q.cols.slice();if(q.light)o.light=1;return o};
 function recipeClean(j){const kind=v=>v==null?'':typeof v==='object'?'o':'v',s={},num=(v,a,b)=>Number.isFinite(+v)&&+v>=a&&+v<=b?+v:0;
  for(const k of KEEP){const v=j.s[k];if(v===undefined)continue;const ref=DV[k]??S[k];if(v!==null&&kind(ref)&&kind(ref)!==kind(v)&&!Array.isArray(v))continue;/* some choices are one word or a list */if(JSON.stringify(v).length>2e5)continue;s[k]=copyVal(v)}
  s.seed=String(s.seed).slice(0,64);const pal=q=>palOk(q)?{n:String(q.n||'Palette').replace(/[<>&"]/g,'').slice(0,30),bg:q.bg,s:q.s.slice(),a:q.a,...(Array.isArray(q.cols)&&q.cols.length<33&&q.cols.every(hexOk)?{cols:q.cols.slice()}:{}),...(q.light?{light:1}:{})}:undefined;
- const o={settings:s,W:num(j.W,40,8000),H:num(j.H,40,8000),at:(Array.isArray(j.at)?j.at:[]).slice(0,3).map(v=>num(v,0,1e7))};if(j.speed)o.speed=+j.speed;for(const k of['pal','palData','palBase']){const q=pal(j[k]);if(q)o[k]=q}return o}
+ const o={settings:s,W:num(j.W,40,8000),H:num(j.H,40,8000),at:(Array.isArray(j.at)?j.at:[]).slice(0,4).map(v=>num(v,0,1e7))};if(j.speed)o.speed=+j.speed;for(const k of['pal','palData','palBase']){const q=pal(j[k]);if(q)o[k]=q}return o}
 window.UWPIC={
  /* -> {piece} or {why}, in words for the person */
  async read(file){let r;try{r=await pngRecipe(file)}catch(e){return{why:'This file could not be read.'}}
@@ -7369,7 +7371,7 @@ window.UWPIC={
   if(typeof r.j.s!=='object'||r.j.s.seed==null||!((r.j.s.kind||'glyphs')==='glyphs'||KDRAW[r.j.s.kind]))return{why:'The recipe in this picture is damaged, so it can’t be opened.'};
   return{piece:recipeClean(r.j)}},
  /* opens it as one step, so Undo goes back to what was there */
- open(p){record();applyFav(p);[T,PH]=[p.at&&p.at[0]||0,p.at&&p.at[1]||0];if(p.at&&p.at[2])SCLK=p.at[2];req();record();return{reshaped:!!(p.W&&p.H)&&Math.abs(Math.log((p.W/p.H)/(W/H)))>.03}},
+ open(p){record();applyFav(p);[T,PH]=[p.at&&p.at[0]||0,p.at&&p.at[1]||0];if(p.at&&p.at[2])SCLK=p.at[2];if(window.__SIG)__SIG.hold(p.at&&p.at[3]||0);req();record();return{reshaped:!!(p.W&&p.H)&&Math.abs(Math.log((p.W/p.H)/(W/H)))>.03}},
  now:recipeNow,make:o=>pngBlob(o)};
 /* a picture dropped anywhere opens. Without this the browser leaves the app to show the file */
 {const files=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!(e.target.closest&&e.target.closest('#drop'));
