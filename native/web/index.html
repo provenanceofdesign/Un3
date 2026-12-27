@@ -4918,9 +4918,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-26.read';
+const RVER='2026-12-27.centre';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts','2026-12-26.fill','2026-12-26.ink','2026-12-26.read'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts','2026-12-26.fill','2026-12-26.ink','2026-12-26.read','2026-12-27.centre'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -6342,7 +6342,7 @@ function draw(ctx,W,H,k){
  else{
  if(!g)return;
  const ox=(W-g.cols*g.cw)/2,oy=(H-g.rows*g.ch)/2,Fz=(g.fs||g.cw)*0.92;
- const FQ=inkOn()?16:1;ctx.font=`${Fz*FQ}px ${STACK}`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+ const FQ=inkOn()?16:1;ctx.font=`${Fz*FQ}px ${STACK}`;ctx.textAlign=GLS.hangOn()?'left':'center';ctx.textBaseline='alphabetic';
  const mono=p.s[p.s.length-1];const _gr=typeof glRotFn==='function'?glRotFn(g,W,H):null,_gv=typeof glVarFn==='function'?glVarFn():null,_gs=S.gGrid==='staggered'&&(!S.kind||S.kind==='glyphs');
  const _cl=typeof glCells==='function'?glCells(g,W,H):null,_nc=_cl?_cl.length:g.rows*g.cols;let _lf='';
  for(let _n=0;_n<_nc;_n++){const _c=_cl?_cl[_n]:null,j=_c?_c[1]:(_n/g.cols)|0,i=_c?_c[0]:_n%g.cols;
@@ -6352,7 +6352,7 @@ function draw(ctx,W,H,k){
   ctx.globalAlpha=Math.max(0.55,S.mono&&!g.Q[q]?g.A[q]*0.95:g.A[q]);
   {const ra=_gr?GLD.ang(_gr(i,j,x,y)):0;if(ra){const cs=Math.cos(ra),sn=Math.sin(ra),dx=-m.cx*Fz*f,dy=-m.cy*Fz*f;ctx.setTransform(k*f*cs/FQ,k*f*sn/FQ,-k*f*sn/FQ,k*f*cs/FQ,GLD.px(k*(x+cs*dx-sn*dy)),GLD.px(k*(y+sn*dx+cs*dy)))}else ctx.setTransform(k*f/FQ,0,0,k*f/FQ,GLD.px(k*(x-m.cx*Fz*f)),GLD.px(k*(y-m.cy*Fz*f)));ctx.fillText(c,0,0)}
  }
- if(g.B){const bd=glBendFn(W,H);for(const [i,j,n,c,K,A,Q] of g.B){const m=GM(c);if(!m)continue;if(CHSTACK)ctx.font=`${Fz*FQ}px ${CHSTACK(c)}`;const bw=n*g.cw,bh=n*g.ch,F=Math.min(bw,bh/1.12)*.92,f=fit(m,F,bw*.96,bh*.96)*F/Fz;let x=ox+i*g.cw+bw/2,y=oy+j*g.ch+bh/2;if(bd)[x,y]=bd(x,y);
+ if(g.B){const bd=glBendFn(W,H);for(const [i,j,n,c,K,A,Q,O] of g.B){const m=GM(c);if(!m)continue;if(CHSTACK)ctx.font=`${Fz*FQ}px ${CHSTACK(c)}`;const bw=n*g.cw,bh=n*g.ch,F=Math.min(bw,bh/1.12)*.92,f=fit(m,F,bw*.96,bh*.96)*F/Fz;let x=ox+i*g.cw+bw/2,y=oy+j*g.ch+bh/2;if(bd)[x,y]=bd(x,y);if(O){const r=_gr?_gr(i+(n>>1),j+(n>>1),x,y):0,a=Math.abs(Math.cos(r)),b=Math.abs(Math.sin(r)),w=(m.w*a+m.h*b)*Fz*f*(.5-O[2]),h=(m.w*b+m.h*a)*Fz*f*(.5-O[2]);if(O[0])x=O[0]<0?w:W-w;if(O[1])y=O[1]<0?h:H-h}
   ctx.fillStyle=Q?p.a:S.mono?mono:lu[Math.round((0.2+0.8*K)*63)];ctx.globalAlpha=Math.max(0.55,S.mono&&!Q?A*0.95:A);const ra=_gr?_gr(i+(n>>1),j+(n>>1),x,y):0,cs=Math.cos(ra)*f,sn=Math.sin(ra)*f,dx=-m.cx*Fz,dy=-m.cy*Fz;ctx.setTransform(k*cs/FQ,k*sn/FQ,-k*sn/FQ,k*cs/FQ,k*(x+cs*dx-sn*dy),k*(y+sn*dx+cs*dy));ctx.fillText(c,0,0)}}
  }
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
@@ -10719,15 +10719,21 @@ const GLS=(()=>{const cl=(v,a,b)=>v<a?a:v>b?b:v,T={gather:'Gather',clear:'Clear'
  const bigOn=()=>on()&&S.gGrid!=='radial'&&(+S.gBig>0||put().some(p=>p[0]==='large'));
  /* the order in which places are tried for a letter n cells wide. Each place's chance and its number are packed into one figure, so the sort is a plain numeric one; the order is the same as before. Kept for the next frame */
  const oC=new Map();const glOrd=(cols,rows,n,h)=>{const k=[cols,rows,n,h].join();let r=oC.get(k);if(r)return r;const w=cols-n+1,t=rows-n+1,A=new Float64Array(Math.max(0,w)*Math.max(0,t));for(let j=0,q=0;j<t;j++)for(let i=0;i<w;i++,q++)A[q]=glH(i,j,h^n*7919)*4294967296*1048576+q;A.sort();r=Array.from(A,v=>{const q=v%1048576;return[0,q%w,Math.floor(q/w)]});if(oC.size>28)oC.clear();oC.set(k,r);return r};
+ /* A very large letter close to an edge runs off it, by 12 to 38% of itself (Rin 12-27: "Centre, and crop on purpose"). Before, every letter was drawn half its width too far left, so only the left edge cropped.
+    Returns [side across, side down, share outside] or null. The cells between the letter and the edge are emptied. A letter someone placed by hand (Places > Large) never moves. */
+ const hangOn=()=>rverAtLeast('2026-12-27.centre');
+ function hang(i,j,n,g,used,h){const {cols,rows,cw,ch}=g;if(!hangOn()||Math.min(n*cw,n*ch)<Math.sqrt(cols*cw*rows*ch)*.27)return null;const near=Math.max(1,Math.round(n*.17)),mix=e=>e[0]+3*glH(i,j,h^(e[1]*3+e[2]*5+11));
+  for(const [d,sx,sy] of [[i,-1,0],[cols-n-i,1,0],[j,0,-1],[rows-n-j,0,1]].filter(e=>e[0]<=near).sort((a,b)=>mix(a)-mix(b))){const L=[];let free=true;for(let a=0;free&&a<d;a++)for(let b=0;b<n;b++){const p=(sy<0?a:sy>0?rows-1-a:j+b)*cols+(sx<0?a:sx>0?cols-1-a:i+b);if(used[p]){free=false;break}L.push(p)}
+   if(free){for(const p of L)used[p]=1;const r=glH(i,j,h^91);return[sx,sy,sy?.12+.16*r:.16+.22*r]}}return null}
  function big(g){if(!bigOn())return null;const {cols,rows,cw,ch,C,K,A,Q,V}=g,N=Math.max(2,Math.min(24,Math.round(+S.gBigN||4))),LP=put().filter(p=>p[0]==='large'),W=cols*cw,H=rows*ch,D=Math.sqrt(W*H),h=hash(sdA()+'|big'),used=new Uint8Array(cols*rows),out=[];
   const ord=n=>glOrd(cols,rows,n,h);
-  const take=(i,j,n)=>{let full=0,best=-1,bv=-1;for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p])return false;if(C[p]){full++;const v=V[p]+(x===i+(n>>1)&&y===j+(n>>1)?.05:0);if(v>bv&&Q[p]!==2){bv=v;best=p}}}
-   if(best<0||full<n*n*.6)return false;out.push([i,j,n,C[best],K[best],A[best],Q[best]]);for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++)used[y*cols+x]=1;return true};
-  if(LP.length)for(let n=N;n>1;n--)for(const [,i,j] of ord(n)){const x=(i+n/2)*cw,y=(j+n/2)*ch;let m=0;for(const o of LP){const f=fall(Math.hypot(x-o[1]*W,y-o[2]*H)/D,+o[3]);if(f>0)m=Math.max(m,1+(N-1)*Math.min(1,f*1.25)*(+o[4]))}if(m>=n-.35)take(i,j,n)}
+  const take=(i,j,n,put)=>{let full=0,best=-1,bv=-1;for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p])return false;if(C[p]){full++;const v=V[p]+(x===i+(n>>1)&&y===j+(n>>1)?.05:0);if(v>bv&&Q[p]!==2){bv=v;best=p}}}
+   if(best<0||full<n*n*.6)return false;const o=[i,j,n,C[best],K[best],A[best],Q[best],null,put?1:0];out.push(o);for(let y=j;y<j+n;y++)for(let x=i;x<i+n;x++)used[y*cols+x]=1;if(!put)o[7]=hang(i,j,n,g,used,h);return true};
+  if(LP.length)for(let n=N;n>1;n--)for(const [,i,j] of ord(n)){const x=(i+n/2)*cw,y=(j+n/2)*ch;let m=0;for(const o of LP){const f=fall(Math.hypot(x-o[1]*W,y-o[2]*H)/D,+o[3]);if(f>0)m=Math.max(m,1+(N-1)*Math.min(1,f*1.25)*(+o[4]))}if(m>=n-.35)take(i,j,n,true)}
   const B=cl(+S.gBig||0,0,1);if(B){let tot=0;for(const c of C)if(c)tot++;let hv=0;if(S.gBigAt==='heavy'){const s=Float32Array.from(V.filter((_,p)=>C[p])).sort();hv=s.length?s[Math.floor(s.length*(1-Math.min(1,B*1.15+.05)))]||0:0}
    for(let n=N;n>1;n--){let area=tot*B/(N-1),got=0;for(const [,i,j] of ord(n)){if(got>=area)break;if(hv&&V[(j+(n>>1))*cols+i+(n>>1)]<hv)continue;if(take(i,j,n))got+=n*n}}}
   for(let p=0;p<C.length;p++)if(used[p])C[p]='';return out}
- return{T,on,put,track,lead,field,share,pin,loose,keep,big,bigOn,ord:glOrd}})();
+ return{T,on,put,track,lead,field,share,pin,loose,keep,big,bigOn,hang,hangOn,ord:glOrd}})();
 
 /* ===== Glyphs, Rin's 12-11 spec (glyph-loom/specs/type-glyphs.md), the parts the app was still missing:
    Marks: Character choice (Random / By ink amount), Case, Size variety, Rotation (Aligned / Tilted / Scattered).
@@ -10752,7 +10758,7 @@ function glCast(W,H,t){if(SDO||!glKeep())return null;const a=sdA(),m=sdM(),s0=S.
      for(const [need,low] of [[.6,hv],[.6,0],[.3,0],[0,0]]){for(const [,i,j] of o){if(low&&V[(j+(n>>1))*cols+i+(n>>1)]<low)continue;let f=0,best=-1,bv=-1,ok=true;for(let y=j;ok&&y<j+n;y++)for(let x=i;x<i+n;x++){const p=y*cols+x;if(used[p]){ok=false;break}if(C[p]&&Q[p]!==2){f++;if(V[p]>bv){bv=V[p];best=p}}}
        if(ok&&f>=n*n*need){hit=[i,j,n,b[3],best<0?b[4]:K[best],best<0?b[5]:A[best],b[6]];break}}if(hit)break}
      if(hit){for(let y=hit[1];y<hit[1]+n;y++)for(let x=hit[0];x<hit[0]+n;x++)used[y*cols+x]=1;break}}
-   if(hit)P.B.push(hit)}}
+   if(hit){if(!b[8])hit[7]=GLS.hang(hit[0],hit[1],hit[2],P,used,h);hit[8]=b[8];P.B.push(hit)}}}
  /* the small letters: as many places as there are letters, the strongest of the new pattern */
  const L=[],X=[];I.C.forEach((c,p)=>{if(c&&I.Q[p]!==2)(I.Q[p]===1?X:L).push([c,I.GR[p],cov(c)])});const n=L.length+X.length,F=[],E=[];
  for(let p=0;p<N;p++){if(used[p]){C[p]='';continue}if(Q[p]===2)continue;(C[p]?F:E).push([V[p]+glH(p%cols,p/cols|0,h)*1e-4,p])}

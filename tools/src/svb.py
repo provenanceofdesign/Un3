@@ -176,6 +176,7 @@ exec(open('gl25_rp.py').read())  # Glyphs recomposition 12-25 (proposal): overla
 exec(open('ink_rp.py').read())  # one ink order for every device
 exec(open('picks_rp.py').read())  # Groups in the picker for Glyphs and Score (12-26)
 exec(open('gl_draft_rp.py').read())  # Glyphs drawn lighter while a control or the art is held (12-26)
+exec(open('centre_rp.py').read())  # Glyphs letters in the middle of their place, very large ones cropped at any edge (12-27)
 exec(open('score25_rp.py').read())  # Score recomposition 12-25: renderer 2026-12-25.score
 exec(open('dgframe_rp.py').read())  # creative review 12-25: Diagram keeps its proportions at every canvas size
 exec(open('name_rp.py').read())  # v129: the app is called Un³
@@ -318,6 +319,9 @@ _r="const RVER='2026-12-26.fill';";assert out.count(_r)==1;out=out.replace(_r,"c
 # Words and arrows that read (Rin's v160 brief, section 6): Chart labels hold against the brightest and darkest parts of a cloud, short Diagram arrows keep their direction. Older pieces draw as they did.
 _r="'2026-12-26.ink'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.ink','2026-12-26.read'];")
 _r="const RVER='2026-12-26.ink';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.read';")
+# 2026-12-27.centre: Glyphs letters stand in the middle of their place, and very large ones near an edge run off it (gl_space.js)
+_r="'2026-12-26.read'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-26.read','2026-12-27.centre'];")
+_r="const RVER='2026-12-26.read';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-27.centre';")
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 exec(open('steady_rp.py').read())  # small pictures stay put (Rin 12-26, phone)
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.
