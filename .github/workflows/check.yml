@@ -11,6 +11,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # every test file runs, in two halves side by side: one after another they no longer fit the time limit
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - name: Fetch v117 for the upgrade test
@@ -30,4 +35,4 @@ jobs:
       - name: Every starting point rebuilds from its visible controls
         run: node tools/check_presets.mjs index.html
       - name: Regression tests
-        run: npm test
+        run: node --test --test-concurrency=1 --test-shard=${{ matrix.part }}/2 tests/*.test.mjs
