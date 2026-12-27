@@ -4,7 +4,8 @@ import { serve, launch, open } from './helpers.mjs';
 let srv, browser; before(async () => { srv = await serve(); browser = await launch(); }); after(async () => { await browser?.close(); await srv?.close(); });
 const start = async (k = 'fs11', sec = 'layers', o = {}) => { const p = await open(await browser.newContext({ viewport: { width: 1300, height: 1200 }, ...o }), srv.origin); await p.evaluate(([k, s]) => { __UNO.startFrom(k, 'q'); UWWS.go(s, true); }, [k, sec]); await p.waitForTimeout(500); return p; };
 const go = async (p, s) => { await p.evaluate(s => UWWS.go(s, true), s); await p.waitForTimeout(300); };
-const rows = p => p.evaluate(() => [...document.querySelectorAll('.fkBody .fkH')].filter(e => e.checkVisibility()).map(e => [...e.children].map(c => c.textContent)));
+/* the names are there before their values: on a slow machine by seconds, so wait for the values, not for a time */
+const rows = async p => { await p.waitForFunction(() => { const L = [...document.querySelectorAll('.fkBody .fkH')].filter(e => e.checkVisibility()); return L.length && L.every(e => !e.children[1] || e.children[1].textContent); }, null, { timeout: 60000 }); return p.evaluate(() => [...document.querySelectorAll('.fkBody .fkH')].filter(e => e.checkVisibility()).map(e => [...e.children].map(c => c.textContent))); };
 
 test('Passionflower: Repeat says how many layers there are and which number varies', async () => {
   const p = await start(), R = await rows(p); assert.deepEqual(R, [['How many layers', '55'], ['Size of the third circle', '0.3 → 0.6'], ['Last layer size', '60%']]); assert.deepEqual(p.errors, []); await p.context().close(); });
