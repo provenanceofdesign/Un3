@@ -5,7 +5,7 @@ import { serve, launch, open } from './helpers.mjs';
 const srv = await serve(), br = await launch();
 after(async () => { await br.close(); await srv.close(); });
 const phone = async () => { const c = await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); return open(c, srv.origin); };
-const go = async (p, k, sec) => { await p.evaluate(([k, sec]) => { __UNO.startFrom(k, 'q'); UWWS.go(sec, true); }, [k, sec]); await p.waitForTimeout(900); };
+const go = async (p, k, sec) => { await p.evaluate(k => __UNO.startFrom(k, 'q'), k); /* a new piece closes the drawer: open it once that is done */ await p.waitForFunction(() => !document.body.classList.contains('shOpen')); await p.waitForTimeout(700); await p.evaluate(sec => UWWS.go(sec, true), sec); await p.waitForTimeout(900); };
 const done = async p => { assert.deepEqual(p.errors, []); await p.context().close(); };
 const picked = p => p.evaluate(() => UWOBJ.reg.filter(E => E.CM && E.CM.sel.length).map(E => E.cfg.id + ' ' + E.CM.sel.join()));
 /* what a row on screen says: its name, then the names of its controls */
