@@ -1,5 +1,5 @@
 // The editor (v164) as people get it: tools/src/editor over the workspace. The other files test what lies underneath, with the editor off (see open() in helpers.mjs).
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, open, serve } from './helpers.mjs';
 
@@ -97,7 +97,9 @@ test('Turning the phone keeps the open section and the piece; the editor rests w
   await p.waitForFunction(() => uwBeat.resting, null, { timeout: 30000 }); await end(p);
 });
 
-for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180], [844, 390], [1180, 820], [1470, 900]]) test(`Navigation at ${w} by ${h}: every section is listed, named, in reach and opens`, { timeout: 120000 }, async () => {
+/* mostly waiting for things to settle, each in a browser window of its own: three at a time */
+describe('Navigation', { concurrency: 3 }, () => {
+for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180], [844, 390], [1180, 820], [1470, 900]]) test(`Navigation at ${w} by ${h}: every section is listed, named, in reach and opens`, { timeout: 180000 }, async () => {
   const p = await open(await br.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 }), A.origin, 'test.html', { editor: true }); await ready(p); await wait(p, 500);
   for (const [k, key] of [['glyphs', 'babel'], ['city', 'city0'], ['aurora', 'aur1'], ['formula', 'fs11']]) { await begin(p, k, key); await p.evaluate(() => __SM.go('list')); await wait(p, 700);
     const Q = '.smL button[data-s],.smA', ids = await p.evaluate(Q => [...document.querySelectorAll(Q)].map(b => b.dataset.s), Q); assert.ok(ids.length >= 5 && ids.includes('colour') && ids.includes('effects'), k + ' ' + ids);
@@ -106,10 +108,22 @@ for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180
     for (const l of ['Undo', 'Export', 'More', 'Collect']) { const r = await p.evaluate(l => { const e = [...document.querySelectorAll('#smHead button')].find(b => (b.getAttribute('aria-label') || b.textContent).startsWith(l)), r = e.getBoundingClientRect(); return r.width > 20 && r.right <= innerWidth + 1 && r.left >= 0; }, l); assert.ok(r, l + ' is on screen'); } }
   await end(p);
 });
+});
 
 test('Flow: after placing something, the centre of the current still moves on the art', async () => {
   const p = await app(); await begin(p, 'flow', 'flow3'); await sec(p, 'composition'); await p.evaluate(() => { const r = document.querySelector('.crow[data-row=kr_flSrc]'); if (!r.classList.contains('open')) r.querySelector('.crHead').click(); }); await wait(p, 500);
   await p.evaluate(() => [...document.querySelectorAll('[data-row=kr_flSrc] .oAdd .chip')].find(x => /Push/.test(x.textContent)).click()); await wait(p, 700); await sec(p, 'subject');
   const b = await p.locator('[data-cm=flCtr] .uwsH').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, was = await p.evaluate(() => JSON.stringify(__T.S.flSrc)); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y + 60, { steps: 8 }); await p.mouse.up(); await wait(p, 700);
   const [c, s] = await p.evaluate(() => [__T.S.flCtr, JSON.stringify(__T.S.flSrc)]); assert.ok(c && c[0] > .4); assert.equal(s, was); await end(p);
+});
+
+test('Formula: a typed number is the number then shown, percentages too, in one step', async () => {
+  const p = await app(); await begin(p, 'formula', 'fs11'); await sec(p, 'layers');
+  for (const [tile, row, v, shown] of [['Shrinking', 'Last layer size', '70', '70%'], ['Wobbling', 'Wobble', '20', '20%'], ['Wobbling', 'Last layer size', '35', '35%'], ['Turning', 'How far round', '75', '75°'], ['Turning', 'How many layers', '12', '12']]) {
+    await p.evaluate(n => [...document.querySelectorAll('.crow[data-row=mrepeat] button')].find(b => b.textContent.trim() === n || b.getAttribute('aria-label') === n).click(), tile); await wait(p, 700);
+    const at = p.locator('.crow[data-row=mrepeat] .fk', { has: p.locator('.fkH b', { hasText: row }) }).filter({ visible: true }), steps = await p.evaluate(() => __T.hist.length);
+    await at.locator('.smTy').click(); await at.locator('.smIn').fill(v); await at.locator('.smIn').press('Enter'); await wait(p, 700);
+    assert.equal(await at.locator('.smTy').textContent(), shown, `${tile}: ${row}`); assert.equal(await p.evaluate(() => __T.hist.length), steps + 1, `${row}: one step`);
+  }
+  await end(p);
 });
