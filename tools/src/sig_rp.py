@@ -21,4 +21,6 @@ sg_("pos=((R(53)+(o.live?o.t*.15*sp:0))%1+1)%1;","pos=((R(53)+(o.live?o.t*.15*sp
 sg_("const on=REPm!=='hatched'&&!light&&lit<.35&&flick;","const on=REPm!=='hatched'&&(SIGK?!light&&lit<.35||lit<SIGK.dk*.3:!light&&lit<.35&&flick);")
 sg_("x.beginPath();x.moveTo(...A);x.lineTo(...Bq);x.lineTo(...Cq);x.lineTo(...D);x.fill()}}x.globalAlpha=1}","if(SIGK&&on)SIGK.wins.push([A,Bq,Cq,D,litC]);x.beginPath();x.moveTo(...A);x.lineTo(...Bq);x.lineTo(...Cq);x.lineTo(...D);x.fill()}}x.globalAlpha=1}")
 sg_("if(ob.k==='car'){const L=.22,Wd=.12,","if(ob.k==='car'){if(SIGK)SIGK.cars.push([P(ob.i,ob.j,s*.08),ob.col,s]);const L=.22,Wd=.12,")
+sg_("const L=LX(c),a=rot0+frot+L.a,","const L=LX(c),a=rot0+frot+L.a+(SIGM?SIGM(c,N):0),")
+sg_("function setDrift(on){S.drift=on;","function setDrift(on){const was=sigOn();if(on&&!S.drift)SG=0;S.drift=on;if(was&&!on)setTimeout(()=>{try{render()}catch(_){}},0);")
 sg_("function loop(ts){",open('motion/sig.js').read()+"\nfunction loop(ts){")

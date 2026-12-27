@@ -1,7 +1,7 @@
 /* ===== Signature motion (Rin 12-27: "All of them GOOD!!!!!"). Play keeps the piece where it is and moves what belongs to its medium.
    The layout clock T and the phase PH stay put while it plays, so nothing reshuffles; each medium reads SG, seconds of play.
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
-let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
+let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null,SIGM=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
 function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
@@ -67,4 +67,8 @@ SIGPOST.city=(x,W,H)=>{const K=SIGK;if(!K||K.dk<.003)return;const d=K.dk;x.globa
  x.globalCompositeOperation='source-over';for(const [A,B,C,D,c] of K.wins){x.globalAlpha=Math.min(1,.2+d*1.1);x.fillStyle=sigWarm(c);x.beginPath();x.moveTo(...A);x.lineTo(...B);x.lineTo(...C);x.lineTo(...D);x.fill()}
  x.globalCompositeOperation='lighter';for(const [p,c,s] of K.cars){const r=Math.max(2,s*.22),gr=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gr.addColorStop(0,`rgba(255,236,200,${.85*d})`);gr.addColorStop(1,'rgba(255,236,200,0)');x.globalAlpha=1;x.fillStyle=gr;x.beginPath();x.arc(p[0],p[1],r,0,6.2832);x.fill()}
  x.globalCompositeOperation='source-over';x.globalAlpha=1};
+/* Formula: Harmonics. Each layer sways inside its own gap at a whole-number rate (1 to 4 per 24 s), so the figure breathes
+   and is exactly itself again after one cycle; the whole drawing turns slowly with it. The live renderer already drops to a lighter preview when a frame is slow. */
+SIGPRE.formula=()=>{const f=Math.min(1,SG/2);SIGM=(c,N)=>N>1?(1.9/N)*f*Math.sin(6.2832*(SG/24)*(1+(c*3)%4)+c*1.7):0;return()=>{SIGM=null}};
+SIGO.formula=o=>{o.live=true;o.t=SG*14};
 window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT};
