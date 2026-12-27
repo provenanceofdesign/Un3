@@ -27,6 +27,8 @@
  score34:{n:'Equaliser',palette:'neon',svNot:[],svAbs:['bars','stripes'],svAsp:-2.6,svArr:'rows',svScf:'none',svPhr:'accel',svDen:1,svEmpty:0,svSzA:1,svVar:'dramatic',svFill:'fade'},
  score35:{n:'Patchwork',palette:'bauhaus',svNot:[],svAbs:['semicircles','triangles','squares','arches','stripes'],svArr:'grid',svScf:'none',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzA:1,svVar:'even'},
  score36:{n:'Carnival',palette:'process',svNot:['notes','clefs','dynamics','artic','alt'],svAbs:['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds','crosses','waves','zigzags'],svArr:'scattered',svScf:'none',svOrN:'random',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzN:.6,svSzA:.6,svVar:'dramatic',svBal:.4},
+ score38:{n:'Rivals',palette:'bauhaus',svNot:['notes'],svAbs:['circles','semicircles','triangles'],svArr:'scattered',svScf:'none',svDen:.15,svEmpty:.6,svSzN:1,svSzA:1,svVar:'dramatic',svMot:1,svFocus:3},
+ score39:{n:'Hoops',palette:'tide',svNot:[],svAbs:['circles','semicircles'],svArr:'diagonal',svScf:'none',svApA:'outline',svOrA:'random',svPhr:'even',svDen:.5,svEmpty:.35,svSzA:1,svVar:'dramatic'},
  score37:{n:'Thunder',palette:'ink',svSys:'graphic',svNot:['notes'],svAbs:['bars','waves','zigzags'],svApN:'hand',svApA:'hatched',svArr:'diagonal',...on('contour',{n:18,sp:1,cx:1}),svDen:1,svEmpty:0,svLn:'sketch',svLnA:.7,svSzN:.7,svSzA:.7,svVar:'dramatic'}};
  const old={...PRESETS};for(const k in PRESETS)delete PRESETS[k];let last='';for(const k in old)if(old[k].kind==='score')last=k;
  for(const k in old){PRESETS[k]=old[k];if(k===last)for(const q in N)PRESETS[q]={...B,...N[q]}}

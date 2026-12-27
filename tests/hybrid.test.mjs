@@ -28,7 +28,7 @@ test('Hybrid is the default; Settings > Accessibility offers exactly the two lay
 for (const size of Object.keys(SIZES)) test(`Switching layout changes nothing about the work (${size})`, async () => {
   const p = await page(size);
   try {
-    for (const [k, sec] of [['city0', 'heights'], ['bx0', 'screen'], ['fs2', 'layers'], ['score1', 'arrange'], ['aur1', 'layout'], ['babel', 'form']]) {
+    for (const [k, sec] of [['city0', 'composition'], ['bx0', 'size'], ['fs2', 'layers'], ['score1', 'composition'], ['aur1', 'subject'], ['babel', 'layout']]) {
       await preset(p, k); await p.evaluate(s => { UWWS.go(s, true); UWVIEW.by && UWVIEW.by(1.5); }, sec); await wait(p, 700);
       const was = await place(p);
       await p.evaluate(() => UWLAY.set('compose')); await wait(p, 600); assert.deepEqual(await place(p), was, k + ' to Compose');

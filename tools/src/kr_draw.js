@@ -141,11 +141,12 @@ function dgGraphV2(x,W,H,r,C,o,E){
    if(b-a>W-2*M){ok=false;const m=(a+b)/2;N.forEach(p=>{p[0]=m+(p[0]-m)*.96})}else if(a<M||b>W-M){ok=false;const s=a<M?M-a:W-M-b;N.forEach(p=>{p[0]+=s})}
    if(d-c>YB-M){ok=false;const m=(c+d)/2;N.forEach(p=>{p[1]=m+(p[1]-m)*.96})}else if(c<M||d>YB){ok=false;const s=c<M?M-c:YB-d;N.forEach(p=>{p[1]+=s})}
    if(ok)break}}
- if(NS!=='dots'){const g=fs*.55;/* nudge colliding boxes apart (Tree: sideways only, levels stay) */
-  for(let it=0;it<60;it++){let mv=0;for(let i=0;i<NN;i++)for(let j=i+1;j<NN;j++){const A=N[i],B=N[j],dx=B[0]-A[0],dy=B[1]-A[1],ox=(BW[i]+BW[j])/2+g-Math.abs(dx),oy=(BHn[i]+BHn[j])/2+g*.6-Math.abs(dy);
+ const RD=rverAtLeast('2026-12-26.read'),TIED=RD?new Set(E2.map(e=>Math.min(e[0],e[1])*999+Math.max(e[0],e[1]))):null;/* two connected boxes keep room for the arrow between them */
+ if(NS!=='dots'){const g0=fs*.55,g1=Math.max(g0,L*1.5);/* nudge colliding boxes apart (Tree: sideways only, levels stay) */
+  for(let it=0;it<60;it++){let mv=0;for(let i=0;i<NN;i++)for(let j=i+1;j<NN;j++){const g=RD&&TIED.has(i*999+j)?g1:g0,A=N[i],B=N[j],dx=B[0]-A[0],dy=B[1]-A[1],ox=(BW[i]+BW[j])/2+g-Math.abs(dx),oy=(BHn[i]+BHn[j])/2+g*.6-Math.abs(dy);
    if(ox>0&&oy>0){mv=1;const sx=dx>0||(dx===0&&i<j)?1:-1,sy=dy>0||(dy===0&&i<j)?1:-1;if(LEV||ox<=oy){A[0]-=sx*ox/2;B[0]+=sx*ox/2}else{A[1]-=sy*oy/2;B[1]+=sy*oy/2}}}N.forEach((p,i)=>{p[0]=Math.max(M+BW[i]/2,Math.min(W-M-BW[i]/2,p[0]));p[1]=Math.max(M+BHn[i]/2,Math.min(YB-BHn[i]/2,p[1]))});if(!mv)break}}
  const BX=N.map((p,i)=>NS==='dots'?null:[p[0]-BW[i]/2,p[1]-BHn[i]/2,BW[i],BHn[i]]);
- const clipEnd=(i,ax,ay)=>{const p=N[i];if(NS==='dots'){const d=Math.hypot(ax-p[0],ay-p[1])||1,k=(nrOf(i)+L*.4)/d;return[p[0]+(ax-p[0])*k,p[1]+(ay-p[1])*k]}const b=BX[i],hw=b[2]/2+L*.35,hh=b[3]/2+L*.35,dx=ax-p[0],dy=ay-p[1],k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9,1);return[p[0]+dx*k,p[1]+dy*k]};
+ let PAD=.35,HK=1;const clipEnd=(i,ax,ay)=>{const p=N[i];if(NS==='dots'){const d=Math.hypot(ax-p[0],ay-p[1])||1,k=(nrOf(i)+L*.4)/d;return[p[0]+(ax-p[0])*k,p[1]+(ay-p[1])*k]}const b=BX[i],hw=b[2]/2+L*PAD,hh=b[3]/2+L*PAD,dx=ax-p[0],dy=ay-p[1],k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9,1);return[p[0]+dx*k,p[1]+dy*k]};
  /* guide lines (annotation) */
  if(LANEOF){/* lane bands: the structure-frame lane centres mapped through the same transform as the nodes */
   let ka=1,kb=0;{let i0=0,j0=-1;for(let j=1;j<NN;j++)if(Math.abs(PY[j]-PY[i0])>1e-6){j0=j;break}if(j0>0){ka=(N[j0][1]-N[i0][1])/(PY[j0]-PY[i0]);kb=N[i0][1]-ka*PY[i0]}else{const k2=RH/RH0;ka=k2;kb=N[i0][1]-k2*PY[i0]}}
@@ -159,16 +160,19 @@ function dgGraphV2(x,W,H,r,C,o,E){
   x.fillStyle=C.ink;x.textAlign='left';x.textBaseline='middle';for(let l=0;l<LK;l++)x.fillText(LNAME[l],M+fs*.2,cy[l]);x.textBaseline='alphabetic';
   x.strokeStyle=gdC;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const xx=bx0+(bx1-bx0)*i/(NG+1);x.beginPath();x.moveTo(xx,top-fs*.6);x.lineTo(xx,bot+fs*.6);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
  else{x.strokeStyle=gdC;x.lineWidth=Math.max(1,lw0*.8);x.setLineDash([4,3]);for(let i=1;i<=NG;i++){const yy=Y0+RH*i/(NG+1);x.beginPath();x.moveTo(W*.04,yy);x.lineTo(W*.96,yy);x.globalAlpha=.55;x.stroke()}x.setLineDash([]);x.globalAlpha=1;x.lineWidth=lw0}
- const head=(x2,y2,a,col)=>{x.fillStyle=col;x.strokeStyle=col;const hl=L*.6;if(HD==='filled'){x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-hl*Math.cos(a-.4),y2-hl*Math.sin(a-.4));x.lineTo(x2-hl*Math.cos(a+.4),y2-hl*Math.sin(a+.4));x.fill()}else if(HD==='open'){x.beginPath();x.moveTo(x2-hl*Math.cos(a-.5),y2-hl*Math.sin(a-.5));x.lineTo(x2,y2);x.lineTo(x2-hl*Math.cos(a+.5),y2-hl*Math.sin(a+.5));x.stroke()}else if(HD==='dot'){x.beginPath();x.arc(x2,y2,L*.22,0,TAU);x.fill()}};
- const bend=.08+Math.min(2,o.w)*.3,CB=[M,M,W-M,H-M],SMP=[];
+ const head=(x2,y2,a,col)=>{x.fillStyle=col;x.strokeStyle=col;const hl=L*.6*HK;if(HD==='filled'){x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-hl*Math.cos(a-.4),y2-hl*Math.sin(a-.4));x.lineTo(x2-hl*Math.cos(a+.4),y2-hl*Math.sin(a+.4));x.fill()}else if(HD==='open'){x.beginPath();x.moveTo(x2-hl*Math.cos(a-.5),y2-hl*Math.sin(a-.5));x.lineTo(x2,y2);x.lineTo(x2-hl*Math.cos(a+.5),y2-hl*Math.sin(a+.5));x.stroke()}else if(HD==='dot'){x.beginPath();x.arc(x2,y2,L*.22,0,TAU);x.fill()}};
+ const bend=.08+Math.min(2,o.w)*.3,CB=[M,M,W-M,H-M],SMP=[],ENDS=[];
  E2.forEach(([a,b,k],ii)=>{const A=N[a],B=N[b],ld=K&&K.lead&&K.lead(a,b),col=K?ld?K.C.ink:K.edge(K.line?K.line(a,b,SS(k,9)):SS(k,9)<.65?K.node(a):K.acc):SS(k,9)<.65?C.ink:C.acc,lwE=K?lw0*K.wide(col)*(ld||a===K.hub||b===K.hub?1.3:K.lead?1.12:1.05):lw0,sd=SS(k,10)<.5?1:-1,sw=o.sw?o.sw*.25*Math.sin(o.ph+ii*.7):0;
+  /* 2026-12-26.read: a short connection between boxes keeps its direction. The space either side shrinks first, then the head; boxes that touch show no arrow (it used to come out reversed) */
+  PAD=.35;HK=1;if(RD&&NS!=='dots'){const hs=.6*L*(S.dgAh!=null?+S.dgAh:1),ux=B[0]-A[0],uy=B[1]-A[1],ul=Math.hypot(ux,uy)||1,room=()=>{const a0=clipEnd(a,B[0],B[1]),b0=clipEnd(b,A[0],A[1]);return((b0[0]-a0[0])*ux+(b0[1]-a0[1])*uy)/ul};
+   if(room()<hs*1.9){PAD=.12;const m=room();if(m<L*.12)return;HK=Math.min(1,Math.max(.4,m/(hs*1.7)))}}
   const len=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/len,ny=(B[0]-A[0])/len,bk=(AR==='loop'?2.2:1)*(bend+sw)*sd;let mx=(A[0]+B[0])/2+nx*len*bk,my=(A[1]+B[1])/2+ny*len*bk;
   x.strokeStyle=col;x.lineWidth=lwE;if(o.live){x.setLineDash([L*.8,L*.55]);x.lineDashOffset=-o.t*L*.9}x.beginPath();let p0,p1,an;const pts=[];
   if(AR==='straight'){p0=clipEnd(a,B[0],B[1]);p1=clipEnd(b,A[0],A[1]);x.moveTo(...p0);x.lineTo(...p1);an=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);for(let t=0;t<=1;t+=.04)pts.push([p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t])}
   else if(AR==='elbow'){const hz=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1]),t=.5+(SS(k,11)-.5)*.5*Math.min(1,bend*2);let Q;if(hz){const ex=A[0]+(B[0]-A[0])*t;p0=clipEnd(a,ex,A[1]);p1=clipEnd(b,ex,B[1]);Q=[p0,[ex,p0[1]],[ex,p1[1]],p1];an=p1[0]>=ex?0:Math.PI}else{const ey=A[1]+(B[1]-A[1])*t;p0=clipEnd(a,A[0],ey);p1=clipEnd(b,B[0],ey);Q=[p0,[p0[0],ey],[p1[0],ey],p1];an=p1[1]>=ey?Math.PI/2:-Math.PI/2}
    x.moveTo(...Q[0]);for(let q=1;q<4;q++)x.lineTo(...Q[q]);for(let q=0;q<3;q++)for(let t=0;t<1;t+=.08)pts.push([Q[q][0]+(Q[q+1][0]-Q[q][0])*t,Q[q][1]+(Q[q+1][1]-Q[q][1])*t])}
   else{p0=clipEnd(a,mx,my);p1=clipEnd(b,mx,my);[mx,my]=dgQuadFit(p0,[mx,my],p1,CB);p0=clipEnd(a,mx,my);p1=clipEnd(b,mx,my);x.moveTo(...p0);x.quadraticCurveTo(mx,my,...p1);an=Math.atan2(p1[1]-my,p1[0]-mx);for(let t=0;t<=1;t+=.04)pts.push([(1-t)*(1-t)*p0[0]+2*(1-t)*t*mx+t*t*p1[0],(1-t)*(1-t)*p0[1]+2*(1-t)*t*my+t*t*p1[1]])}
-  x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);SMP.push(...pts)});
+  x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);ENDS.push([a,b,p0,p1]);SMP.push(...pts)});
  /* nodes */
  const hatch=(bx,by,bw,bh)=>{if(HT==='none')return;const hs=Math.max(3,W/(14+o.sc*16));x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.strokeStyle=bkC;x.fillStyle=x.strokeStyle;x.lineWidth=Math.max(1,lw0*.8);
   if(HT==='dots'){const rr=Math.max(.8,lw0*.9);for(let py=by+hs/2;py<by+bh;py+=hs)for(let px=bx+hs/2;px<bx+bw;px+=hs){x.beginPath();x.arc(px,py,rr,0,TAU);x.fill()}}
@@ -192,7 +196,7 @@ function dgGraphV2(x,W,H,r,C,o,E){
  if(DM!=='none'){const BL=[bot[0]||pick[NN%pick.length],bot[1]||pick[(NN+1)%pick.length],bot[2]||pick[(NN+2)%pick.length]].map(cs),xs=N.map(p=>p[0]),a0=Math.min(...xs),a1=Math.max(...xs),sp=a0+(a1-a0)*(.3+SS(3,12)*.3),yb=Y1+H*.07;
   const dim=(x1,x2,y,t)=>{x.strokeStyle=C.ink;x.lineWidth=lw0;x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.moveTo(x1,y-L*.35);x.lineTo(x1,y+L*.35);x.moveTo(x2,y-L*.35);x.lineTo(x2,y+L*.35);x.stroke();x.fillStyle=C.ink;x.textAlign='center';x.fillText(t,(x1+x2)/2,y-L*.5)};
   if(DM==='split'||DM==='both'){dim(a0,sp,yb,BL[0]);dim(sp,a1,yb,BL[1])}if(DM==='total'||DM==='both')dim(a0,a1,yb+(DM==='both'?H*.08:0),BL[2])}
- window.__dgLast={nodes:N.length,edges:E2.map(e=>e[0]+'>'+e[1]).join(' ')}}
+ window.__dgLast={ends:ENDS,nodes:N.length,edges:E2.map(e=>e[0]+'>'+e[1]).join(' ')}}
 /* Lanes (today's Design process) with the 12-14 corrections: same random stream and look as the base renderer, plus
    - the lane box makes room for its lane words (no words cut at the canvas edge)
    - curves, loops and elbows stay inside the box (the bulge shrinks toward the chord until it fits)

@@ -42,9 +42,13 @@ export function launchOpts() {
 }
 export const launch = () => chromium.launch(launchOpts());
 
-/** Open a page of the app and wait until it has booted. Collects page errors in page.errors. */
-export async function open(ctx, origin, file = 'test.html', { query = '', viewport } = {}) {
+/** Open a page of the app and wait until it has booted. Collects page errors in page.errors.
+    From v164 the editor (tools/src/editor) lies over the workspace. Most tests are about the workspace, the renderers and storage underneath it, so by default
+    it is left off (UW_PLAIN, see shell.js). `editor: true` opens the app as people get it; tests/editor.test.mjs does. */
+export async function open(ctx, origin, file = 'test.html', { query = '', viewport, editor = false } = {}) {
   const page = await ctx.newPage();
+  if (!editor) await page.addInitScript(() => { window.UW_PLAIN = true; });
+  else if (file === 'test.html') query += (query ? '&' : '?') + 'editor';
   if (viewport) await page.setViewportSize(viewport);
   page.errors = [];
   // the first lines of the stack, so an error that shows up once in many runs can still be traced

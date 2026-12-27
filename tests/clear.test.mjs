@@ -24,7 +24,7 @@ test('Colour: palettes, then one colour, then all of them, and looking changes n
   assert.deepEqual(y, [...y].sort((a, b) => a - b)); assert.equal(await p.evaluate(() => JSON.stringify(__T.S)), s0); await p.context().close();
 });
 test('phone: the ends fit in the drawer and hide with their slider', async () => {
-  const p = await page({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await kind(p, 'burst'); await go(p, 'pattern');
+  const p = await page({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await kind(p, 'burst'); await go(p, 'subject');
   const r = await p.evaluate(() => [...document.querySelectorAll('.clE')].filter(e => e.checkVisibility()).map(e => [e.previousElementSibling.checkVisibility(), e.getBoundingClientRect().right <= innerWidth]));
   assert.ok(r.length > 4 && r.every(q => q[0] && q[1]), JSON.stringify(r)); await p.context().close();
 });

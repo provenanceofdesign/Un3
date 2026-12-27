@@ -237,10 +237,12 @@ function build(){
    else{idEl.textContent='Not a medium (yet). Try mountains, music, stars, data…';setFocus(-1);hint.textContent=''}}
   sug.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;sug.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=tileOfK(b.dataset.k);focus=-2;setFocus(i,'type');reveal(i);idEl.textContent=b.dataset.k==='rand'?SPEC.rand.d:OB().KD[b.dataset.k].d});
   const inp=D.createElement('input');Object.assign(inp,{className:'eqIn',type:'text',autocomplete:'off',spellcheck:false});inp.setAttribute('autocapitalize','off');inp.setAttribute('enterkeyhint','go');inp.setAttribute('aria-label','Type a medium or a describing word, then press Enter');root.appendChild(inp);
-  function key(e){if(!root||root.classList.contains('out'))return;const n=tiles.length;
+  function key(e){if(!root||root.classList.contains('out')||e.isComposing||e.keyCode===229)return;const n=tiles.length,own=e.target.closest&&e.target.closest('button');
+   /* a button you have tabbed to is pressed by Enter and Space; only a tile is opened */
+   if(own&&!own.matches('.eqT')&&(e.key==='Enter'||e.key===' '))return;if(own&&own.matches('.eqT')&&e.key===' '&&!typed){e.preventDefault();choose(own);return}
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const i=focus<0?(e.key==='ArrowRight'?0:n-1):Math.max(0,Math.min(n-1,focus+(e.key==='ArrowRight'?1:-1)));setFocus(i,'key');tiles[i].focus({preventScroll:true});reveal(i);return}
    if(e.key==='Enter'){if(focus>=0){e.preventDefault();choose(tiles[focus])}return}
-   if(e.key==='Tab'&&typed){const ms=matches(typed);if(ms.length>1){e.preventDefault();const cur=ms.findIndex(x=>tileOfK(x.k)===focus),nx=ms[(cur+1)%ms.length];sug.querySelector(`[data-k="${nx.k}"]`)?.click()}else if(ms[0]&&!ms[0].via&&ms[0].k!=='rand'){e.preventDefault();typed=names.find(x=>x.k===ms[0].k).n;inp.value=typed;renderTyped()}return}
+   if(e.key==='Tab'&&typed&&!e.shiftKey){const ms=matches(typed);if(ms.length>1){e.preventDefault();const cur=ms.findIndex(x=>tileOfK(x.k)===focus),nx=ms[(cur+1)%ms.length];sug.querySelector(`[data-k="${nx.k}"]`)?.click()}else if(ms[0]&&!ms[0].via&&ms[0].k!=='rand'){e.preventDefault();typed=names.find(x=>x.k===ms[0].k).n;inp.value=typed;renderTyped()}return}
    if(e.key==='Escape'){e.preventDefault();if(typed){typed='';inp.value='';renderTyped()}else if(focus>=0)setFocus(-1);else if(mode!=='open')back();return}
    if(mode!=='open'&&e.target!==inp&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&/^[a-zA-Z?]$/.test(e.key)){e.preventDefault();toStrip('open',{typed0:e.key});return}
    if(e.target===inp||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -315,6 +317,6 @@ function show(mode){if(root&&!root.classList.contains('out'))return;let prof={};
 window.UN3_OPENING={show:()=>show('short')};
 function start(){if(!OB()){D.documentElement.classList.remove('eq-wait');return}
  const brand=$('.top .brand');if(brand){brand.style.cursor='pointer';brand.setAttribute('role','button');brand.setAttribute('tabindex','0');brand.setAttribute('aria-label','Show the Un³ opening');brand.addEventListener('click',()=>show('short'));brand.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('short')}})}
- if(/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash)||ss.get('uw-opening'))return;show()}
+ /* the editor's first screen (editor/shell.js) took the opening's place (v164) */if(!window.UW_PLAIN||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash)||ss.get('uw-opening'))return;show()}
 if(D.readyState==='complete')start();else addEventListener('load',start);
 })();

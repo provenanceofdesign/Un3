@@ -14,9 +14,9 @@ IK("S.scripts.flatMap(k=>SETS[k].ramp.slice(-Math.ceil(SETS[k].ramp.length*0.4))
 IK("const merged=[...new Set(order.flatMap(s=>SETS[s].ramp))].sort((a,b)=>GL[a].cov-GL[b].cov);",
    "const merged=inkOn()?[...new Map(order.flatMap(s=>{const m=INK(inkFont(s));return rampOf(s).map(c=>[c,(m.get(c)||{ink:0}).ink])})).entries()].sort((a,b)=>a[1]-b[1]).map(e=>e[0]):[...new Set(order.flatMap(s=>SETS[s].ramp))].sort((a,b)=>GL[a].cov-GL[b].cov);")
 IK("(jit-0.5)*0.06)*k))]].ramp","(jit-0.5)*0.06)*k))])")
-IK("ramp=SETS[order[Math.min(k-1,Math.floor(clamp(z+","ramp=rampOf(order[Math.min(k-1,Math.floor(clamp(z+")
+IK("ramp=SETS[order[GR[p]=Math.min(k-1,Math.floor(clamp(z+","ramp=rampOf(order[GR[p]=Math.min(k-1,Math.floor(clamp(z+")
 IK("(jit-0.5)*0.08)*k))]].ramp","(jit-0.5)*0.08)*k))])")
-IK("ramp=SETS[order[Math.min(k-1,Math.floor(clamp(u+","ramp=rampOf(order[Math.min(k-1,Math.floor(clamp(u+")
+IK("ramp=SETS[order[GR[p]=Math.min(k-1,Math.floor(clamp(u+","ramp=rampOf(order[GR[p]=Math.min(k-1,Math.floor(clamp(u+")
 IK("g=GL[c]||GL[pool[0]],mc=","g=GM(c)||GM(pool[0]),mc=")
 IK("const g=GL[gch];const Fz=","const g=GM(gch);const Fz=")
 # The giant letter behind the grid is drawn eight times finer than the grid and averaged down: on the grid itself every device rounds its edges differently.

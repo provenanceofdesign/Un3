@@ -79,6 +79,8 @@ Palettes (creative review, renderer `2026-12-25.palette`): `tools/src/tone.js` d
 
 Problem reports (v139): `tools/src/report.js` keeps the last six errors of the session in memory. Settings, Something wrong?, Copy a report puts them on the clipboard with the version, device and storage state. Nothing is sent, and the message and names are left out.
 
+The editor (v164, `tools/src/editor/`) is what people see. `editor_rp.py` inlines it last of all, over the workspace: `shell.js` and `shell.css` are its screens (mediums, starting points, the art, what to change, one section), header and phone drawer; `pilots.js` and `pilots.css` are the sections of Formula, Glyphs and Contours (`PI`). It holds no setting: it shows, names and presses the app's own controls, so recipes, History, the Collection and backups have one source. The map of what sits where is `SMG` and `SMN` in `mobile/ws_sections.js`. `rest` (Formula's exact settings) and `accent` are sections it does not list. A row must be opened through its own head (`.crHead`), or its choices are never filled in. Its first screen took the opening's place; `opening/` stays in the source and shows only when the editor is off. `window.UW_PLAIN`, set before the page loads, turns the editor off; only tests use it. Barlow (400, 500, 600) is its typeface, for the interface only.
+
 ### Starting point candidates and families (12-25)
 
 - `tools/src/starts_1225.js` lists the Burst, Formula and Chart candidates. They are settings only, so removing one is one deleted line (and its line in `family_bfc.js`).
@@ -88,7 +90,8 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 - `check_presets` reads the Burst placement pad through `data-xykey`, and Formula's hidden term values through `data-fmkey`. A new control that sets several values needs one of the two, or its starting points will be reported as not reproducible.
 - Ferry route (`chart14`) is parked: it is no longer offered, but its values stay in the source and a saved Ferry route still draws the same.
 - Surprise me: `UW_FAM[key](r)` composes a starting point again; about half the time `UW_CROSS[kind]` brings a structure in from another starting point of the medium. A piece that is no longer a starting point goes through `UW_ALIKE[kind]`, which moves a few of its own numbers. `UW_FIRM.chart` lifts text and marker sizes that would leave a near-empty chart. All of them write ordinary settings only.
-- Formula's sections are `fm_make.js` (Equation, Repeat, Look) and Every number, which holds the older controls for exact work. `fm_say.js` holds the words: for each shape, the equation, the same thing said plainly, what each part is and what its number does now, and the small machine that draws the line. `fm_pic.js` holds the shapes and repeats themselves. None of them has state of its own: they write the settings the equation editor reads. A sentence that counts something must be worked out from the numbers, and `tests/equation.test.mjs` counts it again on the drawing.
+- Formula's sections are `fm_make.js` (Shape & equation, Repeat, Look) and Exact settings, which holds the older controls for exact work. `fm_say.js` holds the words: for each shape, the equation, the same thing said plainly, what each part is and what its number does now, and the small machine that draws the line. `fm_pic.js` holds the shapes and repeats themselves. None of them has state of its own: they write the settings the equation editor reads. A sentence that counts something must be worked out from the numbers, and `tests/equation.test.mjs` counts it again on the drawing.
+- A typed number goes through `UWR.field` (`fm_ui.js`) in every Formula field: a draft previews, Enter or leaving the field keeps it as one step, an unusable draft is kept and explained while the art goes back. In Shape & equation the editor of a term is built once and updated in place (`build`, `part.up`); rebuilding it would drop the focus. `room()` decides where it stands: under the tapped line, beside the equation, or after it.
 - "Draw it again" is grey when the piece holds nothing random. The rule is `chance()` in `ws_core.js`; `return true` there restores the old behaviour.
 - While a finger moves, `live_rp.py` copies the draft with low smoothing. High smoothing cost about 85 ms a frame in every medium. The finished picture is unaffected.
 
@@ -96,6 +99,7 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 
 | File | What it proves |
 | --- | --- |
+| `tests/editor.test.mjs` | The app as people get it, with the editor on: the first screen, every section of every medium at eight sizes, exact Undo and Redo, work saved before the editor, Collect, backup and restore, Compose. The other files test the workspace, renderers and storage underneath, with the editor off (`open()` in `helpers.mjs`). |
 | `tests/boot.test.mjs` | The app starts with no errors at iPhone, iPad and Mac sizes. |
 | `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
 | `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore, Studio pieces included. |
@@ -106,6 +110,10 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 | `tests/export.test.mjs` | What an exported picture holds and that it opens again on another device: nine mediums, with and without a message, own and tuned palettes, older files, damaged files, phone shapes, moving pieces, and files made to attack the app |
 | `tests/health.test.mjs` | The v128 health review defects: the panel rests when left alone, Redo survives reopening at the first step, Export file downloads the picture and says how it ended, a piece from every medium is the same after closing and reopening (`UW_ALL=1` checks every starting point, about 6 minutes). |
 | `tests/equation.test.mjs` | Every count in Formula's sentences is counted again on the drawing; every part of every equation says what it is; looking changes nothing; one change is one Undo step; every row shown changes the picture; the rows work by touch. |
+| `tests/typing.test.mjs` | A half-typed or impossible number is kept, explained and never cut short, on both editing surfaces; arrow keys count in layers, degrees and percent; focus stays; a picture and its recipe stay together |
+| `tests/together.test.mjs` | A tapped term, its name, value and pictures are on screen together at five sizes, and with a simulated phone keyboard |
+| `tests/words.test.mjs` | One name for one thing; Repeat's true count and the number that varies; a Repeat choice is predictable; the whole frame doesn't lose the zoom |
+| `tests/beta.test.mjs` | Turning a phone with the drawer in any state; the opening on small phones and by keyboard; Aurora's handles while something covers the art |
 | `tests/surprise.test.mjs` | The four actions in the Surprise menu change what they say and nothing more, and work by keyboard. |
 | `tests/chance.test.mjs` | Draw it again is grey only where nothing is random. |
 | `tests/speed.test.mjs` | The curve cache stays under its limit, and is emptied in the background. |

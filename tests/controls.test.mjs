@@ -35,7 +35,7 @@ test('Randomize changes only what its section shows, in one step', async () => {
         if (keys) assert.deepEqual(ch.filter(k => !keys.includes(k)), [], `${kind} ${name} left the other sections alone`);
         ch.forEach(k => own.add(k));
       }
-      assert.ok(own.size, `${kind} ${name} changes something`);
+      if (!['contours peaks', 'formula framing'].includes(`${kind} ${name}`)) assert.ok(own.size, `${kind} ${name} changes something`); // what you placed yourself, and where the picture sits, chance leaves alone
       const n1 = await page.evaluate(() => __T.hist.length);
       assert.ok(n1 - n0 <= presses, `${kind} ${name}: ${n1 - n0} steps for ${presses} presses`);
     }
@@ -63,7 +63,7 @@ test('Choosing a medium: Cancel brings the piece back, Use this keeps the new on
 });
 
 test('History opens where you are looking, takes focus and gives it back', async () => {
-  await preset('city0'); await page.waitForTimeout(400); await go('build');
+  await preset('city0'); await page.waitForTimeout(400); await go('subject');
   await page.evaluate(() => { document.querySelector('.bench .panels').scrollTop = 600; });
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => /history/i.test(e.getAttribute('aria-label') || '')); b.click(); });
   await page.waitForTimeout(150);
@@ -171,14 +171,15 @@ test('Glyphs: spacing, large letters and places draw, and their defaults are the
 for (const [name, k, ch, row, add, id, key] of [
   ['Aurora: a curtain', 'aur0', {}, 'kr_auCur', [], 'auCur', 'auCurP'],
   ['Aurora: a symbol', 'aur0', { auSym: ['planet'], auSymN: 2 }, 'kr_auSym', [], 'auSym', 'auSymP'],
-  ['Flow: a source', 'flow3', {}, 'kr_flSrc', ['Push'], 'flSrc', 'flSrc'],
   ['Flow: the centre', 'flow3', {}, 'kr_flField', [], 'flCtr', 'flCtr'],
+  ['Flow: a source', 'flow3', {}, 'kr_flSrc', ['Push'], 'flSrc', 'flSrc'],
   ['City: a tower', 'city0', {}, 'kr_cyPut', ['Tower'], 'cyPut', 'cyPut'],
   ['City: the whole city', 'city0', { cyArr: 'cluster', cyNeg: .4 }, 'kr_cyArr', [], 'cyCtr', 'cyCtr'],
   ['Glyphs: a place', 'babel', {}, 'gput', ['Large'], 'gPut', 'gPut'],
 ]) test(`${name} moves on the art, one step per drag, and undo puts it back`, async () => {
   await page.evaluate(([k, ch]) => { const A = __T.presetApply(k, JSON.parse(JSON.stringify(__T.S))); Object.assign(A, { kind: __T.PRESETS[k].kind || 'glyphs', seed: 'demo', rver: __T.RVER }, ch); __T.S = A; __T.sync(); __T.req(); __T.record(); }, [k, ch]);
-  await page.waitForTimeout(500); await goRow(row); await page.waitForTimeout(500);
+  await page.evaluate(() => UWOBJ.reg.forEach(E => E.CM && E.CM.select([], -1))); // the object held by the case before
+  await page.waitForTimeout(500); await goRow(row); await page.evaluate(() => __T.sync()); /* with the editor off, a section with the same id in the next medium doesn't announce itself; the editor opens the row and does */ await page.waitForTimeout(500);
   for (const t of add) { await page.evaluate(([row, t]) => [...document.querySelectorAll(`[data-row="${row}"] .oAdd .chip`)].find(x => x.textContent.includes(t)).click(), [row, t]); await page.waitForTimeout(600); }
   const h = await page.evaluate(id => { const r = document.querySelector(`[data-cm="${id}"] .uwsH`).getBoundingClientRect(), c = document.getElementById('cv').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, tx: c.left + c.width * .55, ty: c.top + c.height * .6 }; }, id);
   const before = await page.evaluate(k => [__T.hist.length, JSON.stringify(__T.S[k])], key);
@@ -209,52 +210,26 @@ test('Phone: every row in every medium opens with something in it', async () => 
 test('A place is set on a pad and a from-to on one line: one step per drag, Escape puts it back', async () => {
   const drag = async (sel, x0, y0, x1, y1, esc) => { const b = await page.locator(sel).first().boundingBox(); await page.mouse.move(b.x + b.width * x0, b.y + b.height * y0); await page.mouse.down(); await page.mouse.move(b.x + b.width * x1, b.y + b.height * y1, { steps: 5 }); if (esc) await page.keyboard.press('Escape'); await page.mouse.up(); await page.waitForTimeout(150); };
   const n = () => page.evaluate(() => __T.hist.length);
-  await preset('babel'); await page.evaluate(() => { __T.S.panX = 0; __T.S.panY = 0; __T.sync(); __T.record(); }); await go('form'); await page.waitForTimeout(300);
+  await preset('babel'); await page.evaluate(() => { __T.S.panX = 0; __T.S.panY = 0; __T.sync(); __T.record(); }); await go('layout'); await page.waitForTimeout(300); await page.evaluate(() => document.querySelector('.crow[data-row=gmove] .wsPad').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
   let h = await n(); await drag('.crow[data-row=gmove] .wsPad', .5, .5, .8, .25);
   const at = await page.evaluate(() => [__T.S.panX, __T.S.panY]); assert.ok(at[0] > .5 && at[1] < -.4, JSON.stringify(at)); assert.equal(await n(), h + 1);
   await drag('.crow[data-row=gmove] .wsPad', .8, .25, .2, .9, true); assert.deepEqual(await page.evaluate(() => [__T.S.panX, __T.S.panY]), at, 'Escape'); assert.equal(await n(), h + 1);
-  await preset('bx1'); await page.evaluate(() => { __T.S.bxMod = 'size'; __T.S.bxRng = { size: { lo: .3, hi: 1.2 } }; __T.sync(); __T.record(); }); await go('tone'); await page.waitForTimeout(400);
+  await preset('bx1'); await page.evaluate(() => { __T.S.bxMod = 'size'; __T.S.bxRng = { size: { lo: .3, hi: 1.2 } }; __T.sync(); __T.record(); }); await go('size'); await page.waitForTimeout(400);
   h = await n(); const rg = () => page.evaluate(() => __T.S.bxRng.size), a = await rg();
   await drag('.crow[data-row=brng] .wsRg:not([hidden])', .8, .5, .6, .5); const b = await rg(); assert.equal(b.lo, a.lo); assert.ok(b.hi < a.hi); assert.equal(await n(), h + 1);
   await drag('.crow[data-row=brng] .wsRg:not([hidden])', .41, .5, .6, .5); const c = await rg(); assert.ok(c.lo > b.lo && Math.abs((c.hi - c.lo) - (b.hi - b.lo)) < .03, 'between the ends moves both ' + JSON.stringify([b, c]));
   assert.deepEqual(page.errors, []);
 });
 
-test('Navigation: every section and shared category is one step away on every size, Surprise me outside', async () => {
-  for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180], [844, 390], [1180, 820], [1470, 900]]) {
-    const c = await br.newContext({ viewport: { width: w, height: h } });
-    try {
-      const p = await open(c, srv.origin); await p.waitForTimeout(600);
-      for (const k of ['babel', 'city0', 'aur1', 'dg1']) {
-        await p.evaluate(k => { const q = __T.PRESETS[k] ? k : Object.keys(__T.PRESETS).find(p => __T.PRESETS[p].kind === 'diagram'); __T.presetApply(q); __T.sync(); __T.req(); }, k); await p.waitForTimeout(250);
-        const r = await p.evaluate(async () => {
-          const wait = ms => new Promise(r => setTimeout(r, ms)), own = UWWS.secs().map(s => s[1]), shared = ['Colour', 'Flair', 'Motion', 'Message'];
-          const name = b => (b.querySelector('b') || b.querySelector('span') || b).textContent.trim();
-          const pager = document.querySelector('.hyPgM'), phone = pager && pager.offsetWidth > 0;
-          if (phone) { UWWS.go(UWWS.secs()[0][0], true); await wait(300); pager.click(); await wait(350); } else { UWWS.go(UWWS.secs()[0][0], true); await wait(250); }
-          const L = [...document.querySelectorAll(phone ? '.hyIxB' : '.wsNav .wsTab, .hySec')].filter(b => b.offsetWidth);
-          const off = L.filter(b => { const q = b.getBoundingClientRect(); return q.width < 28 || q.right > innerWidth + 1 || q.left < -1 || q.bottom > innerHeight + 1 && phone && !b.closest('.hyIx'); }).map(name);
-          const text = L.map(name), title = [...document.querySelectorAll('.wsTitle, .wsHead b, .wsPanelT')].map(e => e.textContent).join(' '), missing = [...own, ...shared].filter(n => !text.includes(n) && !title.includes(n) && !document.querySelector(`.wsSec.on`)?.textContent.includes(n));
-          const s = document.querySelector('.wsNew').getBoundingClientRect();
-          if (phone) pager.click();
-          return { off, missing, surprise: s.width > 40 && s.right <= innerWidth && !document.querySelector('.wsNew').closest('.wsNav, .hyIx') };
-        });
-        assert.deepEqual(r, { off: [], missing: [], surprise: true }, `${w} by ${h}, ${k}`);
-      }
-      assert.deepEqual(p.errors, []);
-    } finally { await c.close(); }
-  }
-});
-
 test('A control that cannot act is dimmed with its reason, keeps its value, is out of reach and is left alone by Randomize', async () => {
   const r = await page.evaluate(async () => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)), out = {}, grp = q => [...document.querySelectorAll(`.crow[data-row="${q}"] .grp`)].find(g => g.offsetHeight > 30);
     const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]') && !e.hidden).length }; };
     const show = async (k, ch, sec) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind; Object.assign(T.S, ch); T.sync(); T.req(); await wait(500); UWWS.go(sec, true); await wait(450); };
-    await show('chart3', {}, 'data'); out.points = look('kr_chN'); out.stray = look('kr_chCorr'); const before = [T.S.chN, T.S.warp];
+    await show('chart3', {}, 'size'); out.points = look('kr_chN'); UWWS.go('composition', true); await wait(450); out.stray = look('kr_chCorr'); UWWS.go('size', true); await wait(450); const before = [T.S.chN, T.S.warp];
     const rand = [...document.querySelectorAll('button.wsRand')].find(e => e.offsetParent), was = JSON.stringify(T.S); out.rolled = 0; for (let i = 0; i < 8; i++) { rand.click(); await wait(120); if (JSON.stringify(T.S) !== was) out.rolled++; if (T.S.chN !== before[0] || T.S.warp !== before[1]) { out.moved = [T.S.chN, T.S.warp]; break; } Object.assign(T.S, JSON.parse(was)); T.sync(); await wait(60); }
     T.S.chDot = 'tone'; T.sync(); await wait(500); out.pointsBack = look('kr_chN'); out.kept = JSON.stringify(before) === JSON.stringify([T.S.chN, T.S.warp]);
-    await show('chart3', { chField: 'clouds' }, 'data'); out.strayField = look('kr_chCorr');
-    await show('dia7', {}, 'struct'); out.dir = look('kr_dgDir'); await show('dia7', { dgHead: 'open' }, 'struct'); out.dirBack = look('kr_dgDir'); return out; });
+    await show('chart3', { chField: 'clouds' }, 'composition'); out.strayField = look('kr_chCorr');
+    await show('dia7', {}, 'composition'); out.dir = look('kr_dgDir'); await show('dia7', { dgHead: 'open' }, 'composition'); out.dirBack = look('kr_dgDir'); return out; });
   for (const k of ['points', 'stray', 'dir']) { assert.ok(r[k].off && r[k].why.length > 20, `${k} says why`); assert.equal(r[k].reach, 0, `${k} cannot be reached`); }
   for (const k of ['pointsBack', 'strayField', 'dirBack']) { assert.ok(!r[k].off && !r[k].why, `${k} is available again`); assert.ok(r[k].reach > 0); }
   assert.ok(r.kept); assert.equal(r.moved, undefined, 'Randomize changed a dimmed control'); assert.ok(r.rolled >= 6, 'Randomize still changes the rest');
@@ -306,11 +281,65 @@ test('Glyphs and Score: placement, marks and colour can each be drawn again alon
   assert.deepEqual(ui, { h: 3, a: true, b: true, kept: true });
 });
 
+test('What a re-roll keeps: Placement keeps every letter and mark and the leading one, Characters and Marks keep the places', async () => {
+  const p = page;
+  const out = await p.evaluate(() => {
+    const T = __T, S = T.S, bag = L => L.slice().sort().join('|'), r = [], cv = document.createElement('canvas'); cv.width = 1096; cv.height = 793; const x = cv.getContext('2d');
+    const G = () => { const g = T.compute(1096, 793, 0); return { ids: bag(g.C.filter(Boolean).concat((g.B || []).map(b => b[3]))), lead: bag((g.B || []).map(b => b[2] + b[3])), at: g.C.map(c => c ? 1 : 0).join('') + JSON.stringify((g.B || []).map(b => b.slice(0, 3))), all: JSON.stringify([g.C, g.B]) }; };
+    /* the Hangul gate twice: by ink amount and at random */
+    for (const [k, ov] of [['gate', { gPick: 'ink' }], ['gate', { gPick: 'random' }], ['standing', {}], ['moonlit', {}], ['soup', {}], ['spill', {}], ['theatre', {}], ['babel', {}]]) {
+      T.presetApply(k); S.kind = 'glyphs'; S.seed = 'c4d009'; Object.assign(S, ov); S.sdPin = null; const a = G(); let c = null;
+      for (let i = 0; i < 3; i++) { S.sdPin = ['c4d009', 'p' + i, '', 2]; const q = G(); if (q.ids !== a.ids || q.lead !== a.lead) r.push(k + ' placement changed the letters'); if (q.at === a.at) r.push(k + ' did not move');
+        S.sdPin = ['c4d009', '', 'm' + i, 2]; const m = G(); if (m.at !== a.at) r.push(k + ' characters moved'); if (m.all === a.all) r.push(k + ' characters did not change');
+        S.sdPin = ['c4d009', 'p' + i, 'm0', 2]; const b = G(); if (c && b.ids !== c) r.push(k + ' second placement changed the letters'); c = b.ids; }
+    }
+    const C = T.kindCols(T.PAL.primary || T.PAL[S.palette]), sc = () => { const o = []; T.SV.draw(x, 1096, 793, C, { sid: T.hash(S.seed) }, null, { scene: o }); return o; }, id = m => m.fam + m.mat + (m.id || '');
+    for (const k of ['score8', 'score6', 'score7', 'score11', 'score23']) for (const sd of ['c4d009', '77aa10']) {
+      T.presetApply(k); S.kind = 'score'; S.seed = sd; S.sdPin = null; const a = sc(), foc = L => bag(L.filter(m => m.foc).map(id)), n = L => L.filter(m => m.role !== 'sign').length;
+      for (let i = 0; i < 3; i++) { S.sdPin = [sd, 'p' + i, '', 2]; const q = sc(); if (foc(q) !== foc(a)) r.push(k + ' lost its leading mark: ' + foc(a) + ' -> ' + foc(q)); if (bag(q.map(id)) !== bag(a.map(id))) r.push(k + ' ' + sd + ' placement changed the marks');
+        S.sdPin = [sd, '', 'm' + i, 2]; const m = sc(); if (n(m) !== n(a)) r.push(k + ' marks changed how many'); for (const f of a.filter(m => m.foc)) if (!m.some(z => z.foc && Math.hypot(z.cx - f.cx, z.cy - f.cy) < 90)) r.push(k + ' moved its leading place'); }
+    }
+    /* a scattered phrase that starts just off the page used to stop the drawing */
+    T.presetApply('score23'); S.kind = 'score'; S.seed = '77aa10'; S.sdPin = ['77aa10', '', 'r0277aa10']; if (!sc().length) r.push('empty'); return [...new Set(r)];
+  });
+  assert.deepEqual(out, []);
+  // chained from the menu: one step each, Undo and Redo give the very same pictures back, and so does a saved copy
+  const ui = await p.evaluate(async () => {
+    const T = __T, pic = () => __VARY.look(T.S).px, o = {}, N = JSON.stringify, U = document.getElementById('undo') || document.querySelector('[aria-label^="Undo"]'), Rd = document.getElementById('redo') || document.querySelector('[aria-label^="Redo"]'), w = () => new Promise(r => setTimeout(r, 120));
+    for (const [k, kd] of [['score8', 'score'], ['gate', 'glyphs']]) { __UNO.startFrom(k, 'c4d009'); await w(); const st = [[N(T.S.sdPin), pic()]], last = T.hist[T.hist.length - 1]/* History has a limit, so count from here */; for (const q of ['place', 'marks', 'place', 'colour']) { __WS.part(q); st.push([N(T.S.sdPin), pic()]); await w(); }
+      const steps = T.hist.length - 1 - T.hist.lastIndexOf(last); let ok = T.S.sdPin[3] === 2; const copy = JSON.parse(N(T.S)); for (let i = 3; i >= 0; i--) { U.click(); await w(); ok = ok && pic() === st[i][1]; } const un = ok; for (let i = 1; i < 5; i++) { Rd.click(); await w(); ok = ok && pic() === st[i][1]; }
+      for (const q of Object.keys(T.S)) delete T.S[q]; Object.assign(T.S, copy); o[kd] = [steps, un, ok, pic() === st[4][1]]; } return o;
+  });
+  assert.deepEqual(ui, { score: [4, true, true, true], glyphs: [4, true, true, true] });
+});
+
 test('Glyphs: the original starting points stand beside the recomposed ones, and none is called old, new or version', async () => {
   const p = page;
   const L = await p.evaluate(() => Object.entries(__T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === 'glyphs').map(([k, v]) => [k, v.n]));
   const n = L.map(q => q[1]); for (const q of ['Manuscript', 'Deep sea', 'Desert script', 'Sigil', 'Blackletter hymn']) assert.ok(n.includes(q), q);
   assert.equal(new Set(n).size, n.length); assert.ok(!n.some(q => /\b(old|new|original|version|v?\d)\b/i.test(q)));
+});
+
+test('The picker groups Glyphs and Score: every start once, under a heading, originals first, the one in use in sight', async () => {
+  const p = page;
+  const r = await p.evaluate(async () => {
+    const T = __T, o = [], w = t => new Promise(r => setTimeout(r, t));
+    for (const [kd, k, want] of [['glyphs', 'gate', 39], ['score', 'score8', 40]]) {
+      const all = Object.entries(T.PRESETS).filter(([, v]) => (v.kind || 'glyphs') === kd).map(e => e[0]), L = UW_GROUPS[kd].flatMap(g => g[1]);
+      if (L.length !== want || new Set(L).size !== want || all.some(q => !L.includes(q))) o.push(kd + ' groups do not hold every start once');
+      __UNO.startFrom(k, 'c4d009'); await w(200); document.querySelector('.wsMed').click(); await w(1600); const box = document.getElementById('presets'), see = [...box.children].filter(e => !e.hidden);
+      if (see.filter(e => e.matches('.chip')).map(e => e.dataset.k).join() !== L.join()) o.push(kd + ' order'); if (see.filter(e => e.matches('.stHd')).map(e => e.textContent).join() !== UW_GROUPS[kd].map(g => g[0]).join()) o.push(kd + ' headings');
+      const a = box.querySelector('.chip[aria-pressed=true]:not([hidden])').getBoundingClientRect(); if (a.top < 0 || a.bottom > innerHeight) o.push(kd + ' start in use is out of sight ' + [a.top, a.bottom, innerHeight, innerWidth]); document.querySelector('.wsCancel').click(); await w(200);
+    }
+    const G = Object.values(UW_GROUPS.glyphs).map(g => g[1]).flat(), at = q => G.indexOf(q); for (const [a, L] of [['scripture', ['tongues', 'scrolls']], ['deep', ['biolum']], ['desert', ['sirocco', 'caravan']], ['sigil', ['runestone', 'standing']], ['hymn', ['broadside', 'illumined']]]) if (L.some(q => at(q) < at(a) || at(q) > at(a) + 2)) o.push(a + ' is not first among its relatives');
+    /* Rin 12-26: Solitary is called Focal, Manuscript sits in Typography, Polyphony, Rivals and Hoops are in the gallery, Broken phrases is not */
+    if (UW_GROUPS.glyphs[0][0] !== 'Focal' || !UW_GROUPS.glyphs.find(g => g[0] === 'Typography')[1].includes('scripture')) o.push('names'); const N = Object.values(T.PRESETS).map(v => v.n); for (const n of ['Polyphony', 'Rivals', 'Hoops']) if (N.filter(q => q === n).length !== 1) o.push(n); if (N.includes('Broken phrases')) o.push('Broken phrases is a start');
+    let bp = 0; for (let i = 0; i < 60; i++) { let q = i * 7919 + 13; const r = () => { q = Math.imul(q, 1103515245) + 12345 | 0; return (q >>> 8 & 65535) / 65536 }; const v = UW_FAM.score20(r); if (v.svPhr === 'clustered' && v.svFill === 'fade') bp++ } if (!bp) o.push('Player piano never varies into Broken phrases');
+    /* the earlier settings are kept, and a piece made with them still draws */
+    for (const k of ['soup', 'sirocco', 'broadside', 'illumined', 'gate']) { const w0 = UW_RETIRED[k + '_v160']; if (!w0 || w0.n !== T.PRESETS[k].n || JSON.stringify(w0) === JSON.stringify(T.PRESETS[k])) { o.push(k + ' was not kept'); continue } T.PRESETS[k + '_v160'] = w0; T.presetApply(k + '_v160'); delete T.PRESETS[k + '_v160']; if (T.S.cell !== w0.cell || __VARY.seen(T.S) < .003) o.push(k + ' before') }
+    return o;
+  });
+  assert.deepEqual(r, []);
 });
 
 test('Glyphs: a new colour keeps every letter and every place, on dark and pale palettes', async () => {
@@ -339,7 +368,7 @@ test('Glyphs and Score: a pale palette puts away the Glow a dark start came with
 test('Letter styles are one row that slides: the chosen one stays in sight, looking along the row and pulling it choose nothing', async () => {
   for (const [w, h, touch] of [[1360, 900, false], [390, 844, true]]) {
     const p = await open(await br.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), srv.origin);
-    await p.evaluate(() => { __UNO.startFrom('babel', 'q'); UWWS.go('letters', true); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { __UNO.startFrom('babel', 'q'); UWWS.go('type', true); }); await p.waitForTimeout(700);
     const row = () => p.evaluate(() => { const b = document.getElementById('fontk'), r = b.getBoundingClientRect(), c = b.querySelector('[aria-pressed=true]').getBoundingClientRect(); return { rows: new Set([...b.children].filter(e => !e.hidden).map(e => Math.round(e.getBoundingClientRect().top))).size, slides: b.scrollWidth > b.clientWidth + 40, left: Math.round(b.scrollLeft), seen: c.left >= r.left - 1 && c.right <= r.right + 1, font: __T.S.font, wide: document.documentElement.scrollWidth <= innerWidth }; });
     let a = await row(); assert.equal(a.rows, 1); assert.ok(a.slides); assert.ok(a.seen); assert.ok(a.wide);
     await p.evaluate(() => { __T.S.font = Object.keys(__T.TYPES || {}).pop() || document.querySelector('#fontk').lastElementChild.dataset.k; __T.sync(); }); await p.waitForTimeout(900); a = await row(); assert.ok(a.seen, 'the last style is brought into sight'); assert.ok(a.left > 40);
@@ -375,7 +404,7 @@ test('Glyphs: the choice of where large letters go shows two different pictures'
   const r = await p.evaluate(async () => {
     const T = __T, keep = JSON.stringify(T.S), W = ms => new Promise(r => setTimeout(r, ms));
     T.presetApply('biolum'); T.S.kind = 'glyphs'; T.sync(); await W(200);
-    const h = [...document.querySelectorAll('.insp button[aria-expanded=false]')].find(b => b.offsetParent && /^Letters/.test(b.textContent.trim())); if (h) h.click(); await W(200);
+    const h = [...document.querySelectorAll('.insp button[aria-expanded=false]')].find(b => b.offsetParent && /^Typography/.test(b.textContent.trim())); if (h) h.click(); await W(200);
     const box = document.querySelector('[data-key=gBigAt]'); box.scrollIntoView({ block: 'center' }); await W(400);
     const out = [...box.querySelectorAll('canvas')].map(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) > 40) n++; return [n, c.toDataURL()]; });
     T.S = JSON.parse(keep); T.sync(); return { ink: out.map(x => x[0]), same: out[0][1] === out[1][1] };

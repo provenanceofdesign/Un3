@@ -7,7 +7,7 @@ needBuild();
 const MAC = { width: 1470, height: 900 }, PHONE = { width: 402, height: 874 };
 
 async function go(ctx, origin, query = '', { reduced = false } = {}) {
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await page.addInitScript(() => { window.UW_PLAIN = true; }); // the opening shows only when the editor is off (v164)
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e && e.message || e)));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
@@ -209,7 +209,7 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     const page = await ctx.newPage();
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.addInitScript(() => {
-      window.__seen = [];
+      window.UW_PLAIN = true; window.__seen = [];
       const look = () => {
         const h = document.documentElement, st = document.querySelector('.studio');
         if (h) window.__seen.push({ splash: !!document.getElementById('splash'), bare: !!st && !document.getElementById('eq') && !h.classList.contains('eq-wait') });
