@@ -6388,16 +6388,38 @@ function size(){W=stage.clientWidth;H=stage.clientHeight;{const r=window.deviceP
 let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){if(sigOn()){const k=sigKind(),pre=SIGPRE[k],back=pre&&pre();try{const r=f();if(SIGPOST[k])try{cx.save();cx.setTransform(dpr,0,0,dpr,0,0);SIGPOST[k](cx,W,H)}finally{cx.restore()}return r}finally{if(back)back()}}if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
-function render(){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{G=compute(W,H,T);if(sigOn()&&SIGG[sigKind()])G=SIGG[sigKind()](G);if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();GLD.on=GLD.want(G);try{draw(q,W,H,k)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now(),gd=GLD.on=uwLive.on()&&GLD.want(G);try{draw(cx,W,H,dpr)}finally{GLD.on=false}uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax||gd){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
+function render(){const pl=uwPlay.on();uwLive.pl=pl?1:0;try{render1(pl)}finally{uwLive.pl=0}}
+function render1(pl){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{const sg=pl&&sigOn(),key=sg?uwPlay.key():'';if(sg&&uwPlay.still(key))return;G=sg?uwPlay.layout(key):compute(W,H,T);if(sigOn()&&SIGG[sigKind()])G=SIGG[sigKind()](G);if(sg&&uwPlay.stands()){draw(cx,W,H,dpr);uwPlay.keep(key);uwLive.full();return}if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();GLD.on=uwLive.hand()&&GLD.want(G);try{draw(q,W,H,k)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now(),gd=GLD.on=uwLive.hand()&&GLD.want(G),fd=uwLive.pl&&S.kind==='formula'&&!FM.draft&&uwLive.slow(dpr);if(fd)FM.draft=true;try{draw(cx,W,H,dpr)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax||gd||fd){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
 /* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
    Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
+/* ===== Playing lightly (audit 12-27). See play_rp.py. ===== */
+const uwPlay=(()=>{const FLOOR=1.5,BUDGET=30;let ms=0,t0=0,js=0,kk=0,ks='',lk='',lg=null,sk='',sc=null,sv=null;
+ const api={mv:false,on:()=>!!(api.mv||S.drift&&!recBusy),
+  /* everything the picture is made from, apart from the clock */
+  key:()=>JSON.stringify(S)+JSON.stringify(PAL[S.palette]||0)+[W,H,dpr,T,PH,curFont],
+  layout(key){if(key!==lk||!lg){lg=compute(W,H,T);lk=key}return lg},
+  /* Flow and Diagram stand still under what moves */
+  stands:()=>S.kind==='flow'||S.kind==='diagram',
+  keep(key){if(!sc)sc=document.createElement('canvas');if(sc.width!==cv.width||sc.height!==cv.height){sc.width=cv.width;sc.height=cv.height}
+   const q=sc.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(cv,0,0);sk=key;sv=[SIGF,SIGD]},
+  still(key){if(!api.stands()||key!==sk||!sc)return false;[SIGF,SIGD]=sv;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.drawImage(sc,0,0);cx.restore();return true},
+  drop(){lk=sk='';lg=sv=null;if(sc)sc.width=sc.height=0;sc=null;ms=t0=0;ks=''},
+  /* sharpness: chosen for this piece, then only ever lowered, so it never pumps */
+  k(pp){const s=[S.kind,S.preset,S.seed,W,H,dpr].join();if(s!==ks){ks=s;kk=dpr}if(pp){const f=Math.floor(Math.sqrt(BUDGET/(pp*W*H))*4)/4;kk=Math.min(kk,Math.max(Math.min(FLOOR,dpr),f))}return kk},
+  /* what a picture really takes: the drawing, and what the browser still does with it before it can come back (the first time this is
+     asked after a picture). The next one waits until half as long again has passed. */
+  rest(){if(t0){const d=Math.max(js,performance.now()-t0-17);ms=ms?ms*.7+d*.3:d;t0=0}return Math.min(400,ms*1.5)},
+  frame(f){t0=performance.now();try{f()}finally{js=performance.now()-t0}}};
+ try{document.fonts.addEventListener('loadingdone',()=>api.drop())}catch(_){}
+ window.uwPlay=api;return api})();
+
 const uwLive=(()=>{let ptr=0,pp=0,lastDraft=0,refineT=0;const BUDGET=30;
  addEventListener('pointerdown',()=>{ptr++},true);const up=()=>{ptr=Math.max(0,ptr-1);if(!ptr&&lastDraft)setTimeout(()=>{if(lastDraft&&!api.on())req()},0);if(!ptr)setTimeout(()=>{if(window.uwRecPend&&!window.UW_SCRUB){window.uwRecPend=0;try{recordSoon(0)}catch(_){}}},60)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{ptr=0});
- const api={c:null,ax:0,get state(){return{ptr,lastDraft,pp}},on:()=>!!(window.UW_DRAFT||ptr),
-  k(){if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(S.kind==='formula'&&pp*W*H*2.25>BUDGET*3?1:1.5,dpr),Math.min(dpr,Math.floor(k*4)/4))},
+ const api={c:null,ax:0,get state(){return{ptr,lastDraft,pp}},pl:0,hand:()=>!api.pl&&!!(window.UW_DRAFT||ptr),on:()=>!!(api.pl||window.UW_DRAFT||ptr),
+  k(){if(api.pl)return uwPlay.k(pp);if(!pp)return Math.min(dpr,2);const k=Math.sqrt(BUDGET/(pp*W*H));return Math.max(Math.min(S.kind==='formula'&&pp*W*H*2.25>BUDGET*3?1:1.5,dpr),Math.min(dpr,Math.floor(k*4)/4))},
   cost(ms,k){const v=ms/Math.max(1,W*H*k*k);pp=pp?pp*.6+v*.4:v},
   slow:k=>pp*W*H*k*k>BUDGET*1.5,
-  drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()){refineT=setTimeout(chk,120);return}req()},160)},
+  drafted(){lastDraft=1;clearTimeout(refineT);refineT=setTimeout(function chk(){if(!lastDraft)return;if(api.on()||uwPlay.on()){refineT=setTimeout(chk,120);return}req()},160)},
   full(){lastDraft=0;clearTimeout(refineT)}};window.uwLive=api;return api})();
 let _rd=0,_re=0;function req(){if(window.__uwQuiet||pending)return;pending=true;requestAnimationFrame(()=>{const wait=_rd>40?Math.max(0,_re+_rd*.5-performance.now()):0;setTimeout(()=>{pending=false;const t=performance.now();render();_re=performance.now();_rd=_re-t;window.__rd=_rd},wait)})}
 const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
@@ -6525,7 +6547,7 @@ const UWSIG=(()=>{const N={glyphs:['Rewriting','The letters stay put. A slow wav
  setInterval(sync,500);addEventListener('load',()=>setTimeout(sync,300));
  return{line,sync,toggle,names:N}})();window.UWSIG=UWSIG;
 
-function loop(ts){if(!S.drift){anim=0;return}if(uwCovered()){lastT=ts;anim=requestAnimationFrame(loop);return}if(ts-lastT>(sigOn()?33:45)){const sp=S.speed||1,dt=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;SCLK+=dt;if(sigOn()){SG+=dt;sigTick(dt)}else if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
+function loop(ts){if(!S.drift){anim=0;return}if(uwCovered()){lastT=ts;anim=requestAnimationFrame(loop);return}if(ts-lastT>Math.max(sigOn()?33:45,uwPlay.rest())){const sp=S.speed||1,dt=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;SCLK+=dt;if(sigOn()){SG+=dt;sigTick(dt)}else if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;uwPlay.frame(render)}anim=requestAnimationFrame(loop)}
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>'};
 function setDrift(on){const was=sigOn();if(on&&!S.drift)SG=0;S.drift=on;if(was&&!on)setTimeout(()=>{try{render()}catch(_){}},0);const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
 const SPEEDS=[0.5,1,2,4];
@@ -12454,15 +12476,15 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
   const uu=P.force!=null?P.force:(ctx&&ctx.canvas&&ctx.canvas.id==='cv'&&(P.playing||P.held))?uuAt(P.t,m):clamp(+m.cover||0,0,1);
   const r=apply(uu);try{return _draw.apply(this,arguments)}finally{r()}};
  /* ---------- playback ---------- */
- function frame(ts){P.raf=0;if(!P.playing)return;if(window.uwCovered&&uwCovered()){P.last=ts;P.raf=requestAnimationFrame(frame);return}const m=cur();const dt=P.last?Math.min(.25,(ts-P.last)/1000):0;P.last=ts;P.t+=dt*P.speed;
-  if(m.type==='once'&&P.t>=m.len){P.t=m.len;P.playing=false}
+ function frame(ts){P.raf=0;if(!P.playing)return;if(window.uwCovered&&uwCovered()){P.last=ts;P.raf=requestAnimationFrame(frame);return}if(P.last&&ts-P.last<Math.max(33,uwPlay.rest())){P.raf=requestAnimationFrame(frame);return}const m=cur();const dt=P.last?Math.min(.25,(ts-P.last)/1000):0;P.last=ts;P.t+=dt*P.speed;
+  if(m.type==='once'&&P.t>=m.len){P.t=m.len;P.playing=false;uwPlay.mv=false}
   /* preview quality (interface only): Smooth draws Formula at preview density once full frames are too slow to play */
-  const dr=S.kind==='formula'&&P.q!=='full'&&P.slow,t0=performance.now();if(dr)FM.draft=true;try{render()}catch(_){}finally{if(dr)FM.draft=false}
+  const dr=S.kind==='formula'&&P.q!=='full'&&P.slow,t0=performance.now();if(dr)FM.draft=true;uwPlay.mv=P.playing&&!recBusy2&&P.q!=='full';try{uwPlay.frame(render)}catch(_){}finally{if(dr)FM.draft=false}
   if(!dr){const ms=performance.now()-t0;P.ms=P.ms?P.ms*.7+ms*.3:ms;if(P.ms>40)P.slow=true}if(!P.playing)req();pill.sync();P.raf=requestAnimationFrame(frame)}
  function play(on){if(on==null)on=!P.playing;if(on&&!active())return;if(on&&S.drift){try{setDrift(false)}catch(_){}}const m=cur();
-  if(on&&m.type==='once'&&P.t>=m.len-.01)P.t=0;P.playing=on;P.held=true;P.last=0;if(on){P.slow=false;P.ms=0}if(on&&!P.raf)P.raf=requestAnimationFrame(frame);if(!on)req();pill.sync();ui.sync()}
+  if(on&&m.type==='once'&&P.t>=m.len-.01)P.t=0;P.playing=on;if(!on)uwPlay.mv=false;P.held=true;P.last=0;if(on){P.slow=false;P.ms=0}if(on&&!P.raf)P.raf=requestAnimationFrame(frame);if(!on)req();pill.sync();ui.sync()}
  function seek(t){const m=cur();P.t=clamp(t,0,m.type==='endless'?1e9:m.len);P.held=true;req();pill.sync()}
- function stop(){P.playing=false;P.held=false;P.t=(+cur().cover||0)*cur().len;req();pill.sync()}
+ function stop(){P.playing=false;uwPlay.mv=false;P.held=false;P.t=(+cur().cover||0)*cur().len;req();pill.sync()}
  /* ---------- loop check: config + rendered continuity at the seam ---------- */
  const chk={label:'',dirty:1,tm:0,busy:0};
  function shot(uu,w){const c=D.createElement('canvas'),k=w/W;c.width=w;c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d',{willReadFrequently:true});P.force=uu;try{draw(x,W,H,k)}finally{P.force=null}return x.getImageData(0,0,c.width,c.height).data}
@@ -12588,7 +12610,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
  /* ---------- keep in step with undo / medium change ---------- */
  let lastK=S.kind,lastM='';
  const _sync=sync;sync=function(){const r=_sync.apply(this,arguments);try{tick()}catch(_){}return r};
- function tick(){const k=S.kind,ms=JSON.stringify(S.mvs&&S.mvs[k]||null);if(k!==lastK){lastK=k;P.playing=false;P.held=false;P.t=0;close();try{dispatchEvent(new Event('uwmv-kind'))}catch(_){}}
+ function tick(){const k=S.kind,ms=JSON.stringify(S.mvs&&S.mvs[k]||null);if(k!==lastK){lastK=k;P.playing=false;uwPlay.mv=false;P.held=false;P.t=0;close();try{dispatchEvent(new Event('uwmv-kind'))}catch(_){}}
   if(ms!==lastM){lastM=ms;chk.dirty=1;if(!active()&&P.playing){P.playing=false}if(B.classList.contains('mvOpen')||ui.view)ui.redraw();schedChk()}pill.sync()}
  uwBeat(()=>{try{tick();if(B.dataset.dfMode!=='motion'&&B.classList.contains('mvOpen'))close()}catch(_){}},700);
  /* styles */
