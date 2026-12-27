@@ -1,9 +1,9 @@
 /* ===== Signature motion (Rin 12-27: "All of them GOOD!!!!!"). Play keeps the piece where it is and moves what belongs to its medium.
    The layout clock T and the phase PH stay put while it plays, so nothing reshuffles; each medium reads SG, seconds of play.
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
-let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
+let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
-function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()])}
+function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
 /* Contours: Tide. The land stays; the sea climbs through the lines and falls back. Labels and lines stay where they are (fixed-height lines with a Sea height). */
 SIGPRE.contours=()=>{const k=S.ctSeaH,has=k!=null&&k!=='';let b=has?+k:0;if(!has)try{b=Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0))}catch(_){}
@@ -51,4 +51,20 @@ SIGPOST.score=(x,W,H)=>{const S0=SIGS;if(!S0)return;for(const [px,py,L,col,g] of
    exact place it belongs, and the set holds. Every sample keeps its value, so what the chart says never changes. The still comes first. */
 SIGPRE.chart=()=>{SIGC=1;return()=>{SIGC=null}};
 function sigChart(X0,Y0,PW,PH){const per=13,u=(SG%per)/per;return(px,py)=>{if(u<.34)return py;const a=.37+Math.max(0,Math.min(1,(px-X0)/PW))*.5;if(u<a)return null;const k=Math.min(1,(u-a)/.035);return py-(1-sigEase(k))*PH*.07}}
+/* Burst: Pulse through cells. Rings of intensity leave each source and travel out through the cells: every cell swells as a ring
+   reaches it and shrinks back. The pattern never moves, only the light inside it. It fades in over the first second. */
+SIGPRE.burst=()=>{SIGB=1;return()=>{SIGB=null}};
+function sigBurst(cells,src,W,H,g){const fade=Math.min(1,SG/1.2);if(fade<=0||!cells.length)return;const S0=(src&&src.length?src:[[.5,H/W/2]]).map(q=>[q[0]*W,q[1]*W]),lam=Math.max(W,H)*.32,per=3.2,ph=SG/per,cap=g*.62;
+ for(const q of cells){let d=1e18;for(const s of S0){const e=(q.x-s[0])**2+(q.y-s[1])**2;if(e<d)d=e}d=Math.sqrt(d);const w=Math.pow(Math.max(0,Math.cos(6.2832*(d/lam-ph))),6)*fade;if(w>.01)q.s=Math.min(Math.max(q.s,cap),q.s*(1+.6*w))}}
+/* Aurora: Folds travel. What already reads as aurora, made to travel: a fold runs along each curtain, the rays lengthen as it
+   passes and the light drifts slowly sideways. The folds fade in, so the first frame is the still. */
+SIGO.aurora=o=>{const f=Math.min(1,SG/1.5);o.t=o.t+SG*1.2;o.br=.55*f;o.ph=(o.ph||0)+SG*1.15};
+/* City: Dusk. The buildings never move; the light does. The evening comes down and goes back up, windows switch on one by one as
+   it darkens, and the cars drive along their streets with their lights on. At the start it is the still. */
+SIGPRE.city=()=>{SIGK={dk:.5-.5*Math.cos(SG*6.2832/22),wins:[],cars:[]};return()=>{SIGK=null}};
+const sigWM=new Map(),sigWarm=c=>{let w=sigWM.get(c);if(!w){let a=[255,200,120];try{const h=hex(c[0]==='#'?c:'#ffcc80');a=[255,210,140].map((v,i)=>Math.round(v*.72+h[i]*.28))}catch(_){}w=`rgb(${a.join(',')})`;sigWM.set(c,w)}return w};
+SIGPOST.city=(x,W,H)=>{const K=SIGK;if(!K||K.dk<.003)return;const d=K.dk;x.globalCompositeOperation='multiply';const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(30,34,92,${.8*d})`);g.addColorStop(.6,`rgba(58,46,108,${.74*d})`);g.addColorStop(1,`rgba(96,58,86,${.68*d})`);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='source-over';for(const [A,B,C,D,c] of K.wins){x.globalAlpha=Math.min(1,.2+d*1.1);x.fillStyle=sigWarm(c);x.beginPath();x.moveTo(...A);x.lineTo(...B);x.lineTo(...C);x.lineTo(...D);x.fill()}
+ x.globalCompositeOperation='lighter';for(const [p,c,s] of K.cars){const r=Math.max(2,s*.22),gr=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gr.addColorStop(0,`rgba(255,236,200,${.85*d})`);gr.addColorStop(1,'rgba(255,236,200,0)');x.globalAlpha=1;x.fillStyle=gr;x.beginPath();x.arc(p[0],p[1],r,0,6.2832);x.fill()}
+ x.globalCompositeOperation='source-over';x.globalAlpha=1};
 window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT};
