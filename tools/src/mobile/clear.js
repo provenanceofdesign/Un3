@@ -43,7 +43,7 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  /* Colour, easiest first: a ready-made palette, then its colours one by one, then all of them together */
  function colour(){const b=$('.crow[data-row=pal] .crBody'),o=b&&$('.ctPal',b),a=b&&$('.ctAdjL',b);if(!o||!a)return;if(a.previousElementSibling!==o)b.insertBefore(o,a);if(!$('.clH',o)){const h=D.createElement('div');h.className='lbl clH';h.textContent='Change one colour';o.prepend(h)}}
  function up(){if(!B.classList.contains('ws'))return;$$('.bench .tuner,.panels .tuner').forEach(t=>{if(t._ws!=='step'&&t._ws!=='dial')return ends(t);/* it became steps or a dial: its ends go */const e=t.parentElement.querySelector(':scope>.clE'),n=t.nextElementSibling;if(e&&(n===e||n&&n.nextElementSibling===e))e.remove()});colour()}
- B.classList.add('cl');let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;up()},30)};
+ B.classList.add('cl');let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;up()},window.uwLive&&uwLive.on()?200:30)};
  /* sections, tabs and mediums all change by a click or a class on the page */D.addEventListener('click',()=>setTimeout(soon,90),true);new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind','data-dfw-mode','data-df-mode','class']});
  up();for(const n of [300,900,2000])setTimeout(up,n);
  return{up,inside:holds,ends:find}})();

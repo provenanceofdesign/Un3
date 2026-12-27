@@ -29,7 +29,7 @@ pl_("P.playing=false;P.held=false;","P.playing=false;uwPlay.mv=false;P.held=fals
 pl_("P.t=m.len;P.playing=false}","P.t=m.len;P.playing=false;uwPlay.mv=false}")
 #  4 soft marks (Score) are small layers that are drawn, read back and blurred, 75 of them in Smear: each read waited for the graphics card (97 of 132 ms on
 #    Rin's Windows PC). While playing they live in ordinary memory, where reading is free. Only while playing: edges can round differently by a hair.
-pl_("const L=mk(bx1-bx0,by1-by0),q=L.getContext('2d');for(const k of ST)","const cpu=!!(window.uwLive&&uwLive.pl),L=mk(bx1-bx0,by1-by0),q=L.getContext('2d',cpu?{willReadFrequently:true}:undefined);for(const k of ST)")
+pl_("const L=mk(bx1-bx0,by1-by0),q=L.getContext('2d');for(const k of ST)","const cpu=!!(window.UW_CPU||window.uwLive&&uwLive.on()),L=mk(bx1-bx0,by1-by0),q=L.getContext('2d',cpu?{willReadFrequently:true}:undefined);for(const k of ST)")
 pl_("fn(q);const b=API.blur(L,sig,{raw:1});","fn(q);const b=API.blur(L,sig,{raw:1,cpu});")
 pl_("nh=Math.max(1,Math.round(h/2)),n=mk(nw,nh),q=n.getContext('2d');q.imageSmoothingEnabled=true;","nh=Math.max(1,Math.round(h/2)),n=mk(nw,nh),q=n.getContext('2d',opts&&opts.cpu?{willReadFrequently:true}:undefined);q.imageSmoothingEnabled=true;")
 #  5 Pause keeps the moment it stopped on, so that moment is drawn once more in full (Flow stood on a kept picture with the quicker Glow).

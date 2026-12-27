@@ -205,7 +205,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    for(const h of $$('.crows>.crH')){let any=false;for(let e=h.nextElementSibling;e&&!e.matches('.crH');e=e.nextElementSibling)if(!e.hidden&&!e.classList.contains('wsEmpty'))any=true;h.classList.toggle('wsNone',!any)}}finally{busy=0}}
  /* what you see while dragging is the art; it doesn't need a caption */
  const quiet=()=>{const f=window.uwGest;if(typeof f!=='function'||f._ws)return;const g=m=>f(/^Preview quality/.test(m||'')?'':m);g._ws=1;window.uwGest=g};quiet();setTimeout(quiet,1500);
- let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;tidy()})};
+ let q=0;const soon=()=>{if(q)return;/* while a control is held the art comes first: tidying up five times a second is enough */if(window.uwLive&&uwLive.on()){q=1;setTimeout(()=>{q=0;tidy()},200)}else q=requestAnimationFrame(()=>{q=0;tidy()})};
  /* Glyphs builds its rows a moment after launch: ask for them now */try{window.__rsync&&__rsync()}catch(e){console.warn(e)}arrange();
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind','data-sh','data-dfw-mode','data-df-mode']});
  new MutationObserver(ms=>{if(ms.some(m=>m.attributeName==='hidden'||m.attributeName==='aria-pressed'||m.attributeName==='style'&&m.target.matches('.tuner,.chips,.lbl,.grp')||m.type==='childList'&&m.target.matches('.crBody,.chips,.grp,.oList')))soon()}).observe($('.bench .panels'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed','style']});
