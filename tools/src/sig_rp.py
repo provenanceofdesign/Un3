@@ -23,4 +23,5 @@ sg_("x.beginPath();x.moveTo(...A);x.lineTo(...Bq);x.lineTo(...Cq);x.lineTo(...D)
 sg_("if(ob.k==='car'){const L=.22,Wd=.12,","if(ob.k==='car'){if(SIGK)SIGK.cars.push([P(ob.i,ob.j,s*.08),ob.col,s]);const L=.22,Wd=.12,")
 sg_("const L=LX(c),a=rot0+frot+L.a,","const L=LX(c),a=rot0+frot+L.a+(SIGM?SIGM(c,N):0),")
 sg_("function setDrift(on){S.drift=on;","function setDrift(on){const was=sigOn();if(on&&!S.drift)SG=0;S.drift=on;if(was&&!on)setTimeout(()=>{try{render()}catch(_){}},0);")
-sg_("function loop(ts){",open('motion/sig.js').read()+"\nfunction loop(ts){")
+sg_("function loop(ts){",open('motion/sig.js').read()+"\n"+open('motion/sig_ui.js').read()+"\nfunction loop(ts){")
+_i=out.rfind('</style>');out=out[:_i]+'\n'+open('motion/sig_ui.css').read()+'\n'+out[_i:]
