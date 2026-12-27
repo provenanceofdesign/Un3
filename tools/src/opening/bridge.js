@@ -6,11 +6,11 @@ window.__UNO={get S(){return S},PRESETS,KD,randSeed:()=>randSeed(),histLen:()=>h
 
  hasWork(){try{return hist.length>1||(Array.isArray(favs)&&favs.length>0)}catch(_){return false}},
  _r(c,prep){const keep=JSON.stringify(S),g0=G,t0=T;let lk=null;try{lk=lookGet()}catch(_){}
-  try{prep();S.secret='';const x=c.getContext('2d');
+  try{prep();S.secret='';window.UW_CPU=1;/* small pictures blur in ordinary memory (play_rp.py, 4) */const x=c.getContext('2d');
    if(S.kind==='glyphs'){const W=c.width,H=c.height;S.cell=Math.max(6,Math.round(S.cell*.8));G=compute(W,H,0);draw(x,W,H,1)}
    else{const W=Math.round(c.width*1.4),H=Math.round(c.height*1.4);G=compute(W,H,0);draw(x,W,H,c.width/W)}try{boostThumb(c)}catch(_){}}
   catch(e){console.warn('opening preview',e)}
-  finally{const o=JSON.parse(keep);Object.keys(S).forEach(q=>{if(!(q in o))delete S[q]});Object.assign(S,o);if(lk)try{lookSet(lk)}catch(_){}G=g0;T=t0}},
+  finally{window.UW_CPU=0;const o=JSON.parse(keep);Object.keys(S).forEach(q=>{if(!(q in o))delete S[q]});Object.assign(S,o);if(lk)try{lookSet(lk)}catch(_){}G=g0;T=t0}},
  thumb(k,c,seed){const P=PRESETS[k];this._r(c,()=>{presetApply(k);S.kind=P.kind||'glyphs';if(!('mono' in P))S.mono=false;S.seed=seed||S.seed})},
  cur(c){this._r(c,()=>{})},
  startFrom(k,seed){const P=PRESETS[k];if(!P)return false;try{tmSave()}catch(_){}presetApply(k);S.kind=P.kind||'glyphs';S.preset=k;if(!('mono' in P))S.mono=false;S.seed=seed||randSeed();T=0;

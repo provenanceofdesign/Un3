@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v166';
+<script>window.UW_BUILD='v167';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4999,7 +4999,7 @@ window.UWB=(()=>{
  const ST=['fillStyle','strokeStyle','lineWidth','lineCap','lineJoin','miterLimit','font','textAlign','textBaseline','globalAlpha','imageSmoothingEnabled'];
  function paint(x,sig,fn,box){const cw=x.canvas.width,ch=x.canvas.height,pad=Math.ceil(sig*3)+2;let bx0=0,by0=0,bx1=cw,by1=ch;
   if(box){bx0=Math.max(0,Math.floor(box[0])-pad);by0=Math.max(0,Math.floor(box[1])-pad);bx1=Math.min(cw,Math.ceil(box[2])+pad);by1=Math.min(ch,Math.ceil(box[3])+pad);if(bx1<=bx0||by1<=by0)return}
-  const cpu=!!(window.uwLive&&uwLive.pl),L=mk(bx1-bx0,by1-by0),q=L.getContext('2d',cpu?{willReadFrequently:true}:undefined);for(const k of ST)try{q[k]=x[k]}catch(_){}const t=x.getTransform();q.setTransform(t.a,t.b,t.c,t.d,t.e-bx0,t.f-by0);
+  const cpu=!!(window.uwLive&&uwLive.pl||S.kind==='score'&&(window.UW_CPU||window.uwLive&&uwLive.on())),L=mk(bx1-bx0,by1-by0),q=L.getContext('2d',cpu?{willReadFrequently:true}:undefined);for(const k of ST)try{q[k]=x[k]}catch(_){}const t=x.getTransform();q.setTransform(t.a,t.b,t.c,t.d,t.e-bx0,t.f-by0);
   fn(q);const b=API.blur(L,sig,{raw:1,cpu});x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.imageSmoothingEnabled=true;x.drawImage(b,0,0,b.width,b.height,bx0,by0,L.width,L.height);x.restore()}
  /* device-pixel box of a user-space rectangle under x's current transform */
  function dbox(x,x0,y0,x1,y1){const t=x.getTransform(),P=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([u,v])=>[t.a*u+t.c*v+t.e,t.b*u+t.d*v+t.f]);return[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))]}
@@ -6389,7 +6389,7 @@ let PH=0,SCLK=0,SFULL=false;
 function motionOn(){return (S.drift||PH)&&S.move&&S.move!=='drift'}
 function withMotion(f){sigSeen();if(sigOn()){const k=sigKind(),pre=SIGPRE[k],back=pre&&pre();try{const r=f();if(SIGPOST[k])try{cx.save();cx.setTransform(dpr,0,0,dpr,0,0);SIGPOST[k](cx,W,H)}finally{cx.restore()}return r}finally{if(back)back()}}if(!motionOn()||S.kind!=='glyphs')return f();const a=+S.amt||.5,sv=S.sparsity,wv=S.warp,w=Math.sin(PH);try{if(S.move==='breathe')S.sparsity=Math.max(0,Math.min(.92,sv+w*a*.3));else if(S.move==='swirl')S.warp=Math.max(0,wv+w*a*1.4);return f()}finally{S.sparsity=sv;S.warp=wv}}
 function render(){const pl=uwPlay.on();uwLive.pl=pl?1:0;try{render1(pl)}finally{uwLive.pl=0}}
-function render1(pl){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{const sg=pl&&sigOn(),key=sg?uwPlay.key():'';if(sg&&uwPlay.still(key))return;G=sg?uwPlay.layout(key):compute(W,H,T);if(sigOn()&&SIGG[sigKind()])G=SIGG[sigKind()](G);if(sg&&uwPlay.stands()){draw(cx,W,H,dpr);uwPlay.keep(key);uwLive.full();return}if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();GLD.on=uwLive.hand()&&GLD.want(G);try{draw(q,W,H,k)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now(),gd=GLD.on=uwLive.hand()&&GLD.want(G),fd=uwLive.pl&&S.kind==='formula'&&!FM.draft&&uwLive.slow(dpr);if(fd)FM.draft=true;try{draw(cx,W,H,dpr)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax||gd||fd){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
+function render1(pl){if(ready&&glFK()!==curFont)ensureFont();if(!ready||!W)return;withMotion(()=>{const sg=pl&&sigOn(),key=sg?uwPlay.key():'';if(sg&&uwPlay.still(key))return;G=sg?uwPlay.layout(key):compute(W,H,T);if(sigOn()&&SIGG[sigKind()])G=SIGG[sigKind()](G);if(sg&&uwPlay.stands()){draw(cx,W,H,dpr);uwPlay.keep(key);uwLive.full();return}if(uwLive.on()){const k=uwLive.k();if(k<dpr-.05){const D=uwLive.c||(uwLive.c=document.createElement('canvas')),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));if(D.width!==w||D.height!==h){D.width=w;D.height=h}const q=D.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);const fd=uwLive.slow(k)&&typeof FM!=='undefined'&&S.kind==='formula'&&!FM.draft;if(fd)FM.draft=true;const t0=performance.now();GLD.on=uwLive.hand()&&GLD.want(G);try{draw(q,W,H,k)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,k);cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='low';cx.drawImage(D,0,0,cx.canvas.width,cx.canvas.height);cx.restore();uwLive.ax=0;uwLive.drafted();return}}{const t0=performance.now(),gd=GLD.on=uwLive.hand()&&GLD.want(G),fd=uwLive.on()&&S.kind==='formula'&&!FM.draft&&uwLive.slow(dpr);if(fd)FM.draft=true;try{draw(cx,W,H,dpr)}finally{GLD.on=false;if(fd)FM.draft=false}if(!fd)uwLive.cost(performance.now()-t0,dpr);if(uwLive.ax||gd||fd){uwLive.ax=0;uwLive.drafted()}else uwLive.full()}})}
 /* interactive state: a slider/handle says so (UW_DRAFT) or a finger/pointer is down while renders are asked for.
    Cost model: ms per artwork pixel at the last render, smoothed; draft k chosen so a frame fits the budget. */
 /* ===== Playing lightly (audit 12-27). See play_rp.py. ===== */
@@ -13610,11 +13610,11 @@ window.__UNO={get S(){return S},PRESETS,KD,randSeed:()=>randSeed(),histLen:()=>h
 
  hasWork(){try{return hist.length>1||(Array.isArray(favs)&&favs.length>0)}catch(_){return false}},
  _r(c,prep){const keep=JSON.stringify(S),g0=G,t0=T;let lk=null;try{lk=lookGet()}catch(_){}
-  try{prep();S.secret='';const x=c.getContext('2d');
+  try{prep();S.secret='';window.UW_CPU=1;/* small pictures blur in ordinary memory (play_rp.py, 4) */const x=c.getContext('2d');
    if(S.kind==='glyphs'){const W=c.width,H=c.height;S.cell=Math.max(6,Math.round(S.cell*.8));G=compute(W,H,0);draw(x,W,H,1)}
    else{const W=Math.round(c.width*1.4),H=Math.round(c.height*1.4);G=compute(W,H,0);draw(x,W,H,c.width/W)}try{boostThumb(c)}catch(_){}}
   catch(e){console.warn('opening preview',e)}
-  finally{const o=JSON.parse(keep);Object.keys(S).forEach(q=>{if(!(q in o))delete S[q]});Object.assign(S,o);if(lk)try{lookSet(lk)}catch(_){}G=g0;T=t0}},
+  finally{window.UW_CPU=0;const o=JSON.parse(keep);Object.keys(S).forEach(q=>{if(!(q in o))delete S[q]});Object.assign(S,o);if(lk)try{lookSet(lk)}catch(_){}G=g0;T=t0}},
  thumb(k,c,seed){const P=PRESETS[k];this._r(c,()=>{presetApply(k);S.kind=P.kind||'glyphs';if(!('mono' in P))S.mono=false;S.seed=seed||S.seed})},
  cur(c){this._r(c,()=>{})},
  startFrom(k,seed){const P=PRESETS[k];if(!P)return false;try{tmSave()}catch(_){}presetApply(k);S.kind=P.kind||'glyphs';S.preset=k;if(!('mono' in P))S.mono=false;S.seed=seed||randSeed();T=0;
@@ -13718,9 +13718,9 @@ window.__VARY=(()=>{const copy=v=>JSON.parse(JSON.stringify(v)),jobs=[],cache=ne
  const frame=()=>[W||1100,H||730];
  const key=o=>JSON.stringify([o.state,o.W,o.H,o.w]);
  function draw1(o){const keep=S,g0=G,t0=T,d0=window.UW_DRAFT,p0=PAL.__w,e0=PAL.__e,fl=typeof FM!=='undefined'?FM.last:null,c=document.createElement('canvas'),k=o.w/o.W;c.width=Math.round(o.w);c.height=Math.max(1,Math.round(o.H*k));
-  try{S=copy(o.state);window.UW_DRAFT=0;if(S.palette==='__w')try{pwBuild()}catch(_){}G=compute(o.W,o.H,S.drift?t0:0);if(typeof FM!=='undefined')FM.pv=k;draw(c.getContext('2d'),o.W,o.H,k)}
+  try{S=copy(o.state);window.UW_DRAFT=0;window.UW_CPU=1;if(S.palette==='__w')try{pwBuild()}catch(_){}G=compute(o.W,o.H,S.drift?t0:0);if(typeof FM!=='undefined')FM.pv=k;draw(c.getContext('2d'),o.W,o.H,k)}
   catch(e){console.warn('preview',e)}
-  finally{S=keep;G=g0;T=t0;window.UW_DRAFT=d0;for(const [k,v] of [['__w',p0],['__e',e0]])if(v)PAL[k]=v;else delete PAL[k];if(typeof FM!=='undefined'){FM.pv=0;FM.last=fl}}return c}
+  finally{window.UW_CPU=0;S=keep;G=g0;T=t0;window.UW_DRAFT=d0;for(const [k,v] of [['__w',p0],['__e',e0]])if(v)PAL[k]=v;else delete PAL[k];if(typeof FM!=='undefined'){FM.pv=0;FM.last=fl}}return c}
  function put(k,c){cache.set(k,c);bytes+=c.width*c.height*4;while(bytes>MAX&&cache.size>1){const [k0,c0]=cache.entries().next().value;cache.delete(k0);bytes-=c0.width*c0.height*4}}
  function step(){if(!jobs.length){run=0;return}if(busy()){setTimeout(later,60);return}
   jobs.sort((a,b)=>a.p-b.p);const j=jobs.shift(),hit=cache.get(j.k);if(hit){st.hits++;j.f(hit);later();return}
@@ -14721,7 +14721,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    for(const h of $$('.crows>.crH')){let any=false;for(let e=h.nextElementSibling;e&&!e.matches('.crH');e=e.nextElementSibling)if(!e.hidden&&!e.classList.contains('wsEmpty'))any=true;h.classList.toggle('wsNone',!any)}}finally{busy=0}}
  /* what you see while dragging is the art; it doesn't need a caption */
  const quiet=()=>{const f=window.uwGest;if(typeof f!=='function'||f._ws)return;const g=m=>f(/^Preview quality/.test(m||'')?'':m);g._ws=1;window.uwGest=g};quiet();setTimeout(quiet,1500);
- let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;tidy()})};
+ let q=0;const soon=()=>{if(q)return;/* while a control is held the art comes first: tidying up five times a second is enough */if(window.uwLive&&uwLive.on()){q=1;setTimeout(()=>{q=0;tidy()},200)}else q=requestAnimationFrame(()=>{q=0;tidy()})};
  /* Glyphs builds its rows a moment after launch: ask for them now */try{window.__rsync&&__rsync()}catch(e){console.warn(e)}arrange();
  new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['class','data-kind','data-sh','data-dfw-mode','data-df-mode']});
  new MutationObserver(ms=>{if(ms.some(m=>m.attributeName==='hidden'||m.attributeName==='aria-pressed'||m.attributeName==='style'&&m.target.matches('.tuner,.chips,.lbl,.grp')||m.type==='childList'&&m.target.matches('.crBody,.chips,.grp,.oList')))soon()}).observe($('.bench .panels'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-pressed','style']});
@@ -14843,7 +14843,7 @@ window.UWTRY=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),mk
  /* ---------- where things live ---------- */
  /* the art makes room without being drawn again: the frame is scaled, never resized */
  const stat=mk('div','hyStat');const seedB=mk('label','hySeed','<span>Seed</span>'),seedI=mk('input');seedI.type='text';seedI.spellcheck=false;seedI.autocomplete='off';seedI.setAttribute('aria-label','Seed');seedB.append(seedI);const again=btn('hyBt',ic(MORE)+'<span>Draw again</span>','Draw it again with another seed');again.title='Same settings, another seed';again.onclick=()=>__WS.version();
- /* asked once the piece has been still for a moment */let agT=0,agK='';const agSay=()=>{const {seed,preset,...v}=__WS.S,k=JSON.stringify(v);if(k===agK)return;agK=k;clearTimeout(agT);agT=setTimeout(function f(){if(window.UW_SCRUB||window.UW_DRAFT||D.hidden){agT=setTimeout(f,500);return}const ok=__WS.chance();again.setAttribute('aria-disabled',!ok);again.title=ok?'Same settings, another seed':'Nothing in this piece is left to chance'},900)};
+ /* asked once the piece has been still for a moment */let agT=0,agK='',agP=0;for(const e of ['pointerdown','wheel','keydown'])addEventListener(e,()=>{agP=performance.now()},{capture:true,passive:true});const agSay=()=>{const {seed,preset,...v}=__WS.S,k=JSON.stringify(v);if(k===agK)return;agK=k;clearTimeout(agT);agT=setTimeout(function f(){/* also not while you are pressing and scrolling: it draws the piece twice */if(window.UW_SCRUB||window.UW_DRAFT||D.hidden||performance.now()-agP<1500){agT=setTimeout(f,500);return}const ok=__WS.chance();again.setAttribute('aria-disabled',!ok);again.title=ok?'Same settings, another seed':'Nothing in this piece is left to chance'},900)};
  seedI.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')seedI.blur();else if(e.key==='Escape'){seedI.value=__WS.S.seed;seedI.blur()}});seedI.addEventListener('change',()=>{const v=seedI.value.trim();if(v&&v!==String(__WS.S.seed))__WS.apply({...__WS.now(),seed:v})});seedI.addEventListener('focus',()=>seedI.select());
  const zm=mk('div','hyZoom');zm.setAttribute('role','group');zm.setAttribute('aria-label','View');const zO=btn('hyBt',ic('<path d="M5 12h14"/>'),'Further away'),zT=btn('hyBt hyZt','100%','Show the whole piece'),zI=btn('hyBt',ic('<path d="M5 12h14"/><path d="M12 5v14"/>'),'Closer');zm.append(zO,zT,zI);zO.onclick=()=>UWVIEW.by(1/1.25);zI.onclick=()=>UWVIEW.by(1.25);zT.onclick=()=>UWVIEW.reset(true);stat.append(seedB,again,zm);
  const rx=D.createElement('canvas'),ry=D.createElement('canvas');rx.className='hyRx';ry.className='hyRy';for(const c of [rx,ry])c.setAttribute('aria-hidden','true');let mx=null,my=null,rq=0;
@@ -14889,13 +14889,13 @@ window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  let stack=[],off=[],last=null,topE=null;
  const free=()=>{for(const e of off)e.inert=false;off=[]};
  function hush(o){free();if(!o)return;const s=o.opt.s&&$(o.opt.s);for(let e=o.el;e&&e!==B;e=e.parentElement)for(const x of e.parentElement.children)if(x!==e&&x!==s&&!x.inert&&!x.matches(KEEP)){x.inert=true;off.push(x)}}
- function check(){const now=[];for(const [q,close,opt={}] of OVER)for(const el of D.querySelectorAll(q))if((!opt.o||opt.o())&&vis(el))now.push({el,close,opt});
+ function check(){const now=[];for(const o of OVER){const [q,close,opt={}]=o;/* this runs after every press, so the page is not searched again each time: a list by class keeps itself up to date */const L=q[0]==='#'?[D.getElementById(q.slice(1))]:o.L||(o.L=D.getElementsByClassName(q.slice(1)));for(const el of [...L])if(el&&(!opt.o||opt.o())&&vis(el))now.push({el,close,opt})}
   const gone=stack.filter(o=>!now.some(n=>n.el===o.el)),neu=now.filter(n=>!stack.some(o=>o.el===n.el));if(!gone.length&&!neu.length)return;
   stack=stack.filter(o=>!gone.includes(o));for(const n of neu){n.from=last;stack.push(n)}
   const t=stack[stack.length-1]||null;hush(t);topE=t&&t.el;/* the handles on the art wait while something covers it (uwcm.js) */B.classList.toggle('uwOver',!!t);const a=D.activeElement;
   if(t&&!t.el.contains(a)){const l=inside(t.el),h=l[0];if(h)h.focus({preventScroll:true})}
   else if(!t&&gone.length&&(!a||a===B||!a.isConnected||gone.some(o=>o.el.contains(a)))){const f=gone[0].from||gone.some(o=>o.el.id==='eq')&&$('.wsMed');if(f&&f.isConnected&&f.offsetParent)f.focus({preventScroll:true})}}
- const soon=()=>{for(const t of [0,60,240,500])setTimeout(check,t)};
+ let sT=[];const soon=()=>{/* one press sends pointerup and click: once is enough */sT.forEach(clearTimeout);sT=[0,60,240,500].map(t=>setTimeout(check,t))};
  D.addEventListener('focusin',e=>{if(e.target!==B)note(e.target);if(topE)check()},true);
  for(const t of ['click','pointerup','keyup'])addEventListener(t,e=>{if(t==='click'&&e.isTrusted&&e.target.closest){const b=e.target.closest(FOC);/* Safari doesn't focus a button you press */if(b)note(b)}soon()},true);uwBeat(check,400);
  addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.key!=='Escape')return;check();const t=stack[stack.length-1];if(!t)return;const eq=t.el.id==='eq';/* Tab goes to the next match there */if(eq&&(e.key==='Escape'||!e.shiftKey&&($('.eqIn',t.el)||{}).value))return;
@@ -14981,7 +14981,7 @@ window.UWCLEAR=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),
  /* Colour, easiest first: a ready-made palette, then its colours one by one, then all of them together */
  function colour(){const b=$('.crow[data-row=pal] .crBody'),o=b&&$('.ctPal',b),a=b&&$('.ctAdjL',b);if(!o||!a)return;if(a.previousElementSibling!==o)b.insertBefore(o,a);if(!$('.clH',o)){const h=D.createElement('div');h.className='lbl clH';h.textContent='Change one colour';o.prepend(h)}}
  function up(){if(!B.classList.contains('ws'))return;$$('.bench .tuner,.panels .tuner').forEach(t=>{if(t._ws!=='step'&&t._ws!=='dial')return ends(t);/* it became steps or a dial: its ends go */const e=t.parentElement.querySelector(':scope>.clE'),n=t.nextElementSibling;if(e&&(n===e||n&&n.nextElementSibling===e))e.remove()});colour()}
- B.classList.add('cl');let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;up()},30)};
+ B.classList.add('cl');let q=0;const soon=()=>{if(!q)q=setTimeout(()=>{q=0;up()},window.uwLive&&uwLive.on()?200:30)};
  /* sections, tabs and mediums all change by a click or a class on the page */D.addEventListener('click',()=>setTimeout(soon,90),true);new MutationObserver(soon).observe(B,{attributes:true,attributeFilter:['data-kind','data-dfw-mode','data-df-mode','class']});
  up();for(const n of [300,900,2000])setTimeout(up,n);
  return{up,inside:holds,ends:find}})();
@@ -15906,8 +15906,13 @@ const REP={glyphs:'runestone',score:'score24',burst:'bx5',formula:'fs11'};
 const keys=k=>Object.keys(__UNO.PRESETS).filter(q=>(__UNO.PRESETS[q].kind||'glyphs')===k&&document.querySelector(`#presets .chip[data-k="${q}"]`));
 const groups=k=>{const all=keys(k),G=(window.UW_GROUPS||{})[k];if(!G)return[['',all]];const seen=new Set(G.flatMap(g=>g[1]));const rest=all.filter(q=>!seen.has(q));return[...G.map(g=>[g[0],g[1].filter(q=>all.includes(q))]),...(rest.length?[['More',rest]]:[])]};
 /* small pictures: only what is on screen, one at a time */
-let Q=[],run=0;const pump=()=>{const f=Q.shift();if(!f){run=0;return}run=1;setTimeout(()=>{try{f()}catch(e){console.warn(e)}pump()},8)};
-const paint=(t,k,seed)=>{Q.push(()=>{if(!t.isConnected)return;const c=t.querySelector('canvas'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=Math.max(60,Math.round(r.width*d));c.height=Math.max(60,Math.round(r.height*d));/* the app brightens small pictures, which changes their colours: here a picture shows what opens */if(__UNO.PRESETS[k].kind)c.getContext('2d').getImageData=()=>{throw 0};__UNO.thumb(k,c,seed);t.classList.add('on')});if(!run)pump()};
+let Q=[],run=0;const pump=()=>{if(!Q.length){run=0;return}run=1;setTimeout(()=>{/* a press or a scroll that is waiting goes first */if(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending())return pump();const f=Q.shift();if(f)try{f()}catch(e){console.warn(e)}pump()},8)};
+/* a starting point always looks the same, so its picture is drawn once and kept (Rin 12-27: switching back and forth between mediums). At most 24 MB, the oldest go first */
+const PIC=new Map();let picB=0;const picSet=(k,c)=>{const o=mk('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);PIC.set(k,o);picB+=c.width*c.height*4;while(picB>24e6&&PIC.size>1){const[q,v]=PIC.entries().next().value;PIC.delete(q);picB-=v.width*v.height*4}},picGet=k=>{const o=PIC.get(k);if(o){PIC.delete(k);PIC.set(k,o)}return o};
+/* letters can arrive after the first pictures: those are drawn again, and nothing older is kept */
+try{let ft=0;D.fonts.addEventListener('loadingdone',()=>{PIC.clear();picB=0;clearTimeout(ft);ft=setTimeout(()=>{if(!pick.hidden)for(const t of pick.querySelectorAll('.smT.on'))paint(t,t._k,seedOf(t._k))},120)})}catch(_){}
+const paint=(t,k,seed)=>{const c=t.querySelector('canvas'),size=()=>{const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);return[Math.max(60,Math.round(r.width*d)),Math.max(60,Math.round(r.height*d))]},id=()=>[k,seed,...size()].join(),kept=picGet(id());if(kept){c.width=kept.width;c.height=kept.height;c.getContext('2d').drawImage(kept,0,0);t.classList.add('on');return}
+ Q.push(()=>{if(!t.isConnected||pick.hidden)return;const q=id();[c.width,c.height]=size();/* the app brightens small pictures, which changes their colours: here a picture shows what opens */if(__UNO.PRESETS[k].kind)c.getContext('2d').getImageData=()=>{throw 0};__UNO.thumb(k,c,seed);if(!D.fonts||D.fonts.status==='loaded')picSet(q,c);t.classList.add('on')});if(!run)pump()};
 const seedOf=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return(h%0xffffff).toString(16).padStart(6,'0')};
 /* ---- choosing ---- */
 const pick=mk('div',{id:'smPick',class:'sm'});B.append(pick);let io=null;
@@ -15978,10 +15983,10 @@ function making(){pick.hidden=true;Q=[];place();const w=wide();if(w&&view==='art
  else if(view==='list'){ttl('What do you want to change?');if(w)vary();else{for(const t of things()){const b=sect(t,'');b.onclick=()=>go('sec',t[0]);list.append(b);if(t[0]===lastSec)foc=b}done();drawer(true)}if(w)foc=P0().querySelector(`.smA[data-s="${sec}"]`)}
  else{const so=SOLO[sec];if(w&&!so)ttl('What do you want to change?');else{all();ttl(so||(things().find(t=>t[0]===sec)||['',''])[1])}UWWS.go(sec,true);if(so){solo=sec;if(!w&&sec==='motion'){const pr=t=>{const b=[...D.querySelectorAll('.mvTab')].find(b=>b.textContent.trim()===t);b&&b.click()},x=mk('button',{class:'smTm'},'Timing');x.onclick=()=>{const t=x.textContent;pr(t);x.textContent=t==='Timing'?'Movements':'Timing'};H.append(x);setTimeout(()=>pr('Movements'),120)}}else rows();
   /* back where this section was left */
-  {const P=P0(),k=kind()+'/'+sec,y=scr[k]||0;let t=0;P.addEventListener('pointerdown',()=>{t=1},{once:true});P.addEventListener('wheel',()=>{t=1},{once:true,passive:true});for(const ms of pi()?[0,60,150,350,600,900,1300]:[0,60,150,350])setTimeout(()=>{if(view!=='sec')return;if(!so)rows();if(!t)P.scrollTop=y},ms);P.onscroll=null;setTimeout(()=>{if(view==='sec'&&kind()+'/'+sec===k)P.onscroll=()=>{if(view==='sec'&&kind()+'/'+sec===k)scr[k]=P.scrollTop}},pi()?1400:420)}setTimeout(()=>{if(view==='sec'&&!SOLO[sec])rows()},700);
+  {const P=P0(),k=kind()+'/'+sec,y=scr[k]||0,me=++mkN;let t=0;P.addEventListener('pointerdown',()=>{t=1},{once:true});P.addEventListener('wheel',()=>{t=1},{once:true,passive:true});for(const ms of pi()?[0,60,150,350,600,900,1300]:[0,60,150,350])setTimeout(()=>{if(view!=='sec'||me!==mkN)return;if(!so)rows();if(!t)P.scrollTop=y},ms);P.onscroll=null;setTimeout(()=>{if(view==='sec'&&kind()+'/'+sec===k)P.onscroll=()=>{if(view==='sec'&&kind()+'/'+sec===k)scr[k]=P.scrollTop}},pi()?1400:420)}setTimeout(()=>{if(view==='sec'&&!SOLO[sec])rows()},700);
   if(w&&!so){vary();foc=P0().querySelector(`.smA[data-s="${sec}"]`)}else done()}
  bar.hidden=!bar.firstChild;up();const h=foc||H.querySelector('h2');if(h){if(!foc)h.style.outline='none';h.focus({preventScroll:true})}}
-let tried=-1,solo='';
+let tried=-1,solo='',mkN=0;
 /* A part shows its settings as names, one open at a time. A setting that is a single slider or switch needs no opening: it is simply there.
    Everything about colour, the accent amounts too, is under Colour. */
 function accents(){const W=D.querySelector('.panel[data-panel="colour"] .cmWrap');if(!W)return;for(const k in SM_ACC)for(const q of SM_ACC[k]){const r=D.querySelector(`.crow[data-row="${q}"]`);if(r){r._k=k;if(r.parentNode!==W)W.append(r)}}}
