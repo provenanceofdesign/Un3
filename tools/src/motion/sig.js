@@ -3,7 +3,9 @@
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
 let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null,SIGM=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
-function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
+/* a new piece starts from its still. Checked only where the piece itself is drawn: thumbnails borrow S.kind for a moment */
+let SIGKEY='';function sigSeen(){const ky=S.kind+'|'+S.seed+'|'+S.preset;if(ky!==SIGKEY){SIGKEY=ky;if(!S.drift)SG=0}}
+function sigOn(){return(!!S.drift||SG>0)&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
 /* Contours: Tide. The land stays; the sea climbs through the lines and falls back. Labels and lines stay where they are (fixed-height lines with a Sea height). */
 SIGPRE.contours=()=>{const k=S.ctSeaH,has=k!=null&&k!=='';let b=has?+k:0;if(!has)try{b=Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0))}catch(_){}
@@ -79,7 +81,7 @@ SIGO.formula=o=>{o.live=true;o.t=SG*14};
 Object.assign(SIGT,{clk:0,fl:0,ar:1,tx:0,ty:0,id:null});const SIGTOUCH={glyphs:1,contours:1,score:1,diagram:1,flow:1,burst:1};
 function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0,T.amt-dt*1.5);if(T.amt>0)T.clk+=dt;T.fl+=dt*2.5*T.amt}
 (()=>{const cvE=()=>document.getElementById('cv'),pos=e=>{const r=cvE().getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]},live=new Set();
- const mine=e=>{const c=cvE();if(!c||!sigOn()||!SIGTOUCH[sigKind()])return false;const t=e.target;if(t!==c&&!(t&&t.closest&&t.closest('canvas,svg')&&!t.closest('button,[role=button],input,select,textarea,.sm,.bench')))return false;const [x,y]=pos(e);return x>=0&&x<=1&&y>=0&&y<=1};
+ const mine=e=>{const c=cvE();if(!c||!S.drift||!sigOn()||!SIGTOUCH[sigKind()])return false;const t=e.target;if(t!==c&&!(t&&t.closest&&t.closest('canvas,svg')&&!t.closest('button,[role=button],input,select,textarea,.sm,.bench')))return false;const [x,y]=pos(e);return x>=0&&x<=1&&y>=0&&y<=1};
  addEventListener('pointerdown',e=>{if(!mine(e)){return}live.add(e.pointerId);if(live.size>1){SIGT.down=false;SIGT.id=null;return}const [x,y,r]=pos(e);Object.assign(SIGT,{id:e.pointerId,down:true,x,y,tx:x,ty:y,t0:performance.now(),ar:r.height/r.width});e.stopImmediatePropagation();e.preventDefault()},true);
  addEventListener('pointermove',e=>{if(SIGT.id!==e.pointerId||!SIGT.down)return;const [x,y]=pos(e);SIGT.x=x;SIGT.y=y;e.stopImmediatePropagation()},true);
  const end=e=>{live.delete(e.pointerId);if(SIGT.id!==e.pointerId)return;if(SIGT.down&&performance.now()-SIGT.t0<350&&Math.hypot(SIGT.x-SIGT.tx,SIGT.y-SIGT.ty)<.04)SIGT.tap=SG||1e-3;SIGT.down=false;SIGT.id=null;e.stopImmediatePropagation()};
@@ -89,4 +91,4 @@ function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0
    app in the background. Time stands still meanwhile, so it carries on from the same moment. */
 function uwCovered(){if(document.hidden)return true;const c=document.getElementById('cv');if(!c||!c.offsetWidth)return true;const B=document.body.classList;if(B.contains('album-open')||B.contains('histOpen')||B.contains('sheet-more')||B.contains('smAway'))return true;const pk=document.getElementById('smPick');return!!(pk&&!pk.hidden&&pk.offsetWidth)}
 window.uwCovered=uwCovered;
-window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT,tick:sigTick};
+window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT,tick:sigTick,hold:v=>{SG=+v||0;SIGKEY=S.kind+'|'+S.seed+'|'+S.preset}};
