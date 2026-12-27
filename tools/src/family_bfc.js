@@ -95,9 +95,9 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   chart:(v,r)=>{r=r||Math.random;const o=copy(v);o.chN=Math.max(4,Math.min(30,Math.round((+o.chN||14)*n(r,.55,1.6))));o.warp=n(r,.2,2,1);o.chTrend=pick(r,['up','down','arc']);if(yes(r,.35))o.chClu=i(r,2,5);if(yes(r,.3))o.chRel=pick(r,['trend','clusters','cycle','scatter']);if(o.chField!=='none'){o.scale=n(r,1,6,1);o.sparsity=n(r,.05,.6,2)}if(yes(r,.3))o.chCon=pick(r,['none','line','smooth','steps']);if(yes(r,.2))o.chCoord=o.chCoord==='polar'?'cart':'polar';o.preset='';o.rver=RVER;return o}});
  return FAMS})());
 /* Where things go when the frame is tall (12-25). A wide frame keeps the starting point's own numbers. */
-window.UW_FIT=(()=>{const asp=()=>{try{const[w,h]=__VARY.frame();return h/w||.72}catch(_){return .72}},A=.72;
+window.UW_FIT=Object.assign(window.UW_FIT||{},(()=>{const asp=()=>{try{const[w,h]=__VARY.frame();return h/w||.72}catch(_){return .72}},A=.72;
  const src=p=>{const h=asp();if(h<=1)return{};const g=Math.min(1.35,Math.sqrt(h/A));return{bxSrc:p.bxSrc.map(s=>[s[0],+(s[1]*h/A).toFixed(3),+(s[2]*g).toFixed(3),...s.slice(3)])}};
  const F={};for(const k of ['bx0','bx6','bx14','bx15','bx16','bx17','bx18'])F[k]=src;
  F.bx19=p=>{const h=asp();if(h<=1)return{};const g=1/A,x=.42,y=.4;return{bxFX:x,bxFY:y,bxSrc:[[+(x-.12*g).toFixed(3),+(y*h-.15*g).toFixed(3),+(p.bxSrc[0][2]*g).toFixed(3),1]]}};
  F.bx20=p=>{const h=asp();return h<=1?{}:{bxSrc:[[.5,+(h*.78).toFixed(3),1,1]]}};
- return F})();
+ return F})());

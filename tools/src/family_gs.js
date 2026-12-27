@@ -1,5 +1,9 @@
 /* Glyphs and Score: how far each starting point may wander and still be itself (Rin 12-25: "Surprise another" stays close to the starting point but varies its structure).
    r() gives 0 to 1. Only settings the visible controls reach; no palette, seed or effects. Read by the randomizer in ws_core.js. */
+/* Illuminated letters on a narrow frame (Rin 12-27: it should vary more on phones). A letter 24 lines high is wider than a phone, so there was one place for it and every seed put
+   the same huge letter at the left edge. There the largest letter takes about three quarters of the width, which leaves it room to move and others room beside it. Wide frames keep 24.
+   The number lands in the ordinary setting, Largest letter. */
+const roomy=(n,cell)=>{let w=1066;try{w=__VARY.frame()[0]||w}catch(_){}return Math.max(8,Math.min(n,Math.round(n*w*.74/(24*cell))))};
 window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
  const f=(r,a,b)=>+(a+(b-a)*r()).toFixed(2),n=(r,a,b)=>a+Math.floor(r()*(b-a+1)),one=(r,L)=>L[Math.floor(r()*L.length)],some=(r,L,k)=>{const P=L.slice(),o=[];while(o.length<k&&P.length)o.push(P.splice(Math.floor(r()*P.length),1)[0]);return L.filter(q=>o.includes(q))};
  return{
@@ -38,7 +42,7 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   runestone:r=>({field:one(r,['cells','cells','ridges']),scale:f(r,.5,1.3),cell:n(r,7,11),gBig:f(r,.15,.5),gPut:[['large',f(r,.25,.75),f(r,.3,.7),f(r,.2,.45),1]],scripts:one(r,[['runic','geo'],['runic'],['runic','math']])}),
   standing:r=>({gGiN:n(r,1,5),gGiS:f(r,1.1,2.1),cell:n(r,7,11),sparsity:f(r,.2,.45),gBig:f(r,.1,.4),field:one(r,['waves','cells','strata'])}),
   broadside:r=>({field:one(r,['rings','strata','flow']),scale:f(r,.6,1.4),cell:n(r,17,26),gBig:f(r,.7,1),gBigN:n(r,5,9),gTrk:f(r,.75,.9),gLead:f(r,.75,.9),sparsity:f(r,.04,.2)}),
-  illumined:r=>({field:one(r,['flow','flow','rings','cells']),scale:f(r,.5,1.1),cell:n(r,15,21),gBig:f(r,.14,.34),gBigN:n(r,19,24),sparsity:f(r,.25,.5)}),
+  illumined:r=>{const c=n(r,15,21);return{field:one(r,['flow','flow','rings','cells']),scale:f(r,.5,1.1),cell:c,gBig:f(r,.14,.34),gBigN:roomy(n(r,19,24),c),sparsity:f(r,.25,.5)}},
   spill:r=>({field:one(r,['flow','cells','rings']),scale:f(r,.6,1.5),cell:n(r,11,18),gRotA:f(r,.2,.7),gBig:f(r,.45,.85),scripts:some(r,['latin','hangul','cjk','greek','cyrillic'],n(r,2,4))}),
   palimpsest:r=>({gGiN:n(r,2,3),gGiS:f(r,1.4,2.2),cell:n(r,9,12),field:one(r,['waves','flow','strata']),scripts:one(r,[['cjk','kana'],['cjk'],['kana'],['hangul','cjk']])}),
   moonlit:r=>({sparsity:f(r,.84,.905),scale:f(r,.6,.9),warp:f(r,.8,1.8),field:one(r,['rings','rings','cells','waves']),gBig:f(r,.1,.3),gBigN:n(r,17,24)}),
@@ -62,3 +66,4 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   score10:r=>({svSP:{staff:{count:n(r,2,4),lines:1}},svArr:one(r,['rows','rows','cascade','scattered']),svMot:n(r,2,4),svDev:f(r,.6,1),svFocus:n(r,1,3),svEmpty:f(r,.25,.55),svBal:f(r,.6,.95)}),
   score11:r=>({svAbs:some(r,['circles','arches','semicircles','diamonds'],2),svMot:n(r,2,4),svDev:f(r,.2,.6),svEmpty:f(r,.05,.35),svBal:f(r,.35,.7),svSzA:f(r,.45,.75)})}
 })());
+window.UW_FIT=Object.assign(window.UW_FIT||{},{illumined:p=>({gBigN:roomy(p.gBigN,p.cell)})});
