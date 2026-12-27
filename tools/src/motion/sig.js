@@ -1,7 +1,7 @@
 /* ===== Signature motion (Rin 12-27: "All of them GOOD!!!!!"). Play keeps the piece where it is and moves what belongs to its medium.
    The layout clock T and the phase PH stay put while it plays, so nothing reshuffles; each medium reads SG, seconds of play.
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
-let SG=0,SIGF=null,SIGD=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
+let SG=0,SIGF=null,SIGD=null,SIGS=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
 function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
@@ -38,4 +38,13 @@ SIGPOST.diagram=(x,W,H)=>{const D=SIGD;if(!D||!D.n||!D.e.length)return;const n=D
  for(let i=0;i<n;i++){if(dep[i]>=1e9)continue;const q=t-dep[i]*hop;if(q<0||q>1.6)continue;const g=Math.exp(-q*2.2),p=D.n[i],col=(D.e.find(e=>e[1]===i||e[0]===i)||[])[3]||'#888';
   x.globalAlpha=.35*g;x.strokeStyle=col;x.lineWidth=Math.max(1.5,L*.22);x.beginPath();if(D.box&&D.box[i]){const b=D.box[i],m=L*.35*(1+q);x.rect(b[0]-m,b[1]-m,b[2]+2*m,b[3]+2*m)}else x.arc(p[0],p[1],D.nr[i]+L*.3*(1+q*2),0,6.2832);x.stroke()}
  x.globalAlpha=1};
+/* Score: Playhead. The piece is read like music: a playhead travels along each staff in turn, and every mark it passes swells and
+   brightens, leaves a short echo and settles back to exactly how it was drawn. */
+SIGPRE.score=()=>{SIGS={glow:[],ph:null};return()=>{SIGS=null}};
+function sigScore(G,W,H){const B=G&&G.bands&&G.bands.length?G.bands.slice().sort((a,b)=>a-b):null,R=B?B.length:Math.max(3,Math.min(6,Math.round(H/W*3.2))),per=3.2,tot=R*per+1.6,t=SG<.5?-1:(SG-.5)%tot;
+ const row=py=>{if(B){let bi=0;for(let i=1;i<R;i++)if(Math.abs(B[i]-py)<Math.abs(B[bi]-py))bi=i;return bi}return Math.max(0,Math.min(R-1,Math.floor(py/H*R)))};
+ const r0=Math.floor(t/per);if(t>=0&&r0<R)SIGS.ph=[(t-r0*per)/per*W,B?B[r0]:(r0+.5)*H/R,B&&B.length>1?(B[1]-B[0])*.42:H/R*.42];
+ return mk=>{const r=row(mk.py),hx=(t-r*per)/per*W,pass=hx-mk.px;if(t<0||pass<0)return 0;const L=Math.max(6,(mk.fam==='a'?mk.sz:mk.F)*.9),g=pass<L?1:Math.exp(-(pass-L)/(W*.05));if(g>.03)SIGS.glow.push([mk.px,mk.py,L,mk.col,g]);return g}}
+SIGPOST.score=(x,W,H)=>{const S0=SIGS;if(!S0)return;for(const [px,py,L,col,g] of S0.glow){if(typeof col!=='string')continue;const rr=L*1.1,gr=x.createRadialGradient(px,py,0,px,py,rr);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=.22*g;x.fillStyle=gr;x.beginPath();x.arc(px,py,rr,0,6.2832);x.fill()}
+ if(S0.ph){const [hx,hy,hh]=S0.ph,c=(PALE()||{}).s;x.globalAlpha=.45;x.strokeStyle=c?c[c.length-1]:'#888';x.lineWidth=Math.max(1,W/400);x.beginPath();x.moveTo(hx,hy-hh);x.lineTo(hx,hy+hh);x.stroke()}x.globalAlpha=1};
 window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT};
