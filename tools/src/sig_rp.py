@@ -14,4 +14,6 @@ out=out.replace(_f,"x.strokeStyle=(o.hl&&hr(sid,k,57)<.3*o.hk)?C.acc:C.ink;if(SI
 sg_("x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);ENDS.push([a,b,p0,p1]);SMP.push(...pts)});","x.stroke();x.setLineDash([]);head(p1[0],p1[1],an,col);ENDS.push([a,b,p0,p1]);SMP.push(...pts);if(SIGD)SIGD.e.push([a,b,pts,col,lwE])});")
 sg_(" window.__dgLast={ends:ENDS,"," if(SIGD){SIGD.n=N.map(p=>[p[0],p[1]]);SIGD.nr=NS==='dots'?N.map((_,i)=>nrOf(i)):N.map((_,i)=>Math.max(BW[i],BHn[i])/2);SIGD.box=NS!=='dots'?BX:null;SIGD.L=L}\n window.__dgLast={ends:ENDS,")
 sg_(" const mov=(mk)=>{const d=live?"," const SGF=SIGS?sigScore(G,W,H):null;const mov=(mk)=>{if(SGF){const g=SGF(mk),r=movS(mk);r[2]*=1+.5*g;return r}return movS(mk)},movS=(mk)=>{const d=live?")
+sg_(" const DR0=dr,DS0=DS;for(const [px,py,hi,sr,szk] of pts){"," const SGC=SIGC?sigChart(X0,Y0,PW,PH):null;const DR0=dr,DS0=DS;for(let [px,py,hi,sr,szk] of pts){if(SGC){const q=SGC(px,py);if(q===null)continue;py=q}")
+sg_(" pts.forEach(([px,py,hi],k)=>{const txt=cs(names[k]||'');if(!txt)return;"," pts.forEach(([px,py,hi],k)=>{const txt=cs(names[k]||'');if(!txt)return;if(SGC){const q=SGC(px,py);if(q===null||q!==py)return}")
 sg_("function loop(ts){",open('motion/sig.js').read()+"\nfunction loop(ts){")

@@ -1,7 +1,7 @@
 /* ===== Signature motion (Rin 12-27: "All of them GOOD!!!!!"). Play keeps the piece where it is and moves what belongs to its medium.
    The layout clock T and the phase PH stay put while it plays, so nothing reshuffles; each medium reads SG, seconds of play.
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
-let SG=0,SIGF=null,SIGD=null,SIGS=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
+let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
 function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
@@ -47,4 +47,8 @@ function sigScore(G,W,H){const B=G&&G.bands&&G.bands.length?G.bands.slice().sort
  return mk=>{const r=row(mk.py),hx=(t-r*per)/per*W,pass=hx-mk.px;if(t<0||pass<0)return 0;const L=Math.max(6,(mk.fam==='a'?mk.sz:mk.F)*.9),g=pass<L?1:Math.exp(-(pass-L)/(W*.05));if(g>.03)SIGS.glow.push([mk.px,mk.py,L,mk.col,g]);return g}}
 SIGPOST.score=(x,W,H)=>{const S0=SIGS;if(!S0)return;for(const [px,py,L,col,g] of S0.glow){if(typeof col!=='string')continue;const rr=L*1.1,gr=x.createRadialGradient(px,py,0,px,py,rr);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=.22*g;x.fillStyle=gr;x.beginPath();x.arc(px,py,rr,0,6.2832);x.fill()}
  if(S0.ph){const [hx,hy,hh]=S0.ph,c=(PALE()||{}).s;x.globalAlpha=.45;x.strokeStyle=c?c[c.length-1]:'#888';x.lineWidth=Math.max(1,W/400);x.beginPath();x.moveTo(hx,hy-hh);x.lineTo(hx,hy+hh);x.stroke()}x.globalAlpha=1};
+/* Chart: Sampling. The evidence is collected again: the samples clear, then arrive one by one from left to right, each dropping into the
+   exact place it belongs, and the set holds. Every sample keeps its value, so what the chart says never changes. The still comes first. */
+SIGPRE.chart=()=>{SIGC=1;return()=>{SIGC=null}};
+function sigChart(X0,Y0,PW,PH){const per=13,u=(SG%per)/per;return(px,py)=>{if(u<.34)return py;const a=.37+Math.max(0,Math.min(1,(px-X0)/PW))*.5;if(u<a)return null;const k=Math.min(1,(u-a)/.035);return py-(1-sigEase(k))*PH*.07}}
 window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT};
