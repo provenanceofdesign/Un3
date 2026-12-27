@@ -179,7 +179,7 @@ for (const [name, k, ch, row, add, id, key] of [
 ]) test(`${name} moves on the art, one step per drag, and undo puts it back`, async () => {
   await page.evaluate(([k, ch]) => { const A = __T.presetApply(k, JSON.parse(JSON.stringify(__T.S))); Object.assign(A, { kind: __T.PRESETS[k].kind || 'glyphs', seed: 'demo', rver: __T.RVER }, ch); __T.S = A; __T.sync(); __T.req(); __T.record(); }, [k, ch]);
   await page.evaluate(() => UWOBJ.reg.forEach(E => E.CM && E.CM.select([], -1))); // the object held by the case before
-  await page.waitForTimeout(500); await goRow(row); await page.waitForTimeout(500);
+  await page.waitForTimeout(500); await goRow(row); await page.evaluate(() => __T.sync()); /* with the editor off, a section with the same id in the next medium doesn't announce itself; the editor opens the row and does */ await page.waitForTimeout(500);
   for (const t of add) { await page.evaluate(([row, t]) => [...document.querySelectorAll(`[data-row="${row}"] .oAdd .chip`)].find(x => x.textContent.includes(t)).click(), [row, t]); await page.waitForTimeout(600); }
   const h = await page.evaluate(id => { const r = document.querySelector(`[data-cm="${id}"] .uwsH`).getBoundingClientRect(), c = document.getElementById('cv').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, tx: c.left + c.width * .55, ty: c.top + c.height * .6 }; }, id);
   const before = await page.evaluate(k => [__T.hist.length, JSON.stringify(__T.S[k])], key);

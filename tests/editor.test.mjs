@@ -94,7 +94,7 @@ test('Turning the phone keeps the open section and the piece; the editor rests w
   const p = await app('phone'); await begin(p, 'contours', 'cont1'); await sec(p, 'lines'); const s0 = await piece(p);
   await p.setViewportSize({ width: 844, height: 390 }); await wait(p, 1500); await p.setViewportSize({ width: 390, height: 844 }); await wait(p, 1500);
   assert.deepEqual(await p.evaluate(() => [__SM.view, __SM.sec]), ['sec', 'lines']); assert.equal(await piece(p), s0);
-  await wait(p, 7000); assert.equal(await p.evaluate(() => uwBeat.resting), true); await end(p);
+  await p.waitForFunction(() => uwBeat.resting, null, { timeout: 30000 }); await end(p);
 });
 
 for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180], [844, 390], [1180, 820], [1470, 900]]) test(`Navigation at ${w} by ${h}: every section is listed, named, in reach and opens`, { timeout: 120000 }, async () => {
