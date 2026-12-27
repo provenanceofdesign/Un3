@@ -83,7 +83,7 @@ test('Collect keeps an editable piece that is still there after closing, and a b
 test('More opens the Collection, History and Settings, Compose included, and gives the editor back', async () => {
   const p = await app('phone'); await begin(p, 'glyphs', 'gate'); const s0 = await piece(p);
   const more = async t => { await p.locator('#smHead .smMo').click(); await p.locator('#smMore button', { hasText: t }).click(); await wait(p, 900); };
-  assert.deepEqual(await p.locator('#smMore [role=menuitem] b').allTextContents(), ['Collection', 'History', 'Motion', 'Message', 'Settings']);
+  assert.deepEqual(await p.locator('#smMore [role=menuitem] b').allTextContents(), ['Collection', 'History', 'Motion', 'Message', 'Send feedback', 'Settings']);
   await more('Collection'); assert.equal(await p.isVisible('#album'), true); await p.locator('#albumClose').click(); await wait(p, 700);
   await more('History'); assert.equal(await p.isVisible('.hp'), true); await p.locator('.hpX').click(); await wait(p, 700);
   await more('Settings'); await p.locator('#moreSheet .hyLayB[data-v=compose]').click(); await wait(p, 500); await p.keyboard.press('Escape'); await wait(p, 700);

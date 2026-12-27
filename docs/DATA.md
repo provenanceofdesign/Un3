@@ -94,6 +94,19 @@ Studio (v130): Studio keeps its own database and joins backups through `UWStore.
 | Moving to another device or browser | Back up on the old one, Restore on the new one. |
 | The browser cleared the site's data | Only a backup file brings it back. Web storage can be cleared by the browser; a Home Screen web app and the native app are treated better, but a backup is the safe copy. |
 
+## Feedback from testers
+
+Menu, Send feedback (`tools/src/feedback.js`). Nothing leaves before Send. A note on its own carries the text, the category and name if given, and a random id. Two choices, both off until ticked, add their own fields and remove them again when unticked:
+
+- App details: version, medium, starting point, section, window size, browser family, system family. Read when the Menu opens. No user agent string, seed, message, titles or addresses.
+- A picture: the drawing canvas alone, copied to a JPEG of at most 1000 pixels a side.
+
+An unsent note stays in memory only. The same note is sent again under the same id, byte for byte; a changed one gets a new id. The app says sent only after it could read an answer with the note's own id.
+
+The receiver is `tools/feedback/Code.gs`, a Google Apps Script web app. It writes to the one sheet in its script property `SPREADSHEET_ID` and answers `{ok, id, picture}` or `{ok:false, why}` with `invalid`, `busy`, `setup` or `failed`. Opening a sheet by ID needs the full Sheets permission for the account that deploys it, so a separate account is the tighter choice. The sheet's ID is never in this repository. `tools/src/feedback.url` holds the web app's address; while it is empty the note can only be copied.
+
+`tests/feedback.test.mjs` runs the real script against a stand-in for Google. A real submission has to be checked by hand after each deployment.
+
 ## Rolling back to v117
 
 1. Before rolling back, make a backup (Settings, Your work, Back up).

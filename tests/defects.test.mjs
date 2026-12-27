@@ -218,3 +218,10 @@ test('Glow leaves Chart its ground and its panel; a surprise City never scatters
     __UNO.startFrom('city0', 'q'); let far = 0; for (let i = 0; i < 25; i++) { __WS.piece(); if (T.S.cyArr === 'scattered' || T.S.cyLay === 'abstract') far++; } return { o, far }; });
   assert.ok(r.o.length >= 3); const near = (a, b) => a.split(',').every((v, i) => Math.abs(v - b.split(',')[i]) <= 3); for (const [k, q, a, b] of r.o) { assert.ok(near(a[0], b[0]), `${k} on ${q}: ground ${a[0]} to ${b[0]}`); assert.ok(near(a[1], b[1]), `${k} on ${q}: panel ${a[1]} to ${b[1]}`); } assert.equal(r.far, 0); await p.context().close();
 });
+
+test('Burst: asking for a source the piece does not have changes nothing and is no error', async () => {
+  const p = await page(1470, 900); const r = await p.evaluate(async () => {
+    const k = Object.keys(__T.PRESETS).find(q => __T.PRESETS[q].kind === 'burst'); __T.presetApply(k); Object.assign(__T.S, { kind: 'burst', preset: k, bxPat: 'rings', bxScr: 'radial', bxOri: 'radial', bxSrc: [[.4, .4, 1, 1, 1], [.6, .6, 1, 1, 2]], bxRc: 'art', bxOref: 'nearest' }); __T.sync(); await new Promise(r => setTimeout(r, 500));
+    const out = []; for (const [row, key] of [['bxRc', 'art'], ['bxOref', 'nearest']]) for (const s of ['s7', 's1']) { const b = [...document.querySelectorAll('.chip')].filter(b => b.dataset.k === s && b.parentNode.querySelector(`[data-k=${key}]`))[0]; b.click(); out.push(__T.S[row]); } return out; });
+  assert.deepEqual(r, ['art', 'i2', 'nearest', 'i2']); assert.deepEqual(p.errors, []); await p.context().close();
+});

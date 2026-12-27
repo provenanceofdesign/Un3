@@ -9,15 +9,15 @@ window.UWREPORT = (() => {
   addEventListener('uw:savefail', e => add('not saved: ' + ((e.detail || {}).what || '') + ' ' + ((e.detail || {}).code || '')));
   /* the piece in a few words: what is needed to draw it again, without its message */
   const piece = () => { const s = window.__WS && window.__WS.S; return s ? [s.kind || 'glyphs', s.preset && 'from ' + s.preset, 'seed ' + s.seed, 'palette ' + (/^__/.test(s.palette) ? 'own' : s.palette)].filter(Boolean).join(', ') : 'unknown'; };
-  async function text() {
+  async function facts() {
     const U = window.UWStore, n = U ? U.state : null, b = document.body.classList, row = (k, v) => k + ': ' + v, est = U ? await U.estimate().catch(() => ({})) : {};
-    return ['Un³ problem report', '', 'What I did:', 'What I expected:', 'What happened instead:', '', '--- filled in by Un³ ---',
-      row('Version', window.UW_BUILD || 'unknown'), row('When', new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
+    return [row('Version', window.UW_BUILD || 'unknown'), row('When', new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
       row('Running as', location.protocol === 'file:' ? 'app' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'Home Screen web app' : 'browser') + (navigator.onLine === false ? ', offline' : ''),
       row('Browser', navigator.userAgent), row('Window', innerWidth + ' x ' + innerHeight + ' at ' + devicePixelRatio + 'x, ' + (matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse')),
       row('Controls', b.contains('loC') ? 'Compose' : 'Hybrid') + ['co-big', 'co-strong', 'co-still'].filter(c => b.contains(c)).map(c => ', ' + { 'co-big': 'larger controls', 'co-strong': 'stronger contrast', 'co-still': 'less movement' }[c]).join(''),
       row('Piece', piece()), row('Storage', n ? n.mode + ', ' + n.pieces.length + ' collected, ' + n.history.entries.length + ' undo steps' + (U.health.issues.length ? ', ' + U.health.issues.length + ' unreadable' : '') + (est.usage ? ', ' + (est.usage / 1e6).toFixed(1) + ' MB' : '') + (U.health.openError ? ', did not open: ' + U.health.openError.code + ' (' + U.health.openError.message + ')' : U.health.slow ? ', opened slowly' : '') : 'missing'),
       row('Errors', errs.length ? '\n  ' + errs.join('\n  ') : 'none')].join('\n');
   }
-  return { text, errors: errs };
+  const text = async () => ['Un³ problem report', '', 'What I did:', 'What I expected:', 'What happened instead:', '', '--- filled in by Un³ ---', await facts()].join('\n');
+  return { text, facts, errors: errs };
 })();
