@@ -325,8 +325,9 @@ _p="if(Array.isArray(p[q]))t[q]=p[q].slice();{const b0=";assert out.count(_p)==1
 out=out.replace(_p,"if(Array.isArray(p[q]))t[q]=p[q].slice();if(window.UW_FIT&&UW_FIT[k])Object.assign(t,UW_FIT[k](p));{const b0=")
 # One name for the Collection on every size (up to v138 the wide layout still said Masterpieces). '#masterpieces' in the address stays, so old links open.
 out = out.replace('No masterpieces yet. Make something you love in the studio and press Save.', 'Nothing collected yet. Make something you love, then press Collect.').replace('Masterpieces', 'Collection')
+exec(open('editor_rp.py').read())  # the editor (v164), over the workspace
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
-s=out.replace('<head>','<head><script>window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
+s=out.replace('<head>','<head><script>window.UW_PLAIN=!/[?&]editor/.test(location.search);window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')
 s=s[:i]+"setTimeout(()=>document.body.setAttribute(\"data-test\",\"1\"),2500);window.__T={get S(){return S},set S(v){S=v},get G(){return G},set G(v){G=v},compute:(...a)=>compute(...a),RVER,draw:(...a)=>draw(...a),sync,req,presetApply,SV,FM,PAL,kindCols,hash,PALE,record,pickMood,tone:{auPigCols,auPigPick,dgTones,tnHold,cRatio,hex},get hist(){return hist},get hi(){return hi},PRESETS,DV};\n"+s[i:]
 open(os.environ.get('UW_TEST_OUT','sv_test.html'),'w').write(s)

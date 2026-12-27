@@ -317,6 +317,6 @@ function show(mode){if(root&&!root.classList.contains('out'))return;let prof={};
 window.UN3_OPENING={show:()=>show('short')};
 function start(){if(!OB()){D.documentElement.classList.remove('eq-wait');return}
  const brand=$('.top .brand');if(brand){brand.style.cursor='pointer';brand.setAttribute('role','button');brand.setAttribute('tabindex','0');brand.setAttribute('aria-label','Show the Un³ opening');brand.addEventListener('click',()=>show('short'));brand.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('short')}})}
- if(/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash)||ss.get('uw-opening'))return;show()}
+ /* the editor's first screen (editor/shell.js) took the opening's place (v164) */if(!window.UW_PLAIN||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash)||ss.get('uw-opening'))return;show()}
 if(D.readyState==='complete')start();else addEventListener('load',start);
 })();

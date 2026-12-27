@@ -13,14 +13,14 @@ const still = (p, secs) => p.evaluate(async secs => { const T = __T, out = [], w
   return [out, n]; }, secs);
 
 for (const [k, n] of [['fs0', 18], ['fs5', 17], ['fs13', 17], ['fs14', 14], ['fs11', 17], ['fs1', 12], ['fs6', 8]]) test(`${k}: every slider that is shown changes the picture`, async () => {
-  const p = await start(k), [none, seen] = await still(p, ['eq', 'colour']); assert.deepEqual(none, []); assert.ok(seen >= n, 'sliders looked at: ' + seen); assert.deepEqual(p.errors, []); await p.context().close(); });
+  const p = await start(k), [none, seen] = await still(p, ['layers', 'drawing', 'framing', 'rest', 'colour']); assert.deepEqual(none, []); assert.ok(seen >= n, 'sliders looked at: ' + seen); assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('while a number changes from line to line, another one is drawn at once', async () => {
   const p = await start('fs5'); await p.click('.fkL [data-id=d]'); await p.evaluate(() => { window.__a = __see(); }); await p.fill('.fkIn', '9'); const r = await p.evaluate(() => { const b = __see(); __T.FM.clear(); return [__far(__a, b), __far(b, __see())]; }); assert.ok(r[0] > 5, 'nothing moved: ' + r[0]); assert.equal(r[1], 0, 'an old shape was still in use'); await p.context().close(); });
 
 const parts = p => p.evaluate(() => Object.fromEntries(['.fcBox', '#palette', '.ctPal', '.ctAdjL', '.cmFrom', '#pwHue+.tuner', '.cmTwo', '.crow[data-row=ways]'].map(q => [q, !!document.querySelector(q)?.checkVisibility()])));
 test('Formula has its colour formula and nothing else to pick colours with; no other medium has it', async () => {
-  const p = await start('fs3', 'colour'), only = await parts(p); assert.ok(only['.fcBox']); assert.deepEqual(Object.entries(only).filter(([k, v]) => v && k !== '.fcBox'), []);
+  const p = await start('fs3', 'colour'), only = await p.waitForFunction(() => document.querySelector('.fcBox')?.checkVisibility()).then(() => parts(p)); assert.ok(only['.fcBox']); assert.deepEqual(Object.entries(only).filter(([k, v]) => v && k !== '.fcBox'), []);
   for (const k of ['rain', 'score0', 'burst0', 'contours0', 'aurora0', 'city0', 'diagram0', 'chart0', 'flow0']) { const ok = await p.evaluate(k => { const q = __T.PRESETS[k] ? k : Object.keys(__T.PRESETS).find(n => (__T.PRESETS[n].kind || 'glyphs') === k.replace(/\d+$/, '')); __UNO.startFrom(q, 'q'); UWWS.go('colour', true); return __T.S.kind; }, k); await wait(p, 500); const s = await parts(p); assert.equal(s['.fcBox'], false, ok); assert.ok(s['#palette'] && s['.cmFrom'], ok); const t = await p.evaluate(() => document.querySelector('.cmWrap').innerText); assert.doesNotMatch(t, /formula|By a wave|By function/i, ok); }
   assert.deepEqual(p.errors, []); await p.context().close(); });
 
@@ -36,5 +36,5 @@ test('saved colours come back in Formula, and in the other mediums as one of you
   await p.evaluate(() => { __T.S.kind = 'glyphs'; __T.sync(); }); await wait(p, 700); assert.equal(await p.evaluate(() => document.querySelector('.cmFrom [aria-pressed=true]')?.dataset.k), 'custom'); assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('the number in hand says what it is, and a tap on the colour formula opens exact typing', async () => {
-  const p = await start('fs3', 'eq'); assert.ok(await p.isVisible('.crow[data-row=eq] .eqHd')); assert.ok(!(await p.isVisible('.crow[data-row=eq] .eqKeys'))); await p.focus('.crow[data-row=eq] .eqIn'); assert.ok(await p.isVisible('.crow[data-row=eq] .eqKeys'));
+  const p = await start('fs3', 'rest'); assert.ok(await p.isVisible('.crow[data-row=eq] .eqHd')); assert.ok(!(await p.isVisible('.crow[data-row=eq] .eqKeys'))); await p.focus('.crow[data-row=eq] .eqIn'); assert.ok(await p.isVisible('.crow[data-row=eq] .eqKeys'));
   await p.evaluate(() => UWWS.go('colour', true)); await wait(p, 500); await p.evaluate(() => document.querySelector('.fcBox [data-k=chroma]').click()); await wait(p, 300); assert.equal(await p.isVisible('.fcBox .eqIn'), false); assert.equal(await p.isVisible('.fcBox .eqT[data-id=d]'), false, 'folded under The maths'); await p.click('.fcBox .fkMx summary'); await p.click('.fcBox .eqT[data-id=d]'); assert.equal(await p.textContent('.fcBox .eqHd b'), 'Step to the next colour'); await p.fill('.fcBox .eqIn', '360/φ'); await wait(p, 200); assert.equal(await p.evaluate(() => __T.S.mpal.p.chroma.d), '360/phi'); await p.click('.fcBox .eqT[data-id=d]'); assert.equal(await p.isVisible('.fcBox .eqIn'), false); await p.context().close(); });

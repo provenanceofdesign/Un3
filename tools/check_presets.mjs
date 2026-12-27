@@ -9,7 +9,7 @@ const ch=spawn(bins[0],['--headless=new','--no-sandbox','--disable-gpu','--windo
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let t;/* a busy CI machine can take over 15 s to start Chrome */for(let i=0;i<240&&!t;i++){try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page')}catch(e){}if(!t)await sleep(250)}
 if(!t){console.log('check_presets: Chrome did not start within 60 s');ch.kill();process.exit(1)}const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const pend={};ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend[m.id]){pend[m.id](m.result);delete pend[m.id]}};
 const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}))});
-await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();sessionStorage.setItem("uw-splash","1")'});
+await send('Page.enable');/* without it the next line does nothing */await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.UW_PLAIN=true;localStorage.clear();sessionStorage.setItem("uw-splash","1")'});
 await send('Page.navigate',{url:url.pathToFileURL(file).href+'?nosplash'});
 const ev=async x=>(await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true})).result;
 for(let i=0;i<60;i++){await sleep(500);const r=await ev('typeof window.__presetAudit==="function"&&document.readyState==="complete"');if(r.value)break}await sleep(1500);

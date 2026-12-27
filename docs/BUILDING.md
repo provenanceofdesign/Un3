@@ -79,6 +79,8 @@ Palettes (creative review, renderer `2026-12-25.palette`): `tools/src/tone.js` d
 
 Problem reports (v139): `tools/src/report.js` keeps the last six errors of the session in memory. Settings, Something wrong?, Copy a report puts them on the clipboard with the version, device and storage state. Nothing is sent, and the message and names are left out.
 
+The editor (v164, `tools/src/editor/`) is what people see. `editor_rp.py` inlines it last of all, over the workspace: `shell.js` and `shell.css` are its screens (mediums, starting points, the art, what to change, one section), header and phone drawer; `pilots.js` and `pilots.css` are the sections of Formula, Glyphs and Contours (`PI`). It holds no setting: it shows, names and presses the app's own controls, so recipes, History, the Collection and backups have one source. The map of what sits where is `SMG` and `SMN` in `mobile/ws_sections.js`. `rest` (Formula's exact settings) and `accent` are sections it does not list. A row must be opened through its own head (`.crHead`), or its choices are never filled in. Its first screen took the opening's place; `opening/` stays in the source and shows only when the editor is off. `window.UW_PLAIN`, set before the page loads, turns the editor off; only tests use it. Barlow (400, 500, 600) is its typeface, for the interface only.
+
 ### Starting point candidates and families (12-25)
 
 - `tools/src/starts_1225.js` lists the Burst, Formula and Chart candidates. They are settings only, so removing one is one deleted line (and its line in `family_bfc.js`).
@@ -97,6 +99,7 @@ Problem reports (v139): `tools/src/report.js` keeps the last six errors of the s
 
 | File | What it proves |
 | --- | --- |
+| `tests/editor.test.mjs` | The app as people get it, with the editor on: the first screen, every section of every medium at eight sizes, exact Undo and Redo, work saved before the editor, Collect, backup and restore, Compose. The other files test the workspace, renderers and storage underneath, with the editor off (`open()` in `helpers.mjs`). |
 | `tests/boot.test.mjs` | The app starts with no errors at iPhone, iPad and Mac sizes. |
 | `tests/render.test.mjs` | All starting points render, render the same twice, and match stored references. |
 | `tests/storage.test.mjs` | Saves are confirmed, migration is complete, and failures are reported: full disk, corrupted records, a page killed mid-save, reopening, upgrade from v117, backup and restore, Studio pieces included. |

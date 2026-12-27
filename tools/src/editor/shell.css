@@ -1,0 +1,141 @@
+/* The editor: its screens, header and drawer (shell.js). Everything is scoped to its own elements or to body.sm1, which only shell.js sets */
+.sm{font-family:var(--df-font,system-ui);-webkit-tap-highlight-color:transparent}
+.sm button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;touch-action:manipulation}
+button.sm{font:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+.sm button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.sm [hidden]{display:none!important}
+.sm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* choosing = dark, making = light */
+#smPick{position:fixed;inset:0;z-index:9000;background:#111;color:#f3f1ec;display:flex;flex-direction:column;overflow:hidden}
+#smPick .smTp{flex:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;display:flex;flex-direction:column;gap:6px}
+#smPick .smEq{display:flex;align-items:center;gap:.36em;font-size:34px;line-height:1;font-weight:500;font-family:"DM Sans",var(--df-font)}
+#smPick .smEq svg{height:.86em;width:auto;fill:currentColor;stroke:none}
+#smPick .smEq i{width:2px;height:1em;background:currentColor;animation:smC 1.1s steps(1) infinite}@keyframes smC{50%{opacity:0}}
+#smPick h1{font-size:20px;line-height:1.25;font-weight:600;margin:10px 0 0}
+#smPick .smBk{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0 0 -4px;padding-right:12px;font-size:16px;font-weight:600}
+#smPick .smBd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 20px}
+.smT{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}
+.smT canvas{width:100%;display:block;background:#1c1c1c;opacity:0;transition:opacity .25s}.smT.on canvas{opacity:1}
+.smT span{font-size:15px;line-height:1.2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smT em{font-style:normal;font-size:14px;line-height:1.3;color:#a9a6a0}
+#smPick button.smT:active canvas{opacity:.75}
+.smM{height:100%;min-height:600px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px 12px}
+.smM .smT canvas{flex:1;min-height:0;height:0}.smM em{display:none}
+.smS{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}.smS h2{grid-column:1/-1;font-size:15px;font-weight:600;color:#a9a6a0;margin:12px 0 -6px}.smS h2:first-child{margin-top:0}
+.smS canvas{aspect-ratio:4/3}
+#smPick .smFt{flex:none;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.smGo{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 18px!important;font-size:17px!important;font-weight:600!important;text-align:center!important}
+#smPick .smGo{background:#f3f1ec;color:#111}
+@media(hover:hover){.smT:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}}
+/* the art */
+#smHead{position:fixed;left:0;right:0;top:0;height:46px;z-index:800;display:flex;align-items:center;padding:0 6px 0 8px;background:var(--df-bg,#fff);color:var(--df-pri,#111);border-bottom:1px solid var(--df-line,#ddd)}
+#smHead button{min-height:44px;padding:0 9px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap}
+#smHead .sp{flex:1}#smHead .sl{color:var(--df-sec,#777);font-size:16px}#smHead .now{padding:0 9px;font-size:16px;color:var(--df-sec,#666);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smBar{position:fixed;left:0;right:0;bottom:0;height:98px;z-index:800;display:flex;gap:10px;align-items:center;padding:0 16px;background:var(--df-bg,#fff);color:var(--df-pri,#111)}
+#smBar .smGo{background:var(--df-pri,#111);color:var(--df-bg,#fff);flex:1.35}
+#smBar .two{flex:1;box-shadow:inset 0 0 0 1px var(--df-line,#bbb);background:none;color:inherit}
+.smH{display:flex;align-items:center;gap:4px;color:var(--df-pri,#111)}
+.smH h2{font-size:20px;font-weight:600;margin:0;line-height:1.2}.smH button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-12px}
+.smL{background:var(--df-bg,#fff);color:var(--df-pri,#111);overflow-y:auto}
+.smL button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border-top:1px solid var(--df-line,#ddd)}.smL button:first-child{border-top:0}
+.smL b{font-size:18px;font-weight:600;white-space:nowrap}.smL em{flex:1;font-style:normal;font-size:15px;line-height:1.25;color:var(--df-sec,#666)}
+.smR{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:54px;font-size:17px!important;font-weight:600!important;border-top:1px solid var(--df-line,#ddd)!important;color:var(--df-pri,#111)}
+.smR svg{transition:transform .18s}.smR[aria-expanded=true] svg{transform:rotate(180deg)}.smR:first-child{border-top:0!important}
+#smMore{position:fixed;z-index:9100;right:8px;top:50px;width:min(300px,calc(100vw - 16px));background:var(--df-bg,#fff);color:var(--df-pri,#111);box-shadow:0 0 0 1px var(--df-line,#ccc),0 12px 40px #0003;padding:14px 16px;font-size:16px;line-height:1.35}
+#smMore p{margin:0;color:var(--df-sec,#666);font-size:15px}#smMore ul{list-style:none;margin:0 0 12px;padding:0}#smMore li{padding:9px 0;border-bottom:1px solid var(--df-line,#ddd);font-weight:600}
+/* what the real app shows today goes */
+html body.sm1 :is(.wsTitle,.wsNav,.hySecs,.hyDock,.hyStat,.hyRx,.hyRy,.hyRc,.wsTop,.hyIx,.wsTray,.crows>.crH):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 :is(.dfHead,.dfwHead,.wsBar):not(#_):not(#_):not(#_):not(#_){visibility:hidden!important}
+html body.sm1 .crow:not(.smOpen):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 .crow.smOpen:not(#_):not(#_):not(#_):not(#_)>.crHead{display:none!important}
+html body.sm1 .crow.smOpen:not(#_):not(#_):not(#_):not(#_){border:0!important;margin:0!important;padding:4px 0 22px!important}
+html body.sm1 .crow.smOpen:not(#_):not(#_):not(#_):not(#_)>.crBody{display:block!important}
+/* phone: the drawer */
+body.smP .smH{position:absolute;left:16px;right:16px;top:14px;height:44px;z-index:6}
+body.smP:not(.shOpen):not(.mvOpen) :is(.smH,.smL){visibility:hidden}
+body.smP .smL{position:absolute;left:0;right:0;top:57px;bottom:98px;padding:0 16px;z-index:5}
+html body.sm1.smP:not(.shOpen) .bench .shbar:not(#_):not(#_):not(#_){visibility:hidden!important}
+/* computer: one panel */
+html body.smW .bench:not(#_):not(#_):not(#_){position:relative!important}
+body.smW .smH{position:fixed;right:0;width:355px;box-sizing:border-box;padding:0 24px;top:48px;background:var(--df-bg,#fff);height:76px;z-index:700}
+html body.smW .bench .panels:not(#_):not(#_):not(#_){position:absolute!important;left:0;right:0;top:76px;bottom:0;height:auto!important;padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
+body.smW .smL{position:fixed;right:0;width:354px;box-sizing:border-box;top:124px;bottom:0;padding:0 24px;z-index:700}
+body.smW .smL button{min-height:62px}
+@media(hover:hover){.smL button:hover b,.smR:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}}
+html body.smW main.wall:not(#_):not(#_) #frame:not(#_){inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}
+@media(min-width:900px){
+ #smPick .smTp{padding:34px 5vw 20px;gap:10px}#smPick .smEq{font-size:54px}#smPick h1{font-size:26px}#smPick .smBd{padding:0 5vw 32px}#smPick .smFt{padding:14px 5vw 26px;display:flex}#smPick .smFt .smGo{width:auto;min-width:300px}
+ .smM{grid-template-columns:repeat(5,1fr);gap:26px 22px;min-height:440px}.smM em{display:block;min-height:2.6em}.smT span{font-size:17px}
+ .smS{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px 22px}
+ #smHead{height:47px;padding:0 12px}#smBar{left:auto;right:0;width:355px;height:92px;padding:0 24px;box-sizing:border-box}
+ html body.smW .bench .panels:not(#_):not(#_):not(#_),body.smW .smL{bottom:92px}
+}
+@media(prefers-reduced-motion:reduce){.sm *{animation:none!important;transition:none!important}}
+
+html body.smW main.wall:not(#_):not(#_):not(#_){background:var(--df-bg,#fff)}
+html body.smW #stage:not(#_):not(#_){box-shadow:none!important}
+html body.sm1.smP .bench .shbar:not(#_):not(#_):not(#_){height:62px!important;min-height:62px!important;box-sizing:border-box}
+body.smP .smL{top:62px}
+html body.smW .bench .panels:not(#_):not(#_):not(#_)>*{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+html body.smW .bench .panels:not(#_):not(#_):not(#_){padding-top:0!important}
+html body.smW .bench .panels:not(#_):not(#_):not(#_) .crows:not(#_){padding-top:0!important;margin-top:0!important}
+html body.smW main.wall:not(#_):not(#_):not(#_)::before,html body.smW main.wall:not(#_):not(#_):not(#_)::after{display:none!important}
+html body.smW .bench .panels:not(#_):not(#_):not(#_){grid-area:auto!important}
+html body.sm1 :is(#smPick h1,.smH h2):not(#_):not(#_):focus{outline:none!important;box-shadow:none!important}
+body.smP .smL button{min-height:47px}
+@media(max-width:360px){#smBar .smGo{padding:0 8px!important;font-size:16px!important;white-space:nowrap}}
+
+/* ===== round two: one control for one thing ===== */
+html body.sm1 .smOff:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 .crow[data-row=pal].smOpen:not(#_):not(#_):not(#_):not(#_){padding:0!important}
+html body.sm1 .crow[data-row=pal]:not(#_):not(#_) .clH:not(#_):not(#_):not(#_),html body.sm1 .crow[data-row=pal]:not(#_):not(#_) .ctAdjL:not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 .crow[data-row=pal]:not(#_) .crBody>.smR{margin-top:0}
+html body.sm1 .crow[data-smn]>.crBody:not(#_):not(#_):not(#_):not(#_)::before{content:attr(data-smn)!important;display:block!important;position:static!important;width:auto!important;height:auto!important;background:none!important;font:600 17px/1.25 var(--df-font);color:var(--df-pri);margin:14px 0 14px}
+html body.sm1 .crow.smLn[data-smn]:not(#_):not(#_):not(#_):not(#_)>.crBody{display:flex!important;align-items:center;justify-content:space-between}
+html body.sm1 .crow.smLn[data-smn]>.crBody:not(#_):not(#_):not(#_):not(#_)::before{font-weight:400;font-size:15px;margin:0}
+html body.sm1 .crow.smLn[data-smn]:not(#_):not(#_)>.crBody>.grp:not(#_){flex:none;width:auto!important;margin:0!important}
+html body.sm1 .crow.smLn:not(#_):not(#_):not(#_):not(#_){border-top:1px solid var(--df-line,#ddd)!important;padding:16px 0 14px!important}
+/* the picture is the control: no slider under a dial, no buttons for the same height */
+html body.sm1.loH .tuner:has(+.wsDial):not(#_):not(#_):not(#_):not(#_),html body.sm1.loH .bxRespF:not(#_):not(#_):not(#_),html body.sm1.loH .buFVc:not(#_):not(#_):not(#_),html body.sm1.loH .dnSwap:not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 .crow[data-row=svsize]:not(#_) .chips.pvs:not(#_):not(#_):not(#_){display:none!important}
+html body.sm1.loH .crow[data-row=kr_cyView].smOpen:not(#_):not(#_):not(#_):not(#_)>.crBody{display:grid!important;grid-template-columns:1fr 1fr;column-gap:20px}
+html body.sm1.loH .crow[data-row=kr_cyView]:not(#_)>.crBody>.grp{grid-column:1/-1}
+html body.sm1.loH .crow[data-row=kr_cyView]:not(#_):not(#_):not(#_)>.crBody>.grp:has(+.grp .cvElev),html body.sm1.loH .crow[data-row=kr_cyView]:not(#_):not(#_):not(#_)>.crBody>.grp:has(>.cvElev){grid-column:auto!important}
+html body.sm1.loH .crow[data-row=kr_cyView]:not(#_)>.crBody>.grp:is(:has(+.grp .cvElev),:has(>.cvElev))>:is(.tuner,.clE,.cvElev):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 .smX:not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+/* one line about the art, the rest on request */
+html body.sm1 .fkEq :is(.fkNow,.fkLk,.fkP1,.fkDe>.fkH):not(#_):not(#_):not(#_):not(#_),html body.sm1 .fkEq:not(.smFull)>.fkW1:not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.sm1 .smSay{margin:12px 0 18px;font-size:16px;line-height:1.35;font-weight:600;color:inherit}html body.sm1 .smSay:empty{display:none}
+html body.sm1 .smWords:not(#_):not(#_):not(#_){display:block;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+html body.sm1 .fkEq>.fkW1{scroll-margin-bottom:24px}
+
+/* ===== second edit (12-27): the way to the next change is always in sight ===== */
+#smPick .two{background:none;color:inherit;box-shadow:inset 0 0 0 1px #6b6862}
+#smPick .smFt{display:flex;gap:10px}#smPick .smFt .smGo{flex:1;padding:0 8px!important;white-space:nowrap}
+.smT.cur canvas{outline:2px solid #f3f1ec;outline-offset:3px}
+#smHead .smI{width:42px;padding:0;justify-content:center}#smHead .smI i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#smHead button:disabled{opacity:.32;cursor:default}
+#smHead .smC.in{color:var(--df-sec,#666)}
+.smAll{width:auto!important;margin-left:-4px!important;padding-right:14px!important;gap:3px;font-size:16px!important;font-weight:600!important;white-space:nowrap;flex:none}.smAll i{font-style:normal}
+.smH .smAll+h2{border-left:1px solid var(--df-line,#ccc);padding-left:14px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smL button[data-s] em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.smL button.smV{display:block;padding:11px 0 12px!important;min-height:58px}.smV em{display:block;margin-top:3px}
+.smL h3{font-size:15px;font-weight:600;color:var(--df-sec,#666);margin:18px 0 4px}.smL h3+button{border-top:0}
+.smA{display:flex!important;align-items:center;gap:12px;width:100%;min-height:52px;border-top:1px solid var(--df-line,#ddd)!important;color:var(--df-pri,#111);background:var(--df-bg,#fff)!important}
+.smA:first-child{border-top:0!important}.smA b{font-size:17px;font-weight:600;white-space:nowrap}.smA em{flex:1;min-width:0;font-style:normal;font-size:14px;color:var(--df-sec,#666);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smA svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.smA[aria-expanded=true]{position:sticky;top:0;z-index:5}.smA[aria-expanded=true] em{visibility:hidden}.smA[aria-expanded=true] svg{transform:rotate(180deg)}
+.smA:focus-visible{outline:2px solid currentColor;outline-offset:-2px}@media(hover:hover){.smA:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}}
+html body.smNone .bench .panels>.panel:not(#_):not(#_):not(#_){display:none!important}
+/* inside an open section the parts are quieter than the sections */
+body.smW .smR{min-height:46px;font-size:16px!important;font-weight:500!important}body.smW:not(.smSolo) .bench .panels .crow{padding-left:0}
+#smMore{padding:6px 16px}#smMore button{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:52px;border-bottom:1px solid var(--df-line,#ddd)}#smMore button:last-child{border:0}#smMore b{font-weight:600}#smMore em{font-style:normal;font-size:14px;color:var(--df-sec,#666)}
+@media(max-width:899px){#smHead{padding:0 4px}#smHead button{font-size:15px;padding:0 6px}#smHead .smI{width:38px;padding:0}#smHead .sl{font-size:15px}#smHead button svg{width:19px;height:19px}#smHead button:first-child{gap:1px}}
+@media(max-width:374px){#smHead>button:first-child{font-size:0;gap:0;padding:0 2px}#smHead .sl{display:none}.smAll i{display:none}#smBar .smGo{font-size:15px!important}}
+@media(min-width:900px){#smPick .smFt .smGo{flex:none;width:auto;min-width:240px}}
+.smL button.smV{padding:8px 0 9px!important;min-height:54px}.smV em{margin-top:1px}.smL h3{margin:12px 0 2px}
+body.smAway :is(#smBar,.smH),body.album-open #smHead{visibility:hidden!important}body.smAway .smH button,body.smAway #smBar button{visibility:hidden}
+.smTm{margin-left:auto!important;width:auto!important;font-size:16px!important;font-weight:600!important;text-decoration:underline;text-underline-offset:4px}
+/* the sidebar is as wide as the app's own, on every wide screen */
+body.smW .smH,body.smW .smL,body.smW #smBar{width:var(--smw,355px)!important;box-sizing:border-box}body.smW #smBar{left:auto;right:0;height:92px;padding:0 24px}body.smW .bench .panels{bottom:92px!important}
+@media(max-height:500px){body.smW .smH{height:54px}html body.smW .bench .panels:not(#_):not(#_):not(#_){top:54px;bottom:70px!important}body.smW .smL{top:102px;bottom:70px}body.smW #smBar{height:70px}body.smW #smBar .smGo{min-height:46px}}

@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test'; import assert from 'node:assert/strict';
 import { serve, launch, open } from './helpers.mjs';
 let srv, browser; before(async () => { srv = await serve(); browser = await launch(); }); after(async () => { await browser?.close(); await srv?.close(); });
-const start = async (k = 'fs11', sec = 'repeat', o = {}) => { const p = await open(await browser.newContext({ viewport: { width: 1300, height: 1200 }, ...o }), srv.origin); await p.evaluate(([k, s]) => { __UNO.startFrom(k, 'q'); UWWS.go(s, true); }, [k, sec]); await p.waitForTimeout(500); return p; };
+const start = async (k = 'fs11', sec = 'layers', o = {}) => { const p = await open(await browser.newContext({ viewport: { width: 1300, height: 1200 }, ...o }), srv.origin); await p.evaluate(([k, s]) => { __UNO.startFrom(k, 'q'); UWWS.go(s, true); }, [k, sec]); await p.waitForTimeout(500); return p; };
 const go = async (p, s) => { await p.evaluate(s => UWWS.go(s, true), s); await p.waitForTimeout(300); };
 const rows = p => p.evaluate(() => [...document.querySelectorAll('.fkBody .fkH')].filter(e => e.checkVisibility()).map(e => [...e.children].map(c => c.textContent)));
 
@@ -14,12 +14,12 @@ test('Repeat: going to another kind and back leaves the layers and the size of t
   /* same size and shrinking would look alike, so Shrinking brings its own */ await p.evaluate(() => { __T.S.fmL = { ...__T.S.fmL, scale: 1 }; __T.sync(); __fmRefresh(); }); await p.click('.fkR [data-k=nest]'); assert.ok((await g())[1] < .5); assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('the same thing has the same name in Look, Repeat and Exact settings', async () => {
-  const p = await start(); const look = async sec => { await go(p, sec); return p.evaluate(() => document.querySelector('.bench .panels').innerText); }; const L = await look('look'), E = await look('eq'), R = await look('repeat');
-  for (const n of ['Line', 'Dots', 'Particles', 'Ribbon', 'Filled', 'How close']) for (const [w, t] of [['Look', L], ['Exact', E]]) assert.ok(t.includes(n), w + ': ' + n); for (const n of ['How many layers', 'Last layer size']) for (const [w, t] of [['Repeat', R], ['Exact', E]]) assert.ok(t.includes(n), w + ': ' + n);
+  const p = await start(); const look = async sec => { await go(p, sec); return p.evaluate(() => document.querySelector('.bench .panels').innerText); }; const L = await look('drawing'), E = await look('rest'), R = await look('layers');
+  for (const n of ['Line', 'Dots', 'Particles', 'Ribbon', 'Filled']) for (const [w, t] of [['Look', L], ['Exact', E]]) assert.ok(t.includes(n), w + ': ' + n); for (const n of ['How many layers', 'Last layer size']) for (const [w, t] of [['Repeat', R]]) assert.ok(t.includes(n), w + ': ' + n);
   assert.doesNotMatch(L + E, /Dotted|Dust|Zoom/); assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('Exact settings: how many terms are drawn, a silent one says it is kept, Remove stands apart', async () => {
-  const p = await start('fs11', 'eq'); assert.match(await p.textContent('.fmWrap .eqT[data-id=terms] .eqTn'), /Edit 4 terms, 3 drawn/); await p.click('.fmWrap .eqT[data-id=terms]'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.fmOff')].filter(e => e.checkVisibility()).length), 1);
+  const p = await start('fs11', 'rest'); assert.match(await p.textContent('.fmWrap .eqT[data-id=terms] .eqTn'), /Edit 4 terms, 3 drawn/); await p.click('.fmWrap .eqT[data-id=terms]'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.fmOff')].filter(e => e.checkVisibility()).length), 1);
   const gap = await p.evaluate(() => { const [u, d, x] = document.querySelectorAll('.fmTa button'), r = e => e.getBoundingClientRect(); return [r(d).left - r(u).right, r(x).left - r(d).right]; }); assert.ok(gap[1] >= gap[0] + 10); assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('phone: the whole frame is a look; the closeness you had comes back', async () => {
@@ -28,4 +28,4 @@ test('phone: the whole frame is a look; the closeness you had comes back', async
   const v = () => p.evaluate(() => ({ ...__uwVP.state.usr, full: __uwVP.state.full, text: document.querySelector('.uwVpLab').textContent })), a = await v(); assert.ok(a.z > 1.3, 'closer: ' + a.z); await p.tap('.uwVpLab'); await p.waitForTimeout(500); assert.equal((await v()).full, true); await p.tap('.uwVpLab'); await p.waitForTimeout(500); assert.deepEqual(await v(), a); assert.deepEqual(p.errors, []); await p.context().close(); });
 
 test('no name of a section is cut off on a small phone', async () => {
-  const p = await start('fs11', 'repeat', { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }); for (const s of ['shape', 'repeat', 'look', 'eq']) { await go(p, s); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.hyPg span,.wsName')].filter(e => e.checkVisibility() && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3)).map(e => e.textContent)), [], s); } assert.deepEqual(p.errors, []); await p.context().close(); });
+  const p = await start('fs11', 'layers', { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }); for (const s of ['shape', 'layers', 'drawing', 'rest']) { await go(p, s); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.hyPg span,.wsName')].filter(e => e.checkVisibility() && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3)).map(e => e.textContent)), [], s); } assert.deepEqual(p.errors, []); await p.context().close(); });
