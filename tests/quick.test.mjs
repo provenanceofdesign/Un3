@@ -16,3 +16,8 @@ test('leaving before the pictures are ready stops them', { timeout: 120000 }, as
 test('an overlay still takes the keyboard, and Escape gives it back', { timeout: 60000 }, async () => {
   const p = await start(); await medium(p, 'Flow'); await p.locator('#smPick .smT').first().click(); await p.waitForTimeout(500); await p.locator('.smMo').click(); await p.waitForTimeout(100); await p.locator('#smMore button', { hasText: 'Collection' }).first().click(); await p.waitForFunction(() => UWFOCUS.top && UWFOCUS.top.id === 'album', null, { timeout: 5000 });
   await p.keyboard.press('Escape'); await p.waitForFunction(() => !UWFOCUS.top, null, { timeout: 5000 }); assert.deepEqual(p.errors, []); await p.context().close(); });
+test('on an ordinary screen a slow Formula is drawn with its quick lines while a control is held, and in full when it is let go', { timeout: 60000 }, async () => {
+  const p = await start(); const r = await p.evaluate(async () => { const wait = t => new Promise(r => setTimeout(r, t)), c = document.getElementById('cv'), pic = () => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 7; for (let i = 0; i < d.length; i++) h = Math.imul(h, 31) + d[i] | 0; return h; };
+    __SM.go('art'); __T.presetApply('fs0'); Object.assign(__T.S, { kind: 'formula', seed: '5dcec8' }); __T.sync(); __T.req(); await wait(900); const full = pic();
+    window.UW_DRAFT = 1; for (let i = 0; i < 3; i++) { __T.req(); await wait(500); } const held = pic(); window.UW_DRAFT = 0; await wait(1600); return [held !== full, pic() === full, uwLive.slow(devicePixelRatio)]; });
+  if (r[2]) assert.equal(r[0], true, 'lighter while held'); assert.equal(r[1], true, 'full afterwards'); assert.deepEqual(p.errors, []); await p.context().close(); });
