@@ -4620,6 +4620,20 @@ html body.ws .crows:not(#_):not(#_) :is(.ctPal,.fcBox,.ctAdjL)[hidden]:not(#_):n
 /* a small phone: the three ways to begin fit without their second line */
 @media(max-width:599px) and (max-height:620px){#eq .eqStrip{margin-top:8px}#eq .eqQ i{display:none}#eq.narrow .eqQ button{min-height:44px;justify-content:center}#eq .eqQ{gap:8px;padding-bottom:12px}}
 
+
+/* signature motion row (first under Flair) and the Play on the canvas */
+.sigRow{display:flex;align-items:center;gap:14px;padding:14px 0 18px;-webkit-user-select:none;user-select:none}
+.sigRow[hidden]{display:none}
+.sigTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sigTx b{font-weight:500;font-size:15px}
+.sigTx .sigN{font-size:15px;opacity:.9}
+.sigTx em{font-style:normal;font-size:13px;line-height:1.35;opacity:.62}
+.sigPlay{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:72px;min-height:56px;border:0;border-radius:14px;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:inherit;font-size:13px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.sigPlay svg,.sigPill svg{width:20px;height:20px;fill:currentColor}
+.sigPill{position:absolute;left:12px;bottom:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.88);color:#111;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sigPill[hidden]{display:none}
+.sigPill svg{width:18px;height:18px}
+
 </style>
 </head>
 <body>
@@ -6390,13 +6404,13 @@ const ro=new ResizeObserver(()=>{size();req()});ro.observe(stage);
 /* ===== Signature motion (Rin 12-27: "All of them GOOD!!!!!"). Play keeps the piece where it is and moves what belongs to its medium.
    The layout clock T and the phase PH stay put while it plays, so nothing reshuffles; each medium reads SG, seconds of play.
    Only playback: a still, a saved piece and an export are drawn exactly as before. Mediums without one keep the older Drift. ===== */
-let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
+let SG=0,SIGF=null,SIGD=null,SIGS=null,SIGC=null,SIGB=null,SIGK=null,SIGM=null;const SIGPRE={},SIGPOST={},SIGG={},SIGO={},SIGT={x:0,y:0,down:false,amt:0,tap:0};
 const sigKind=()=>S.kind||'glyphs';
 function sigOn(){return!!S.drift&&(!S.move||S.move==='drift')&&!!(SIGPRE[sigKind()]||SIGPOST[sigKind()]||SIGG[sigKind()]||SIGO[sigKind()])}
 const sigTri=(t,p)=>{const u=((t/p)%1+1)%1;return u<.5?u*2:2-u*2},sigEase=u=>u*u*(3-2*u);
 /* Contours: Tide. The land stays; the sea climbs through the lines and falls back. Labels and lines stay where they are (fixed-height lines with a Sea height). */
 SIGPRE.contours=()=>{const k=S.ctSeaH,has=k!=null&&k!=='';let b=has?+k:0;if(!has)try{b=Math.max(0,+(UWGEO.HS.get(UWGEO.sig(S))||0))}catch(_){}
- const w=Math.sin(SG*Math.PI*2/16),v=b>0?Math.max(.01,Math.min(.95,b+.09*w)):.16*(1-Math.cos(SG*Math.PI*2/16))/2;
+ const w=Math.sin(SG*Math.PI*2/16);let v=b>0?Math.max(.01,Math.min(.95,b+.09*w)):.16*(1-Math.cos(SG*Math.PI*2/16))/2;if(SIGT.amt>.01){const hi=Math.min(.6,Math.max(b,.05)+.22),lo=Math.max(.005,b-.15);v+=(lo+(hi-lo)*Math.max(0,Math.min(1,(.9-SIGT.y)/.8))-v)*SIGT.amt}
  if(Math.abs(v-b)<1e-4)return null;S.ctSeaH=+v.toFixed(4);return()=>{S.ctSeaH=k}};
 /* Glyphs: Rewriting. Every letter keeps its place, size and tone. A slow wave passes down the page and writes each one over with another
    letter of the same piece, a little brighter as it is written. Nothing has been rewritten at the start, so the first frame is the still. */
@@ -6404,6 +6418,7 @@ const sigH=(a,b)=>{let h=Math.imul(a,374761393)+Math.imul(b,668265263)|0;h=Math.
 SIGG.glyphs=g=>{if(!g||!g.C||!g.cols)return g;const P=9,n=g.C.length,C=g.C.slice(),A=g.A.slice(),pool=[...new Set(C.filter(Boolean))];if(pool.length<2)return g;const wt=c=>{try{return(GL[c]||{}).w||.5}catch(_){return .5}};pool.sort((a,b)=>wt(a)-wt(b));const at=new Map(pool.map((c,i)=>[c,i])),sp=Math.max(2,Math.round(pool.length*.07));
  for(let q=0;q<n;q++){if(!C[q])continue;const i=q%g.cols,j=(q/g.cols)|0,ph=j/g.rows*.85+i/g.cols*.2+sigH(i,j+7)*.06,u=SG/P+1-ph,gen=Math.floor(u);if(gen<1)continue;
   C[q]=pool[Math.max(0,Math.min(pool.length-1,at.get(g.C[q])+Math.round((sigH(q,gen)-.5)*2*sp)))];const f=u-gen;if(f<.12)A[q]=Math.min(1,A[q]+(1-f/.12)*.45)}
+ if(SIGT.amt>.01){const r=.06+.22*SIGT.amt,asp=g.rows/g.cols;for(let q=0;q<n;q++){if(!g.C[q])continue;const i=q%g.cols,j=(q/g.cols)|0,dx=(i+.5)/g.cols-SIGT.x,dy=((j+.5)/g.rows-SIGT.y)*(SIGT.ar||1),d=Math.hypot(dx,dy);if(d>r)continue;const k=Math.floor(SIGT.clk*6-d*30);C[q]=pool[Math.max(0,Math.min(pool.length-1,at.get(g.C[q])+Math.round((sigH(q,k+911)-.5)*2*sp)))];A[q]=Math.min(1,A[q]+.5*SIGT.amt*(1-d/r))}}
  return Object.assign({},g,{C,A})};
 /* Flow: Currents. The lines stay; water runs along them. Each line carries a few soft drops with short trails, quicker where the
    lines are short and tight, slower where they are long. They fade in over the first second, so the first frame is the still. */
@@ -6412,17 +6427,17 @@ SIGPOST.flow=(x,W,H)=>{const L=SIGF||[],fade=Math.min(1,SG/1.2);if(!L.length||fa
  L.forEach(([p,col,lw,ds],k)=>{const N=p.length/2;if(N<8)return;let len=0;const cum=new Float32Array(N);for(let i=1;i<N;i++){len+=Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);cum[i]=len}
   const gap=Math.max(ds*5,90),n=Math.max(1,Math.round(len/gap)),v=Math.max(ds*1.6,32)*(.75+.5*sigH(k,3)),at=d=>{let a=0,b=N-1;while(b-a>1){const m=(a+b)>>1;cum[m]<d?a=m:b=m}const f=(d-cum[a])/((cum[b]-cum[a])||1);return[p[2*a]+(p[2*b]-p[2*a])*f,p[2*a+1]+(p[2*b+1]-p[2*a+1])*f]};
   x.strokeStyle=col;x.fillStyle=col;
-  for(let m=0;m<n;m++){const head=((SG*v+(m+sigH(k,m))*len/n)%len+len)%len,tl=Math.min(head,ds*1.8);
+  for(let m=0;m<n;m++){const head=(((SG+SIGT.fl)*v+(m+sigH(k,m))*len/n)%len+len)%len,tl=Math.min(head,ds*1.8);
    const e=Math.min(1,Math.min(head,len-head)/(ds*1.5));if(e<=.02)continue;
-   for(let s=0;s<6;s++){const d0=head-tl*s/6,d1=head-tl*(s+1)/6;if(d1<0)break;const a=at(d0),b=at(d1),f=1-s/6;x.globalAlpha=fade*e*f*.9;x.lineWidth=Math.max(.8,lw*(1.2+1.6*f));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}}})};
+   const hp=SIGT.amt>.01?at(head):null,nr=hp?SIGT.amt*Math.exp(-((hp[0]-SIGT.x*W)**2+(hp[1]-SIGT.y*H)**2)/(.04*W*W)):0;for(let s=0;s<6;s++){const d0=head-tl*(1+nr)*s/6,d1=head-tl*(1+nr)*(s+1)/6;if(d1<0)break;const a=at(d0),b=at(d1),f=1-s/6;x.globalAlpha=Math.min(1,fade*e*f*.9*(1+nr));x.lineWidth=Math.max(.8,lw*(1.2+1.6*f)*(1+1.2*nr));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}}})};
 /* Diagram: Signals. A signal leaves every node that nothing points to, runs down each arrow in turn and lights the node it reaches,
    so the relationships happen in order. Then a pause, and again. Before the first signal leaves, the picture is the still. */
 SIGPRE.diagram=()=>{SIGD={e:[],n:null};return()=>{SIGD=null}};
 SIGPOST.diagram=(x,W,H)=>{const D=SIGD;if(!D||!D.n||!D.e.length)return;const n=D.n.length,hop=1.1,inn=new Array(n).fill(0);for(const e of D.e)inn[e[1]]++;
- const dep=new Array(n).fill(1e9);for(let i=0;i<n;i++)if(!inn[i])dep[i]=0;if(!dep.some(v=>!v))dep[0]=0;
- for(let k=0;k<n;k++)for(const e of D.e)if(dep[e[0]]+1<dep[e[1]])dep[e[1]]=dep[e[0]]+1;
- const md=Math.max(...dep.filter(v=>v<1e9)),per=(md+1)*hop+2.2,t=SG<.6?-1:((SG-.6)%per),L=D.L||8;
- for(const [a,b,pts,col,lw] of D.e){if(dep[a]>=1e9||!pts.length)continue;const q=(t-dep[a]*hop)/hop;if(q<0||q>1)continue;const i=Math.min(pts.length-1,q*(pts.length-1)),i0=Math.floor(i),f=i-i0,p0=pts[i0],p1=pts[Math.min(pts.length-1,i0+1)],px=p0[0]+(p1[0]-p0[0])*f,py=p0[1]+(p1[1]-p0[1])*f;
+ const dep=new Array(n).fill(1e9),tp=SIGT.tap>0&&SG-SIGT.tap<12;let src=-1;if(tp){let bd=1e18;D.n.forEach((p,i)=>{const d=(p[0]-SIGT.tx*W)**2+(p[1]-SIGT.ty*H)**2;if(d<bd){bd=d;src=i}});dep[src]=0}else{for(let i=0;i<n;i++)if(!inn[i])dep[i]=0;if(!dep.some(v=>!v))dep[0]=0}
+ for(let k=0;k<n;k++)for(const e of D.e){if(dep[e[0]]+1<dep[e[1]])dep[e[1]]=dep[e[0]]+1;if(tp&&dep[e[1]]+1<dep[e[0]])dep[e[0]]=dep[e[1]]+1}
+ const md=Math.max(...dep.filter(v=>v<1e9)),per=(md+1)*hop+2.2,t=tp?SG-SIGT.tap:SG<.6?-1:((SG-.6)%per),L=D.L||8;
+ for(const [a0,b0,P0,col,lw] of D.e){const rev=tp&&dep[b0]<dep[a0],a=rev?b0:a0,pts=rev?P0.slice().reverse():P0;if(dep[a]>=1e9||!pts.length)continue;const q=(t-dep[a]*hop)/hop;if(q<0||q>1)continue;const i=Math.min(pts.length-1,q*(pts.length-1)),i0=Math.floor(i),f=i-i0,p0=pts[i0],p1=pts[Math.min(pts.length-1,i0+1)],px=p0[0]+(p1[0]-p0[0])*f,py=p0[1]+(p1[1]-p0[1])*f;
   x.fillStyle=col;x.globalAlpha=.22;x.beginPath();x.arc(px,py,L*.75,0,6.2832);x.fill();x.globalAlpha=1;x.beginPath();x.arc(px,py,Math.max(2.2,lw*2.2,L*.34),0,6.2832);x.fill()}
  for(let i=0;i<n;i++){if(dep[i]>=1e9)continue;const q=t-dep[i]*hop;if(q<0||q>1.6)continue;const g=Math.exp(-q*2.2),p=D.n[i],col=(D.e.find(e=>e[1]===i||e[0]===i)||[])[3]||'#888';
   x.globalAlpha=.35*g;x.strokeStyle=col;x.lineWidth=Math.max(1.5,L*.22);x.beginPath();if(D.box&&D.box[i]){const b=D.box[i],m=L*.35*(1+q);x.rect(b[0]-m,b[1]-m,b[2]+2*m,b[3]+2*m)}else x.arc(p[0],p[1],D.nr[i]+L*.3*(1+q*2),0,6.2832);x.stroke()}
@@ -6430,7 +6445,8 @@ SIGPOST.diagram=(x,W,H)=>{const D=SIGD;if(!D||!D.n||!D.e.length)return;const n=D
 /* Score: Playhead. The piece is read like music: a playhead travels along each staff in turn, and every mark it passes swells and
    brightens, leaves a short echo and settles back to exactly how it was drawn. */
 SIGPRE.score=()=>{SIGS={glow:[],ph:null};return()=>{SIGS=null}};
-function sigScore(G,W,H){const B=G&&G.bands&&G.bands.length?G.bands.slice().sort((a,b)=>a-b):null,R=B?B.length:Math.max(3,Math.min(6,Math.round(H/W*3.2))),per=3.2,tot=R*per+1.6,t=SG<.5?-1:(SG-.5)%tot;
+function sigScore(G,W,H){const B=G&&G.bands&&G.bands.length?G.bands.slice().sort((a,b)=>a-b):null,R=B?B.length:Math.max(3,Math.min(6,Math.round(H/W*3.2))),per=3.2,tot=R*per+1.6;let t=SG<.5?-1:(SG-.5)%tot;
+ if(SIGT.amt>.5){const rr=B?(()=>{let bi=0;for(let i=1;i<R;i++)if(Math.abs(B[i]-SIGT.y*H)<Math.abs(B[bi]-SIGT.y*H))bi=i;return bi})():Math.max(0,Math.min(R-1,Math.floor(SIGT.y*R)));t=rr*per+Math.max(0,Math.min(.999,SIGT.x))*per}
  const row=py=>{if(B){let bi=0;for(let i=1;i<R;i++)if(Math.abs(B[i]-py)<Math.abs(B[bi]-py))bi=i;return bi}return Math.max(0,Math.min(R-1,Math.floor(py/H*R)))};
  const r0=Math.floor(t/per);if(t>=0&&r0<R)SIGS.ph=[(t-r0*per)/per*W,B?B[r0]:(r0+.5)*H/R,B&&B.length>1?(B[1]-B[0])*.42:H/R*.42];
  return mk=>{const r=row(mk.py),hx=(t-r*per)/per*W,pass=hx-mk.px;if(t<0||pass<0)return 0;const L=Math.max(6,(mk.fam==='a'?mk.sz:mk.F)*.9),g=pass<L?1:Math.exp(-(pass-L)/(W*.05));if(g>.03)SIGS.glow.push([mk.px,mk.py,L,mk.col,g]);return g}}
@@ -6443,8 +6459,8 @@ function sigChart(X0,Y0,PW,PH){const per=13,u=(SG%per)/per;return(px,py)=>{if(u<
 /* Burst: Pulse through cells. Rings of intensity leave each source and travel out through the cells: every cell swells as a ring
    reaches it and shrinks back. The pattern never moves, only the light inside it. It fades in over the first second. */
 SIGPRE.burst=()=>{SIGB=1;return()=>{SIGB=null}};
-function sigBurst(cells,src,W,H,g){const fade=Math.min(1,SG/1.2);if(fade<=0||!cells.length)return;const S0=(src&&src.length?src:[[.5,H/W/2]]).map(q=>[q[0]*W,q[1]*W]),lam=Math.max(W,H)*.32,per=3.2,ph=SG/per,cap=g*.62;
- for(const q of cells){let d=1e18;for(const s of S0){const e=(q.x-s[0])**2+(q.y-s[1])**2;if(e<d)d=e}d=Math.sqrt(d);const w=Math.pow(Math.max(0,Math.cos(6.2832*(d/lam-ph))),6)*fade;if(w>.01)q.s=Math.min(Math.max(q.s,cap),q.s*(1+.6*w))}}
+function sigBurst(cells,src,W,H,g){const fade=Math.min(1,SG/1.2);if(fade<=0||!cells.length)return;const S0=(src&&src.length?src:[[.5,H/W/2]]).map(q=>[q[0]*W,q[1]*W]),tq=SIGT.tap>0?SG-SIGT.tap:9,lam=Math.max(W,H)*.32,per=3.2,ph=SG/per,cap=g*.62;
+ for(const q of cells){let d=1e18;for(const s of S0){const e=(q.x-s[0])**2+(q.y-s[1])**2;if(e<d)d=e}d=Math.sqrt(d);const w=Math.pow(Math.max(0,Math.cos(6.2832*(d/lam-ph))),6)*fade;let w2=w;if(tq<4){const dt=Math.hypot(q.x-SIGT.tx*W,q.y-SIGT.ty*H),r=tq*lam/per;w2=Math.max(w,Math.pow(Math.max(0,Math.cos(Math.min(Math.PI/2,Math.abs(dt-r)/(lam*.18)*Math.PI/2))),4)*(1-tq/4))}if(w2>.01)q.s=Math.min(Math.max(q.s,cap),q.s*(1+.6*w2))}}
 /* Aurora: Folds travel. What already reads as aurora, made to travel: a fold runs along each curtain, the rays lengthen as it
    passes and the light drifts slowly sideways. The folds fade in, so the first frame is the still. */
 SIGO.aurora=o=>{const f=Math.min(1,SG/1.5);o.t=o.t+SG*1.2;o.br=.55*f;o.ph=(o.ph||0)+SG*1.15};
@@ -6456,11 +6472,62 @@ SIGPOST.city=(x,W,H)=>{const K=SIGK;if(!K||K.dk<.003)return;const d=K.dk;x.globa
  x.globalCompositeOperation='source-over';for(const [A,B,C,D,c] of K.wins){x.globalAlpha=Math.min(1,.2+d*1.1);x.fillStyle=sigWarm(c);x.beginPath();x.moveTo(...A);x.lineTo(...B);x.lineTo(...C);x.lineTo(...D);x.fill()}
  x.globalCompositeOperation='lighter';for(const [p,c,s] of K.cars){const r=Math.max(2,s*.22),gr=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r);gr.addColorStop(0,`rgba(255,236,200,${.85*d})`);gr.addColorStop(1,'rgba(255,236,200,0)');x.globalAlpha=1;x.fillStyle=gr;x.beginPath();x.arc(p[0],p[1],r,0,6.2832);x.fill()}
  x.globalCompositeOperation='source-over';x.globalAlpha=1};
-window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT};
+/* Formula: Harmonics. Each layer sways inside its own gap at a whole-number rate (1 to 4 per 24 s), so the figure breathes
+   and is exactly itself again after one cycle; the whole drawing turns slowly with it. The live renderer already drops to a lighter preview when a frame is slow. */
+SIGPRE.formula=()=>{const f=Math.min(1,SG/2);SIGM=(c,N)=>N>1?(1.9/N)*f*Math.sin(6.2832*(SG/24)*(1+(c*3)%4)+c*1.7):0;return()=>{SIGM=null}};
+SIGO.formula=o=>{o.live=true;o.t=SG*14};
+/* Touch while playing: temporary, never saved. One finger on the art plays with the motion; it never edits the piece, and two fingers
+   still zoom. Glyphs: hold to write a ripple. Contours: drag up or down to move the tide. Score: drag along a staff to scrub.
+   Diagram: tap a word and a signal leaves from it. Flow: hold to stir. Burst: tap to send a ring out. */
+Object.assign(SIGT,{clk:0,fl:0,ar:1,tx:0,ty:0,id:null});const SIGTOUCH={glyphs:1,contours:1,score:1,diagram:1,flow:1,burst:1};
+function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0,T.amt-dt*1.5);if(T.amt>0)T.clk+=dt;T.fl+=dt*2.5*T.amt}
+(()=>{const cvE=()=>document.getElementById('cv'),pos=e=>{const r=cvE().getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]},live=new Set();
+ const mine=e=>{const c=cvE();if(!c||!sigOn()||!SIGTOUCH[sigKind()])return false;const t=e.target;if(t!==c&&!(t&&t.closest&&t.closest('canvas,svg')&&!t.closest('button,[role=button],input,select,textarea,.sm,.bench')))return false;const [x,y]=pos(e);return x>=0&&x<=1&&y>=0&&y<=1};
+ addEventListener('pointerdown',e=>{if(!mine(e)){return}live.add(e.pointerId);if(live.size>1){SIGT.down=false;SIGT.id=null;return}const [x,y,r]=pos(e);Object.assign(SIGT,{id:e.pointerId,down:true,x,y,tx:x,ty:y,t0:performance.now(),ar:r.height/r.width});e.stopImmediatePropagation();e.preventDefault()},true);
+ addEventListener('pointermove',e=>{if(SIGT.id!==e.pointerId||!SIGT.down)return;const [x,y]=pos(e);SIGT.x=x;SIGT.y=y;e.stopImmediatePropagation()},true);
+ const end=e=>{live.delete(e.pointerId);if(SIGT.id!==e.pointerId)return;if(SIGT.down&&performance.now()-SIGT.t0<350&&Math.hypot(SIGT.x-SIGT.tx,SIGT.y-SIGT.ty)<.04)SIGT.tap=SG||1e-3;SIGT.down=false;SIGT.id=null;e.stopImmediatePropagation()};
+ addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+ for(const t of ['click','touchstart','mousedown'])addEventListener(t,e=>{if((SIGT.down||SIGT.id!=null)&&e.target===cvE())e.stopImmediatePropagation()},true)})();
+/* Nothing is drawn while the art can't be seen: another page over it (Choose a medium, the Collection, History, Settings), or the
+   app in the background. Time stands still meanwhile, so it carries on from the same moment. */
+function uwCovered(){if(document.hidden)return true;const c=document.getElementById('cv');if(!c||!c.offsetWidth)return true;const B=document.body.classList;if(B.contains('album-open')||B.contains('histOpen')||B.contains('sheet-more')||B.contains('smAway'))return true;const pk=document.getElementById('smPick');return!!(pk&&!pk.hidden&&pk.offsetWidth)}
+window.uwCovered=uwCovered;
+window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT,tick:sigTick};
 
-function loop(ts){if(!S.drift){anim=0;return}if(ts-lastT>(sigOn()?33:45)){const sp=S.speed||1,dt=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;SCLK+=dt;if(sigOn())SG+=dt;else if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
+/* Signature motion, in the editor (Rin 12-27): Motion is the first thing under Flair (Effects on a phone), with its name, what it does,
+   what a finger does while it plays, and Play. Play also sits on the canvas, so it is always one tap away. The words come from here,
+   so the Motion screen says the same. */
+const UWSIG=(()=>{const N={glyphs:['Rewriting','The letters stay put. A slow wave writes each one over.','Hold on the art to write a ripple.'],
+ contours:['Tide','The land stays still. The sea rises and falls through the lines.','Drag up or down on the art to move the tide.'],
+ flow:['Currents','The lines stay. Water runs along them.','Hold on the art to stir.'],
+ diagram:['Signals','A signal runs down each arrow in turn and lights the word it reaches.','Tap a word to send a signal from it.'],
+ score:['Playhead','The piece is read like music. Each mark swells as the playhead passes.','Drag along a staff to scrub.'],
+ chart:['Sampling','The samples clear, then arrive again one by one and settle.',''],
+ burst:['Pulse','A pulse travels out through the cells.','Tap the art to send a ring out.'],
+ aurora:['Folds travel','Folds run along the curtains and the light drifts sideways.',''],
+ city:['Dusk','Evening falls: windows and headlights come on. The buildings never move.',''],
+ formula:['Harmonics','Each layer sways at its own rate, and the figure comes back to itself.','']};
+ const kd=()=>{try{return sigKind()}catch(_){return S.kind}},has=()=>!!N[kd()]&&(!S.move||S.move==='drift'),
+  line=()=>{const n=N[kd()];return n&&has()?n[0]+'. '+n[1]+(n[2]?' '+n[2]:'')+' Pause on the moment you want to keep.':'Play drifts the whole piece slowly. Pause on the moment you want to keep.'};
+ const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/></svg>';
+ const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+ const toggle=()=>{setDrift(!S.drift);sync()};
+ let row=null,pill=null;
+ function build(){row=mk('div','sigRow');row.innerHTML='<div class="sigTx"><b>Motion</b><span class="sigN"></span><em class="sigD"></em></div>';const b=mk('button','sigPlay');b.type='button';b.onclick=toggle;row.append(b);
+  pill=mk('button','sigPill');pill.type='button';pill.onclick=e=>{e.stopPropagation();toggle()}}
+ function sync(){if(!row)build();const P=document.querySelector('.panel[data-panel="effects"]'),k=N[kd()],on=!!S.drift;
+  const box=P&&[...P.querySelectorAll(':scope>.crows')].find(b=>getComputedStyle(b).display!=='none'),hp=box||P;if(hp&&hp.firstChild!==row)hp.prepend(row);row.hidden=!k;if(k){const n=row.querySelector('.sigN'),d=row.querySelector('.sigD'),w=has()?k[0]:'Drift',t=has()?k[1]+(k[2]?' '+k[2]:''):'Movements are set under More, Motion.';if(n.textContent!==w)n.textContent=w;if(d.textContent!==t)d.textContent=t}
+  const b=row.querySelector('.sigPlay'),h=(on?PAUSE:PLAY)+'<span>'+(on?'Pause':'Play')+'</span>';if(b.innerHTML!==h)b.innerHTML=h;
+  const cv=document.getElementById('cv'),host=cv&&(cv.closest('#frame,figure')||cv.parentNode);if(host&&pill.parentNode!==host){if(getComputedStyle(host).position==='static')host.style.position='relative';host.append(pill)}
+  const ph=on?PAUSE:PLAY;if(pill.innerHTML!==ph){pill.innerHTML=ph;pill.setAttribute('aria-label',on?'Pause':'Play');pill.title=on?'Pause':'Play'}
+  if(host&&cv.offsetWidth){const hr=host.getBoundingClientRect(),cr=cv.getBoundingClientRect(),vb=Math.min(cr.bottom,hr.bottom,innerHeight,...[...document.querySelectorAll('.bench,.sheet')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.top>cr.top+40&&r.left<cr.right&&r.right>cr.left).map(r=>r.top)),l=Math.max(cr.left,hr.left)-hr.left+12,t=vb-hr.top-56;pill.style.left=l+'px';pill.style.top=t+'px';pill.style.bottom='auto'}
+  pill.hidden=!k||!cv||!cv.offsetWidth||!!document.querySelector('.smPick:not([hidden])')}
+ setInterval(sync,500);addEventListener('load',()=>setTimeout(sync,300));
+ return{line,sync,toggle,names:N}})();window.UWSIG=UWSIG;
+
+function loop(ts){if(!S.drift){anim=0;return}if(uwCovered()){lastT=ts;anim=requestAnimationFrame(loop);return}if(ts-lastT>(sigOn()?33:45)){const sp=S.speed||1,dt=Math.min(.25,Math.max(0,ts-lastT)/1000)*sp;SCLK+=dt;if(sigOn()){SG+=dt;sigTick(dt)}else if(!S.move||S.move==='drift')T+=0.012*sp*(.3+1.4*(S.amt==null?.5:+S.amt));else{PH+=0.09*sp;T+=0.0025*sp}lastT=ts;render()}anim=requestAnimationFrame(loop)}
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>'};
-function setDrift(on){S.drift=on;const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
+function setDrift(on){const was=sigOn();if(on&&!S.drift)SG=0;S.drift=on;if(was&&!on)setTimeout(()=>{try{render()}catch(_){}},0);const b=$('drift');b.innerHTML=on?ICON.pause:ICON.play;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause animation':'Play animation');b.title=on?'Pause (P)':'Play (P)';if(on&&!anim)anim=requestAnimationFrame(loop);if(on&&!playId)playId=requestAnimationFrame(playClock);if(typeof dockSync==='function')dockSync();if(typeof motionSync==='function')motionSync()}
 const SPEEDS=[0.5,1,2,4];
 const MOVES={drift:'Drift',breathe:'Breathe',swirl:'Swirl'};const MOVEL={glyphs:['Flow','Pulse','Twist'],smear:['Glide','Swell','Bob'],ink:['Ripple','Grow','Swing'],poster:['Slide','Pulse','Rock'],burst:['Spin','Ripple','Twist'],contours:['Slide','Rise','Warp'],city:['Traffic','Rise','Wave'],flow:['Gusts','Pulse','Sway'],aurora:['Drift','Flare','Ripple'],chart:['Wander','Pulse','Orbit'],diagram:['Flow','Arch','Sway']};const MOVET={Flow:'Everything flows along slowly',Pulse:'Grows and shrinks in a steady beat',Twist:'Twists back and forth',Glide:'Smears glide sideways',Swell:'Smears swell thicker and thinner',Bob:'Smears bob up and down',Ripple:'A ripple runs through it',Grow:'Shapes grow and shrink',Swing:'Shapes swing on their spot',Slide:'Slides slowly across',Rock:'Shapes rock side to side',Spin:'The rays turn around the centre',Rise:'Rises and falls in a wave',Warp:'The lines bend and warp',Traffic:'Cars drive and windows flicker',Wave:'A wave rolls across the rooftops',Gusts:'Gusts of wind run along the lines',Sway:'Lines sway side to side',Drift:'The lights drift across the sky',Flare:'The curtains flare taller and shorter',Wander:'The colour clouds wander',Orbit:'The colour clouds circle around',Arch:'The arrows arch higher and lower'};const moveName=k=>{const L=MOVEL[S.kind==='score'?(S.scStyle||'smear'):S.kind]||['Drift','Breathe','Swirl'];return L[['drift','breathe','swirl'].indexOf(k)]||MOVES[k]};
 function moveIcon(x,v){const p=PALE()||PAL.ember,lu=lut(p);x.setTransform(2,0,0,2,0,0);x.fillStyle=p.bg;x.fillRect(0,0,76,48);x.lineCap='round';x.lineWidth=1.6;
@@ -8453,7 +8520,7 @@ const FM=(()=>{const TAU=Math.PI*2;
   const mkOff=()=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*sc0));c.height=Math.max(1,Math.round(H*sc0));const g=c.getContext('2d');g.setTransform(sc0,0,0,sc0,0,0);g.lineCap='round';g.lineJoin='round';return g};
   let outN=0,outS=0;const scene=opt.scene,bb=[1e9,1e9,-1e9,-1e9];
   const pass=(x,dp)=>{if(blend&&!dp)x.globalCompositeOperation=blend;if(dp)x.globalCompositeOperation='lighter';
-  for(const c of order){const sk=evo?layerSt(st,v,c,N):st,G=(evo||nmax<G0.n)?curvePts(sk,v,nmax):G0,n=G.n,brk=G.brk,P=displace(G.P,n,v,fr.r,c);const L=LX(c),a=rot0+frot+L.a,kk=k0*L.s,ca=Math.cos(a)*kk,sa=Math.sin(a)*kk,ox=cx+L.ox*s,oy=cy-L.oy*s;
+  for(const c of order){const sk=evo?layerSt(st,v,c,N):st,G=(evo||nmax<G0.n)?curvePts(sk,v,nmax):G0,n=G.n,brk=G.brk,P=displace(G.P,n,v,fr.r,c);const L=LX(c),a=rot0+frot+L.a+(SIGM?SIGM(c,N):0),kk=k0*L.s,ca=Math.cos(a)*kk,sa=Math.sin(a)*kk,ox=cx+L.ox*s,oy=cy-L.oy*s;
    const X=i=>ox+P[i*2]*ca-P[i*2+1]*sa,Y=i=>oy-(P[i*2]*sa+P[i*2+1]*ca),lt=N>1?c/(N-1):0;
    if(!dp){for(let i=0;i<n;i+=Math.max(1,n>>9)){outS++;const px=X(i),py=Y(i);if(px<0||px>W||py<0||py>H)outN++;else if(Number.isFinite(px)&&Number.isFinite(py)){if(px<bb[0])bb[0]=px;if(py<bb[1])bb[1]=py;if(px>bb[2])bb[2]=px;if(py>bb[3])bb[3]=py}}if(scene&&c===0)scene.push({sys:st.s,n,first:[+P[0].toFixed(5),+P[1].toFixed(5)],mid:[+P[(n>>1)*2].toFixed(5),+P[(n>>1)*2+1].toFixed(5)],rep:m.rep,N})}
    let spd=null,dir=null;const need=q=>wD===q||oD===q||mp.by===q;if(need('speed')||need('dir')){spd=new Float32Array(n);dir=new Float32Array(n);for(let i=0;i<n;i++){const j=Math.min(n-1,i+1),h=Math.max(0,i-1),dx=X(j)-X(h),dy=Y(j)-Y(h);spd[i]=Math.hypot(dx,dy);dir[i]=Math.abs(Math.sin(Math.atan2(dy,dx)-Math.PI/4))}const so=Array.from(spd).sort((p,q)=>p-q),m95=so[Math.floor(n*.95)]||1;for(let i=0;i<n;i++)spd[i]=Math.min(1,spd[i]/(m95||1))}
@@ -12387,7 +12454,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
   const uu=P.force!=null?P.force:(ctx&&ctx.canvas&&ctx.canvas.id==='cv'&&(P.playing||P.held))?uuAt(P.t,m):clamp(+m.cover||0,0,1);
   const r=apply(uu);try{return _draw.apply(this,arguments)}finally{r()}};
  /* ---------- playback ---------- */
- function frame(ts){P.raf=0;if(!P.playing)return;const m=cur();const dt=P.last?Math.min(.25,(ts-P.last)/1000):0;P.last=ts;P.t+=dt*P.speed;
+ function frame(ts){P.raf=0;if(!P.playing)return;if(window.uwCovered&&uwCovered()){P.last=ts;P.raf=requestAnimationFrame(frame);return}const m=cur();const dt=P.last?Math.min(.25,(ts-P.last)/1000):0;P.last=ts;P.t+=dt*P.speed;
   if(m.type==='once'&&P.t>=m.len){P.t=m.len;P.playing=false}
   /* preview quality (interface only): Smooth draws Formula at preview density once full frames are too slow to play */
   const dr=S.kind==='formula'&&P.q!=='full'&&P.slow,t0=performance.now();if(dr)FM.draft=true;try{render()}catch(_){}finally{if(dr)FM.draft=false}
@@ -13904,7 +13971,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
   const k=n+'|'+(src&&src.width)+'|'+Math.floor(Date.now()/4000);if(k!==thK&&src&&src.width){thK=k;const x=el.mbt.querySelector('canvas').getContext('2d');x.clearRect(0,0,96,96);const sc=Math.max(96/src.width,96/src.height);try{x.drawImage(src,(96-src.width*sc)/2,(96-src.height*sc)/2,src.width*sc,src.height*sc)}catch(_){}}
   const bk=$('#back'),fw=$('#fwd');el.ub.disabled=!!(bk&&bk.disabled);el.rb.disabled=!!(fw&&fw.disabled);
   el.modes.querySelectorAll('.dfMode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));B.dataset.dfwMode=mode;
-  const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?'Play drifts the whole piece slowly. Pause on the moment you want to keep.':'More ways to communicate are coming.';
+  const pl=!!(s&&s.drift());el.play.innerHTML=(pl?I.pause:I.play)+'<span>'+(pl?'Pause':'Play')+'</span>';el.an.textContent=mode==='motion'?(window.UWSIG?UWSIG.line():'Play drifts the whole piece slowly. Pause on the moment you want to keep.'):'More ways to communicate are coming.';
   {const mv=mode==='motion'&&window.UWMV&&UWMV.supports();el.play.hidden=!!mv;el.an.hidden=!!mv;if(mv&&!el.mv.dataset.on){el.mv.dataset.on='1';el.mv.hidden=false;UWMV.mountWide(el.mv)}else if(!mv&&el.mv.dataset.on){delete el.mv.dataset.on;el.mv.hidden=true;el.mv.innerHTML='';UWMV.unmountWide()}}
   try{const on2=!!(s&&s.inColl&&s.inColl());el.cb.classList.toggle('on',on2)}catch(_){}
   try{const fr=$('#frame'),bg=s&&s.PALE().bg;if(fr&&bg&&fr.dataset.dfwbg!==bg){fr.dataset.dfwbg=bg;fr.style.setProperty('background',bg,'important')}}catch(_){}}
@@ -13965,7 +14032,7 @@ function run(){const B=document.body,D=document,$=s=>D.querySelector(s),SH=()=>w
  const setMode=m=>{mode=m;B.dataset.dfMode=m;modes.querySelectorAll('.dfMode').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   alt.innerHTML='';if(m==='expression'){const t=btn('dfAltTab',I.expr+'<span>Message</span>','Message');t.onclick=()=>clickEl('.exBtn');alt.append(t);alt.append(mk('p','dfAltNote','More ways to communicate are coming.'))}
   else if(m==='motion'&&window.UWMV&&UWMV.tabs(alt)){}
-  else if(m==='motion'){const on=SH()&&SH().drift();const t=btn('dfAltTab',(on?I.pause:I.play)+'<span>'+(on?'Pause':'Play')+'</span>',on?'Pause':'Play');t.onclick=()=>{SH().drift(!SH().drift());setMode('motion')};alt.append(t);alt.append(mk('p','dfAltNote','Play drifts the whole piece slowly. Pause on the moment you want to keep.'))}
+  else if(m==='motion'){const on=SH()&&SH().drift();const t=btn('dfAltTab',(on?I.pause:I.play)+'<span>'+(on?'Pause':'Play')+'</span>',on?'Pause':'Play');t.onclick=()=>{SH().drift(!SH().drift());setMode('motion')};alt.append(t);alt.append(mk('p','dfAltNote',window.UWSIG?UWSIG.line():'Play drifts the whole piece slowly. Pause on the moment you want to keep.'))}
   if(m!=='motion'&&window.UWMV)UWMV.close();
   if(m!=='visual'&&B.classList.contains('shOpen'))clickEl('.shDone')};
  addEventListener('uwmv-kind',()=>{if(mode==='motion')setMode('motion')});
