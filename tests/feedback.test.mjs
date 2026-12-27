@@ -219,3 +219,15 @@ for (const [name, vp] of [['phone', PHONE], ['desktop', WIDE]]) test('in the edi
   await more(); await p.fill('#uwFb textarea', 'Half a thought'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); assert.equal(await p.isVisible('#smHead'), true); await more(); assert.equal(await p.inputValue('#uwFb textarea'), 'Half a thought');
   assert.equal(G.notes().length, 3); assert.equal(G.pics.length, 3); assert.deepEqual(p.errors, []); await ctx.close(); R.close();
 });
+
+test('in the editor: Undo and Escape pressed on a button of the form stay in the form', { timeout: 90000 }, async () => {
+  const ctx = await br.newContext({ viewport: PHONE, hasTouch: true }); await ctx.addInitScript(() => { window.UW_FEEDBACK_TO = ''; });
+  const p = await open(ctx, srv.origin, 'test.html', { editor: true }); await p.waitForFunction(() => window.__SM && window.UWFEED && document.querySelector('#smPick .smT.on')); await p.waitForTimeout(600);
+  await p.evaluate(() => { __SM.go('starts', 'glyphs'); document.querySelector('#smPick .smT').click(); }); await p.waitForTimeout(1500);
+  await p.evaluate(() => __WS.part('colour')); await p.waitForTimeout(900); await p.evaluate(() => __SM.go('sec', 'colour')); await p.waitForTimeout(1600);
+  const state = () => p.evaluate(() => JSON.stringify([__WS.now(), __SM.at(), __SM.view, __SM.sec])), was = await state(); assert.equal(await p.locator('#smHead [aria-label=Undo]').isEnabled(), true, 'there is something to undo');
+  await p.click('#smHead .smMo'); await p.locator('#smMore button', { hasText: 'Send feedback' }).click(); await p.waitForFunction(() => uwFb.open);
+  for (const key of ['Control+z', 'Meta+z', 'Control+Shift+z', 'Control+y']) { await p.locator('#uwFb [data-k=idea]').focus(); await p.keyboard.press(key); await p.waitForTimeout(250); assert.equal(await state(), was, key); }
+  await p.locator('#uwFb [data-k=idea]').focus(); await p.keyboard.press('Escape'); await p.waitForTimeout(700); assert.equal(await p.evaluate(() => uwFb.open), false); assert.equal(await state(), was, 'Escape closes the form only');
+  assert.deepEqual(p.errors, []); await ctx.close();
+});

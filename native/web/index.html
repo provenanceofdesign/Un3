@@ -509,7 +509,7 @@ window.UWREPORT = (() => {
   return { text, facts, errors: errs };
 })();
 
-</script>
+</script><script>for(const v of ['keydown','keyup','keypress'])addEventListener(v,e=>{const d=document.getElementById('uwFb');if(!d||!d.open)return;e.stopImmediatePropagation();if(v==='keydown'&&e.key==='Escape'&&!d.contains(e.target))d.close()},true)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Un³</title>
@@ -15113,9 +15113,8 @@ body.dfW #uwFb .fH{padding-top:12px}
     /* a press outside closes it too; the note stays */
     let out = false; const off = e => { const r = dlg.getBoundingClientRect(); return e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }; dlg.addEventListener('pointerdown', e => { out = off(e); }); dlg.addEventListener('click', e => { if (out && off(e)) dlg.close(); out = false; });
     dlg.addEventListener('close', () => { const m = from && from.isConnected && from.offsetWidth ? from : [...D.querySelectorAll('.dfMenu,.dfwMenu')].find(q => q.offsetWidth); if (m) m.focus({ preventScroll: true }); });
-    /* typing here must not reach the artwork's own shortcuts */
+    /* typing here must not reach the artwork's own shortcuts. Keys are stopped earlier still, by the guard svb.py puts first in the page */
     for (const ev of ['keydown', 'keyup', 'keypress', 'paste', 'copy', 'cut']) dlg.addEventListener(ev, e => e.stopPropagation());
-    for (const ev of ['keydown', 'keyup', 'keypress']) addEventListener(ev, e => { if (dlg.open && !dlg.contains(e.target)) { e.stopImmediatePropagation(); if (ev === 'keydown' && e.key === 'Escape') dlg.close(); } }, true);
     if (window.visualViewport) for (const ev of ['resize', 'scroll']) visualViewport.addEventListener(ev, fit); addEventListener('resize', fit);
     dlg.append(f, el.done); B.append(dlg);
   }
