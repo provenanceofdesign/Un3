@@ -1,0 +1,102 @@
+/* ===== the pilots' visual system. Type: Barlow (the wide cut of the app's own Barlow Semi Condensed). 20 heading, 17 section, 16 part, 15 label and value, 14 help. Space: 4 8 16 28. Touch: 44 ===== */
+#smHead .smLogo{gap:.4em;font-size:20px;font-weight:500}#smHead .smLogo svg{height:.86em;width:auto;fill:currentColor;stroke:none}
+#smHead .smKd{gap:3px}#smHead .now{font-size:15px;padding:0 6px}
+body.smW #smHead .smKd svg{display:none}body.smW #smHead .smLogo{padding-right:2px}body.smW #smHead .smKd{font-size:19px;padding-left:4px}
+body.smP #smHead .smLogo{display:none!important}
+#smNote{position:fixed;z-index:9050;left:50%;top:60px;transform:translate(-50%,-8px);background:var(--df-pri,#111);color:var(--df-bg,#fff);padding:11px 16px;font-size:15px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}#smNote.on{opacity:1;transform:translate(-50%,0)}
+html:not(#_):not(#_) body.smPi{--df-font:'Un3 Read','Un3 UI',system-ui,sans-serif!important;--smh:44px}
+body.smPi :is(.smH,.smL,.smA,#smBar,#smHead,.bench .panels){font-family:var(--df-font)}
+html body.smPi .bench .panels:not(#_):not(#_) :is(button,b,span,p,label,h4,em,.lbl):not(.fkLn *):not(.fkEq .fkL *):not([data-font] *){font-family:var(--df-font)}
+body.smPi .smH h2{font-size:20px;letter-spacing:-.005em}body.smPi.smW .smH h2{font-size:17px;white-space:nowrap}
+/* focus: a clear ring for the keyboard, none for a finger or a mouse */
+html body.sm1:not(.smKey) :is(.smA,.smR,.smL button,.smH button,.smAg,#smHead button):not(#_):not(#_):not(#_):not(#_):focus{outline:none!important}
+/* selected: a 2px outline and heavier words. Solid black is kept for the one main action */
+html body.smPi .crows:not(#_):not(#_) .chips:not(#_):not(#_):not(#_):not(#_)>.chip:not(.wsSwC):not(#_){background:none!important;color:var(--df-pri)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 1px var(--df-line,#d5d5d5)!important;opacity:1!important}
+html body.smPi .crows:not(#_):not(#_) .chips:not(#_):not(#_):not(#_):not(#_)>.chip:not(.wsSwC)[aria-pressed=true]:not(#_){box-shadow:inset 0 0 0 2px var(--df-pri)!important;font-weight:600!important}
+html body.smPi .crows:not(#_):not(#_) .chips:not(#_):not(#_):not(#_):not(#_)>.chip:not(.wsSwC):not(#_)>span{background:none!important;color:var(--df-pri)!important;font-size:14px!important;font-weight:500!important}
+html body.smPi .crows:not(#_):not(#_) .chips:not(#_):not(#_):not(#_):not(#_)>.chip:not(.wsSwC)[aria-pressed=true]:not(#_)>span{font-weight:600!important}
+html body.smPi .crows:not(#_):not(#_) .chips:not(.pvs,.wsPics,.cmHl):not(#_):not(#_):not(#_):not(#_)>.chip:not(.wsSwC):not(#_){min-height:40px!important}
+html body.smPi .crows .chips .dfThumb{display:none!important}
+html body.smPi .crows:not(#_):not(#_) .chips.wsPics:not(#_):not(#_):not(#_):not(#_)>.chip .wsPx{color:var(--df-pri)!important;background:none!important}
+html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_) canvas{border:0!important;outline:0!important;border-radius:0!important}
+/* pictures of the piece itself */
+html body.smPi .crows:not(#_):not(#_) canvas.smSh:not(#_):not(#_):not(#_):not(#_){display:block!important;width:100%!important;height:auto!important;aspect-ratio:1!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:contain;order:-1}
+html body.smPi .crows:not(#_):not(#_) .chips:has(>.chip>canvas.smSh):not(#_):not(#_):not(#_):not(#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;border:0!important;overflow:visible!important;margin:0!important;padding:0!important}
+html body.smPi .crows:not(#_):not(#_) .chips#mask:not(#_):not(#_):not(#_):not(#_):not(#_),html body.smPi .crows:not(#_):not(#_) .chips.ctSrcAdd:not(#_):not(#_):not(#_):not(#_):not(#_){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body.smPi .crows:not(#_):not(#_) .chip:has(>canvas.smSh):not([hidden]):not(#_):not(#_):not(#_):not(#_):not(#_){display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;padding:2px!important}
+html body.smPi .crows:not(#_):not(#_) .chip:has(>canvas.smSh):not(#_):not(#_):not(#_):not(#_):not(#_)>span:not(.wsPx){display:block!important;position:static!important;padding:6px 2px 7px!important;text-align:center!important;line-height:1.15!important;white-space:normal!important;font-size:13px!important}
+/* parts of a section: a name, its controls, air. No lines between them */
+html body.smPi .crow.smOpen:not(#_):not(#_):not(#_):not(#_):not(#_){border:0!important;padding:0 0 28px!important}
+html body.smPi .crow[data-smn]>.crBody:not(#_):not(#_):not(#_):not(#_):not(#_)::before{font:600 16px/1.25 var(--df-font)!important;margin:0 0 10px!important}
+html body.smPi .crow.smLn[data-smn]>.crBody:not(#_):not(#_):not(#_):not(#_):not(#_)::before{font-weight:500!important;font-size:15px!important;margin:0!important}
+html body.smPi .crows:not(#_):not(#_) .lbl:not(#_):not(#_){font-size:15px!important;font-weight:500!important;color:var(--df-pri)!important}
+html body.smPi .crows:not(#_):not(#_) .lbl:not(#_):not(#_) b,html body.smPi .fkH>span{font-size:15px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+html body.smPi .crows:not(#_):not(#_) .lbl:not(#_):not(#_) b.uwTyB,html body.smPi .smTy{text-decoration:underline;text-decoration-color:var(--df-line,#ccc);text-underline-offset:4px;cursor:text}
+html body.smPi .crows:not(#_):not(#_) .clE:not(#_) span,html body.smPi .fkE span{font-size:13px!important;color:var(--df-sec)!important}
+html body.smPi .crows .info{display:none!important}
+body.smPi .bench .panels .smHd{font-size:16px!important;min-height:0!important;border:0!important;margin:28px 0 12px!important;opacity:1;cursor:default}body.smPi .smHd svg{display:none}
+/* place: a light field, a dark handle */
+html body.smPi .crows .wsPad:not(#_):not(#_):not(#_):not(#_){--hy-dk:var(--df-bg,#fff);--hy-dkI:var(--df-pri,#111);border-radius:0!important;box-shadow:inset 0 0 0 1px var(--df-line,#d5d5d5);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),color-mix(in srgb,var(--df-pri) 10%,transparent) calc(10% - 1px) 10%),repeating-linear-gradient(0deg,transparent 0 calc(12.5% - 1px),color-mix(in srgb,var(--df-pri) 10%,transparent) calc(12.5% - 1px) 12.5%)!important}
+/* one dial, no second slider */
+html body.smPi .crows .tuner:has(+.wsDial):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+.smHi{margin:10px 0 0!important;font-size:14px!important;line-height:1.35;color:var(--df-sec,#666)}
+.smNo{display:flex;justify-content:space-between;gap:16px;margin:0 0 24px!important;font-size:15px;color:var(--df-sec,#666)}.smNo b{font-weight:500;white-space:nowrap}.smNo span{font-size:14px;text-align:right}.smNo[hidden]{display:none}
+.smAg{display:flex!important;align-items:center;gap:12px;width:100%;min-height:52px;margin:4px 0 26px!important;padding:8px 14px!important;box-shadow:inset 0 0 0 1px var(--df-line,#d5d5d5);color:var(--df-pri,#111)}.smAg[hidden]{display:none!important}
+.smAg svg,.smVr svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.smAg b{display:block;font-size:15px;font-weight:600}.smAg em{display:block;font-style:normal;font-size:14px;line-height:1.3;color:var(--df-sec,#666)}
+.smSt{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.smSt button{width:44px;height:36px;font-size:20px!important;text-align:center!important;box-shadow:inset 0 0 0 1px var(--df-line,#d5d5d5);background:none;border:0;color:inherit;cursor:pointer;touch-action:manipulation}.smSt>:is(b,span){min-width:44px;text-align:center!important}
+.smIn{width:64px;height:34px;font:600 16px var(--df-font);text-align:right;background:none;color:inherit;border:0;box-shadow:inset 0 0 0 2px var(--df-pri,#111);padding:0 8px;border-radius:0}
+/* swatches */
+.smSw,.smYc,.smPl i{display:flex}.smA em.smSw,.smL em.smSw{justify-content:flex-end}.smSw i{width:15px;height:20px;flex:none}.smSw i:last-child,.smYc i:last-child,.smPl i i:last-child{box-shadow:inset 0 0 0 1px var(--df-line,#ccc)}
+.smPal h4{font-size:16px;font-weight:600;margin:28px 0 10px}.smPal h4:first-child{margin-top:4px}.smYc{height:44px}.smYc i{flex:1}.smPl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.smPl button{padding:3px!important;box-shadow:inset 0 0 0 1px var(--df-line,#d5d5d5)!important;background:none}.smPl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--df-pri,#111)!important}.smPl button>i{height:30px}.smPl i i{flex:1}.smPl span{display:block;font-size:14px;font-weight:500;padding:6px 4px 5px}.smPl [aria-pressed=true] span{font-weight:600}
+.smNr p{font-size:14px;color:var(--df-sec,#666);margin:8px 0 10px}.smNr button{min-height:44px;padding:0 16px!important;font-size:15px!important;font-weight:600!important;box-shadow:inset 0 0 0 1px var(--df-pri,#111)}.smNr .smYc{height:28px}
+html body.smPi .fcBox .fcSw,html body.smPi .fcBox .fcNote,html body.smPi .fcBox.smFar :is(.fcS,.fkMx):not(#_):not(#_):not(#_){display:none!important}
+/* exploring */
+.smVr{margin-left:auto!important;width:auto!important;gap:7px!important;font-size:15px!important;font-weight:600!important;white-space:nowrap;flex:none}.smDn{margin-left:auto!important;width:auto!important;padding:0 2px 0 10px!important;font-size:17px!important;font-weight:600!important;flex:none}
+.smMl{padding:16px 0 6px}.smMl .fkCap{display:none}
+/* the view button, over the picture */
+#smView{position:fixed;right:10px;z-index:60;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600;background:var(--df-bg,#fff);color:var(--df-pri,#111)}#smView[hidden]{display:none}#smView svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#smBar[hidden]{display:none!important}
+/* phone: no footer in the drawer. Done is in its head */
+body.smPi.smP .smL{bottom:0;padding-bottom:20px}body.smPi.smP .smL button{min-height:52px}body.smPi.smP .smL button.smV{min-height:58px}
+html body.smPi.smP .bench .panels:not(#_):not(#_):not(#_){padding-bottom:48px!important}
+body.smPi.smP .smL b{font-size:17px}body.smPi.smP .smL em{font-size:15px}body.smPi .smL button,body.smPi .smA{border-top-color:transparent!important}
+/* computer: every section stays in reach. Those above stand at the top, those below at the foot, the open one between */
+html body.smPi.smW .bench .panels:not(#_):not(#_):not(#_):not(#_){bottom:0!important;top:60px;padding-bottom:0!important}body.smPi.smW .smH{height:60px}body.smPi.smW .smL{top:108px;bottom:0}
+body.smPi .smA{min-height:var(--smh);height:var(--smh)}body.smPi .smA b{font-size:16px}body.smPi .smA em{font-size:14px}
+body.smPi .smA.up{position:sticky;top:calc(var(--t)*var(--smh));z-index:30}body.smPi .smA.dn{position:sticky;bottom:calc(var(--b)*var(--smh));z-index:30}
+body.smPi .smA[aria-expanded=true]{box-shadow:0 1px 0 var(--df-line,#d5d5d5)}body.smPi .smA.dn[style*="--b: 0"]{padding-bottom:0}
+body.smPi .smA[aria-expanded=true]+.panel,html body.smPi.smW .bench .panels>.panel:not(#_):not(#_):not(#_):not(#_){padding-top:18px!important}
+body.smPi:not(.smNone) .smA[aria-expanded=true]~.smA.dn:not(.smA.dn~.smA.dn){box-shadow:0 -1px 0 var(--df-line,#d5d5d5)}
+@media(max-height:620px){body.smPi .smA.dn{position:static}body.smPi .smA.up:not([aria-expanded=true]){position:static}body.smPi .smA.up[aria-expanded=true]{top:0}}
+/* Contours: placing land */
+html body.smPi .ctSrcBox{display:flex!important;flex-direction:column}html body.smPi .ctSrcBox>.ctSrcList{order:1}html body.smPi .ctSrcBox>.smHi{order:2;margin:0 0 18px!important}html body.smPi .ctSrcBox>.ctSrcSel{order:3}html body.smPi .ctSrcBox>.ctSrcAct{order:4}html body.smPi .ctSrcBox>.smAd{order:5;font-size:16px;font-weight:600;margin:24px 0 10px}html body.smPi .ctSrcBox>.ctSrcAdd{order:6}
+html body.smPi .ctSrcBox.smNone1>.smAd{order:0;margin-top:0}html body.smPi .ctSrcBox.smNone1>.smHi{order:0}html body.smPi .ctSrcBox.smOne>.ctSrcList:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.smPi .ctSrcBox .ctSrcHd:not(#_):not(#_):not(#_){font-size:16px!important;font-weight:600!important;order:-2;margin:0 0 12px!important}html body.smPi .ctSrcBox:not(.smOne) .ctSrcHd:not(#_):not(#_):not(#_){display:none!important}
+html body.smPi .ctSrcT>.lbl{order:-1}
+@media(max-width:374px){#smHead button{font-size:14px!important;padding:0 4px!important}#smHead .smI{width:34px!important}}
+
+html body.smPi .bench .panels:not(#_):not(#_){overflow-anchor:none}
+/* every picture choice is one tile: the picture, then its name, one outline round both */
+html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(.ctSrcAdd):not(#_):not(#_):not(#_):not(#_){gap:8px!important;border:0!important;overflow:visible!important;padding:0!important;margin:0!important}
+html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not([hidden]):not(#_):not(#_):not(#_){display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;min-width:0!important;padding:2px!important;gap:0!important}
+html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_):not(#_):not(#_)>span:not(.wsPx){display:block!important;position:static!important;padding:6px 2px 7px!important;text-align:center!important;line-height:1.15!important;white-space:normal!important;font-size:13px!important}
+html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not(#_) .wsPx{align-self:center;margin:8px 0 0!important}
+html body.smPi .smMl .fkH{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}html body.smPi .smMl .fkH b{font-size:16px;font-weight:600}html body.smPi .smMl .fkH button{width:auto;min-height:32px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+html body.smPi .smMl .fkR{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}html body.smPi .smMl .fkP{display:block!important;width:auto!important;min-height:0!important;padding:0!important;border:0!important}html body.smPi .smMl .fkP canvas{display:block;width:100%;aspect-ratio:1}
+/* the whole picture stands on the app's own ground, so its edge is plain to see */
+html body.smPi.smP.shOpen:not(.smClose) #stage:not(#_):not(#_){box-shadow:0 0 0 1200px var(--df-surf,#e9e9e9)!important}
+body.smPi.smW .smVr svg{order:2;width:18px;height:18px}
+
+body.smPi.smW .smA.up,body.smPi.smW .smA.dn{z-index:30!important}
+html body.smPi .crow .fkMore:not(#_):not(#_){display:none!important}
+body.smPi.smW .smH h2{font-size:16px!important}body.smPi.smW .smH .smVr{font-size:14px!important;gap:6px!important}
+html body.smPi .crows:not(#_):not(#_) #fontk:not(#_):not(#_):not(#_){border:0!important;gap:8px!important}
+
+@media(max-width:1300px){body.smPi.smW .smH h2{font-size:15px!important;letter-spacing:-.01em}body.smPi.smW .smH .smVr svg{display:none}}
+@media(max-width:374px){body.smPi.smP .smH h2{font-size:17px!important;white-space:nowrap}}
+
+#smMore .smCmp{display:block;padding:10px 14px;color:inherit;text-decoration:none;border-top:1px solid var(--df-line,#ddd)}#smMore .smCmp b{display:block;font-weight:600}#smMore .smCmp em{display:block;font-style:normal;font-size:14px;color:var(--df-sec,#666)}
+
+html body.smPi .crow .smSt input.smIn:not(#_):not(#_):not(#_){width:52px!important;min-width:0!important;flex:none!important;text-align:center!important;padding:0 4px!important;background:none!important}
+html body.smPi .crow .lbl .smSt:not(#_){flex:none!important;margin-left:auto}

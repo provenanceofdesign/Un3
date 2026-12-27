@@ -21,19 +21,20 @@ test('the ink table knows every character in every font, and new pieces do not d
   const r = await page.evaluate(() => {
     const I = window.__ink, T = window.__T, keep = T.S, missing = [], short = [];
     for (const f of Object.keys(I.TYPES)) for (const c of I.all()) if (!I.INK(f).get(c)) missing.push(f + ' ' + c);
-    const piece = rver => { const A = T.presetApply('gate', JSON.parse(JSON.stringify(keep))); A.kind = 'glyphs'; A.seed = '5dcec8'; A.rver = rver; T.S = A; return T.compute(800, 600, 0).C.join('|'); };
+    const piece = (rver, pin) => { const A = T.presetApply('gate', JSON.parse(JSON.stringify(keep))); A.kind = 'glyphs'; A.seed = '5dcec8'; A.rver = rver; if (pin) A.sdPin = ['5dcec8', 'a1b2c3', 'd4e5f6', 2]; T.S = A; return T.compute(800, 600, 0).C.join('|'); };
     T.S = Object.assign(JSON.parse(JSON.stringify(keep)), { kind: 'glyphs', rver: T.RVER });
     for (const s of Object.keys(I.SETS)) if (I.ramp(s).length < 3) short.push(s);
-    const now = piece(T.RVER), old = piece('2026-12-26.fill');
+    const kept = piece(T.RVER, 1), now = piece(T.RVER), old = piece('2026-12-26.fill');
     /* another device: every letter measures differently */
     const cov = {}; let i = 0; for (const c in I.GL) { cov[c] = I.GL[c].cov; I.GL[c].cov = ((i++ * 7919) % 997) / 997 + .01; }
     for (const s in I.SETS) I.SETS[s].ramp = I.SETS[s].ramp.slice().sort((a, b) => I.GL[a].cov - I.GL[b].cov);
-    const now2 = piece(T.RVER), old2 = piece('2026-12-26.fill');
+    const kept2 = piece(T.RVER, 1), now2 = piece(T.RVER), old2 = piece('2026-12-26.fill');
     T.S = keep;
-    return { missing: missing.slice(0, 10), short, same: now === now2, oldFollowsDevice: old !== old2 };
+    return { missing: missing.slice(0, 10), short, same: now === now2, kept: kept === kept2 && kept !== now, oldFollowsDevice: old !== old2 };
   });
   assert.deepEqual(r.missing, [], 'run: node tools/ink_table.mjs, then python3 tools/make.py');
   assert.deepEqual(r.short, []);
   assert.ok(r.same, 'a new piece shows the same characters whatever the device measures');
+  assert.ok(r.kept, 'and so does one whose letters were set down in new places');
   assert.ok(r.oldFollowsDevice, 'an older piece keeps the order its device measures, as before');
 });

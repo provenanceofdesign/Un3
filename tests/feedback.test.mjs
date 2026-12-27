@@ -178,7 +178,7 @@ for (const [name, vp, set] of [['phone', PHONE], ['phone on its side', { width: 
     await box(p, 0).check(); await box(p, 1).check(); await send(p); await wait(p, 'Thank you'); assert.match(JSON.parse(R.sent[n]).facts, want); await p.keyboard.press('Enter'); await p.waitForFunction(() => !uwFb.open); await p.waitForTimeout(1000);
     assert.equal(await place(p), was); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Menu', 'focus is back on what opened it');
   };
-  await round(/^Medium: Formula\nStarting point: Passionflower\nSection: Equation\n/);
+  await round(/^Medium: Formula\nStarting point: Passionflower\nSection: Shape & equation\n/);
   await p.evaluate(() => { const k = Object.keys(__T.PRESETS).find(q => __T.PRESETS[q].kind === 'burst'); __T.presetApply(k); __T.S.kind = 'burst'; __T.S.preset = ''; __T.sync(); __T.req(); }); await p.waitForTimeout(1200); await round(/^Medium: Burst\n(?!Starting)/);
   assert.deepEqual(p.errors, []); await p.context().close(); R.close();
 });
@@ -201,4 +201,21 @@ test('with a phone keyboard open, the text box and Send stay in the part that is
   const p = await start(PHONE, null); await enter(p);
   for (const [h, top] of [[420, 0], [330, 60]]) { const r = await p.evaluate(([h, top]) => { const v = window.visualViewport; Object.defineProperty(v, 'height', { value: h, configurable: true }); Object.defineProperty(v, 'offsetTop', { value: top, configurable: true }); v.dispatchEvent(new Event('resize')); const q = s => document.querySelector(s).getBoundingClientRect(); return [q('#uwFb').top, q('#uwFb textarea').top, q('#uwFb textarea').bottom, q('#uwFb .fF .fGo').top, q('#uwFb .fF .fGo').bottom]; }, [h, top]); assert.ok(r[0] >= top && r[1] >= top && r[2] <= r[3] && r[4] <= top + h, h + ': ' + r); }
   await p.context().close();
+});
+
+/* the editor people get (v164): the form is under More */
+for (const [name, vp] of [['phone', PHONE], ['desktop', WIDE]]) test('in the editor: under More, says which section is open, and gives the piece and the focus back: ' + name, { timeout: 90000 }, async () => {
+  const G = google(); G.setUp(); const R = await receiver(G), ctx = await br.newContext({ viewport: vp, hasTouch: vp.width < 800 });
+  await ctx.addInitScript(u => { window.UW_FEEDBACK_TO = 'https://feedback.test/exec'; const f = window.fetch; window.fetch = (a, b) => f(a === 'https://feedback.test/exec' ? u : a, b); }, R.url);
+  const p = await open(ctx, srv.origin, 'test.html', { editor: true }); await p.waitForFunction(() => window.__SM && window.UWFEED && document.querySelector('#smPick .smT.on')); await p.waitForTimeout(600);
+  await p.evaluate(() => { __SM.go('starts', 'glyphs'); document.querySelector('#smPick .smT').click(); }); await p.waitForTimeout(1500);
+  const state = () => p.evaluate(() => JSON.stringify([__WS.now(), __SM.at(), __SM.view, __SM.sec, document.getElementById('cv').width]));
+  const more = async () => { await p.click('#smHead .smMo'); await p.locator('#smMore button', { hasText: 'Send feedback' }).click(); await p.waitForFunction(() => uwFb.open); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'TEXTAREA'); };
+  for (const [sec, want] of [['colour', /\nSection: Colour\n/], ['motion', /\nSection: Motion\n/], ['', /^(?![\s\S]*Section)/]]) {
+    await p.evaluate(s => __SM.go(s ? 'sec' : 'list', s || undefined), sec); await p.waitForTimeout(1600); const was = await state(), n = R.sent.length;
+    await more(); await p.keyboard.type('z x 1 2 '); await box(p, 0).check(); await box(p, 1).check(); await send(p); await wait(p, 'Thank you'); assert.match(JSON.parse(R.sent[n]).facts, want);
+    await p.keyboard.press('Enter'); await p.waitForFunction(() => !uwFb.open); await p.waitForTimeout(900); assert.equal(await state(), was, 'nothing moved: ' + sec); assert.equal(await p.evaluate(() => document.activeElement.className), 'smMo', 'focus is back on More');
+  }
+  await more(); await p.fill('#uwFb textarea', 'Half a thought'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); assert.equal(await p.isVisible('#smHead'), true); await more(); assert.equal(await p.inputValue('#uwFb textarea'), 'Half a thought');
+  assert.equal(G.notes().length, 3); assert.equal(G.pics.length, 3); assert.deepEqual(p.errors, []); await ctx.close(); R.close();
 });

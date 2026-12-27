@@ -32,6 +32,12 @@
   /* content pushed below the edge made the drawer itself scroll (picking a starting point into sight did it), so its buttons rode up to the top and slid back */if(b.scrollTop)b.scrollTop=0;
   /* the drawer's content rides with its edge (a slide, not an unroll); the tab bar stays put on top */
   b.querySelectorAll(':scope>.shbar,:scope>.panels').forEach(e=>e.style.transform=on?`translateY(${clip.toFixed(1)}px)`:'');follow()}
+ /* turning the device, or crossing into the wide layout, ends whatever the drawer was doing: a close still closes, and no offset, clip or height is left on the panel (Rin 12-26: the panel sat below the screen after Done and a turn) */
+ let closing=false,wasPH=null,wasW=innerWidth;
+ function still(){const c=closing;closing=false;g=null;if(sp){sp.stop();sp=null}if(c&&orig)orig('');anim=false;const b=bench();if(b){b.style.removeProperty('height');b.getAnimations({subtree:true}).forEach(a=>{if(a.effect&&a.effect.target&&a.effect.target.matches('.panels,.shbar,.panel'))a.cancel()})}forcedH=0;closeT=0;lastTop=null;setClip(0);
+  if(!PH()){const fl=D.querySelector('.dfFloat');if(fl)fl.style.bottom=''}const st=stage();if(st)st.style.transition=STR;setTimeout(measureClosed,300);requestAnimationFrame(()=>{const q=bench();lastTop=PH()&&q&&B.dataset.sh?q.getBoundingClientRect().top:null;follow()})}
+ const turned=()=>{const p=PH(),w=innerWidth;if(p===wasPH&&w===wasW)return;const first=wasPH===null;wasPH=p;wasW=w;if(!first)still()};
+ addEventListener('resize',turned);new MutationObserver(turned).observe(B,{attributes:true,attributeFilter:['class']});
  function settle(){anim=false;sp=null;if(forcedH){const b=bench();if(b)b.style.removeProperty('height');forcedH=0}setClip(0);{const b=bench();lastTop=b&&B.dataset.sh?b.getBoundingClientRect().top:null}const st=stage();if(st)st.style.transition=STR;
   const b=bench();if(b&&B.dataset.sh)Hc[B.dataset.sh]=b.getBoundingClientRect().height;requestAnimationFrame(follow)}
  const measureClosed=()=>{const b=bench();if(b&&!B.dataset.sh&&!anim){const r=b.getBoundingClientRect();if(r.height>20)closeT=r.top}};
@@ -47,10 +53,10 @@
  let orig=null;
  function go(d,v0){d=d||'';const b=bench();
   if(!PH()||!b||RM()){if(sp){sp.stop();settle()}orig(d);if(!d)setTimeout(measureClosed,60);return}
-  const r0=b.getBoundingClientRect(),vis=r0.top+clip;if(sp){sp.stop();sp=null}anim=true;
+  const r0=b.getBoundingClientRect(),vis=r0.top+clip;if(sp){sp.stop();sp=null}closing=false;anim=true;
   if(!d){if(!B.dataset.sh){orig('');settle();return}
-   const target=cT()-r0.top;setClip(vis-r0.top);
-   sp=spring({x:vis-r0.top,v:v0||0,to:target,resp:.4,damp:1,on:setClip,done:()=>{if(forcedH){b.style.removeProperty('height');forcedH=0}b.style.clipPath='';clip=0;orig('');anim=false;sp=null;const st=stage();if(st)st.style.transition='none';follow();requestAnimationFrame(()=>{if(st)st.style.transition=STR;follow();measureClosed()})}});return}
+   const target=cT()-r0.top;closing=true;setClip(vis-r0.top);
+   sp=spring({x:vis-r0.top,v:v0||0,to:target,resp:.4,damp:1,on:setClip,done:()=>{if(forcedH){b.style.removeProperty('height');forcedH=0}closing=false;orig('');anim=false;sp=null;setClip(0);const st=stage();if(st)st.style.transition='none';follow();requestAnimationFrame(()=>{if(st)st.style.transition=STR;follow();measureClosed()})}});return}
   const oldH=r0.height;if(forcedH){b.style.removeProperty('height');forcedH=0}
   orig(d);const r1=b.getBoundingClientRect();
   if(Math.abs(r1.top-vis)<1){anim=false;setClip(0);lastTop=r1.top;return}
@@ -64,7 +70,7 @@
  let g=null;
  D.addEventListener('pointerdown',e=>{const bar=e.target.closest&&e.target.closest('.shbar');if(!bar||!PH()||e.target.closest('button')||!B.dataset.sh||!orig)return;
   e.stopPropagation();const b=bench();if(!b)return;try{bar.setPointerCapture(e.pointerId)}catch(_){}
-  if(sp){sp.stop();sp=null}const d0=B.dataset.sh,r0=b.getBoundingClientRect(),vis=r0.top+clip;anim=true;
+  if(sp){sp.stop();sp=null}closing=false;const d0=B.dataset.sh,r0=b.getBoundingClientRect(),vis=r0.top+clip;anim=true;
   if(forcedH){b.style.removeProperty('height');forcedH=0}
   if(d0!=='full'&&!RM()){orig('full')}const r1=b.getBoundingClientRect();setClip(vis-r1.top);
   g={id:e.pointerId,y0:e.clientY,c0:clip,d0,top:r1.top,bot:r1.bottom,t:[[performance.now(),e.clientY]],moved:false}},true);

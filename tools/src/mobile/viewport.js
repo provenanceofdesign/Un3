@@ -29,12 +29,12 @@
  const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none';B.appendChild(pr);
  st.style.transformOrigin='0 0';const TR='transform .3s cubic-bezier(.2,.8,.2,1)';st.style.transition=TR;
  const lab=document.createElement('button');lab.type='button';lab.className='uwVpLab';lab.hidden=true;B.appendChild(lab);
- let last='',key='',base=null,usr={z:1,x:0,y:0},full=false,refitTil=0,geo=null,gest=false;
+ let last='',key='',base=null,usr={z:1,x:0,y:0},full=false,refitTil=0,geo=null,gest=false,mine=null,back=0;
  const DF=()=>B.classList.contains('dfUI'),ANCH={score:1,chart:1,city:1,diagram:1},O=()=>{if(!DF())return 0;const q=document.querySelector('.studio');return q?q.getBoundingClientRect().top:0};
  const topOf=()=>{if(DF()){const h=document.querySelector('.dfHead');return h?h.getBoundingClientRect().bottom:60}const tn=document.querySelector('.phTN'),tb=tn&&(tn.closest('button')||tn.parentElement);return Math.max(pr.offsetHeight+60,tb?tb.getBoundingClientRect().bottom+10:0)};
  function cvBox(){const cv=document.getElementById('cv');if(!cv)return null;let x=0,y=0,e=cv;while(e&&e!==st){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}if(e!==st){x=0;y=0}return{x,y,w:cv.offsetWidth||st.offsetWidth,h:cv.offsetHeight||st.offsetHeight,W:cv.width,H:cv.height}}
  function content(){const c=cvBox();if(!c)return null;let q=null;try{const S=gS(),FM=window.__uwFM;if(S.kind==='formula'&&FM&&FM.main&&FM.main.bbox&&FM.main.sys===S.fmSys)q=FM.main.bbox}catch(_){}if(!q)return{bleed:1,x:c.x,y:c.y,w:c.w,h:c.h};const k=c.w/q[4];return{x:c.x+q[0]*k,y:c.y+q[1]*k,w:(q[2]-q[0])*k,h:(q[3]-q[1])*k}}
- function fitBase(T,A){const W0=st.offsetWidth||innerWidth,H0=st.offsetHeight||innerHeight,iw=innerWidth,m=14;if(DF()&&!full){const S=gS();/* 12-13: anchor mediums keep constant scale too (Rin 6:44 PM: fill edge to edge, never shrink to a letterboxed column); the composition centre sits in the visible area, pinch/pan reaches the rest */const s=ANCH[S.kind]?Math.min(1,iw/W0):1;return{s,cx:W0/2,cy:H0/2}}if(full){const s=Math.min(1,A/H0,(iw-24)/W0);return{s,cx:W0/2,cy:H0/2}}
+ function fitBase(T,A){const W0=st.offsetWidth||innerWidth,H0=st.offsetHeight||innerHeight,iw=innerWidth,m=14;/* the editor's drawer: the whole picture stays in sight unless someone asks for closer. Looking only: the saved framing is untouched */if(B.classList.contains('smPi')&&!B.classList.contains('smClose'))return{s:Math.min(1,A/H0,iw/W0),cx:W0/2,cy:H0/2};if(DF()&&!full){const S=gS();/* 12-13: anchor mediums keep constant scale too (Rin 6:44 PM: fill edge to edge, never shrink to a letterboxed column); the composition centre sits in the visible area, pinch/pan reaches the rest */const s=ANCH[S.kind]?Math.min(1,iw/W0):1;return{s,cx:W0/2,cy:H0/2}}if(full){const s=Math.min(1,A/H0,(iw-24)/W0);return{s,cx:W0/2,cy:H0/2}}
   const b=content();if(!b)return{s:Math.min(1,A/H0,(iw-24)/W0),cx:W0/2,cy:H0/2};if(b.bleed){const s=iw/b.w;return{s,cx:b.x+b.w/2,cy:b.y+b.h/2,bleed:1}}
   if(b.w<4||b.h<4)return{s:1,cx:b.x+b.w/2,cy:b.y+b.h/2};return{s:Math.min(4,(A-2*m)/b.h,(iw-2*m)/b.w),cx:b.x+b.w/2,cy:b.y+b.h/2}}
  function apply(tf){if(tf!==last){last=tf;st.style.transform=tf;const fr=document.getElementById('frame');if(fr){let bg='';if(tf){try{bg=PALE().bg}catch(_){}}fr.style.setProperty('background',bg,bg?'important':'');fr.style.transition='background .3s'}window.dispatchEvent(new Event('scroll'))}
@@ -44,14 +44,14 @@
   if(ed){const T=topOf(),A=ed.getBoundingClientRect().top-12-T,H0=st.offsetHeight||innerHeight,W0=st.offsetWidth||iw,s=Math.min(1,A/H0,(iw-24)/W0);tf=`translate(${(iw/2-s*W0/2).toFixed(1)}px,${(T+A/2-s*H0/2-O()).toFixed(1)}px) scale(${s.toFixed(4)})`;lab.hidden=true;st.classList.remove('vpZoom')}
   else if(B.classList.contains('ph2')&&B.classList.contains('shOpen')&&bn&&getComputedStyle(bn).display!=='none'){const top=window.uwSheetTop?uwSheetTop(bn):bn.getBoundingClientRect().top,T=topOf(),A=top-(DF()?0:12)-T,H=innerHeight;
    if(A>60&&top<H-40){if(B.classList.contains('uw-scrub')||gest){apply(last);return}
-    const S=gS();const k=[S.kind,S.fmSys||'',S.preset||'',Math.round(A/8),Math.round(T),full?1:0].join('|');if(k!==key){key=k;refitTil=Date.now()+1500;usr={z:1,x:0,y:0}}if(!base||Date.now()<refitTil)base=fitBase(T,A);
+    const S=gS();const k=[S.kind,S.fmSys||'',S.preset||'',Math.round(A/8),Math.round(T),full?1:0,B.classList.contains('smPi')?1:0,B.classList.contains('smClose')?1:0].join('|');if(k!==key){key=k;refitTil=Date.now()+1500;if(!back)usr={z:1,x:0,y:0};back=0}if(!base||Date.now()<refitTil)base=fitBase(T,A);
     const s=base.s*usr.z,tx=iw/2-s*base.cx+usr.x,ty=T+A/2-s*base.cy+usr.y,W0=st.offsetWidth||iw,H0=st.offsetHeight||H;tf=`translate(${tx.toFixed(1)}px,${(ty-O()).toFixed(1)}px) scale(${s.toFixed(4)})`;
     const zoomed=DF()?(usr.z!==1||Math.abs(usr.x)>2||Math.abs(usr.y)>2):(tx<-1||ty<T-1||tx+s*W0>iw+1||ty+s*H0>T+A+1);geo={T,A,s,tx,ty};st.classList.toggle('vpZoom',zoomed);st.style.setProperty('--vpw',(1.5/s).toFixed(3)+'px');
-    lab.hidden=!(zoomed||full);lab.textContent=full?'Full frame · tap to zoom in':'Preview zoomed · tap for the full frame';lab.style.top=(T+6)+'px'}}
+    lab.hidden=!(zoomed||full);lab.textContent=full?'Full frame · tap to go back':'Preview zoomed · tap for the full frame';lab.style.top=(T+6)+'px'}}
   if(!geo&&!ed){if(!B.classList.contains('uw-scrub')){key='';base=null;usr={z:1,x:0,y:0};full=false}lab.hidden=true;st.classList.remove('vpZoom')}
   if(B.classList.contains('uw-scrub')&&!geo&&!ed)tf=last;apply(tf)}
  window.uwVpFit=fit;/* 12-14 motion.js places the art from the drawer's visual edge every frame */
- lab.addEventListener('click',e=>{e.stopPropagation();full=!full;key='';fit()});
+ lab.addEventListener('click',e=>{e.stopPropagation();/* the whole frame is a look, not a reset: the closeness you had comes back */full=!full;if(full){mine=usr;usr={z:1,x:0,y:0}}else if(mine){usr=mine;mine=null}back=1;key='';fit()});
  /* gestures on the art while the sheet is open: viewport only (the art's own pinch is untouched when the sheet is closed) */
  const P=new Map();let g0=null,tapT=0,tapX=0,tapY=0,moved=false;
  const inArt=e=>{const t=e.target;return t&&t.closest&&(t.closest('#stage')||t.closest('#frame'))&&!t.closest('.bench,.buHandles,.buEdit,.uwVpLab')};

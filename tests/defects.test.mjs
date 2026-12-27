@@ -61,8 +61,8 @@ for (const [w, h] of [[390, 844], [820, 1180]]) test(`Try things opens with one 
 for (const [w, h] of [[1470, 900], [1180, 820], [1024, 768], [932, 430], [844, 390], [667, 375], [820, 1180], [390, 844]]) test(`The drawer fits its own space and leaves the art the larger part (${w}×${h})`, async () => {
   const p = await page(w, h); await preset(p, 'city0');
   for (const sc of ['all', 'set', 'pal']) {
-    if (sc === 'set') { await p.evaluate(() => UWTRY.show(false)); await hold(p, 'scene', await p.evaluate(() => UWPROP.list(null, 'scene').find(q => q.options && q.options.length === 2).key)); await wait(p, 300); }
-    await p.evaluate(s => UWTRY.show(true, s), sc); await wait(p, 1500);
+    if (sc === 'set') { await p.evaluate(() => UWTRY.show(false)); await hold(p, 'composition', await p.evaluate(() => UWPROP.list(null, 'composition').find(q => q.options && q.options.length === 2).key)); await wait(p, 300); }
+    await p.evaluate(s => UWTRY.show(true, s), sc); await wait(p, 1500); await p.waitForFunction(() => document.querySelector('.hyCell canvas')?.getBoundingClientRect().width > 0); /* a busy machine draws them later */
     const r = await p.evaluate(() => { const bad = [], L = [...document.querySelectorAll('.hyBar button,.hyBar .hySay')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden'), q = L.map(e => e.getBoundingClientRect()), name = e => (e.textContent || e.getAttribute('aria-label')).trim();
       L.forEach((e, i) => { const a = q[i]; if (a.left < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) bad.push(name(e) + ' is off screen'); if (e.scrollWidth > e.clientWidth + 1) bad.push(name(e) + ' is cut'); const t = document.elementFromPoint((a.left + a.right) / 2, (a.top + a.bottom) / 2); if (!(e === t || e.contains(t))) bad.push(name(e) + ' is covered');
         q.slice(i + 1).forEach((b, j) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) bad.push(name(e) + ' over ' + name(L[i + 1 + j])); }); });
@@ -94,7 +94,7 @@ for (const [w, h] of [[1470, 900], [390, 844]]) test(`Everything that opens over
 
 test('Nothing of the opening is left listening after it closes', async () => {
   const p = await page(390, 844, true), q = await p.context().newPage(), errors = []; q.on('pageerror', e => errors.push(e.message));
-  await q.addInitScript(() => sessionStorage.clear()); await q.goto(srv.origin + '/index.html'); await q.waitForSelector('.eqSkip'); await wait(q, 3500); await q.evaluate(() => document.querySelector('.eqSkip').click()); await wait(q, 2500);
+  await q.addInitScript(() => { window.UW_PLAIN = true; sessionStorage.clear(); }); await q.goto(srv.origin + '/index.html'); await q.waitForSelector('.eqSkip'); await wait(q, 3500); await q.evaluate(() => document.querySelector('.eqSkip').click()); await wait(q, 2500);
   for (let i = 0; i < 3 && await q.evaluate(() => !!document.querySelector('#eq:not(.out):not(.recede)')); i++) { const b = await q.locator('.eqTrack>*').nth(1).boundingBox(); await q.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await wait(q, 700); }
   await q.waitForSelector('#eq', { state: 'detached' }); await q.setViewportSize({ width: 844, height: 390 }); await wait(q, 400); await q.setViewportSize({ width: 390, height: 844 }); await wait(q, 400);
   assert.deepEqual(errors, []); await p.context().close();
@@ -131,7 +131,7 @@ test('The big letter in Glyphs stands in the middle; pieces made before v142 kee
 });
 
 test('Score: beamed groups have two, three or four notes; pieces from before keep their four', async () => {
-  const p = await page(1100, 760); const counts = rver => p.evaluate(rver => { const seen = new Set(), S0 = __T.S; for (let i = 0; i < 12; i++) { __T.PRESETS.score5 = UW_RETIRED.score5; __T.presetApply('score5'); delete __T.PRESETS.score5; Object.assign(__T.S, { kind: 'score', seed: 'b' + i, rver, svNot: ['notes'], svDen: 1, svEmpty: 0 }); const scene = [], x = document.createElement('canvas').getContext('2d'); __T.SV.draw(x, 900, 650, { ink: '#000', acc: '#f00' }, { sid: 1000 + i }, null, { still: 1, scene }); for (const m of scene) if (m.notes) seen.add(m.notes); } return [...seen].sort(); }, rver);
+  const p = await page(1100, 760); const counts = rver => p.evaluate(rver => { const seen = new Set(), S0 = __T.S; for (let i = 0; i < 12; i++) { __T.presetApply('score5'); Object.assign(__T.S, { kind: 'score', seed: 'b' + i, rver, svNot: ['notes'], svDen: 1, svEmpty: 0 }); const scene = [], x = document.createElement('canvas').getContext('2d'); __T.SV.draw(x, 900, 650, { ink: '#000', acc: '#f00' }, { sid: 1000 + i }, null, { still: 1, scene }); for (const m of scene) if (m.notes) seen.add(m.notes); } return [...seen].sort(); }, rver);
   assert.deepEqual(await counts('2026-12-25.score'), [2, 3, 4]); assert.deepEqual(await counts('2026-12-25.palette'), [4]); await p.context().close();
 });
 
@@ -189,7 +189,7 @@ test('Randomize where the part has no say in the picture changes nothing, adds n
 test('Randomize: a change too small to see is rolled again, and never becomes a step', async () => {
   const p = await page(1470, 900);
   const r = await p.evaluate(async () => { const o = [], w = t => new Promise(r => setTimeout(r, t)), same = __VARY.same; let told = 0; addEventListener('uw:nothingrandom', () => told++);
-    for (const every of [true, false]) { __UNO.startFrom('fs6', 'n1'); __T.sync(); __T.record(); await w(60); UWWS.go(UWWS.secs().find(l => l[0] === 'look')[0], true); await w(5);
+    for (const every of [true, false]) { __UNO.startFrom('fs6', 'n1'); __T.sync(); __T.record(); await w(60); UWWS.go(UWWS.secs().find(l => l[0] === 'drawing')[0], true); await w(5);
       let asked = 0; __VARY.same = () => { asked++; return every || asked === 1; }; const h = __T.hist.length, was = JSON.parse(JSON.stringify(__T.S)), t0 = told;
       [...document.querySelectorAll('button')].find(e => e.offsetWidth && e.textContent.trim() === 'Randomize').click(); await w(5);
       o.push({ asked, step: __T.hist.length - h, told: told - t0, kept: Object.keys({ ...was, ...__T.S }).every(k => JSON.stringify(was[k]) === JSON.stringify(__T.S[k])) }); __VARY.same = same; } return o; });

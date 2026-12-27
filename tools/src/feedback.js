@@ -1,5 +1,5 @@
 /* ===== Send feedback (closed beta) =====
-   Menu > Send feedback. A tester writes a note in their own words. By default only the note goes, with the category and name if they gave them and a random id.
+   More > Send feedback in the editor, Menu > Send feedback in the workspace under it. A tester writes a note in their own words. By default only the note goes, with the category and name if they gave them and a random id.
    App details and a picture of the artwork are two separate choices, off until ticked, and shown exactly as they would be sent. Nothing leaves before Send.
    UW_FEEDBACK_TO (tools/src/feedback.url) is the address that receives notes (tools/feedback/Code.gs). While it is empty the note can only be copied.
    "Sent" is said only after the receiver answered, with this note's own id, that it is in the sheet. An unsent note stays in memory, never in storage. */
@@ -58,8 +58,8 @@ body.dfW #uwFb .fH{padding-top:12px}
   const browser = u => (/Edg(e|A|iOS)?\//.exec(u) ? 'Edge' : /OPR\/|Opera/.exec(u) ? 'Opera' : /SamsungBrowser/.exec(u) ? 'Samsung Internet' : /Firefox\/|FxiOS/.exec(u) ? 'Firefox' : /Chrome\/|CriOS|Chromium/.exec(u) ? 'Chrome' : /Safari\//.exec(u) ? 'Safari' : '');
   const system = u => (/iPhone|iPod/.test(u) ? 'iOS' : /iPad/.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? 'iPadOS' : /Android/.test(u) ? 'Android' : /CrOS/.test(u) ? 'ChromeOS' : /Macintosh/.test(u) ? 'macOS' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : '');
   function context() {
-    const W = window.__WS || {}, S = W.S || {}, k = S.kind || 'glyphs', p = W.PRESETS && S.preset && W.PRESETS[S.preset], u = navigator.userAgent, name = D.querySelector('.wsName'), c = B.classList;
-    const editing = name && name.offsetWidth && (c.contains('dfW') || c.contains('shOpen') || c.contains('mvOpen'));
+    const W = window.__WS || {}, S = W.S || {}, k = S.kind || 'glyphs', p = W.PRESETS && S.preset && W.PRESETS[S.preset], u = navigator.userAgent, E = window.__SM, name = D.querySelector(E ? B.classList.contains('smW') && !B.classList.contains('smSolo') ? '.smA[aria-expanded=true] b' : '.smH h2' : '.wsName'), c = B.classList;
+    const editing = name && name.offsetWidth && (E ? E.view === 'sec' : c.contains('dfW') || c.contains('shOpen') || c.contains('mvOpen'));
     return [['Version', window.UW_BUILD || ''], ['Medium', W.KD && W.KD[k] ? W.KD[k].n : ''], ['Starting point', p && (p.kind || 'glyphs') === k ? p.n || '' : ''], ['Section', editing ? name.textContent.trim() : ''],
       ['Window', innerWidth + ' × ' + innerHeight], ['Browser', location.protocol === 'file:' ? '' : browser(u)], ['System', system(u)]].filter(r => r[1]);
   }
@@ -123,7 +123,7 @@ body.dfW #uwFb .fH{padding-top:12px}
       el.thanks.textContent = r.lost ? 'Your note arrived, but the picture didn’t.' : 'Feedback sent. Thank you!'; if (dlg.open) el.back.focus(); else tell(el.thanks.textContent); return;
     }
     paint(); offer(true, true); say(r.how === 'invalid' && r.field === 'picture' ? 'The picture wasn’t accepted. Remove it and try again.' + KEPT : SAID[r.how]);
-    if (!dlg.open) tell(SAID[r.how] + ' Open Send feedback in the Menu.');
+    if (!dlg.open) tell(SAID[r.how] + ' Open Send feedback ' + (window.__SM ? 'under More.' : 'in the Menu.'));
   }
   /* the answer came after the form was closed */
   const tell = t => { const n = mk('div', 'uwFbN', t); n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);z-index:60;max-width:min(360px,90vw);padding:12px 16px;background:var(--df-sel,#111);color:var(--df-onsel,#fff);font:500 15px/1.4 var(--df-font,system-ui)'; B.append(n); setTimeout(() => n.remove(), 6000); };
@@ -173,5 +173,5 @@ body.dfW #uwFb .fH{padding-top:12px}
   /* before the Menu's own handler: on a phone it closes the panel first */
   D.addEventListener('click', e => { if (e.target.closest && e.target.closest('.dfMenu,.dfwMenu')) { row(); seen = context(); } }, true);
   row(); setTimeout(row, 1500); addEventListener('resize', () => setTimeout(row, 300));
-  window.UWFEED = { open: () => { seen = context(); open(D.activeElement); } };
+  window.UWFEED = { open: by => { seen = context(); open(by || D.activeElement); } };
 })();

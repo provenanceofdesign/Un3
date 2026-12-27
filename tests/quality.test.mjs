@@ -74,7 +74,7 @@ test('the artwork, the values and the two colour instruments say what they are',
 
 for (const dark of [false, true]) test(`a chosen drawing can be seen on a phone, ${dark ? 'dark' : 'light'}`, async () => {
   const p = await app({ kind: 'contours' }, { ...PHONE, colorScheme: dark ? 'dark' : 'light' });
-  await p.evaluate(() => UWWS.go('land', true)); await p.waitForTimeout(900);
+  await p.evaluate(() => UWWS.go('terrain', true)); await p.waitForTimeout(900);
   const [ink, ground] = await p.evaluate(() => { const b = [...document.querySelectorAll('.wsPics>.chip[aria-pressed=true]')].find(e => e.checkVisibility()); return [getComputedStyle(b.querySelector('.wsPx path')).stroke, getComputedStyle(b).backgroundColor]; });
   assert.notEqual(ink, ground); await p.context().close();
 });
