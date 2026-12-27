@@ -85,4 +85,8 @@ function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0
  const end=e=>{live.delete(e.pointerId);if(SIGT.id!==e.pointerId)return;if(SIGT.down&&performance.now()-SIGT.t0<350&&Math.hypot(SIGT.x-SIGT.tx,SIGT.y-SIGT.ty)<.04)SIGT.tap=SG||1e-3;SIGT.down=false;SIGT.id=null;e.stopImmediatePropagation()};
  addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
  for(const t of ['click','touchstart','mousedown'])addEventListener(t,e=>{if((SIGT.down||SIGT.id!=null)&&e.target===cvE())e.stopImmediatePropagation()},true)})();
+/* Nothing is drawn while the art can't be seen: another page over it (Choose a medium, the Collection, History, Settings), or the
+   app in the background. Time stands still meanwhile, so it carries on from the same moment. */
+function uwCovered(){if(document.hidden)return true;const c=document.getElementById('cv');if(!c||!c.offsetWidth)return true;const B=document.body.classList;if(B.contains('album-open')||B.contains('histOpen')||B.contains('sheet-more')||B.contains('smAway'))return true;const pk=document.getElementById('smPick');return!!(pk&&!pk.hidden&&pk.offsetWidth)}
+window.uwCovered=uwCovered;
 window.__SIG={get SG(){return SG},set SG(v){SG=v},render:()=>render(),on:()=>sigOn(),touch:SIGT,tick:sigTick};

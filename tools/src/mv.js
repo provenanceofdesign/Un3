@@ -72,7 +72,7 @@ const UWMV=(()=>{const D=document,B=D.body,TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>
   const uu=P.force!=null?P.force:(ctx&&ctx.canvas&&ctx.canvas.id==='cv'&&(P.playing||P.held))?uuAt(P.t,m):clamp(+m.cover||0,0,1);
   const r=apply(uu);try{return _draw.apply(this,arguments)}finally{r()}};
  /* ---------- playback ---------- */
- function frame(ts){P.raf=0;if(!P.playing)return;const m=cur();const dt=P.last?Math.min(.25,(ts-P.last)/1000):0;P.last=ts;P.t+=dt*P.speed;
+ function frame(ts){P.raf=0;if(!P.playing)return;if(window.uwCovered&&uwCovered()){P.last=ts;P.raf=requestAnimationFrame(frame);return}const m=cur();const dt=P.last?Math.min(.25,(ts-P.last)/1000):0;P.last=ts;P.t+=dt*P.speed;
   if(m.type==='once'&&P.t>=m.len){P.t=m.len;P.playing=false}
   /* preview quality (interface only): Smooth draws Formula at preview density once full frames are too slow to play */
   const dr=S.kind==='formula'&&P.q!=='full'&&P.slow,t0=performance.now();if(dr)FM.draft=true;try{render()}catch(_){}finally{if(dr)FM.draft=false}
