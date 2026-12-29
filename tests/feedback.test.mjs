@@ -179,7 +179,7 @@ for (const [name, vp, set] of [['phone', PHONE], ['phone on its side', { width: 
     assert.equal(await place(p), was); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Menu', 'focus is back on what opened it');
   };
   await round(/^Medium: Formula\nStarting point: Passionflower\nSection: Shape & equation\n/);
-  await p.evaluate(() => { const k = Object.keys(__T.PRESETS).find(q => __T.PRESETS[q].kind === 'burst'); __T.presetApply(k); __T.S.kind = 'burst'; __T.S.preset = ''; __T.sync(); __T.req(); }); await p.waitForTimeout(1200); await round(/^Medium: Burst\n(?!Starting)/);
+  await p.evaluate(() => { const k = Object.keys(__T.PRESETS).find(q => __T.PRESETS[q].kind === 'burst'); __T.presetApply(k); __T.S.kind = 'burst'; __T.S.preset = ''; __T.sync(); __T.req(); }); /* drawn, not only asked for: a slow machine still shows the last medium's background here */ await p.waitForFunction(() => { const x = document.createElement('i'); x.style.background = __T.PAL[__T.S.palette].bg; return document.getElementById('frame').style.background === x.style.background; }); await p.waitForTimeout(1200); await round(/^Medium: Burst\n(?!Starting)/);
   assert.deepEqual(p.errors, []); await p.context().close(); R.close();
 });
 

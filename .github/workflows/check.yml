@@ -35,4 +35,4 @@ jobs:
       - name: Every starting point rebuilds from its visible controls
         run: node tools/check_presets.mjs index.html
       - name: Regression tests
-        run: node --test --test-concurrency=1 --test-shard=${{ matrix.part }}/2 tests/*.test.mjs
+        run: node --test --test-force-exit --test-concurrency=1 --test-shard=${{ matrix.part }}/2 tests/*.test.mjs
