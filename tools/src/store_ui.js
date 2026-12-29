@@ -38,7 +38,7 @@
     requestAnimationFrame(() => al.classList.add('on')); clearTimeout(alT); if (ms) alT = setTimeout(() => al.classList.remove('on'), ms);
   };
   const WHY = { quota: 'Storage on this device is full.', newer: 'It was saved by a newer version of Un³. Update the app first.', unavailable: 'This browser is not letting Un³ store anything right now.', blocked: 'Another Un³ window is in the way. Close it and try again.', failed: 'Storage did not accept it. Try again.' };
-  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colours not saved', ''], remove: ['Not removed', ' It is still there.'], studio: ['Not saved to Studio', ' Your artwork is still on screen, so you can try again or export it.'] };
+  const WHAT = { piece: ['Not added to your Collection', ' Your artwork is still on screen, so you can try again or export it.'], palette: ['Palette not saved', ''], colourway: ['Colours not saved', ''], remove: ['Not removed', ' It is still there.'] };
   addEventListener('uw:savefail', e => { const d = e.detail || {}, w = WHAT[d.what] || ['Not saved', '']; alert_(w[0] + '.', (WHY[d.code] || WHY.failed) + w[1]); });
   U.on('problem', p => {
     if (!p.first) return;
@@ -59,10 +59,10 @@
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   const day = t => { try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
   const sendFile = (text, name) => UWSAVE.send(name, new Blob([text], { type: 'application/json' }), { share: matchMedia('(pointer:coarse)').matches });
-  let sec = null, stat = null, sub = null, box = null, dmg = null;
+  let sec = null, stat = null, sub = null, box = null, dmg = null, old = null, say = null;
   async function paint() {
     if (!sec) return;
-    const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length, st: window.UWST ? UWST.items().length : 0 };
+    const st = U.state, c = { p: st.pieces.length, pa: st.palettes.length, cw: st.colourways.length, st: window.UWST ? UWST.waiting().length : 0 };
     const list = [[c.p, 'piece'], [c.pa, 'palette'], [c.cw, 'colour set'], [c.st, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1]));
     stat.textContent = list.length ? list.join(', ') + ' saved on this device.' : 'Nothing collected yet.';
     const last = await U.metaGet('lastBackup'), parts = [];
@@ -71,6 +71,13 @@
     if (st.mode === 'none') parts.push('This browser is not letting Un³ store anything.');
     if (U.health.persisted === false && location.protocol !== 'file:') parts.push('A browser can clear a website’s saved work if it is not opened for a while. A backup file is the safe copy.');
     sub.textContent = parts.filter(Boolean).join(' ');
+    /* Studio left the app in v168. Pieces kept there are still here: this is the way back to them */
+    const wait = window.UWST ? UWST.waiting().length : 0; old.hidden = !wait; old.textContent = '';
+    if (wait) {
+      const w = mk('div', 'uwRow'), b = mk('button', 'uwBtn', 'Add to Collection'); b.type = 'button'; w.append(b);
+      old.append(mk('p', '', plural(wait, 'piece') + ' you kept in Studio ' + (wait === 1 ? 'is' : 'are') + ' still saved. Studio is gone for now, so add ' + (wait === 1 ? 'it' : 'them') + ' to your Collection to open ' + (wait === 1 ? 'it.' : 'them.')), w);
+      b.onclick = async () => { b.disabled = true; const r = await UWST.adopt(); try { window.__uwData && window.__uwData.refresh(); } catch (_) {} say((r.added ? 'Added ' + plural(r.added, 'piece') + ' to your Collection.' : '') + (r.left ? (r.added ? ' ' : '') + plural(r.left, 'piece') + ' could not be added. ' + (WHY[r.error && r.error.code] || WHY.failed) + ' Nothing was lost.' : '')); paint(); };
+    }
     const bad = await U.damaged(), n = bad.quarantine.length + Object.keys(bad.legacy).length;
     dmg.hidden = !n; if (n) { dmg.textContent = ''; dmg.append(mk('p', 'uwWarn', plural(n, 'item') + ' could not be read. Nothing was deleted: ' + (n === 1 ? 'it is' : 'they are') + ' kept as found.')); const b = mk('button', 'uwBtn', 'Export unreadable items'); b.type = 'button'; b.onclick = async () => { const how = await sendFile(JSON.stringify({ format: 'un3-damaged', exportedAt: new Date().toISOString(), ...bad }), 'un3-unreadable-' + new Date().toISOString().slice(0, 10) + '.json'); if (how === 'failed') say('The file could not be saved. Try again.'); }; dmg.append(b); }
   }
@@ -79,12 +86,12 @@
     sec = mk('section', 'uwWork'); sec.append(mk('div', 'lbl', 'Your work'));
     stat = mk('p'); sub = mk('p'); sec.append(stat, sub);
     const row = mk('div', 'uwRow'), bk = mk('button', 'uwBtn pri', 'Back up'), rs = mk('button', 'uwBtn', 'Restore'); bk.type = rs.type = 'button'; row.append(bk, rs); const op = mk('button', 'uwBtn', 'Open an exported picture'); op.type = 'button'; const row0 = mk('div', 'uwRow'); row0.append(op); sec.append(row, row0);
-    box = mk('div', 'uwBox'); box.hidden = true; sec.append(box); dmg = mk('div', 'uwBox'); dmg.hidden = true; sec.append(dmg);
+    box = mk('div', 'uwBox'); box.hidden = true; sec.append(box); dmg = mk('div', 'uwBox'); dmg.hidden = true; sec.append(dmg); old = mk('div', 'uwBox uwOld'); old.hidden = true; sec.append(old);
     const inp = mk('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; sec.append(inp);
-    const say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
+    say = (t, more) => { box.hidden = false; box.textContent = ''; box.append(mk('p', '', t)); if (more) box.append(more); };
     bk.onclick = async () => {
       bk.disabled = true;
-      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const text = await U.backupText(body), how = await sendFile(text, name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + (body.loose ? ', and ' + body.loose + ' more from History and the canvas' : '') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' Studio could not be read just now, so it is not in this backup. Close and reopen Un³, then back up again.' : '') + (body.unreadable ? ' ' + plural(body.unreadable.n, 'item') + ' here could not be read; the file holds them as found.' : '')); }
+      try { const body = await U.exportData(), n = body.counts, name = 'un3-backup-' + new Date().toISOString().slice(0, 10) + '.json'; const text = await U.backupText(body), how = await sendFile(text, name); if (how === 'cancelled') { box.hidden = true; return; } if (how === 'failed') { say('The backup file could not be saved. Your work here is unchanged. Try again.'); return; } await U.metaSet('lastBackup', { at: Date.now(), counts: n }); say('Backup made: ' + ([[n.pieces, 'piece'], [n.palettes, 'palette'], [n.colourways, 'Colourway'], [n.studio, 'Studio piece']].filter(x => x[0]).map(x => plural(x[0], x[1])).join(', ') || 'nothing collected yet') + (body.loose ? ', and ' + body.loose + ' more from History and the canvas' : '') + '. Keep the file ' + name + ' somewhere safe, such as Files or iCloud Drive.' + (body.missing ? ' The pieces you kept in Studio could not be read just now, so they are not in this backup. Close and reopen Un³, then back up again.' : '') + (body.unreadable ? ' ' + plural(body.unreadable.n, 'item') + ' here could not be read; the file holds them as found.' : '')); }
       catch (e) { say('The backup could not be made. ' + ((e && e.message) || '')); }
       finally { bk.disabled = false; paint(); }
     };
@@ -92,10 +99,9 @@
     op.onclick = () => { pic.value = ''; pic.click(); };
     pic.onchange = async () => {
       const f = pic.files && pic.files[0]; if (!f) return; const r = await UWPIC.read(f); if (!r.piece) { say(r.why); return; }
-      const p = r.piece, r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Open to edit'), st = mk('button', 'uwBtn', 'Add to Studio'); go.type = st.type = 'button'; r2.append(go); if (p.pal && p.W && p.H) r2.append(st);
-      say('This picture can be edited again. Opening it replaces what is on the canvas, and Undo brings that back.' + (p.pal && p.W && p.H ? ' Studio keeps it in its own shape.' : ''), r2);
+      const p = r.piece, r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Open to edit'); go.type = 'button'; r2.append(go);
+      say('This picture can be edited again. Opening it replaces what is on the canvas, and Undo brings that back.', r2);
       go.onclick = () => { const how = UWPIC.open(p); box.hidden = true; const x = D.querySelector('#moreSheet [data-close], [data-close]'); if (x) x.click(); dispatchEvent(new CustomEvent('uw:picture', { detail: how })); };
-      st.onclick = async () => { st.disabled = true; if (await UWST.addPicture(p)) say('Added to Studio.'); else st.disabled = false; paint(); };
     };
     /* preferences are a separate choice: work is added, preferences replace what is chosen here */
     const prefs = plan => {
@@ -108,7 +114,7 @@
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       let text, plan; try { text = await f.text(); plan = await U.inspectBackup(text); } catch (e) { say((e && e.message) || 'This file could not be read.'); return; }
-      const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.blocked ? plural(plan.blocked, 'item') + ' can’t be added, because Studio here could not be read. ' : '') + (plan.unreadable ? plan.unreadable + ' were already unreadable when it was made. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
+      const lines = 'This backup' + (plan.exportedAt ? ' from ' + day(plan.exportedAt) : '') + ' holds ' + plural(plan.total, 'item') + '. ' + (plan.fresh ? plural(plan.fresh, 'item') + ' will be added. ' : '') + (plan.same ? plan.same + ' already here. ' : '') + (plan.conflict ? plan.conflict + ' differ from what is here and will be added as copies. ' : '') + (plan.invalid ? plan.invalid + ' cannot be read and will be skipped. ' : '') + (plan.blocked ? plural(plan.blocked, 'item') + ' can’t be added, because the Studio pieces here could not be read. ' : '') + (plan.unreadable ? plan.unreadable + ' were already unreadable when it was made. ' : '') + (plan.damaged ? 'The file looks changed or damaged since it was made. ' : '') + 'Nothing here will be deleted or replaced.';
       if (!plan.fresh && !plan.conflict) { say(lines + ' There is nothing to add.', prefs(plan)); return; }
       const r2 = mk('div', 'uwRow'), go = mk('button', 'uwBtn pri', 'Restore'), no = mk('button', 'uwBtn', 'Cancel'); go.type = no.type = 'button'; r2.append(go, no); say(lines, r2);
       no.onclick = () => { box.hidden = true; };

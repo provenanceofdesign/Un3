@@ -61,3 +61,10 @@ export async function open(ctx, origin, file = 'test.html', { query = '', viewpo
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
+
+/* a piece kept in Studio by v167 or earlier: Send to Studio is gone (v168), what it saved must not be */
+export const oldStudio = p => p.evaluate(async () => {
+  const T = __T, c = document.getElementById('cv'), s = JSON.parse(JSON.stringify(T.hist[T.hi])), it = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v: 1, m: s.kind || 'glyphs', s, palData: T.PAL[s.palette] ? JSON.parse(JSON.stringify(T.PAL[s.palette])) : null, W: c.clientWidth, H: c.clientHeight, preview: 'data:image/jpeg;base64,', sentAt: Date.now(), seen: false };
+  const d = await new Promise((y, n) => { const r = indexedDB.open('uwStudio', 1); r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' }); r.onsuccess = () => y(r.result); r.onerror = () => n(r.error); });
+  await new Promise((y, n) => { const t = d.transaction('items', 'readwrite'); t.objectStore('items').put(it); t.oncomplete = y; t.onerror = () => n(t.error); }); d.close(); await UWST.reload(); return it.id;
+});

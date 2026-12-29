@@ -2,7 +2,7 @@
    UWSAVE.send(name, data, {share})  data = Blob or text. share: offer the device's share sheet first (Photos, Files, AirDrop)
      -> 'shared' | 'saved' | 'cancelled' | 'failed'. It never throws, so every caller can say what happened.
    Inside a Claude artifact only the page's download service (dl) can save. Everywhere else the browser downloads the file.
-   saveFile is Export file: it announces the result (uw:exported) and st_studio.js tells the person. ===== */
+   saveFile is Export file: it announces the result (uw:exported) and export/menu.js tells the person. ===== */
 let dl=null;
 const dlAsk=(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');if(dl){$('saveRow').hidden=false;document.querySelectorAll('.dlOnly').forEach(b=>b.hidden=false)}}}catch(e){}})();
 window.UWSAVE={async send(name,data,{share=false}={}){const blob=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),said=e=>e&&(e.name==='AbortError'||e.code==='declined');

@@ -1,7 +1,7 @@
 // Backups hold everything a person made, and are proven by restoring them into a clean, separate app (v134).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, open, serve } from './helpers.mjs';
+import { launch, open, serve, oldStudio } from './helpers.mjs';
 
 /* two servers on two ports: the second app shares nothing with the first, like another device */
 let A, B, br;
@@ -18,14 +18,14 @@ const seen = p => p.evaluate(async () => { const h = async c => [...new Uint8Arr
 
 const MINE = { n: 'Mine', bg: '#101820', s: ['#ff0055', '#ffcc00', '#00ddaa', '#3355ff', '#eeeeee'], a: '#ff8800' };
 /* work of every kind on the first device */
-const work = p => p.evaluate(async mine => {
+const work = async p => { await p.evaluate(async mine => {
   const T = __T, wait = t => new Promise(r => setTimeout(r, t)), set = async (k, seed, o = {}) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind || 'glyphs'; Object.assign(T.S, { seed }, o); T.sync(); T.req(); T.record(); await wait(350); };
   await UWStore.put('palettes', { id: 'mine', name: 'Mine', pal: mine }); T.PAL.c_mine = { ...mine, custom: true };
   for (const [i, k] of ['babel', 'aur1', 'flow3', 'city0'].entries()) { await set(k, 'col' + i, i === 1 ? { palette: 'c_mine', pwBase: 'c_mine' } : {}); await document.getElementById('saveFav').onclick(); await wait(300); }
-  await set('cont1', 'stu', {}); await UWST.send(); await wait(300);
+  await set('cont1', 'stu', {}); await wait(300); }, MINE); await oldStudio(p); await p.evaluate(async mine => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)), set = async (k, seed, o = {}) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind || 'glyphs'; Object.assign(T.S, { seed }, o); T.sync(); T.req(); T.record(); await wait(350); };
   await set('score0', 'starred'); await wait(800); await set('bx3', 'between'); await set('fs0', 'canvas', { palette: 'c_mine', pwBase: 'c_mine' });
   UWStore.lsSet('glyphloom-typemem', JSON.stringify({ flow: { flW: 2, __seed: 'x' } })); UWStore.lsSet('uwLayout', 'compose'); UWStore.lsSet('uwMvSpeed', '2');
-}, MINE);
+}, MINE); };
 const star = p => p.evaluate(async () => { const i = __T.hist.findIndex(h => h.seed === 'starred'); [...document.querySelectorAll('button')].find(b => /^History/.test(b.getAttribute('aria-label') || '') && b.offsetWidth).click(); await new Promise(r => setTimeout(r, 300)); document.querySelector(`.hpRow[data-i="${i}"] .hpStar`).click(); document.querySelector('.hpX').click(); });
 
 test('Everything a person made is in the file, and a clean, separate app gets all of it back looking the same', { timeout: 180000 }, async () => {

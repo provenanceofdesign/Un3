@@ -1,4 +1,4 @@
-/* ===== What a piece is (v133). One description, used by the Collection, Studio, exported pictures and imports.
+/* ===== What a piece is (v133). One description, used by the Collection, exported pictures and imports.
    pieceNow()     {settings, palData?, palBase?, W, H, speed}: everything needed to draw the piece again and keep editing it
                   settings = every key in KEEP (medium, seed, all controls, objects placed by hand, version of the drawing rules: rver)
                   palData  = the colours in use, when they are the person's own and not one of the app's palettes
@@ -12,7 +12,7 @@ const palCopy=q=>({n:q.n,bg:q.bg,s:q.s.slice(),a:q.a}),palSame=(a,b)=>!!a&&!!b&&
 const pieceOf=st=>{const o={settings:JSON.parse(JSON.stringify(st)),W,H,speed:+S.speed||1},k=palRoot(st);if(palOwn(k)&&PAL[k])o[st.palette==='__w'?'palBase':'palData']=palCopy(PAL[k]);return o},pieceNow=()=>pieceOf(snap());
 function palCarry(st,f){const k=palRoot(st),d=st.palette==='__w'?f.palBase:f.palData;if(!palOwn(k)||!palOk(d)||palSame(PAL[k],d))return st;
  return{...st,pEd:{n:String(d.n||'Palette').replace(/[<>&"]/g,'').slice(0,30),bg:d.bg,s:d.s.slice(),a:d.a,cols:palCols(d),from:k,link:'free'},palette:st.palette==='__w'?'__w':'__e',pwBase:'__e'}}
-/* a piece can come from someone else (a picture, a Studio code, a backup). Choices never hold markup, so it is taken out of them; what people write themselves (FREE) is always shown as text. Edited colours must be colours */
+/* a piece can come from someone else (a picture, a backup). Choices never hold markup, so it is taken out of them; what people write themselves (FREE) is always shown as text. Edited colours must be colours */
 const FREE=new Set(['secret','lex','chNames','chXT','chYT','bxChars','gFonts','seed']);
 function pieceSafe(st){const t=v=>typeof v==='string'?v.replace(/[<>"]/g,''):Array.isArray(v)?v.map(t):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,t(x)])):v,o={};
  for(const k in st)o[k]=FREE.has(k)?st[k]:t(st[k]);if(o.pEd&&!(palOk(o.pEd)&&(o.pEd.cols||[]).every(hexOk)))o.pEd=null;return o}

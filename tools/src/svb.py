@@ -183,11 +183,7 @@ exec(open('name_rp.py').read())  # v129: the app is called Un³
 M='/* credits (licensing rule 12-12) */'
 assert src.count(M)==1
 eng=open('sv2_engine.js').read()
-# Un3 Studio (send-to-studio.md): dial map + pricing gate injected at build time
-import json as _j
-ST_SRC=open('st_studio.js').read().replace('__ST_DIALS__',open('st_dials.json').read())
-_g='studio_gate.js'  # copy of pricing_sync.py output (project folder glyph-loom/pricing/out/); refresh it there, then copy here
-ST_SRC=ST_SRC.replace('/*__ST_GATE__*/',open(_g).read() if os.path.exists(_g) else "const STUDIO_PRICE_USD=null,STUDIO_TRIAL_PIECES=0,STUDIO_GATE={};")
+ST_SRC=open('export/menu.js').read()  # the export menu and drawing off screen. Send to Studio was removed in v168 (see its header)
 # on-device lab pages (#rtest renderer check, #ltest live-drag timing): development tools, inert unless the address ends in their hash.
 # UW_LAB=0 builds without them (about 120 KB smaller). Kept in by default until real-device verification is finished.
 LAB_SRC=(open('rt_ref.js').read()+'\n'+open('rtest.js').read()+'\n'+open('ltest.js').read()) if os.environ.get('UW_LAB','1')!='0' else '/* lab tools left out (UW_LAB=0) */'

@@ -15,7 +15,7 @@ Schema 1, introduced in v118 (16 Dec 2026). The code is `tools/src/store.js` (th
 | Current settings | localStorage `glyphloom` | JSON object | Read at startup. Includes `rver`, the renderer version the piece was made with. |
 | Per-medium working state | localStorage `glyphloom-typemem` | JSON object | |
 | Open rows, tab, mode, preferences | localStorage `glyphloom-*`, `uwAppear`, `uwHand`, `uwMv*` | small strings | |
-| Studio items | IndexedDB `uwStudio`, store `items` | unchanged by this work | Not migrated. In backups since v130. |
+| Studio items | IndexedDB `uwStudio`, store `items` | unchanged by this work | Never deleted. In backups since v130. Nothing new is written here since v168, except by a restore. |
 | Opening | localStorage `un3-opening` (through UWStore), sessionStorage `uw-opening`, `un3-opening-seeds` | `{n, t}` launch count and last time | First launch plays the full sequence, later launches the short one. Session keys stop it repeating on reload. Nothing about artwork is stored here. |
 | Damaged small settings | localStorage `un3-broken-<key>` | the raw value | Moved aside at startup so one bad value cannot stop the app. |
 
@@ -80,7 +80,9 @@ The file is read back and compared before it is saved (`backupText`). A record t
 
 Restore is a merge. It adds what is missing. A record that exists here with different content is added as a copy with a new id and "(restored)" on its name. It never deletes or replaces, and it does not change the artwork on screen. `local` is applied only as described above. A backup from a newer schema is refused.
 
-Studio (v130): Studio keeps its own database and joins backups through `UWStore.source()`. A Studio piece carries its post title, caption and tags as `_kit`. Two copies count as the same work when their settings, palette, size and label match, whether or not they were looked at. The schema number stays 1: versions up to v129 read these files and ignore the Studio part. If Studio cannot be read while a backup is made, the file has `missing: ["studio"]` and the person is told.
+Studio (v130, removed from the app in v168): Studio kept its own database and joins backups through `UWStore.source()`. A Studio piece carries its post title, caption and tags as `_kit`. Two copies count as the same work when their settings, palette, size and label match, whether or not they were looked at. The schema number stays 1: versions up to v129 read these files and ignore the Studio part. If Studio cannot be read while a backup is made, the file has `missing: ["studio"]` and the person is told.
+
+Pieces kept in Studio before v168 stay in `uwStudio`. Settings > Your work says how many there are and offers Add to Collection (`UWST.adopt()`). That writes a copy as `st-<id>`, so doing it twice adds nothing, and leaves the Studio record as it was.
 
 ## Recovery
 
