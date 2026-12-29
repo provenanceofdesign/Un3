@@ -4,7 +4,7 @@
 window.UWFOCUS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),phone=()=>B.classList.contains('ph2');
  const press=s=>e=>{const b=$(s,e)||$(s);if(b)b.click()};
  const OVER=[
-  ['.dfTop',press('.dfwX,.dfTopX'),{s:'.dfScrim'}],['#moreSheet',press('[data-close]'),{s:'#scrim'}],['.stDrop',()=>$('.stScrim')&&$('.stScrim').click(),{s:'.stScrim'}],['.stPanel',e=>{const b=[...e.querySelectorAll('button')].find(b=>/^(close|cancel|done|not now)$/i.test((b.getAttribute('aria-label')||b.textContent).trim()));b?b.click():e.remove()}],
+  ['.dfTop',press('.dfwX,.dfTopX'),{s:'.dfScrim'}],['#moreSheet',press('[data-close]'),{s:'#scrim'}],['.stDrop',()=>$('.stScrim')&&$('.stScrim').click(),{s:'.stScrim'}],
   ['.wsMenu',()=>{const b=$('.wsNew');b&&b.click()}],['.hyIx',()=>{const b=$('.hyPgM');b&&b.click()}],['.hp',press('.hpX'),{o:phone}],['#album',press('#albumClose')],['.fmSheet',press('.fmDone')],
   ['.pvw',e=>e.click()],['.modal',press('[data-close],.mclose,.round')],
   /* the opening closes itself (Escape there clears what you typed) */['#eq',()=>{},{o:()=>!$('#eq.out')}]];

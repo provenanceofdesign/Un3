@@ -90,6 +90,13 @@ test('More opens the Collection, History and Settings, Compose included, and giv
   assert.equal(await p.evaluate(() => UWLAY.layout), 'compose'); assert.equal(await p.isVisible('#smHead'), true); await sec(p, 'characters'); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.bench .crow')].filter(e => e.offsetHeight > 20).length) > 1); assert.equal(await piece(p), s0); await end(p);
 });
 
+test('On a wide screen the Collection covers the editor, section names included', async () => {
+  const p = await app('mac'); await begin(p, 'glyphs', 'gate'); await p.evaluate(() => openAlbum(true)); await wait(p, 600);
+  /* what is painted, not what takes the pointer: the editor is inert here and never answers a hit test */
+  const shot = () => p.screenshot(), was = await shot(); await p.evaluate(() => document.querySelector('.insp').style.setProperty('display', 'none', 'important')); await wait(p, 200);
+  assert.ok(was.equals(await shot()), 'nothing of the editor shows through'); await end(p);
+});
+
 test('Turning the phone keeps the open section and the piece; the editor rests when left alone', async () => {
   const p = await app('phone'); await begin(p, 'contours', 'cont1'); await sec(p, 'lines'); const s0 = await piece(p);
   await p.setViewportSize({ width: 844, height: 390 }); await wait(p, 1500); await p.setViewportSize({ width: 390, height: 844 }); await wait(p, 1500);

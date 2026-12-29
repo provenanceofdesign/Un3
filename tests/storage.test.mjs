@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
-import { BUILD, needBuild, serve, launch, launchOpts, open } from './helpers.mjs';
+import { BUILD, needBuild, serve, launch, launchOpts, open, oldStudio } from './helpers.mjs';
 
 needBuild();
 /* the last release before the storage change, straight from git history */
@@ -239,14 +239,14 @@ test('Settings shows Your work, and Back up produces a readable file', { timeout
 test('Studio pieces are in the backup file and come back, with the words written for their posts', { timeout: 120000 }, async () => {
   const open_ = async ctx => { const p = await app(ctx); await p.evaluate(() => window.__uwStoreUI.build()); return p; }, items = p => p.evaluate(() => UWST.items().map(i => ({ id: i.id, m: i.m, s: i.s })));
   const ctx = await br.newContext({ viewport: { width: 402, height: 874 }, acceptDownloads: true }); let page = await open_(ctx);
-  for (const k of ['aur1', 'flow3']) { await page.evaluate(k => document.querySelector(`#presets .chip[data-k="${k}"]`).click(), k); await page.waitForTimeout(700); await page.evaluate(() => UWST.send()); }
+  for (const k of ['aur1', 'flow3']) { await page.evaluate(k => document.querySelector(`#presets .chip[data-k="${k}"]`).click(), k); await page.waitForTimeout(700); await oldStudio(page); }
   const was = await items(page); assert.equal(was.length, 2);
   await page.evaluate(id => localStorage.setItem('uwStudioKit', JSON.stringify({ [id]: { n: 0, cn: 0, title: 'My title', cap: 'My caption', tags: '#mine' } })), was[0].id);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.querySelector('.uwWork .uwBtn.pri').click())]);
   const file = path.join(BUILD, 'dl-studio.json'); await dl.saveAs(file); assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).data.studio.length, 2);
   await page.waitForFunction(() => /2 Studio pieces/.test(document.querySelector('.uwWork .uwBox').textContent)); await ctx.close();
   /* another device, with a Studio piece of its own */
-  const ctx2 = await br.newContext({ viewport: { width: 402, height: 874 } }); page = await open_(ctx2); await page.evaluate(() => UWST.send()); const own = (await items(page))[0];
+  const ctx2 = await br.newContext({ viewport: { width: 402, height: 874 } }); page = await open_(ctx2); await oldStudio(page); const own = (await items(page))[0];
   const restore = async () => { await page.setInputFiles('.uwWork input[type=file]', file); await page.waitForFunction(() => /This backup/.test(document.querySelector('.uwWork .uwBox').textContent)); return page.evaluate(() => document.querySelector('.uwWork .uwBox').textContent); };
   assert.match(await restore(), /3 items will be added/); await page.evaluate(() => [...document.querySelectorAll('.uwWork .uwBox button')].find(b => b.textContent === 'Restore').click());
   await page.waitForFunction(() => /Restored 3 items/.test(document.querySelector('.uwWork .uwBox').textContent)); await page.close();
@@ -254,10 +254,35 @@ test('Studio pieces are in the backup file and come back, with the words written
   assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem('uwStudioKit'))[id].cap, was[0].id), 'My caption');
   await page.evaluate(() => { const d = indexedDB.open('uwStudio'); return new Promise(r => { d.onsuccess = () => { const s = d.result.transaction('items', 'readwrite').objectStore('items'); s.getAll().onsuccess = e => { for (const i of e.target.result) s.put({ ...i, seen: true }); }; s.transaction.oncomplete = () => { d.result.close(); r(); }; }; }); });
   assert.match(await restore(), /There is nothing to add/, 'restoring twice adds nothing, also after a piece was looked at');
-  /* Studio cannot save: say so, and do not list the piece */
-  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); }; return UWST.send(); });
-  assert.equal((await items(page)).length, 3); assert.match(await page.evaluate(() => document.getElementById('uwAlert').textContent), /Not saved to Studio/);
   assert.deepEqual(page.errors, []); fs.unlinkSync(file); await ctx2.close();
+});
+
+test('Pieces kept in Studio before it left the app can be added to the Collection, once, and the originals stay', { timeout: 120000 }, async () => {
+  const ctx = await br.newContext({ viewport: { width: 402, height: 874 } }); let page = await app(ctx); const old = () => page.evaluate(() => { const o = document.querySelector('.uwOld'); return o.hidden ? '' : o.textContent; });
+  await page.evaluate(() => __uwStoreUI.build()); await page.waitForTimeout(300); assert.equal(await old(), '', 'nobody else hears about it');
+  await page.evaluate(() => { __T.PAL.c_mine = { n: 'Mine', bg: '#101820', s: ['#ff0055', '#ffcc00', '#00ddaa', '#3355ff', '#eeeeee'], a: '#ff8800', custom: true }; });
+  for (const k of ['aur1', 'flow3']) { await page.evaluate(k => { __T.presetApply(k); __T.S.kind = __T.PRESETS[k].kind; if (k === 'aur1') Object.assign(__T.S, { palette: 'c_mine', pwBase: 'c_mine' }); __T.sync(); __T.req(); __T.record(); }, k); await page.waitForTimeout(700); await oldStudio(page); }
+  const drawn = f => page.evaluate('(' + f + ')()'), studio = `() => UWST.items().map(i => [i.id, UWST.renderTo(i.s, i.palData, 300, 400, 1).toDataURL()]).sort()`;
+  await page.close(); page = await app(ctx); await page.evaluate(async () => { await UWST.reload(); __uwStoreUI.build(); }); const was = await drawn(studio); assert.equal(was.length, 2);
+  await page.waitForFunction(() => /2 pieces you kept in Studio are still saved/.test(document.querySelector('.uwOld').textContent));
+  /* storage refuses: say so, lose nothing */
+  await page.evaluate(() => { window.put0 = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); }; document.querySelector('.uwOld button').click(); });
+  await page.waitForFunction(() => /2 pieces could not be added\. Storage on this device is full/.test(document.querySelector('.uwWork .uwBox').textContent)); await page.evaluate(() => { IDBObjectStore.prototype.put = window.put0; });
+  await page.waitForFunction(() => !document.querySelector('.uwOld').hidden && !document.querySelector('.uwOld button').disabled); await page.evaluate(() => document.querySelector('.uwOld button').click());
+  await page.waitForFunction(() => /Added 2 pieces to your Collection/.test(document.querySelector('.uwWork .uwBox').textContent)); await page.close();
+  page = await app(ctx); await page.evaluate(async () => { await UWST.reload(); __uwStoreUI.build(); }); await page.waitForTimeout(300); assert.equal(await old(), ''); assert.deepEqual(await drawn(studio), was, 'the Studio copies are as they were');
+  const got = await page.evaluate(() => UWStore.state.pieces.map(f => [f.id.replace(/^st-/, ''), UWST.renderTo(f.settings, f.palData || f.palBase, 300, 400, 1).toDataURL()]).sort()); assert.deepEqual(got, was, 'and look the same in the Collection');
+  assert.equal(await page.evaluate(async () => (await UWST.adopt()).added), 0); assert.deepEqual(page.errors, []); await ctx.close();
+});
+
+test('Send to Studio is gone from every place it was in', { timeout: 120000 }, async () => {
+  for (const [width, height] of [[402, 874], [1470, 900]]) {
+    const ctx = await br.newContext({ viewport: { width, height } }), page = await app(ctx), r = await page.evaluate(async () => {
+      __uwStoreUI.build(); UWST.saveMenu(document.querySelector('.dfSave')); const m = [...document.querySelectorAll('.stDrop .stRow b')].map(b => b.textContent); UWST.saveMenu(document.querySelector('.dfSave')); await document.getElementById('saveFav').onclick(); openAlbum(true);
+      return [m, document.querySelectorAll('.stSw, .stHost, .stPanel').length, document.getElementById('album').innerText, !!document.querySelector('#album .fav, #album img, #album canvas')]; });
+    assert.deepEqual(r[0], ['Save to Photos', 'Export file', 'Export picture only']); assert.equal(r[1], 0); assert.doesNotMatch(r[2], /studio/i); assert.ok(r[3], 'the Collection shows its pieces');
+    assert.doesNotMatch(await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach(e => e.remove()); return c.textContent; }), /to Studio|Part of the Studio/); assert.deepEqual(page.errors, []); await ctx.close();
+  }
 });
 
 test('wide layout: Collect goes through the naming step and is still confirmed', { timeout: 120000 }, async () => {

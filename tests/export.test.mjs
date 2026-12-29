@@ -61,7 +61,7 @@ test('Recipe and message are separate parts of an export, and the menu says what
   await p.evaluate(() => { __T.S.secretWeave = true; __T.sync(); }); assert.equal(chunk(await make(p, { message: false })).json.s.secret, 'hello', 'letters shown in the art are part of the picture');
   const menu = () => p.evaluate(async () => { UWST.saveMenu(document.querySelector('.dfSave')); const t = [...document.querySelectorAll('.stDrop .stRow')].map(r => r.innerText.replace(/\n+/g, ': ')); UWST.saveMenu(document.querySelector('.dfSave')); return t; });
   await p.evaluate(() => { __T.S.secretWeave = false; __T.sync(); }); const m = await menu(); assert.ok(m.includes('Export file: PNG with its recipe and your message inside'), m.join(' | ')); assert.ok(m.includes('Export picture only: No recipe or message inside')); assert.ok(m.includes('Export with message only: PNG with your message, no recipe'));
-  await p.evaluate(() => { __T.S.secret = ''; __T.sync(); }); const n = await menu(); assert.ok(n.includes('Export file: PNG with its recipe inside')); assert.ok(n.includes('Export picture only: No recipe inside')); assert.equal(n.length, 4);
+  await p.evaluate(() => { __T.S.secret = ''; __T.sync(); }); const n = await menu(); assert.ok(n.includes('Export file: PNG with its recipe inside')); assert.ok(n.includes('Export picture only: No recipe inside')); assert.equal(n.length, 3);
   /* private: only the settings of the piece, never what else is on the device */
   const j = chunk(await make(p)).json; assert.deepEqual(Object.keys(j).filter(k => !['v', 'app', 's', 'W', 'H', 'speed', 'at', 'pal', 'palData', 'palBase'].includes(k)), []);
   assert.deepEqual(Object.keys(j.s).filter(k => /fav|hist|skin|name|title|user/i.test(k) && k !== 'chNames'), []); assert.deepEqual(p.errors, []); await p.context().close();
@@ -80,13 +80,11 @@ test('Pictures from earlier versions open, and files that cannot be opened say w
   assert.deepEqual(p.errors, []); await p.context().close();
 });
 
-test('A picture made on a phone keeps its shape in Studio, and a moving piece opens at the moment it shows', { timeout: 120000 }, async () => {
+test('A moving piece opens at the moment it shows', { timeout: 120000 }, async () => {
   const a = await device(390, 844); await a.evaluate(() => { __T.presetApply('aur1'); __T.S.kind = 'aurora'; __T.S.drift = true; __T.S.speed = 2; __T.sync(); __T.req(); document.getElementById('drift').click(); document.getElementById('drift').click(); }); await a.waitForTimeout(900);
   await a.evaluate(() => { if (__T.S.drift) document.getElementById('drift').click(); }); const was = await look(a), png = await make(a), j = chunk(png).json; /* a medium with its own motion moves on its own clock (at[3]) and keeps its layout (at[0] stays) */ assert.ok(j.at[0] > 0 || j.at[3] > 0, 'it had moved'); await a.context().close();
   const same = await device(390, 844); await choose(same, file('ph.png', png)); await press(same, 'Open to edit'); assert.equal(await look(same), was, 'the same moment'); await same.context().close();
-  const b = await device(); await choose(b, path.join(BUILD, 'ph.png')); await press(b, 'Add to Studio'); await b.waitForFunction(() => /Added to Studio/.test(document.querySelector('.uwWork .uwBox').textContent));
-  const it = await b.evaluate(() => { const i = UWST.items()[0]; return [i.W, i.H, i.s.seed]; }); assert.deepEqual(it, [j.W, j.H, j.s.seed]); fs.unlinkSync(path.join(BUILD, 'ph.png'));
-  assert.deepEqual(b.errors, []); await b.context().close();
+  fs.unlinkSync(path.join(BUILD, 'ph.png'));
 });
 
 test('A recipe from a stranger cannot run code or break the app', { timeout: 120000 }, async () => {
@@ -97,7 +95,5 @@ test('A recipe from a stranger cannot run code or break the app', { timeout: 120
     assert.equal(await p.evaluate(() => window.pwned), undefined, kind + ': nothing ran');
     await p.evaluate(() => { __T.presetApply('babel'); __T.S.kind = 'glyphs'; __T.sync(); __T.req(); __T.record(); }); await p.waitForTimeout(200);
   }
-  /* the same through a Studio code, which people share as text */
-  const c = 'UN3:' + Buffer.from(JSON.stringify({ v: 1, m: evil, s: { ...s, scMarks: [evil] }, seed: '1', t: evil })).toString('base64'), o = await p.evaluate(c => UWST.uncode(c), c); assert.doesNotMatch(JSON.stringify([o.m, o.t, o.s.scMarks]), /</);
   assert.ok(await look(p), 'the app still draws'); fs.unlinkSync(path.join(BUILD, 'evil.png')); await p.context().close();
 });

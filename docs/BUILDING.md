@@ -51,7 +51,7 @@ The panel watches itself (v129): `tidy()` in `mobile/ws.js` runs whenever `hidde
 
 Saving a file (v132): `tools/src/export/save.js` is the only place that decides how a file reaches the person. `UWSAVE.send(name, data, {share})` offers the share sheet when asked, uses the download service when the page runs in a Claude artifact, and an ordinary browser download everywhere else. It returns `shared`, `saved`, `cancelled` or `failed` and never throws, so the caller says what happened. Export file, Save to Photos and Back up all use it. `export/picture.js` makes the picture itself and reads a message back out of one.
 
-What a piece is (v133): `tools/src/piece/piece.js`. `pieceNow()` describes the piece on screen and `applyFav()` opens one; the Collection, Studio, exported pictures and imports all use them. A piece carries its own colours, and when they differ from what the device has under the same palette key it opens with its own, as an edited palette. `pieceSafe()` runs on every piece that is opened, because pictures, Studio codes and backups can come from someone else: add a setting that holds free text to its `FREE` list, and show such text with `textContent`, never `innerHTML`.
+What a piece is (v133): `tools/src/piece/piece.js`. `pieceNow()` describes the piece on screen and `applyFav()` opens one; the Collection, exported pictures and imports all use them. A piece carries its own colours, and when they differ from what the device has under the same palette key it opens with its own, as an edited palette. `pieceSafe()` runs on every piece that is opened, because pictures and backups can come from someone else: add a setting that holds free text to its `FREE` list, and show such text with `textContent`, never `innerHTML`.
 
 Exported pictures (v133): `tools/src/piece/recipe.js` writes and reads the recipe, `export/picture.js` puts it in the PNG. `pngBlob({recipe, message})`: both parts are independent and on by default. The format has a version (`v`, now 2). Pictures from before v133 hold `{m, s}` and only when there was a message; they still open. Older versions of Un³ can still find the message in new pictures. A newer format is refused with a reason rather than guessed at.
 
@@ -71,7 +71,7 @@ A setting that can do nothing right now is hidden by its module (`hide`), not by
 
 Choosing a medium or a starting point is a transaction (`look` and `lookEnd` in `ws_core.js`): while it is open `record()`, `save()` and the medium memory do not write. Only Use this keeps the result, as one step. Any other way out restores everything.
 
-`tools/src/studio_gate.js` is a copy of the pricing tool's output. Refresh it from the pricing tool, then copy it here.
+Send to Studio and the Studio tab left the app in v168, for now. The feature as it was (`st_studio.js`, `st_dials.json`, `studio_gate.js`) is in git at 2028b65 (v167). `tools/src/export/menu.js` keeps what the rest of the app uses: the export menu, `renderTo()`, and the way back to pieces people kept in Studio.
 
 Surprise me (v139): a roll is drawn small and measured (`__VARY.seen`: the share of the picture that stands out from what is next to it). Under 0.003 there is next to nothing to see, so it is rolled again, at most five times, and the clearest is kept. It is one step in History and only the kept roll reaches the medium memory.
 
