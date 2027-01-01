@@ -118,8 +118,8 @@ for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932], [820, 1180
 });
 
 test('Flow: after placing something, the centre of the current still moves on the art', async () => {
-  const p = await app(); await begin(p, 'flow', 'flow3'); await sec(p, 'composition'); await p.evaluate(() => { const r = document.querySelector('.crow[data-row=kr_flSrc]'); if (!r.classList.contains('open')) r.querySelector('.crHead').click(); }); await wait(p, 500);
-  await p.evaluate(() => [...document.querySelectorAll('[data-row=kr_flSrc] .oAdd .chip')].find(x => /Push/.test(x.textContent)).click()); await wait(p, 700); await sec(p, 'subject');
+  const p = await app(); await begin(p, 'flow', 'flow3'); await sec(p, 'forces'); await p.evaluate(() => { const r = document.querySelector('.crow[data-row=kr_flSrc]'); if (!r.classList.contains('open')) r.querySelector('.crHead').click(); }); await wait(p, 500);
+  await p.evaluate(() => [...document.querySelectorAll('[data-row=kr_flSrc] .oAdd .chip')].find(x => /Push/.test(x.textContent)).click()); await wait(p, 700); await sec(p, 'current');
   const b = await p.locator('[data-cm=flCtr] .uwsH').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, was = await p.evaluate(() => JSON.stringify(__T.S.flSrc)); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y + 60, { steps: 8 }); await p.mouse.up(); await wait(p, 700);
   const [c, s] = await p.evaluate(() => [__T.S.flCtr, JSON.stringify(__T.S.flSrc)]); assert.ok(c && c[0] > .4); assert.equal(s, was); await end(p);
 });
@@ -192,4 +192,11 @@ test('what cannot be used now says why, and one tap brings it back with its sett
     const no = p.locator('.smNo:visible', { hasText: name }).first(); assert.ok(await no.isVisible(), k + ' says why'); const was = await p.evaluate(() => JSON.stringify([__T.S.bxSrc, __T.S.cyElev, __T.S.dgN]));
     await no.locator('.smFx').click(); await wait(p, 900); assert.equal(await p.evaluate(q => __T.S[q], key), back, k); assert.ok(!await p.locator('.smNo:visible', { hasText: name }).count(), k + ' is back'); assert.equal(await p.evaluate(() => JSON.stringify([__T.S.bxSrc, __T.S.cyElev, __T.S.dgN])), was, k + ' kept its values'); }
   await end(p);
+});
+
+for (const size of Object.keys(SIZES)) test(`${size}: a section that goes on below says so, and stops saying it at its end`, async () => {
+  const p = await app(size); if (size === 'mac') await p.setViewportSize({ width: 1280, height: 640 }); await begin(p, 'formula', 'fs11'); await p.evaluate(() => __SM.go('sec', 'shape')); await wait(p, 2200);
+  const see = () => p.evaluate(() => { const b = document.querySelector('#smBelow'), P = document.querySelector('.bench .panels'), n = document.querySelector('.fkH b').getBoundingClientRect(), r = b.getBoundingClientRect(); return { on: !b.hidden && !!b.textContent, y: P.scrollTop, number: n.bottom < (b.hidden ? innerHeight : r.top) || b.textContent === document.querySelector('.fkH b').textContent, in: r.bottom <= innerHeight + 1 }; });
+  const a = await see(); assert.ok(a.on && a.in && a.number, 'the number under the equation is in sight or named ' + JSON.stringify(a)); await p.locator('#smBelow').click(); await wait(p, 900); assert.ok((await see()).y > a.y + 60);
+  await p.evaluate(() => { document.querySelector('.bench .panels').scrollTop = 1e5; }); await wait(p, 700); assert.equal((await see()).on, false); await end(p);
 });

@@ -114,3 +114,6 @@ html body.smPi .crow .svList:not(#_):not(#_):not(#_):not(#_) .svLi :is(.svCk,.sv
 html body.smPi .crow .svList:not(#_):not(#_):not(#_):not(#_) .svLi .svLt{display:block!important;padding:6px 2px 7px!important;text-align:center!important}html body.smPi .crow .svList:not(#_):not(#_):not(#_):not(#_) .svLi .svLt b{font-size:13px!important;line-height:1.15!important;font-weight:inherit!important;white-space:normal!important}
 body .smH0:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
 body .smH1:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:var(--smD)!important}
+#smBelow{position:fixed;z-index:60;height:36px;display:flex;align-items:center;gap:8px;padding:0 24px 0 18px;margin:0;border:0;border-top:1px solid var(--df-line,#ccc);border-radius:0;background:var(--df-bg,#fff);color:var(--df-pri,#111);font:600 14px/1 var(--df-font,inherit);text-align:left;cursor:pointer}
+#smBelow[hidden]{display:none}#smBelow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+body.smPi.smTight .smA.dn{position:relative;bottom:auto}body.smPi.smTight .smA.up:not([aria-expanded=true]){position:relative;top:auto}body.smPi.smTight .smA.up[aria-expanded=true]{top:0}
