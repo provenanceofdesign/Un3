@@ -9,13 +9,18 @@ const AR=(()=>{let L=null,bad='',hold=null,more=0,last=null,tPlay=null;const eng
  const FR={kasbah:'Fortress',bar:'Block',L:'L shape',H:'H shape',cross:'Cross',court:'Courtyard',setback:'Stepped tower',terrace:'Terraces',stack:'Stacked boxes',tower:'Tower on a base',twin:'Twin towers',pinwheel:'Pinwheel',gate:'Gateway',wave:'Wave',helix:'Spiral',twist:'Twisted tower',round:'Ring',
   basilica:'Great hall',temple:'Temple',arena:'Arena',glasshouse:'Glasshouse',observatory:'Observatory',capsule:'Capsules',cluster:'Castle',bridge:'Bridge'};
  const ENVN={open:'Open ground',garden:'Garden',wood:'Trees',square:'Square',street:'Street',water:'Water',cliff:'Cliff',dunes:'Dunes'};
- const TIMBER={hanok:1,palace:1,japan:1,china:1},ONE={basilica:['nx'],temple:['nx'],arena:['nx','nz'],glasshouse:['nx'],observatory:[],capsule:['nz'],cluster:['nz'],bridge:['nx']},SOLID={capsule:1,cluster:1,bridge:1};
- const v=(k,o=S)=>o[k]==null?ARD[k]:o[k],timber=()=>!!TIMBER[v('arT')],grid=()=>!timber()&&!ONE[v('arF')],has=k=>timber()?(k==='nx'&&v('arT')!=='china'||k==='ny'&&v('arT')==='palace'||k==='nz'&&v('arT')==='palace'):grid()||ONE[v('arF')].includes(k);
- const LIM={arW:[2,24],arD:[2,24],arN:[1,24],arH:[2.6,6]},OWN={arena:{arW:[12,80],arN:[2,5]},capsule:{arN:[3,16]},cluster:{arN:[2,10]},bridge:{arW:[2,9]}},lim=k=>grid()?k==='arN'?LIM.arN:LIM[k]:timber()?k==='arN'?[1,5]:[3,13]:(OWN[v('arF')]||{})[k]||(k==='arN'?[1,16]:[3,16]);
+ const TIMBER={hanok:1,palace:1,japan:1,china:1},ONE={basilica:['nx'],temple:['nx','ny'],arena:['nx','nz'],glasshouse:['nx'],observatory:['nz'],capsule:['nz'],cluster:['nz'],bridge:['nx']},SOLID={capsule:1,cluster:1,bridge:1};
+ const v=(k,o=S)=>o[k]==null?ARD[k]:o[k],timber=()=>!!TIMBER[v('arT')],grid=()=>!timber()&&!ONE[v('arF')],has=k=>timber()?(k==='nx'||k==='ny'&&v('arT')==='palace'||k==='nz'&&v('arT')==='palace'):grid()||ONE[v('arF')].includes(k);
+ const LIM={arW:[2,24],arD:[2,24],arN:[1,24],arH:[2.6,6]},OWN={arena:{arW:[12,80],arN:[2,5]},capsule:{arN:[3,16]},cluster:{arN:[2,10]},bridge:{arW:[2,9]},observatory:{arN:[1,4]},temple:{arW:[3,16],arD:[3,24]}},lim=k=>grid()?k==='arN'?LIM.arN:LIM[k]:timber()?k==='arN'?[1,2]:[3,13]:(OWN[v('arF')]||{})[k]||(k==='arN'?[1,16]:[3,16]);
  const num=s=>{let h=0;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h%100000+1};
  const KEY={arW:'nx',arD:'ny',arN:'nz',arH:'sh'};
  function st(){const o={kind:'building',trad:v('arT'),seed:num(S.seed),eng:2};if(!timber())o.form=v('arF');for(const k in KEY)if(v(k)!=null&&(KEY[k]==='sh'?grid():has(KEY[k]))){const l=lim(k);o[KEY[k]]=Math.max(l[0],Math.min(l[1],+v(k)))}if(grid()&&+v('arB')>0&&digs())o.nb=+v('arB');
   if(v('arEnv')!=='open'&&!o.nb)o.env=v('arEnv');if(v('arY')==='off'){o.court=0;o.nowall=1}if(+v('arTime')!==0||tPlay!=null)o.site=1;return o}
+ /* what pulling each side of the building changes. A side that is not here cannot be pulled, so nothing offers it */
+ const SIDE={basilica:{y:'arW'},temple:{x:'arW',y:'arD'},glasshouse:{x:'arW'},bridge:{x:'arW'},round:{x:'arW',y:'arW'},helix:{x:'arW',y:'arW'}},side=n=>{if(n[2]<0)return digs()?'arB':'';const q=timber()?{x:'arW',y:'arD'}:grid()?SIDE[v('arF')]||{x:'arW',y:'arD'}:SIDE[v('arF')]||{},k=n[2]?'arN':q[n[0]?'x':'y'];return k&&has(KEY[k])?k:''},pulls=()=>[[1,0,0],[0,1,0],[0,0,1]].some(side);
+ /* these shapes are made one way only. The great hall comes Gothic or Romanesque */
+ const oneWay=()=>!timber()&&!grid(),trad=()=>!oneWay()?v('arT'):v('arF')==='basilica'?v('arT')==='roman'?'roman':'gothic':'';
+ /* the temple's depth follows its width until either is changed */const pin=()=>{if(v('arF')==='temple'&&!timber()&&S.arD==null)S.arD=size('arD')};
  const digs=()=>grid()&&!['round','helix','wave'].includes(v('arF'));
  const sliceable=()=>!SOLID[v('arF')]||timber();
  const ST={model:'paper',watercolour:'watercolour',blueprint:'blueprint'};
@@ -36,7 +41,7 @@ const AR=(()=>{let L=null,bad='',hold=null,more=0,last=null,tPlay=null;const eng
   const out=A.lookOf(m,q,W,H);out.frameBox=b;return out}
  /* the newest few buildings are kept, so stepping through settings or history doesn't make them again */
  const made=new Map();function mesh(lod,pic){const s=st(),k=JSON.stringify(s)+(lod?'~':'');let m=made.get(k);if(!m&&lod){m=made.get(JSON.stringify(s));if(m)return m}if(m){made.delete(k);made.set(k,m);return m}
-  const A=eng(),most=lod?25e4:matchMedia('(pointer:coarse)').matches?6e5:1e6;m=A.within(s,most);m.vb=m.vb.slice();m.ib=m.ib.slice();m.key=k;m.bb={lo:m.lo.slice(),hi:m.hi.slice()};if(pic&&made.size>3)made.delete([...made.keys()].find(q=>q.endsWith('~'))||'');made.set(k,m);if(made.size>6)made.delete(made.keys().next().value);return m}
+  const A=eng(),most=lod?25e4:matchMedia('(pointer:coarse)').matches?6e5:1e6;try{m=A.within(s,most)}catch(e){/* too big for the quick one: the full one, if the device can */if(!lod||!e.big)throw e;return mesh(false,pic)}m.vb=m.vb.slice();m.ib=m.ib.slice();m.key=k;m.bb={lo:m.lo.slice(),hi:m.hi.slice()};if(pic&&made.size>3)made.delete([...made.keys()].find(q=>q.endsWith('~'))||'');made.set(k,m);if(made.size>6)made.delete(made.keys().next().value);return m}
  /* a small picture doesn't need every glazing bar */const lite=(W,H,k)=>Math.max(W,H)*k<520;
  /* one drawing surface for the picture on the screen, one for everything else (thumbnails, exports, the look at a Surprise) */
  const RR={};function surface(id){let r=RR[id];if(r&&!r.R.gl.isContextLost())return r;const c=document.createElement('canvas');r=RR[id]={c,R:new(eng().Renderer)(c),m:'',k:''};c.addEventListener('webglcontextlost',e=>{e.preventDefault();delete RR[id];if(id==='main')setTimeout(()=>req(),300)});return r}
@@ -52,10 +57,10 @@ const AR=(()=>{let L=null,bad='',hold=null,more=0,last=null,tPlay=null;const eng
    const n=paint(r,m,W,H,px,want,rq?2:live||pl?10:12);r.at=last={id,want,n,shown:n};x.drawImage(r.c,0,0,W,H);if(n<want)settle()
   }catch(e){if(e&&e.big)none(x,W,H,'This building is too big for this device.');else{if(!bad)console.error('Architecture',e);bad=String(e&&e.message||e);none(x,W,H,/WebGL2/.test(bad)?'This browser cannot draw buildings.':'This building could not be drawn.')}}}
  /* the real sizes of what stands there, for the controls */
- const specK={k:''};const spec=()=>{const s=st(),k=JSON.stringify(s);if(specK.k!==k){specK.k=k;let b={};try{b=eng().spec(s);if(!grid()){const m=made.get(k);b=m&&m.note&&m.note.B||b}}catch(_){}specK.b=b}return specK.b||{}};
- const DEFN={nx:{hanok:5,palace:5,japan:4,basilica:6,temple:6,arena:36,glasshouse:7,bridge:4},ny:{palace:4},nz:{palace:1,arena:3,capsule:10,cluster:5}},size=k=>{const q=KEY[k];if(v(k)!=null)return+v(k);const b=spec()[q];return b!=null?b:(DEFN[q]||{})[timber()?v('arT'):v('arF')]||(q==='sh'?3.6:4)};
+ const specK={k:''};const spec=()=>{const s=st(),k=JSON.stringify(s);if(specK.k!==k){specK.k=k;let b={};try{b=eng().spec(s);if(!grid()){const m=mesh(true);b={...b,...(m.note&&m.note.B||{})._def}}}catch(_){}specK.b=b}return specK.b||{}};
+ const DEFN={nx:{hanok:5,palace:5,japan:4,basilica:6,temple:6,arena:36,glasshouse:7,bridge:4},ny:{palace:4},nz:{palace:1,arena:3,capsule:10,cluster:5}},size=k=>{const q=KEY[k];if(v(k)!=null)return+v(k);const b=spec()[q];return b!=null?q==='sh'?b:Math.round(b):(DEFN[q]||{})[timber()?v('arT'):v('arF')]||(q==='sh'?3.6:4)};
   const age=t=>{if(t<=-.99)return'Bare ground';if(Math.abs(t)<.01)return'Finished';if(t>0)return t<.3?'Neglected':t<.65?'Coming down':'Ruin';const n=grid()?size('arN'):0;if(!n)return'Going up';const T=(1+t)*(n+6+(+v('arB')||0))-(+v('arB')||0);return T<0?'Digging the basement':T<.4?'Laying the base':T<n+1?'Floor '+Math.max(1,Math.min(n,Math.floor(T+.4)))+' going up':T<n+3.6?'Roof going on':'Fitting out'};
- return{eng,lim,age,TR,FR,ENVN,ST,v,st,show,mesh,draw,spec,size,has,grid,timber,digs,sliceable,num,KEY,
+ return{eng,lim,age,TR,FR,ENVN,ST,v,st,show,mesh,draw,spec,size,has,grid,timber,side,pulls,trad,oneWay,pin,digs,sliceable,num,KEY,
   set hold(b){hold=b},get hold(){return hold},set play(t){tPlay=t},get play(){return tPlay},get main(){return RR.main},
   /* a new shape starts from its own proportions */
   fresh(){for(const k of['arW','arD','arN','arH'])S[k]=null;S.arB=0;S.arSl=0;S.arPull=0}}})();
@@ -67,5 +72,5 @@ SIGPRE.arch=()=>{let t=arTimeAt(+AR.v('arTime'),SG);if(SIGT.amt>.01){const x=Mat
 SIGTOUCH.arch=1;
 /* what a screen reader says about it */
 const arSay=tone=>{const f=AR.timber()?'house':(AR.FR[AR.v('arF')]||'building').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()),e={garden:'in a garden',wood:'among trees',square:'on a square',street:'on a street',water:'beside water',cliff:'on a cliff',dunes:'among dunes'}[AR.v('arEnv')],t=+AR.v('arTime'),n=AR.grid()?AR.size('arN'):0,st=AR.v('arSt');
- return `${({model:'A paper model of',watercolour:'A watercolour of',blueprint:'A blueprint of'})[st]||'A drawing of'} ${/^[aeiou]/i.test(AR.TR[AR.v('arT')])?'an':'a'} ${AR.TR[AR.v('arT')]} ${f}${n?', '+n+(n===1?' floor':' floors'):''}${e&&!(+S.arB>0)?', '+e:''}${t<0?', half built':t>.3?', falling into ruin':''}${+S.arSl>=5&&AR.sliceable()?', sliced open so the rooms show':''}${+S.arPull>0?', its floors lifted apart':''}, ${tone}.`};
+ return `${({model:'A paper model of',watercolour:'A watercolour of',blueprint:'A blueprint of'})[st]||'A drawing of'} ${(w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w)((AR.trad()?AR.TR[AR.trad()]+' ':'')+f)}${n?', '+n+(n===1?' floor':' floors'):''}${e&&!(+S.arB>0)?', '+e:''}${t<0?', half built':t>.3?', falling into ruin':''}${+S.arSl>=5&&AR.sliceable()?', sliced open so the rooms show':''}${+S.arPull>0?', its floors lifted apart':''}, ${tone}.`};
 if(typeof window!=='undefined')window.AR=AR;

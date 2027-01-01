@@ -23,6 +23,19 @@ test('a drag turns, resizes or slices, changes only what is held, and is one und
   await end(p);
 });
 
+test('only what works is offered: a side that can be pulled grows, the others are left alone, and nothing is shown that does nothing', async () => {
+  const p = await app(); await begin(p, 'ar1'); const shown = () => p.locator('.arPill button:visible').allInnerTexts();
+  // the cathedral grows along its length only
+  assert.deepEqual(await p.evaluate(() => [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]].map(AR.side)), ['', 'arW', '', '']);
+  const bad = await p.evaluate(() => { const S = __T.S, out = [], size = () => { const b = AR.mesh(true).bb; return b.hi.map((v, i) => v - b.lo[i]); }; for (const [t, f] of [...['basilica', 'temple', 'arena', 'glasshouse', 'observatory', 'capsule', 'bridge', 'bar', 'court', 'round'].map(f => ['classical', f]), ['hanok', 'bar'], ['palace', 'bar'], ['japan', 'bar'], ['china', 'bar']]) { Object.assign(S, { arT: t, arF: f, arEnv: 'open', arTime: 0, seed: 'a1' }); AR.fresh(); AR.pin(); const a = size(); for (const n of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) { const k = AR.side(n); if (!k) continue; const v = AR.size(k), o = S[k], i = n.indexOf(1), up = v < AR.lim(k)[1] ? 1 : -1; S[k] = v + up; if ((size()[i] - a[i]) * up < .2) out.push([t, f, k]); S[k] = o; } } return out; });
+  assert.deepEqual(bad, []);
+  const rows = o => p.evaluate(async o => { Object.assign(__T.S, { arT: 'classical', arF: 'bar', arSt: 'model', arB: 0 }, o); __T.sync(); await new Promise(r => setTimeout(r, 500)); return ['arPlace', 'arYard', 'arSlice', 'arLight', 'arLine', 'arD'].filter(k => { const r = document.querySelector(`.crow[data-row="kr_${k}"]`); return !r.hidden && !r.classList.contains('wsEmpty') && r.style.display !== 'none'; }); }, o);
+  assert.deepEqual(await rows({}), ['arPlace', 'arSlice', 'arLight', 'arD']); assert.deepEqual(await shown(), ['Turn', 'Resize', 'Slice']);
+  assert.deepEqual(await rows({ arF: 'bridge' }), ['arLight']); assert.deepEqual(await shown(), ['Turn', 'Resize'], 'the bridge is solid inside');
+  assert.deepEqual(await rows({ arSt: 'blueprint' }), ['arPlace', 'arSlice', 'arLine', 'arD']); assert.deepEqual(await rows({ arT: 'japan' }), ['arPlace', 'arSlice', 'arLight']);
+  await end(p);
+});
+
 test('the wheel only looks closer, and Escape puts a drag back', async () => {
   const p = await app(); await begin(p, 'ar5'); await p.mouse.move(260, 340); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, -120); await wait(p, 800); assert.ok(await p.evaluate(() => UWVIEW.z) > 1.2); assert.equal((await now(p, 'arZoom'))[0], 1, 'the artwork is left alone'); await p.evaluate(() => UWVIEW.reset());
   const az = await now(p, 'arAz'); await p.mouse.move(260, 340); await p.mouse.down(); await p.mouse.move(340, 340); await wait(p, 100); assert.notDeepEqual(await now(p, 'arAz'), az); await p.keyboard.press('Escape'); await p.mouse.up(); await wait(p, 300); assert.deepEqual(await now(p, 'arAz'), az); await end(p);

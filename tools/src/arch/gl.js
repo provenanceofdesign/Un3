@@ -100,14 +100,14 @@ struct S{int mat,part,id;float var,tone,d;vec3 N,P;bool cap,core,sky;};
 S get(vec2 uv){S s;vec4 a=texture(g0,uv),b=texture(g1,uv);s.d=texture(gd,uv).r;s.sky=s.d>=1.;s.mat=int(a.r*255.+.5);s.var=a.g;int p=int(a.b*255.+.5);s.cap=(p&64)!=0;s.core=(p&32)!=0;s.part=p&31;s.tone=a.a;s.N=unoct(b.xy);s.id=int(b.z*255.+.5)*256+int(b.w*255.+.5);s.P=wp(uv,s.d);return s;}
 vec2 li(vec2 uv){vec4 l=texture(uLt,uv);float nz=unoct(texture(g1,uv).xy).z;float ex=nz>=0.?mix(.47,1.,nz):mix(.47,.08,-nz);float q=pow(max(l.y*uLn.y/ex,0.),uOpen);if(uFill>0.){vec3 n=unoct(texture(g1,uv).xy);q=max(q,uFill*(.72+.22*n.z+.18*n.x-.14*n.y));}return vec2(l.x*uLn.x,min(q,1.08));}
 vec3 bgAt(vec2 uv){if(uSkyM==0)return uBg;vec3 c=mix(uBg2,uPal[23],smoothstep(.3,1.,uv.y));if(uDisc.w>0.){vec2 q=(uv-uDisc.xy)*uR/min(uR.x,uR.y);float r=length(q);c=mix(c,mix(uSunC,uBg2,.35*smoothstep(.1,-1.,q.y/uDisc.z)),smoothstep(uDisc.z+.0015,uDisc.z-.0015,r));c+=uSunC*.16*exp(-max(r-uDisc.z,0.)*5.);}return c;}
-float edge(vec2 uv,S s,float w,out float sil){vec2 px=max(w,.8)/uR;float e=0.;sil=0.;float mp=0.;
+float edge(vec2 uv,S s,float w,out float sil){float lk=uLw/1.05;/* below the thinnest line a pixel can show, Line weight makes it paler */vec2 px=max(w,.8*max(1.,lk))/uR;float e=0.;sil=0.;float mp=0.;
  for(int i=0;i<8;i++){float a=float(i)*.7853982+.3927;vec2 q=uv+vec2(cos(a),sin(a))*px;if(uU<.5)q=(floor(q*uR)+.5)/uR;float dd=texture(gd,q).r;bool sk=dd>=1.;if(s.sky){continue;}
   if(sk){if(s.mat==7)continue;e+=1.;sil+=1.;continue;}
   vec4 b=texture(g1,q);int id=int(b.z*255.+.5)*256+int(b.w*255.+.5);if(s.mat==7&&id==s.id)continue;vec3 n=unoct(b.xy),p=wp(q,dd);float pd=dot(p-s.P,s.N);float zz=dd-s.d;
   float far=uPersp>.5?length(p-uEye)-length(s.P-uEye):dot(p-s.P,uDir);float thr=uRad*.0035;
   if(far>thr&&abs(pd)>thr*.6){e+=1.;sil+=far>uRad*.03?1.:.3;}
   else if(far>-thr&&(id!=s.id||dot(n,s.N)<.86)){if(far>1e-4*uRad||id>s.id||dot(n,s.N)<.86)e+=.8;}}
- sil=clamp(sil*.3,0.,1.);return clamp(e*.42,0.,1.);}
+ sil=clamp(sil*.3,0.,1.);return clamp(e*.42,0.,1.)*clamp(lk*1.0001,0.,1.);}
 vec3 alb(S s){int m=s.mat;if(s.cap)return uPal[20];vec3 c=uPal[m];if(s.core)c=mix(c,uPal[14],.55)*.93;float v=(s.var-.5);if(m==0||m==1||m==2||m==3||m==4||m==10||m==11||m==14||m==16||m==13)c*=1.+v*.16;c*=1.-s.tone*.42;return c;}
 float dl(S s,vec2 l){return max(dot(s.N,uSun),0.)/max(uSun.z,.46)*l.x;}
 vec3 lit(S s,vec2 l){vec3 a=alb(s);if(s.mat==15)return mix(a,a*1.25,uNight);float up=.5+.5*s.N.z;vec3 L=uAmb*(l.y*.9+.1)*mix(.74,1.,up)+uSunC*min(dl(s,l),1.2)*uSunD;L=pow(max(L,vec3(.001)),vec3(uExp));return a*L;}

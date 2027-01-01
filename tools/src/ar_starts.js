@@ -5,17 +5,17 @@ Object.assign(PRESETS,(()=>{const P=(n,o)=>({kind:'arch',n,sparks:0,bloom:0,...o
  ar3:P('Night tower',{arT:'deco',arF:'setback',arEnv:'street',palette:'ember_4',arLens:34,arEl:16,arAz:36,arN:16}),
  ar4:P('Hanok in pines',{arT:'hanok',arEnv:'wood',palette:'paper',arSt:'watercolour',arAz:38,arEl:38}),
  ar5:P('Garden palace',{arT:'classical',arF:'H',arW:11,arD:7,arN:2,arEnv:'garden',palette:'bauhaus',arEl:42}),
- ar6:P('Castle',{arT:'gothic',arF:'cluster',arEnv:'cliff',palette:'pastel_3',arLens:24,arEl:16,arAz:30}),
+ ar6:P('Castle',{arF:'cluster',arEnv:'cliff',palette:'pastel_3',arLens:24,arEl:16,arAz:30}),
  ar7:P('Courtyard',{arT:'islamic',arF:'court',arW:9,arD:9,arN:2,arEnv:'square',palette:'pastel_2',arEl:52}),
  ar8:P('Twist',{arT:'parametric',arF:'twist',arEnv:'water',palette:'neon',arLens:36,arEl:8,arAz:30}),
  ar9:P('Ksar',{arT:'adobe',arF:'kasbah',arW:6,arD:6,arN:5,arEnv:'dunes',palette:'blueprint_2',arLens:30,arEl:13,arAz:34,arSunH:.24}),
- ar10:P('Capsules',{arT:'bauhaus',arF:'capsule',arEnv:'street',palette:'news_4',arAz:40,arEl:30}),
+ ar10:P('Capsules',{arF:'capsule',arEnv:'street',palette:'news_4',arAz:40,arEl:30}),
  ar11:P('Grand hall',{arT:'palace',arN:2,arY:'off',palette:'bauhaus_2',arEnv:'square',arLens:28,arEl:14,arAz:32,arZoom:1.3}),
  ar12:P('Open library',{arT:'classical',arF:'bar',arW:7,arD:5,arN:6,palette:'blueprint',arSl:100,arSlA:-45,arSlD:.62,arEl:28}),
  ar13:P('Floors apart',{arT:'bauhaus',arF:'pinwheel',arW:7,arD:7,arN:4,arPull:4.5,arSt:'blueprint',palette:'drafting'}),
  ar14:P('Below ground',{arT:'midcentury',arF:'bar',arW:6,arD:5,arN:3,arB:3,arSl:90,arSlA:-45,arSlD:.5,arSt:'watercolour',palette:'pastel_2',arEl:26}),
  ar15:P('Half built',{arT:'brutal',arF:'stack',arTime:-.42,palette:'news_2',arAz:48,arZoom:.78,arPy:-.06}),
- ar16:P('Left to the trees',{arT:'roman',arF:'temple',arTime:.55,arEnv:'wood',arSt:'watercolour',palette:'moss'})}})());
+ ar16:P('Left to the trees',{arF:'temple',arTime:.55,arEnv:'wood',arSt:'watercolour',palette:'moss'})}})());
 /* ---- what a surprise and a variation may move (ws_core.js). Every number is a place on its slider ---- */
 (()=>{const n=(r,a,b,s)=>+(Math.round((a+(b-a)*r())/s)*s).toFixed(3),pick=(r,L)=>L[Math.min(L.length-1,Math.floor(r()*L.length))],i=(r,a,b)=>Math.min(b,a+Math.floor(r()*(b-a+1)));
  const ROOM={bar:[[4,9],[3,6],[2,6]],L:[[6,10],[6,9],[2,5]],H:[[9,13],[6,8],[2,4]],cross:[[7,10],[7,10],[2,6]],court:[[7,11],[7,11],[2,4]],setback:[[6,9],[6,8],[10,20]],terrace:[[7,10],[6,8],[4,7]],stack:[[6,9],[6,8],[5,9]],tower:[[6,8],[6,8],[9,16]],twin:[[8,10],[5,6],[10,16]],pinwheel:[[6,9],[6,9],[3,7]],gate:[[7,10],[4,5],[6,10]],kasbah:[[5,8],[5,8],[3,6]],twist:[[5,7],[5,7],[12,20]],wave:[[9,14],[4,5],[3,6]],round:[[9,12],[9,12],[3,6]],helix:[[7,10],[7,10],[4,7]],basilica:[[5,9]],temple:[[5,8]],arena:[[28,48],0,[2,4]],glasshouse:[[6,10]],capsule:[0,0,[7,13]],cluster:[0,0,[4,7]],bridge:[[3,6]]};

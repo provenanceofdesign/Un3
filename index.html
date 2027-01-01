@@ -5406,14 +5406,14 @@ struct S{int mat,part,id;float var,tone,d;vec3 N,P;bool cap,core,sky;};
 S get(vec2 uv){S s;vec4 a=texture(g0,uv),b=texture(g1,uv);s.d=texture(gd,uv).r;s.sky=s.d>=1.;s.mat=int(a.r*255.+.5);s.var=a.g;int p=int(a.b*255.+.5);s.cap=(p&64)!=0;s.core=(p&32)!=0;s.part=p&31;s.tone=a.a;s.N=unoct(b.xy);s.id=int(b.z*255.+.5)*256+int(b.w*255.+.5);s.P=wp(uv,s.d);return s;}
 vec2 li(vec2 uv){vec4 l=texture(uLt,uv);float nz=unoct(texture(g1,uv).xy).z;float ex=nz>=0.?mix(.47,1.,nz):mix(.47,.08,-nz);float q=pow(max(l.y*uLn.y/ex,0.),uOpen);if(uFill>0.){vec3 n=unoct(texture(g1,uv).xy);q=max(q,uFill*(.72+.22*n.z+.18*n.x-.14*n.y));}return vec2(l.x*uLn.x,min(q,1.08));}
 vec3 bgAt(vec2 uv){if(uSkyM==0)return uBg;vec3 c=mix(uBg2,uPal[23],smoothstep(.3,1.,uv.y));if(uDisc.w>0.){vec2 q=(uv-uDisc.xy)*uR/min(uR.x,uR.y);float r=length(q);c=mix(c,mix(uSunC,uBg2,.35*smoothstep(.1,-1.,q.y/uDisc.z)),smoothstep(uDisc.z+.0015,uDisc.z-.0015,r));c+=uSunC*.16*exp(-max(r-uDisc.z,0.)*5.);}return c;}
-float edge(vec2 uv,S s,float w,out float sil){vec2 px=max(w,.8)/uR;float e=0.;sil=0.;float mp=0.;
+float edge(vec2 uv,S s,float w,out float sil){float lk=uLw/1.05;/* below the thinnest line a pixel can show, Line weight makes it paler */vec2 px=max(w,.8*max(1.,lk))/uR;float e=0.;sil=0.;float mp=0.;
  for(int i=0;i<8;i++){float a=float(i)*.7853982+.3927;vec2 q=uv+vec2(cos(a),sin(a))*px;if(uU<.5)q=(floor(q*uR)+.5)/uR;float dd=texture(gd,q).r;bool sk=dd>=1.;if(s.sky){continue;}
   if(sk){if(s.mat==7)continue;e+=1.;sil+=1.;continue;}
   vec4 b=texture(g1,q);int id=int(b.z*255.+.5)*256+int(b.w*255.+.5);if(s.mat==7&&id==s.id)continue;vec3 n=unoct(b.xy),p=wp(q,dd);float pd=dot(p-s.P,s.N);float zz=dd-s.d;
   float far=uPersp>.5?length(p-uEye)-length(s.P-uEye):dot(p-s.P,uDir);float thr=uRad*.0035;
   if(far>thr&&abs(pd)>thr*.6){e+=1.;sil+=far>uRad*.03?1.:.3;}
   else if(far>-thr&&(id!=s.id||dot(n,s.N)<.86)){if(far>1e-4*uRad||id>s.id||dot(n,s.N)<.86)e+=.8;}}
- sil=clamp(sil*.3,0.,1.);return clamp(e*.42,0.,1.);}
+ sil=clamp(sil*.3,0.,1.);return clamp(e*.42,0.,1.)*clamp(lk*1.0001,0.,1.);}
 vec3 alb(S s){int m=s.mat;if(s.cap)return uPal[20];vec3 c=uPal[m];if(s.core)c=mix(c,uPal[14],.55)*.93;float v=(s.var-.5);if(m==0||m==1||m==2||m==3||m==4||m==10||m==11||m==14||m==16||m==13)c*=1.+v*.16;c*=1.-s.tone*.42;return c;}
 float dl(S s,vec2 l){return max(dot(s.N,uSun),0.)/max(uSun.z,.46)*l.x;}
 vec3 lit(S s,vec2 l){vec3 a=alb(s);if(s.mat==15)return mix(a,a*1.25,uNight);float up=.5+.5*s.N.z;vec3 L=uAmb*(l.y*.9+.1)*mix(.74,1.,up)+uSunC*min(dl(s,l),1.2)*uSunD;L=pow(max(L,vec3(.001)),vec3(uExp));return a*L;}
@@ -5908,7 +5908,7 @@ function timberBuilding(M,B){const S=B.seeds,r=rng(S.mass,'t'),rf=rng(S.face,'f'
      const gx=-W*.18;seg(-x,y0,gx-1.6,y0);seg(gx+1.6,y0,x,y0);seg(x,y0,x,y1);seg(x,y1,-x,y1);seg(-x,y1,-x,y0);hall({nx:1,ny:1,bx:2.6,by:1.6,plat:.2,fl:.05,ph:2.5,pr:.12,over:.8,roof:'gable',pitch:.62,lift:.12,conc:.25,noraf:det<2,face:(s)=>s===0?'door':'open',thatch:R.thatch,flat:1,level:flat?0:1},gx,y0);
      M.part=PART.plant;for(let i=0;i<3;i++)tree(M,r.r(-x+1.5,-x+3),r.r(y0+2,y1-2),0,r.r(3,5),r,{k:'pine'});}
    if(det>1){M.mat=MAT.wood;M.part=PART.inside;M.level=flat?0:1;for(let i=0;i<6;i++){M.newId();M.mat=MAT.book;const x=W/2+1.6+(i%2)*.0,y=D+1.2-i*.85;M.push().tr(x,y,0);M.lathe([[0,0],[.22,0],[.36,.35],[.3,.65],[.18,.75],[0,.75]],12);M.pop();}}}
- else if(B.trad==='palace'){const nx=AL.or(B,'nx',r.pick([5,5,7])),ny=AL.or(B,'ny',r.i(3,5)),k=B.bay||4;const two=B.nz?B.nz>1:r()<.5;const c={round:1,pr:.26,brackets:3,inter:2,bu:.32,st:'palace',mat:MAT.roof,pitch:pit||.6,lift:.75,conc:.42,over:2,rh:.6,rl:.35,ts:.42,rs:.55,gm:MAT.accent,anh:.5,bm:MAT.leaf,rm:MAT.leaf,pm2:MAT.accent,leaves:3};
+ else if(B.trad==='palace'){const nx=AL.or(B,'nx',r.pick([5,5,7])),ny=AL.or(B,'ny',r.i(3,5)),k=B.bay||4;const two=B.nz?B.nz>1:r()<.5;(B._def=B._def||{}).nz=two?2:1;const c={round:1,pr:.26,brackets:3,inter:2,bu:.32,st:'palace',mat:MAT.roof,pitch:pit||.6,lift:.75,conc:.42,over:2,rh:.6,rl:.35,ts:.42,rs:.55,gm:MAT.accent,anh:.5,bm:MAT.leaf,rm:MAT.leaf,pm2:MAT.accent,leaves:3};
    const lo=Object.assign({nx,ny,bx:k,by:k*.92,plat:2.4,tiers:2,tg:3.2,pm:2.4,rails:1,steps:[0,1,2,3],ph:4,fl:.1,face:()=>'door',roof:two?'hip':'paljak'},c);
    if(!two)hall(lo,0,0);else{const o=Object.assign({},lo,{tg2:.4});const q=hall(Object.assign(o,{roof:'paljak',pitch:(pit||.6)*.0+.42,tg2:.5}),0,0);const z=q.zt+1.5;const L=flat?0:6;const u=hall(Object.assign({},c,{nx:nx-1,ny:ny-1,bx:k*.98,by:k*.9,plat:0,pm:0,fl:.0,dz:z+1.1,ph:1.9,face:()=>'door',roof:'paljak',lv:6,steps:[],over:2}),0,0);}
    if(B.court!==0){const w=nx*k*1.9,d=ny*k+34,y0=-d+ny*k*.9;M.level=flat?0:1;M.part=PART.base;M.mat=MAT.path;M.newId();M.pat=6;M.pa=18;M.pb=18;M.box(-w/2,y0,-.3,w/2,ny*k,-.0);M.pat=0;M.mat=MAT.stone;M.newId();M.box(-2.2,y0,0,2.2,-ny*k/2-7,.16);M.newId();M.box(-.8,y0,.16,.8,-ny*k/2-7,.24);for(let i=0;i<8;i++)for(const s of[-1,1]){M.newId();M.box(s*4-.25,y0+5+i*3,0,s*4+.25,y0+5.2+i*3,.9);}
@@ -6100,7 +6100,7 @@ function church(M,B){const sd=B.seeds||{mass:B.seed||1,face:B.seed||1,roof:B.see
  }
  M.warp=null;M.level=0;return{top:zb+Hn*1.6,levels:6};}
 // ---------- temple with a colonnade all the way round
-function temple(M,B){const r=rng((B.seeds||{mass:B.seed||1}).mass,'temple');M.warp=place(B);const L=lev(M,B);const nx=AL.or(B,'nx',r.pick([4,6,6,8])),ny=B.ny||nx*2-r.i(0,3),s=B.bay||2.9,H=AL.or(B,'sh',r.r(6.4,8.8)),k=.62;const W=(nx-1)*s,D=(ny-1)*s,X0=-W/2,Y0=-D/2;L(1);for(let i=0;i<3;i++){S2(M,MAT.stone,PART.base);M.pat=3;M.pa=18;M.pb=4;const g=1.9-i*.42;M.box(X0-g,Y0-g,i*.38-.4,-X0+g,-Y0+g,(i+1)*.38);M.pat=0;}const z=1.14;L(2);const col=(x,y,h,k2=1)=>{S2(M,MAT.wall,PART.structure);M.push().tr(x,y,z);const n=16;const p=(R)=>Array.from({length:n*2},(_,i)=>{const a=i/n*PI;const q=i%2?R*.9:R;return[Math.cos(a)*q,Math.sin(a)*q];});M.prism(p(k*k2),0,h*.5,p(k*k2*.95));M.prism(p(k*k2*.95),h*.5,h-.7,p(k*k2*.8));M.newId();M.lathe([[0,h-.7],[k*.82*k2,h-.7],[k*1.3*k2,h-.35],[0,h-.35]],18);M.box(-k*1.35*k2,-k*1.35*k2,h-.35,k*1.35*k2,k*1.35*k2,h);M.pop();};
+function temple(M,B){const r=rng((B.seeds||{mass:B.seed||1}).mass,'temple');M.warp=place(B);const L=lev(M,B);const nx=AL.or(B,'nx',r.pick([4,6,6,8])),ny=AL.or(B,'ny',nx*2-r.i(0,3)),s=B.bay||2.9,H=AL.or(B,'sh',r.r(6.4,8.8)),k=.62;const W=(nx-1)*s,D=(ny-1)*s,X0=-W/2,Y0=-D/2;L(1);for(let i=0;i<3;i++){S2(M,MAT.stone,PART.base);M.pat=3;M.pa=18;M.pb=4;const g=1.9-i*.42;M.box(X0-g,Y0-g,i*.38-.4,-X0+g,-Y0+g,(i+1)*.38);M.pat=0;}const z=1.14;L(2);const col=(x,y,h,k2=1)=>{S2(M,MAT.wall,PART.structure);M.push().tr(x,y,z);const n=16;const p=(R)=>Array.from({length:n*2},(_,i)=>{const a=i/n*PI;const q=i%2?R*.9:R;return[Math.cos(a)*q,Math.sin(a)*q];});M.prism(p(k*k2),0,h*.5,p(k*k2*.95));M.prism(p(k*k2*.95),h*.5,h-.7,p(k*k2*.8));M.newId();M.lathe([[0,h-.7],[k*.82*k2,h-.7],[k*1.3*k2,h-.35],[0,h-.35]],18);M.box(-k*1.35*k2,-k*1.35*k2,h-.35,k*1.35*k2,k*1.35*k2,h);M.pop();};
  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(i===0||j===0||i===nx-1||j===ny-1)col(X0+i*s,Y0+j*s,H);
  S2(M,MAT.wall2,PART.wall);const cx=W/2-s*1.02,c0=Y0+s*2,c1=-Y0-s*1.4;M.pat=3;M.pa=12;M.pb=5;M.box(-cx,c0,z,-cx+.7,c1,z+H);M.box(cx-.7,c0,z,cx,c1,z+H);M.box(-cx,c1-.7,z,cx,c1,z+H);M.box(-cx,c0,z,-1.4,c0+.7,z+H);M.box(1.4,c0,z,cx,c0+.7,z+H);M.box(-1.4,c0,z+H*.72,1.4,c0+.7,z+H);M.pat=0;S2(M,MAT.floor,PART.floor);M.pat=6;M.pa=14;M.pb=14;M.box(-cx,c0,z,cx,c1,z+.08);M.pat=0;S2(M,MAT.accent,PART.inside);M.box(-.9,c1-3.2,z,.9,c1-1.8,z+1.6);M.newId();M.cyl(0,c1-2.5,z+1.6,z+4.4,.5,.34,14);M.ball(0,c1-2.5,z+4.7,.42,1.1,12);if(nx>=6){for(const x of[-cx*.42,cx*.42])for(let q=0;q<4;q++)col(x,c0+3+q*(c1-c0-5)/3,H*.98,.6);}
  L(3);S2(M,MAT.trim,PART.ornament);const g=.75;for(const[a,b,c,d]of[[X0-g,Y0-g,-X0+g,Y0+g],[X0-g,-Y0-g,-X0+g,-Y0+g],[X0-g,Y0+g,X0+g,-Y0-g],[-X0-g,Y0+g,-X0+g,-Y0-g]]){M.newId();M.box(a,b,z+H,c,d,z+H+.85);M.mat=MAT.wall;M.newId();M.box(a+.06,b+.06,z+H+.85,c-.06,d-.06,z+H+1.75);M.mat=MAT.trim;}for(let f=0;f<4;f++){M.push().rz(f*PI/2);const hw=(f%2?D:W)/2+g,hd=(f%2?W:D)/2+g;const n=Math.round(hw*2/(s/2));S2(M,MAT.accent,PART.ornament);for(let i=0;i<=n;i++){const x=-hw+.35+(2*hw-.7)*i/n;M.box(x-.32,-hd-.05,z+H+.95,x+.32,-hd+.1,z+H+1.7);}M.pop();}M.newId();M.mat=MAT.trim;M.box(X0-g-.5,Y0-g-.5,z+H+1.75,-X0+g+.5,-Y0+g+.5,z+H+2.1);
@@ -6453,13 +6453,18 @@ const AR=(()=>{let L=null,bad='',hold=null,more=0,last=null,tPlay=null;const eng
  const FR={kasbah:'Fortress',bar:'Block',L:'L shape',H:'H shape',cross:'Cross',court:'Courtyard',setback:'Stepped tower',terrace:'Terraces',stack:'Stacked boxes',tower:'Tower on a base',twin:'Twin towers',pinwheel:'Pinwheel',gate:'Gateway',wave:'Wave',helix:'Spiral',twist:'Twisted tower',round:'Ring',
   basilica:'Great hall',temple:'Temple',arena:'Arena',glasshouse:'Glasshouse',observatory:'Observatory',capsule:'Capsules',cluster:'Castle',bridge:'Bridge'};
  const ENVN={open:'Open ground',garden:'Garden',wood:'Trees',square:'Square',street:'Street',water:'Water',cliff:'Cliff',dunes:'Dunes'};
- const TIMBER={hanok:1,palace:1,japan:1,china:1},ONE={basilica:['nx'],temple:['nx'],arena:['nx','nz'],glasshouse:['nx'],observatory:[],capsule:['nz'],cluster:['nz'],bridge:['nx']},SOLID={capsule:1,cluster:1,bridge:1};
- const v=(k,o=S)=>o[k]==null?ARD[k]:o[k],timber=()=>!!TIMBER[v('arT')],grid=()=>!timber()&&!ONE[v('arF')],has=k=>timber()?(k==='nx'&&v('arT')!=='china'||k==='ny'&&v('arT')==='palace'||k==='nz'&&v('arT')==='palace'):grid()||ONE[v('arF')].includes(k);
- const LIM={arW:[2,24],arD:[2,24],arN:[1,24],arH:[2.6,6]},OWN={arena:{arW:[12,80],arN:[2,5]},capsule:{arN:[3,16]},cluster:{arN:[2,10]},bridge:{arW:[2,9]}},lim=k=>grid()?k==='arN'?LIM.arN:LIM[k]:timber()?k==='arN'?[1,5]:[3,13]:(OWN[v('arF')]||{})[k]||(k==='arN'?[1,16]:[3,16]);
+ const TIMBER={hanok:1,palace:1,japan:1,china:1},ONE={basilica:['nx'],temple:['nx','ny'],arena:['nx','nz'],glasshouse:['nx'],observatory:['nz'],capsule:['nz'],cluster:['nz'],bridge:['nx']},SOLID={capsule:1,cluster:1,bridge:1};
+ const v=(k,o=S)=>o[k]==null?ARD[k]:o[k],timber=()=>!!TIMBER[v('arT')],grid=()=>!timber()&&!ONE[v('arF')],has=k=>timber()?(k==='nx'||k==='ny'&&v('arT')==='palace'||k==='nz'&&v('arT')==='palace'):grid()||ONE[v('arF')].includes(k);
+ const LIM={arW:[2,24],arD:[2,24],arN:[1,24],arH:[2.6,6]},OWN={arena:{arW:[12,80],arN:[2,5]},capsule:{arN:[3,16]},cluster:{arN:[2,10]},bridge:{arW:[2,9]},observatory:{arN:[1,4]},temple:{arW:[3,16],arD:[3,24]}},lim=k=>grid()?k==='arN'?LIM.arN:LIM[k]:timber()?k==='arN'?[1,2]:[3,13]:(OWN[v('arF')]||{})[k]||(k==='arN'?[1,16]:[3,16]);
  const num=s=>{let h=0;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h%100000+1};
  const KEY={arW:'nx',arD:'ny',arN:'nz',arH:'sh'};
  function st(){const o={kind:'building',trad:v('arT'),seed:num(S.seed),eng:2};if(!timber())o.form=v('arF');for(const k in KEY)if(v(k)!=null&&(KEY[k]==='sh'?grid():has(KEY[k]))){const l=lim(k);o[KEY[k]]=Math.max(l[0],Math.min(l[1],+v(k)))}if(grid()&&+v('arB')>0&&digs())o.nb=+v('arB');
   if(v('arEnv')!=='open'&&!o.nb)o.env=v('arEnv');if(v('arY')==='off'){o.court=0;o.nowall=1}if(+v('arTime')!==0||tPlay!=null)o.site=1;return o}
+ /* what pulling each side of the building changes. A side that is not here cannot be pulled, so nothing offers it */
+ const SIDE={basilica:{y:'arW'},temple:{x:'arW',y:'arD'},glasshouse:{x:'arW'},bridge:{x:'arW'},round:{x:'arW',y:'arW'},helix:{x:'arW',y:'arW'}},side=n=>{if(n[2]<0)return digs()?'arB':'';const q=timber()?{x:'arW',y:'arD'}:grid()?SIDE[v('arF')]||{x:'arW',y:'arD'}:SIDE[v('arF')]||{},k=n[2]?'arN':q[n[0]?'x':'y'];return k&&has(KEY[k])?k:''},pulls=()=>[[1,0,0],[0,1,0],[0,0,1]].some(side);
+ /* these shapes are made one way only. The great hall comes Gothic or Romanesque */
+ const oneWay=()=>!timber()&&!grid(),trad=()=>!oneWay()?v('arT'):v('arF')==='basilica'?v('arT')==='roman'?'roman':'gothic':'';
+ /* the temple's depth follows its width until either is changed */const pin=()=>{if(v('arF')==='temple'&&!timber()&&S.arD==null)S.arD=size('arD')};
  const digs=()=>grid()&&!['round','helix','wave'].includes(v('arF'));
  const sliceable=()=>!SOLID[v('arF')]||timber();
  const ST={model:'paper',watercolour:'watercolour',blueprint:'blueprint'};
@@ -6480,7 +6485,7 @@ const AR=(()=>{let L=null,bad='',hold=null,more=0,last=null,tPlay=null;const eng
   const out=A.lookOf(m,q,W,H);out.frameBox=b;return out}
  /* the newest few buildings are kept, so stepping through settings or history doesn't make them again */
  const made=new Map();function mesh(lod,pic){const s=st(),k=JSON.stringify(s)+(lod?'~':'');let m=made.get(k);if(!m&&lod){m=made.get(JSON.stringify(s));if(m)return m}if(m){made.delete(k);made.set(k,m);return m}
-  const A=eng(),most=lod?25e4:matchMedia('(pointer:coarse)').matches?6e5:1e6;m=A.within(s,most);m.vb=m.vb.slice();m.ib=m.ib.slice();m.key=k;m.bb={lo:m.lo.slice(),hi:m.hi.slice()};if(pic&&made.size>3)made.delete([...made.keys()].find(q=>q.endsWith('~'))||'');made.set(k,m);if(made.size>6)made.delete(made.keys().next().value);return m}
+  const A=eng(),most=lod?25e4:matchMedia('(pointer:coarse)').matches?6e5:1e6;try{m=A.within(s,most)}catch(e){/* too big for the quick one: the full one, if the device can */if(!lod||!e.big)throw e;return mesh(false,pic)}m.vb=m.vb.slice();m.ib=m.ib.slice();m.key=k;m.bb={lo:m.lo.slice(),hi:m.hi.slice()};if(pic&&made.size>3)made.delete([...made.keys()].find(q=>q.endsWith('~'))||'');made.set(k,m);if(made.size>6)made.delete(made.keys().next().value);return m}
  /* a small picture doesn't need every glazing bar */const lite=(W,H,k)=>Math.max(W,H)*k<520;
  /* one drawing surface for the picture on the screen, one for everything else (thumbnails, exports, the look at a Surprise) */
  const RR={};function surface(id){let r=RR[id];if(r&&!r.R.gl.isContextLost())return r;const c=document.createElement('canvas');r=RR[id]={c,R:new(eng().Renderer)(c),m:'',k:''};c.addEventListener('webglcontextlost',e=>{e.preventDefault();delete RR[id];if(id==='main')setTimeout(()=>req(),300)});return r}
@@ -6496,10 +6501,10 @@ const AR=(()=>{let L=null,bad='',hold=null,more=0,last=null,tPlay=null;const eng
    const n=paint(r,m,W,H,px,want,rq?2:live||pl?10:12);r.at=last={id,want,n,shown:n};x.drawImage(r.c,0,0,W,H);if(n<want)settle()
   }catch(e){if(e&&e.big)none(x,W,H,'This building is too big for this device.');else{if(!bad)console.error('Architecture',e);bad=String(e&&e.message||e);none(x,W,H,/WebGL2/.test(bad)?'This browser cannot draw buildings.':'This building could not be drawn.')}}}
  /* the real sizes of what stands there, for the controls */
- const specK={k:''};const spec=()=>{const s=st(),k=JSON.stringify(s);if(specK.k!==k){specK.k=k;let b={};try{b=eng().spec(s);if(!grid()){const m=made.get(k);b=m&&m.note&&m.note.B||b}}catch(_){}specK.b=b}return specK.b||{}};
- const DEFN={nx:{hanok:5,palace:5,japan:4,basilica:6,temple:6,arena:36,glasshouse:7,bridge:4},ny:{palace:4},nz:{palace:1,arena:3,capsule:10,cluster:5}},size=k=>{const q=KEY[k];if(v(k)!=null)return+v(k);const b=spec()[q];return b!=null?b:(DEFN[q]||{})[timber()?v('arT'):v('arF')]||(q==='sh'?3.6:4)};
+ const specK={k:''};const spec=()=>{const s=st(),k=JSON.stringify(s);if(specK.k!==k){specK.k=k;let b={};try{b=eng().spec(s);if(!grid()){const m=mesh(true);b={...b,...(m.note&&m.note.B||{})._def}}}catch(_){}specK.b=b}return specK.b||{}};
+ const DEFN={nx:{hanok:5,palace:5,japan:4,basilica:6,temple:6,arena:36,glasshouse:7,bridge:4},ny:{palace:4},nz:{palace:1,arena:3,capsule:10,cluster:5}},size=k=>{const q=KEY[k];if(v(k)!=null)return+v(k);const b=spec()[q];return b!=null?q==='sh'?b:Math.round(b):(DEFN[q]||{})[timber()?v('arT'):v('arF')]||(q==='sh'?3.6:4)};
   const age=t=>{if(t<=-.99)return'Bare ground';if(Math.abs(t)<.01)return'Finished';if(t>0)return t<.3?'Neglected':t<.65?'Coming down':'Ruin';const n=grid()?size('arN'):0;if(!n)return'Going up';const T=(1+t)*(n+6+(+v('arB')||0))-(+v('arB')||0);return T<0?'Digging the basement':T<.4?'Laying the base':T<n+1?'Floor '+Math.max(1,Math.min(n,Math.floor(T+.4)))+' going up':T<n+3.6?'Roof going on':'Fitting out'};
- return{eng,lim,age,TR,FR,ENVN,ST,v,st,show,mesh,draw,spec,size,has,grid,timber,digs,sliceable,num,KEY,
+ return{eng,lim,age,TR,FR,ENVN,ST,v,st,show,mesh,draw,spec,size,has,grid,timber,side,pulls,trad,oneWay,pin,digs,sliceable,num,KEY,
   set hold(b){hold=b},get hold(){return hold},set play(t){tPlay=t},get play(){return tPlay},get main(){return RR.main},
   /* a new shape starts from its own proportions */
   fresh(){for(const k of['arW','arD','arN','arH'])S[k]=null;S.arB=0;S.arSl=0;S.arPull=0}}})();
@@ -7812,7 +7817,7 @@ SIGPRE.arch=()=>{let t=arTimeAt(+AR.v('arTime'),SG);if(SIGT.amt>.01){const x=Mat
 SIGTOUCH.arch=1;
 /* what a screen reader says about it */
 const arSay=tone=>{const f=AR.timber()?'house':(AR.FR[AR.v('arF')]||'building').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()),e={garden:'in a garden',wood:'among trees',square:'on a square',street:'on a street',water:'beside water',cliff:'on a cliff',dunes:'among dunes'}[AR.v('arEnv')],t=+AR.v('arTime'),n=AR.grid()?AR.size('arN'):0,st=AR.v('arSt');
- return `${({model:'A paper model of',watercolour:'A watercolour of',blueprint:'A blueprint of'})[st]||'A drawing of'} ${/^[aeiou]/i.test(AR.TR[AR.v('arT')])?'an':'a'} ${AR.TR[AR.v('arT')]} ${f}${n?', '+n+(n===1?' floor':' floors'):''}${e&&!(+S.arB>0)?', '+e:''}${t<0?', half built':t>.3?', falling into ruin':''}${+S.arSl>=5&&AR.sliceable()?', sliced open so the rooms show':''}${+S.arPull>0?', its floors lifted apart':''}, ${tone}.`};
+ return `${({model:'A paper model of',watercolour:'A watercolour of',blueprint:'A blueprint of'})[st]||'A drawing of'} ${(w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w)((AR.trad()?AR.TR[AR.trad()]+' ':'')+f)}${n?', '+n+(n===1?' floor':' floors'):''}${e&&!(+S.arB>0)?', '+e:''}${t<0?', half built':t>.3?', falling into ruin':''}${+S.arSl>=5&&AR.sliceable()?', sliced open so the rooms show':''}${+S.arPull>0?', its floors lifted apart':''}, ${tone}.`};
 if(typeof window!=='undefined')window.AR=AR;
 
 function sigTick(dt){const T=SIGT;T.amt=T.down?Math.min(1,T.amt+dt*3):Math.max(0,T.amt-dt*1.5);if(T.amt>0)T.clk+=dt;T.fl+=dt*2.5*T.amt}
@@ -7856,8 +7861,8 @@ const UWSIG=(()=>{const N={glyphs:['Rewriting','The letters stay put. A slow wav
   const b=row.querySelector('.sigPlay'),h=(on?PAUSE:PLAY)+'<span>'+(on?'Pause':'Play')+'</span>';if(b.innerHTML!==h)b.innerHTML=h;
   const cv=document.getElementById('cv'),host=cv&&(cv.closest('#frame,figure')||cv.parentNode);if(host&&pill.parentNode!==host){if(getComputedStyle(host).position==='static')host.style.position='relative';host.append(pill)}
   const ph=on?PAUSE:PLAY;if(pill.innerHTML!==ph){pill.innerHTML=ph;pill.setAttribute('aria-label',on?'Pause':'Play');pill.title=on?'Pause':'Play'}
-  if(host&&cv.offsetWidth){const hr=host.getBoundingClientRect(),cr=cv.getBoundingClientRect(),vb=Math.min(cr.bottom,hr.bottom,innerHeight,...[...document.querySelectorAll('.bench,.sheet')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.top>cr.top+40&&r.left<cr.right&&r.right>cr.left).map(r=>r.top)),l=Math.max(cr.left,hr.left)-hr.left+12,t=vb-hr.top-56;pill.style.left=l+'px';pill.style.top=t+'px';pill.style.bottom='auto'}
-  pill.hidden=!k||!cv||!cv.offsetWidth||!!document.querySelector('.smPick:not([hidden])')}
+  if(host&&cv.offsetWidth){const hr=host.getBoundingClientRect(),cr=cv.getBoundingClientRect(),vb=Math.min(cr.bottom,hr.bottom,innerHeight,...[...document.querySelectorAll('.bench,.sheet,#smBar')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.top>cr.top+40&&r.left<cr.right&&r.right>cr.left).map(r=>r.top)),l=Math.max(cr.left,hr.left)-hr.left+12,t=vb-hr.top-56;pill.style.left=l+'px';pill.style.top=t+'px';pill.style.bottom='auto'}
+  /* a piece with its own movements has a Play with their time: one Play is enough */const mv=document.querySelector('.mvPill');pill.hidden=!!(mv&&mv.offsetWidth&&mv.checkVisibility({visibilityProperty:true}))||!k||!cv||!cv.offsetWidth||!!document.querySelector('.smPick:not([hidden])')}
  setInterval(sync,500);addEventListener('load',()=>setTimeout(sync,300));
  return{line,sync,toggle,names:N}})();window.UWSIG=UWSIG;
 
@@ -11805,17 +11810,16 @@ const ARUI=(()=>{const B=document.body,D=document,cvE=()=>D.getElementById('cv')
  /* ---- drags. Each gives back a move(dx, dy, x, y) that returns what to say ---- */
  const turn=()=>{const a=+AR.v('arAz'),e=+AR.v('arEl'),low=+AR.v('arLens')>0?2:0;return{move(dx,dy){S.arAz=wrap(a-dx*.35);S.arEl=cl(e+dy*.3,low,90);return''},end(){S.arAz=to(S.arAz,.5);S.arEl=to(S.arEl,.5)}}};
  const pan=()=>{const a=+AR.v('arPx'),b=+AR.v('arPy');return{move(dx,dy){const r=rect();S.arPx=cl(to(a+dx/r.width,.01),-.6,.6);S.arPy=cl(to(b-dy/r.height,.01),-.6,.6);return''}}};
- const keyOf=n=>n[2]>0?'arN':n[2]<0?'arB':n[0]?'arW':'arD',held=k=>k==='arB'?AR.digs():AR.has(AR.KEY[k])||!AR.grid()&&!AR.timber()&&k==='arD'&&AR.has('nx');
- const words=(k,v)=>k==='arB'?v?v+(v===1?' basement':' basements'):'Ground level':k==='arN'?v+(AR.grid()?v===1?' floor':' floors':v===1?' tier':' tiers'):v+(k==='arD'?' bays deep':AR.v('arF')==='arena'?' arches':' bays wide');
- function size(h){let k=keyOf(h.n);if(k==='arD'&&!AR.has('ny')&&AR.has('nx'))k='arW';if(k!=='arB'&&!AR.has(AR.KEY[k])){const t=turn();return{...t,move(dx,dy){t.move(dx,dy);return k==='arN'?'The height is part of this shape':'This side is part of the shape'}}}
+ const words=(k,v)=>k==='arB'?v?v+(v===1?' basement':' basements'):'Ground level':k==='arN'?v+(AR.grid()?v===1?' floor':' floors':v===1?' tier':' tiers'):v+(k==='arD'?' bays deep':AR.v('arF')==='basilica'&&!AR.timber()?' bays long':['round','helix'].includes(AR.v('arF'))&&!AR.timber()?' bays around':' bays wide');
+ function size(h){const k=AR.side(h.n);/* not a side that can be pulled: it turns, as anywhere else on the art */if(!k)return turn();
   const ax=h.n[0]?0:h.n[1]?1:2,v0=k==='arB'?+S.arB||0:AR.size(k),lm=k==='arB'?[0,6]:AR.lim(k),sp=AR.spec(),span=h.b.hi[ax]-h.b.lo[ax],per=ax===2?AR.grid()?sp.sh||3.6:k==='arN'?Math.max(2.5,span/Math.max(1,v0)):3.6:AR.grid()?sp.bay||3.4:Math.max(.5,span/v0*.7),u=grab(h.q,h.n),f0=AR.main.set.frameBox,was=S[k];
-  const z0={lo:f0.lo.slice(),hi:f0.hi.slice()};AR.hold=z0;
+  if(k==='arW')AR.pin();const z0={lo:f0.lo.slice(),hi:f0.hi.slice()};AR.hold=z0;
   return{n:h.n,k,move(dx,dy){const v=cl(Math.round(v0+u(dx,dy)/per),...lm);if(v!==(k==='arB'?+S.arB||0:AR.size(k))){const o=S[k];S[k]=v;let m;try{m=AR.mesh(true)}catch(e){S[k]=o;return'As big as this device can draw'}
      /* the other side stays where it is on the screen */if(ax<2){const far=h.n[ax]>0?'lo':'hi',d=m.bb[far][ax]-h.b[far][ax],q={lo:z0.lo.slice(),hi:z0.hi.slice()};q.lo[ax]+=d;q.hi[ax]+=d;AR.hold=q}}
     return words(k,v)},end(){if(S[k]===v0&&was==null)S[k]=was;settle()},back(){settle()}}}
  /* the camera comes back to the middle when a side is let go */
  function settle(){const a=AR.hold;if(!a)return;let b;try{{const m=AR.mesh(),f=m.look.box||m.bb;b={lo:f.lo.slice(),hi:f.hi.slice()};if(+S.arPull>0)b.hi[2]+=S.arPull*Math.max(0,((m.look||{}).levels||2)-1)}}catch(_){}if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches){AR.hold=null;req();return}const t0=performance.now(),go=()=>{if(g||S.kind!=='arch'){AR.hold=null;req();return}const t=Math.min(1,(performance.now()-t0)/260),e=1-(1-t)**3;if(t>=1){AR.hold=null;req();return}AR.hold={lo:a.lo.map((v,i)=>v+(b.lo[i]-v)*e),hi:a.hi.map((v,i)=>v+(b.hi[i]-v)*e)};req();requestAnimationFrame(go)};requestAnimationFrame(go)}
- function slice(h){if(!AR.sliceable()){const t=turn();return{...t,move(dx,dy){t.move(dx,dy);return'This one is solid inside'}}}
+ function slice(h){if(!AR.sliceable())return turn();
   const b=h.b,c=[0,1].map(i=>(b.lo[i]+b.hi[i])/2),hw=[0,1].map(i=>(b.hi[i]-b.lo[i])/2),ang=p=>Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI,far=a=>1/Math.max(Math.abs(Math.cos(rad(a)))/hw[0],Math.abs(Math.sin(rad(a)))/hw[1]),a0=ang(h.q),open=+AR.v('arSl')>=5,o0=open?+S.arSl:0,d0=wrap(a0-AR.v('arSlA')),say=()=>+S.arSl<5?'Closed':'Open '+S.arSl+'°, '+Math.round(S.arSlD*100)+'% deep';
   const was=[S.arSl,S.arSlA,S.arSlD];
   /* an edge of the cut makes it wider; the cut itself moves round and in or out; anywhere else starts a cut there */
@@ -11839,7 +11843,7 @@ const ARUI=(()=>{const B=document.body,D=document,cvE=()=>D.getElementById('cv')
  addEventListener('pointermove',e=>{if(P.has(e.pointerId)){P.set(e.pointerId,[e.clientX,e.clientY]);e.stopImmediatePropagation();
    if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.cx,dy=e.clientY-g.cy;g.mv=Math.max(g.mv,Math.hypot(dx,dy));if(g.mv<4)return;window.UW_DRAFT=1;const[x,y]=xy(e);lab=g.move(dx,dy,x,y);S.preset='';mark(g.n,lab,x,y);req();rows();return}
   /* the side you would take hold of */
-  if(e.pointerType!=='mouse'||e.buttons)return;const c=cvE();if(!c||S.kind!=='arch')return;if(!on()||!onArt(e)||!cam()){if(!lay.hidden)mark();return}if(mode==='turn'){c.style.cursor='grab';mark();return}const[x,y]=xy(e),h=side(x,y);c.style.cursor=h?'pointer':'grab';if(!h){mark();return}if(mode==='size'){const k=keyOf(h.n);held(k)?mark(h.n,words(k,k==='arB'?+S.arB||0:AR.size(k==='arD'&&!AR.has('ny')?'arW':k)),x,y):mark()}else mark(null,AR.sliceable()?+AR.v('arSl')<5?'Push in to slice':'':'This one is solid inside',x,y)},true);
+  if(e.pointerType!=='mouse'||e.buttons)return;const c=cvE();if(!c||S.kind!=='arch')return;if(!on()||!onArt(e)||!cam()){if(!lay.hidden)mark();return}if(mode==='turn'){c.style.cursor='grab';mark();return}const[x,y]=xy(e),h=side(x,y);const k=h&&(mode==='size'?AR.side(h.n):'cut');c.style.cursor=k?'pointer':'grab';if(!k){mark();return}if(mode==='size')mark(h.n,words(k,k==='arB'?+S.arB||0:AR.size(k)),x,y);else mark(null,+AR.v('arSl')<5?'Push in to slice':'',x,y)},true);
  let rT=0;const rows=()=>{if(!rT)rT=setTimeout(()=>{rT=0;try{__krRefresh()}catch(_){}},120)};
  const up=e=>{if(!P.delete(e.pointerId))return;e.stopImmediatePropagation();if(g&&g.id===e.pointerId)finish(e.type==='pointercancel')};
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{P.clear();finish(true)});
@@ -11854,7 +11858,7 @@ const ARUI=(()=>{const B=document.body,D=document,cvE=()=>D.getElementById('cv')
  const pill=D.createElement('div');pill.className='arPill';pill.setAttribute('role','group');pill.setAttribute('aria-label','What a drag on the building does');pill.hidden=true;
  for(const k in NMS){const b=D.createElement('button');b.type='button';b.dataset.m=k;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${NMS[k]}</span>`;b.onclick=e=>{e.stopPropagation();mode=k;sync()};pill.append(b)}
  function sync(){const c=cvE(),host=c&&(c.closest('#frame,figure')||c.parentNode),vis=S.kind==='arch'&&on()&&!!c.offsetWidth&&!D.querySelector('.smPick:not([hidden])');if(S.kind!=='arch'&&mode!=='turn')mode='turn';if(pill.hidden!==!vis)pill.hidden=!vis;if(!vis){if(!lay.hidden)mark();if(AR.hold&&!g&&S.kind!=='arch')AR.hold=null;if(c&&S.kind!=='arch'&&c.style.cursor==='grab')c.style.cursor='';return}
-  if(pill.parentNode!==host)host.append(pill);const no=!AR.sliceable();for(const b of pill.children){const k=b.dataset.m,d=k==='slice'&&no;if(d&&mode==='slice')mode='turn';b.setAttribute('aria-pressed',k===mode);b.disabled=d;b.title=d?'This shape is solid inside':k==='turn'?'Drag to turn the building':k==='size'?'Drag a side to add or remove bays and floors':'Push into the building to cut a piece out'}
+  if(pill.parentNode!==host)host.append(pill);/* only what this building can do */const no={size:!AR.pulls(),slice:!AR.sliceable()};if(no[mode])mode='turn';for(const b of pill.children){const k=b.dataset.m;if(b.hidden!==!!no[k])b.hidden=!!no[k];b.setAttribute('aria-pressed',k===mode);b.title=k==='turn'?'Drag to turn the building':k==='size'?'Drag a side to add or remove bays and floors':'Push into the building to cut a piece out'}
   const q=D.querySelector('.sigPill'),hr=host.getBoundingClientRect(),cr=c.getBoundingClientRect(),w=matchMedia('(max-width:820px)').matches;if(w){const hd=D.getElementById('smHead'),top=Math.max(cr.top,hr.top,hd?hd.getBoundingClientRect().bottom:0);pill.style.left=(Math.max(cr.left,0)+Math.min(cr.right,innerWidth))/2-hr.left-pill.offsetWidth/2+'px';pill.style.top=top-hr.top+10+'px'}else if(q){pill.style.left=(parseFloat(q.style.left)||12)+56+'px';pill.style.top=q.style.top}}
  setInterval(sync,300);
  return{sync,get mode(){return mode},set mode(m){mode=m;sync()},side,box,scr,cam,get held(){return g}}})();
@@ -12188,27 +12192,30 @@ const ELM=[[0,'Street level'],[15,'Low'],[35.264,'Isometric'],[90,'Above']],elNa
   {id:'ctSh',n:'Shading',q:'Which areas are filled in?',ctl:[G('ctSh',null,()=>CTSH),T('ctPatch','Patches',0,1,.01,v=>v?pct(v):'None',{hide:()=>!(Array.isArray(S.ctSh)?S.ctSh:[]).some(k=>['dots','hatch','stripes','haze'].includes(k))})]},
   {id:'ctFurn',n:'Map furniture',q:'What frames the map?',ctl:[G('ctFurn',null,{frame:'Frame',coords:'Coordinates',grid:'Grid',compass:'Compass',scale:'Scale bar'})],why:()=>'Part of the artwork: it is saved and exported with the map. Coordinates draw their own frame.'}];
  /* ---- Architecture (ar_core.js). Building = what it is, Size = its real bays and floors, Inside = opened up, Time = when, then how it is drawn and seen ---- */
- if(typeof AR!=='undefined'){const arS=k=>({get:()=>AR.size(k),hide:()=>!AR.has(AR.KEY[k])&&!(k==='arH'&&AR.grid()),auto:1,lim:()=>AR.lim(k)}),arN=(a,b)=>v=>Math.round(v)+' '+(Math.round(v)===1?a:b),deg=v=>Math.round(v)+'°',fresh=k=>v=>{S[k]=v;AR.fresh()},still=()=>+AR.v('arSl')<4;
+ if(typeof AR!=='undefined'){const arS=k=>({get:()=>AR.size(k),hide:()=>!AR.has(AR.KEY[k])&&!(k==='arH'&&AR.grid()),auto:1,lim:()=>AR.lim(k)}),arN=(a,b)=>v=>Math.round(v)+' '+(Math.round(v)===1?a:b),arW=f=>({...arS('arW'),hide:()=>!AR.has('nx')||(AR.timber()||!['basilica','arena'].includes(AR.v('arF'))?0:AR.v('arF'))!==f}),deg=v=>Math.round(v)+'°',fresh=k=>v=>{S[k]=v;AR.fresh()},still=()=>+AR.v('arSl')<4;
   K6.push('arch');
   LAYOUT.arch=[
-   {id:'arW',n:'Wide',q:'How many bays along the front?',ctl:[T('arW','Wide',2,24,1,v=>Math.round(v)+(AR.v('arF')==='arena'?' arches':' bays'),arS('arW'))]},
+   {id:'arW',n:'Wide',q:'How many bays along the front?',hide:()=>arW(0).hide(),ctl:[T('arW','Wide',2,24,1,arN('bay','bays'),{...arW(0),set:v=>{AR.pin();S.arW=v}})]},
+   {id:'arLong',n:'Long',q:'How many bays from the door to the altar?',hide:()=>arW('basilica').hide(),ctl:[T('arW','Long',2,24,1,arN('bay','bays'),arW('basilica'))]},
+   {id:'arArch',n:'Arches around',q:'How many arches go round it?',hide:()=>arW('arena').hide(),ctl:[T('arW','Arches around',12,80,1,arN('arch','arches'),arW('arena'))]},
    {id:'arD',n:'Deep',q:'How many bays deep?',ctl:[T('arD','Deep',2,24,1,arN('bay','bays'),arS('arD'))]},
    {id:'arN',n:'Floors',q:'How many floors?',ctl:[T('arN','Floors',1,24,1,v=>AR.grid()?arN('floor','floors')(v):arN('tier','tiers')(v),arS('arN'))]},
    {id:'arH',n:'Height of a floor',q:'How tall is each floor?',ctl:[T('arH','Height of a floor',2.6,6,.1,v=>(+v).toFixed(1)+' m',arS('arH'))]},
    {id:'arB',n:'Basements',q:'How far down does it go?',ctl:[T('arB','Basements',0,6,1,v=>v?arN('basement','basements')(v):'None',{hide:()=>!AR.digs()})],why:()=>+S.arB>0?'The ground is cut away to show them, so the surroundings step aside.':''},
    {id:'arCam',n:'Turn and height',q:'From where do you look?',ctl:[T('arAz','Turn',-180,180,.5,deg,{nodice:1}),T('arEl','Camera height',0,90,.5,deg,{nodice:1}),T('arLens','Perspective',0,60,2,v=>v?deg(v):'None',{nodice:1})]},
    {id:'arFrame',n:'Place in the frame',q:'How close, and where?',ctl:[T('arZoom','Size in the frame',.5,3,.02,v=>(+v).toFixed(2)+'×',{nodice:1}),T('arPx','Across',-.6,.6,.01,v=>(+v).toFixed(2),{nodice:1}),T('arPy','Centre height',-.6,.6,.01,v=>(+v).toFixed(2),{nodice:1})]},
-   {id:'arLight',n:'Sun',q:'Where does the light come from?',ctl:[T('arSun','Direction of the sun',-180,180,2,deg),T('arSunH','Time of day',0,1,.02,v=>{const m=Math.round((6.9+4.6*v)*12)*5;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')})]}];
+   {id:'arLight',n:'Sun',q:'Where does the light come from?',hide:()=>AR.v('arSt')==='blueprint',ctl:[T('arSun','Direction of the sun',-180,180,2,deg),T('arSunH','Time of day',0,1,.02,v=>{const m=Math.round((6.9+4.6*v)*12)*5;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')})]}];
   MARKS.arch=[
-   {id:'arTrad',n:'Tradition',q:'Who built it?',ctl:[C('arT',null,AR.TR,{set:fresh('arT')})]},
+   {id:'arTrad',n:'Tradition',q:'Who built it?',ctl:[C('arT',null,AR.TR,{get:()=>AR.trad(),set:k=>{if(AR.oneWay()&&!(AR.v('arF')==='basilica'&&(k==='gothic'||k==='roman')))S.arF='bar';fresh('arT')(k)}})]},
    {id:'arForm',n:'Shape',q:'What shape is it?',hide:()=>AR.timber(),ctl:[C('arF',null,AR.FR,{set:fresh('arF')})]},
-   {id:'arPlace',n:'Around it',q:'Where does it stand?',hide:()=>+S.arB>0&&AR.digs(),ctl:[C('arEnv',null,AR.ENVN)]},
-   {id:'arYard',n:'Courtyard wall',q:'Is there a wall around it?',hide:()=>!AR.timber(),ctl:[C('arY',null,ONOFF)]},
+   {id:'arPlace',n:'Around it',q:'Where does it stand?',hide:()=>+S.arB>0&&AR.digs()||AR.oneWay()&&AR.v('arF')==='bridge',ctl:[C('arEnv',null,AR.ENVN)]},
+   {id:'arYard',n:'Courtyard wall',q:'Is there a wall around it?',hide:()=>!AR.timber()||AR.v('arT')==='japan',ctl:[C('arY',null,ONOFF)]},
    {id:'arSlice',n:'Slice it open',q:'Cut a piece out to see inside',hide:()=>!AR.sliceable(),ctl:[T('arSl','Opening',0,170,5,v=>v<5?'Closed':deg(v)),T('arSlA','Which side',-180,180,5,deg,{dis:()=>still()?'Open it first.':''}),T('arSlD','Depth of the cut',.06,.94,.02,pct,{dis:()=>still()?'Open it first.':''})]},
    {id:'arApart',n:'Lift the floors apart',q:'How far apart are the floors?',ctl:[T('arPull','Lift the floors apart',0,8,.25,v=>v?(+v).toFixed(1)+' m':'Together')]},
    {id:'arWhen',n:'Time',q:'Being built, finished, or falling down?',ctl:[T('arTime','Time',-1,1,.01,v=>AR.age(+v),{nodice:1})]},
    {id:'arStyle',n:'Drawn as',q:'How is it drawn?',ctl:[C('arSt',null,{model:'Paper model',watercolour:'Watercolour',blueprint:'Blueprint'})]},
-   {id:'arLine',n:'Line weight',q:'How heavy are the lines?',ctl:[T('arLw','Line weight',.4,2.4,.05,v=>(+v).toFixed(2)+'×',{hide:()=>AR.v('arSt')==='model'})]}];
+   {id:'arLine',n:'Line weight',q:'How heavy are the lines?',hide:()=>AR.v('arSt')==='model',ctl:[T('arLw','Line weight',.4,2.4,.05,v=>(+v).toFixed(2)+'×')]}];
+  /* a row with nothing left to set is put away, not left empty */for(const r of[...LAYOUT.arch,...MARKS.arch])if(!r.hide&&r.ctl.every(c=>c.hide))r.hide=()=>r.ctl.every(c=>c.hide());
   setTimeout(()=>{try{Object.assign(NM,{arT:'Tradition',arF:'Shape',arW:'Wide',arD:'Deep',arN:'Floors',arB:'Basements',arH:'Floor height',arY:'Courtyard wall',arEnv:'Around it',arSt:'Drawn as',arLw:'Line weight',arAz:'Turn',arEl:'Camera height',arLens:'Perspective',arZoom:'Size in the frame',arPx:'Across',arPy:'Centre height',arSun:'Sun',arSunH:'Time of day',arSl:'Slice',arSlA:'Side of the slice',arSlD:'Depth of the slice',arPull:'Floors apart',arTime:'Time'})}catch(_){}},0)}
  /* ---- build rows ---- */
   function build(row){return b=>{const ctrls=[];let G0=null;for(const c of row.ctl){const Gx=c.l||!G0?grp(b,c.t==='t'||c.t==='x'?null:c.l):G0;G0=Gx;let api;
@@ -14406,17 +14413,17 @@ Object.assign(PRESETS,(()=>{const P=(n,o)=>({kind:'arch',n,sparks:0,bloom:0,...o
  ar3:P('Night tower',{arT:'deco',arF:'setback',arEnv:'street',palette:'ember_4',arLens:34,arEl:16,arAz:36,arN:16}),
  ar4:P('Hanok in pines',{arT:'hanok',arEnv:'wood',palette:'paper',arSt:'watercolour',arAz:38,arEl:38}),
  ar5:P('Garden palace',{arT:'classical',arF:'H',arW:11,arD:7,arN:2,arEnv:'garden',palette:'bauhaus',arEl:42}),
- ar6:P('Castle',{arT:'gothic',arF:'cluster',arEnv:'cliff',palette:'pastel_3',arLens:24,arEl:16,arAz:30}),
+ ar6:P('Castle',{arF:'cluster',arEnv:'cliff',palette:'pastel_3',arLens:24,arEl:16,arAz:30}),
  ar7:P('Courtyard',{arT:'islamic',arF:'court',arW:9,arD:9,arN:2,arEnv:'square',palette:'pastel_2',arEl:52}),
  ar8:P('Twist',{arT:'parametric',arF:'twist',arEnv:'water',palette:'neon',arLens:36,arEl:8,arAz:30}),
  ar9:P('Ksar',{arT:'adobe',arF:'kasbah',arW:6,arD:6,arN:5,arEnv:'dunes',palette:'blueprint_2',arLens:30,arEl:13,arAz:34,arSunH:.24}),
- ar10:P('Capsules',{arT:'bauhaus',arF:'capsule',arEnv:'street',palette:'news_4',arAz:40,arEl:30}),
+ ar10:P('Capsules',{arF:'capsule',arEnv:'street',palette:'news_4',arAz:40,arEl:30}),
  ar11:P('Grand hall',{arT:'palace',arN:2,arY:'off',palette:'bauhaus_2',arEnv:'square',arLens:28,arEl:14,arAz:32,arZoom:1.3}),
  ar12:P('Open library',{arT:'classical',arF:'bar',arW:7,arD:5,arN:6,palette:'blueprint',arSl:100,arSlA:-45,arSlD:.62,arEl:28}),
  ar13:P('Floors apart',{arT:'bauhaus',arF:'pinwheel',arW:7,arD:7,arN:4,arPull:4.5,arSt:'blueprint',palette:'drafting'}),
  ar14:P('Below ground',{arT:'midcentury',arF:'bar',arW:6,arD:5,arN:3,arB:3,arSl:90,arSlA:-45,arSlD:.5,arSt:'watercolour',palette:'pastel_2',arEl:26}),
  ar15:P('Half built',{arT:'brutal',arF:'stack',arTime:-.42,palette:'news_2',arAz:48,arZoom:.78,arPy:-.06}),
- ar16:P('Left to the trees',{arT:'roman',arF:'temple',arTime:.55,arEnv:'wood',arSt:'watercolour',palette:'moss'})}})());
+ ar16:P('Left to the trees',{arF:'temple',arTime:.55,arEnv:'wood',arSt:'watercolour',palette:'moss'})}})());
 /* ---- what a surprise and a variation may move (ws_core.js). Every number is a place on its slider ---- */
 (()=>{const n=(r,a,b,s)=>+(Math.round((a+(b-a)*r())/s)*s).toFixed(3),pick=(r,L)=>L[Math.min(L.length-1,Math.floor(r()*L.length))],i=(r,a,b)=>Math.min(b,a+Math.floor(r()*(b-a+1)));
  const ROOM={bar:[[4,9],[3,6],[2,6]],L:[[6,10],[6,9],[2,5]],H:[[9,13],[6,8],[2,4]],cross:[[7,10],[7,10],[2,6]],court:[[7,11],[7,11],[2,4]],setback:[[6,9],[6,8],[10,20]],terrace:[[7,10],[6,8],[4,7]],stack:[[6,9],[6,8],[5,9]],tower:[[6,8],[6,8],[9,16]],twin:[[8,10],[5,6],[10,16]],pinwheel:[[6,9],[6,9],[3,7]],gate:[[7,10],[4,5],[6,10]],kasbah:[[5,8],[5,8],[3,6]],twist:[[5,7],[5,7],[12,20]],wave:[[9,14],[4,5],[3,6]],round:[[9,12],[9,12],[3,6]],helix:[[7,10],[7,10],[4,7]],basilica:[[5,9]],temple:[[5,8]],arena:[[28,48],0,[2,4]],glasshouse:[[6,10]],capsule:[0,0,[7,13]],cluster:[0,0,[4,7]],bridge:[[3,6]]};
@@ -15725,7 +15732,7 @@ const WS_ICON={
 /* Where every setting lives. Each medium: section id > [a short description, its rows, the most influential first]. The order stays the same everywhere.
    Formula, Glyphs and Contours have the editor of 12-27 (Rin's brief "Design the controls around making art"); the other seven share one set of groups until Rin has tried those three. */
 const SMG={
- arch:{building:['Tradition, shape, surroundings',['kr_arTrad','kr_arForm','kr_arPlace','kr_arYard']],size:['Bays, floors, basements',['kr_arW','kr_arD','kr_arN','kr_arH','kr_arB']],inside:['Slice it, lift its floors',['kr_arSlice','kr_arApart']],time:['Built, finished, ruined',['kr_arWhen']],drawing:['Model, watercolour, blueprint',['kr_arStyle','kr_arLine']],view:['Camera and sun',['kr_arCam','kr_arFrame','kr_arLight']]},
+ arch:{building:['Tradition, shape, surroundings',['kr_arTrad','kr_arForm','kr_arPlace','kr_arYard']],size:['Bays, floors, basements',['kr_arW','kr_arLong','kr_arArch','kr_arD','kr_arN','kr_arH','kr_arB']],inside:['Slice it, lift its floors',['kr_arSlice','kr_arApart']],time:['Built, finished, ruined',['kr_arWhen']],drawing:['Model, watercolour, blueprint',['kr_arStyle','kr_arLine']],view:['Camera and sun',['kr_arCam','kr_arFrame','kr_arLight']]},
  score:{subject:['Notes and shapes',['svsys','svnot','svabs','svbal']],composition:['Arrangement, staff, rhythm',['svarr','svform','svscf','svaln','svmot','svdist']],size:['',['svsize']],style:['Solid, outline, hand-drawn',['svapp','svline']]},
  burst:{subject:['Pattern, and what it is made of',['bpat','bshape','bmix']],composition:['Where it starts',['bsrc','bform','bscr']],size:['',['bsize','bprop','brng']],style:['Solid or outline, light to dark',['bapp','bori','bmod','bdist']]},
  city:{subject:['Buildings, windows, street life',['kr_cyWorld','kr_cyForm','kr_cyShape','kr_cyMArch','kr_cyWin','kr_cyRoof','kr_cyLife','kr_cyMSt','kr_cyMLand','kr_cyMDet']],composition:['View, skyline, streets',['kr_cyView','kr_cySky','kr_cyProg','kr_cyLay','kr_cyArr','kr_cyMass','kr_cyPut']],size:['Blocks, proportions, density',['kr_cyBlock','kr_cyDen','kr_cyProp']],style:['Solid, outlined, hatched',['kr_cyRep','kr_cyDraw']]},
@@ -17290,7 +17297,7 @@ body[data-kind=arch] #cv{touch-action:none}
 .arPill button{position:relative;display:flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 10px;border:0;border-radius:18px;background:none;color:inherit;font:500 14px/1 'Un3 Read',Inter,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .arPill button::after{content:'';position:absolute;inset:-4px 0}
 .arPill button[aria-pressed=true]{background:#111;color:#fff}
-.arPill button:disabled{opacity:.38;cursor:default}
+.arPill button[hidden]{display:none}
 .arPill button:focus-visible{outline:2px solid #111;outline-offset:2px}
 .arPill svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .arL{position:fixed;z-index:4;pointer-events:none;overflow:hidden}.arL[hidden]{display:none}
@@ -17434,7 +17441,7 @@ const NOWP={effects:()=>two(val('fglow')&&'Glow',val('fpaper')&&'Paper',val('fgr
   drawing:()=>{const d=(S_().fmD||{})[S_().fmSys]||{},r=D.querySelector('.crow[data-row=dom]');return two(pressed('.crow[data-row=mlook] .fkB [aria-pressed=true]'),r&&!r.hidden?P100(d.len==null?1:+d.len)+' drawn':'')},
   framing:()=>{const f=(S_().fmFrame||{})[S_().fmSys]||{},m=Math.abs(+f.x||0)+Math.abs(+f.y||0)<.005;return two(x2(f.zoom||1),m?'Centred':'Moved',+f.rot?Math.round(+f.rot)+'°':'')}},
  glyphs:{characters:()=>two(val('ws'),val('sym')),layout:()=>two(val('arr'),val('dist',0)),silhouette:()=>S_().mask==='glyph'?((+S_().gGiN||1)>1?S_().gGiN+' giant letters':'Giant letter'):val('out')||'Full',type:()=>two(val('font'),val('size'))},
- arch:{building:()=>two(AR.TR[AR.v('arT')],AR.timber()?'':AR.FR[AR.v('arF')]),size:()=>{const g=AR.grid(),w=AR.has('nx')?AR.size('arW'):0,d=AR.has('ny')?AR.size('arD'):0,f=AR.has('nz')?AR.size('arN'):0;return two(w&&d?w+' by '+d+(g?' bays':''):w?w+' wide':'',f?nn(f,g?'floor':'tier'):'',+S_().arB?nn(+S_().arB,'basement'):'')||'Set by its shape'},inside:()=>two(+S_().arSl>=5&&AR.sliceable()?'Sliced open':'',+S_().arPull>0?'Floors apart':'')||'Closed',time:()=>AR.age(+AR.v('arTime')),drawing:()=>val('kr_arStyle'),view:()=>two(Math.round(AR.v('arAz'))+'° round',Math.round(AR.v('arEl'))+'° up',+AR.v('arLens')?'Perspective':'')},
+ arch:{building:()=>two(AR.trad()?AR.TR[AR.trad()]:'',AR.timber()?'':AR.FR[AR.v('arF')]),size:()=>{const g=AR.grid(),w=AR.has('nx')?AR.size('arW'):0,d=AR.has('ny')?AR.size('arD'):0,f=AR.has('nz')?AR.size('arN'):0;return two(w&&d?w+' by '+d+(g?' bays':''):w?w+(AR.timber()?' wide':({basilica:' long',arena:' arches'})[AR.v('arF')]||' wide'):'',f?nn(f,g?'floor':'tier'):'',+S_().arB?nn(+S_().arB,'basement'):'')||'Set by its shape'},inside:()=>two(+S_().arSl>=5&&AR.sliceable()?'Sliced open':'',+S_().arPull>0?'Floors apart':'')||'Closed',time:()=>AR.age(+AR.v('arTime')),drawing:()=>val('kr_arStyle'),view:()=>two(Math.round(AR.v('arAz'))+'° round',Math.round(AR.v('arEl'))+'° up',+AR.v('arLens')?'Perspective':'')},
  contours:{terrain:()=>val('kr_ctLand'),peaks:()=>{const L=(S_().ctSrc||[]).length;return L?L===1?D.querySelector('.crow[data-row=kr_ctSrcR] .ctSrcList .chip')?.textContent.trim()||'1 placed':L+' placed':'None placed'},water:()=>{const h=val('kr_ctSea',0),w=S_();return two(h&&!/^No/.test(h)?'Sea '+h:'',+w.ctRiv?'Rivers':'',+w.ctLake?'Lakes':'')||'None'},lines:()=>two(nn(val('kr_ctLv',0),'line'),val('kr_ctW',0)),map:()=>two(val('kr_ctLab',0)||'No labels',S_().marks!=='none'&&val('kr_ctLab',1),(S_().ctFurn||[]).length?'Frame':'')}};
 /* ---- a choice that would be missed says why it is not here ---- */
 const WHY={glyphs:{mix:['Script mixing','Add a second writing system to mix.'],gcase:['Capitals','These writing systems have no capital letters.']},formula:{dom:['Length','This shape is not drawn as one line.']}};
