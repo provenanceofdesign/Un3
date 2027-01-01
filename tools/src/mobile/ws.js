@@ -44,6 +44,8 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
     c.classList.toggle('wsMul',isMul(c));if(isMul(c))c.setAttribute('aria-description','Choose any number')}
    g.classList.toggle('wsLine',cs.length===1&&!tn.length&&(cs[0].classList.contains('wsIn')||cs[0].classList.contains('wsSw')));
    if(id==='kr_flField'){/* the centre of a current is one place: its two numbers share one line group, so they get one pad */const q=$$('.oSel>.grp',g);if(q.length===2&&!q[0]._one){q[0]._one=1;q[0].append(...[...q[1].children].filter(e=>!e.matches('.why')));q[1].hidden=true;q[1].classList.add('wsNil');WSP.pairs(q[0]);/* the pad moves one point on the art: taking hold of either names it */const p=$('.wsPad',q[0]),E=UWOBJ.reg.find(r=>r.cfg.id==='flCtr');if(p&&E)for(const ev of ['pointerdown','focus'])p.addEventListener(ev,()=>E.CM&&!E.CM.sel.length&&E.CM.select([0],0))}}
+   /* trial: one place is one pad, in every medium. Across and Down that sit in two groups next to each other become one */
+   {const nm=e=>{const l=$(':scope>.lbl',e);return l?l.textContent.trim():''};for(const a of g.classList.contains('grp')?[g,...$$('.grp',g)]:$$('.grp',g)){const b=a.nextElementSibling;if(id==='kr_flField'||a._one||!b||!b.matches('.grp')||!/^Across/.test(nm(a))||!/^Down/.test(nm(b)))continue;a._one=1;a.append(...[...b.children].filter(e=>!e.matches('.why')));b.classList.add('wsNil');WSP.pairs(a)}}
    WSP.pairs(g);for(const t of tn)special(t);
    g.classList.toggle('wsSay',parts.length===1&&parts[0].matches('.lbl')&&!!$(':scope>.why',g));
    for(const b of $$('.chip',g))if(/^(Snapping|Only selected handles|Preview selected alone)$/.test(b.textContent.trim()))b.classList.add('wsSwC')}
@@ -200,7 +202,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
    /* the drawer was open and got pulled down: same as Cancel */if(lk==='p'&&picking()){if(B.classList.contains('shOpen'))drawn=1;else if(drawn){drawn=0;setTimeout(()=>pickEnd(false),0)}}else drawn=0
    for(const r of $$('.crow'))if(r.parentElement.offsetParent)dress(r);
    /* pictures sit in even rows: as many columns as leave the fewest gaps */
-   for(const c of $$('.crows .chips')){if(!c.offsetParent||!c.matches('.pvs,.wsPics'))continue;const n=[...c.children].filter(x=>x.matches('.chip')&&!x.hidden).length,long=[...c.children].some(x=>!x.hidden&&(x.textContent||'').trim().length>11),k={1:2,2:2,3:3,5:long?3:5,6:3,9:3,10:5}[n]||4;if(c._n!==k){c._n=k;c.style.setProperty('--hy-n',k);/* Compose's words: no option left alone on a row */c.style.setProperty('--cp-n',n%4===0?(long?2:4):n===7?4:n===2?2:3)}}
+   for(const c of $$('.crows .chips')){if(!c.offsetParent||!c.matches('.pvs,.wsPics'))continue;const n=[...c.children].filter(x=>x.matches('.chip')&&!x.hidden).length,long=[...c.children].some(x=>!x.hidden&&(x.textContent||'').trim().length>11),k={1:2,2:2,3:3,5:3,6:3,9:3,10:5}[n]||4;if(c._n!==k){c._n=k;c.style.setProperty('--hy-n',k);/* Compose's words: no option left alone on a row */c.style.setProperty('--cp-n',n%4===0?(long?2:4):n===7?4:n===2?2:3)}}
    /* a small heading goes when nothing under it applies */
    for(const h of $$('.crows>.crH')){let any=false;for(let e=h.nextElementSibling;e&&!e.matches('.crH');e=e.nextElementSibling)if(!e.hidden&&!e.classList.contains('wsEmpty'))any=true;h.classList.toggle('wsNone',!any)}}finally{busy=0}}
  /* what you see while dragging is the art; it doesn't need a caption */

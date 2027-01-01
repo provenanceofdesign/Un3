@@ -41,24 +41,24 @@ const WS_ICON={
 /* Where every setting lives. Each medium: section id > [a short description, its rows, the most influential first]. The order stays the same everywhere.
    Formula, Glyphs and Contours have the editor of 12-27 (Rin's brief "Design the controls around making art"); the other seven share one set of groups until Rin has tried those three. */
 const SMG={
- score:{subject:['Notes and shapes',['svsys','svnot','svabs','svbal']],composition:['Arrangement, staff, rhythm',['svarr','svform','svscf','svaln','svmot','svdist']],size:['',['svsize']],style:['Solid, outline, hand-drawn',['svapp','svline']]},
- burst:{subject:['Pattern, and what it is made of',['bpat','bshape','bmix']],composition:['Where it starts',['bsrc','bform','bscr']],size:['',['bsize','bprop','brng']],style:['Solid or outline, light to dark',['bapp','bori','bmod','bdist']]},
- city:{subject:['Buildings, windows, street life',['kr_cyWorld','kr_cyForm','kr_cyShape','kr_cyMArch','kr_cyWin','kr_cyRoof','kr_cyLife','kr_cyMSt','kr_cyMLand','kr_cyMDet']],composition:['View, skyline, streets',['kr_cyView','kr_cySky','kr_cyProg','kr_cyLay','kr_cyArr','kr_cyMass','kr_cyPut']],size:['Blocks, proportions, density',['kr_cyBlock','kr_cyDen','kr_cyProp']],style:['Solid, outlined, hatched',['kr_cyRep','kr_cyDraw']]},
- flow:{subject:['The current',['kr_flField']],composition:['Whirls you place',['kr_flSeed','kr_flSrc']],size:['',['kr_flLen','kr_flSp','kr_flConv']],style:['Taper',['kr_flW','kr_flTaper','kr_flEnds','kr_flAnn','kr_flGrid']]},
- aurora:{subject:['Curtains, moon, clouds, stars',['kr_auCur','kr_auMoon','kr_auCld','kr_auStars','kr_auSky','kr_auSym']],composition:['Open sky',['kr_auFold','kr_auGap','kr_auHz']],style:['',['kr_auRay','kr_auStar']]},
- chart:{subject:['What the points do',['kr_chRel','kr_chField']],composition:['Axes, spread',['kr_chAxes','kr_chCorr','kr_chBand']],size:['How many points',['kr_chN']],style:['Markers, joining lines',['kr_chDot','kr_chCon']],words:['Typeface',['kr_chWords','kr_chLab','kr_chType']]},
- diagram:{subject:['What the nodes look like',['kr_dgNode','kr_dgHatch']],composition:['Layout, direction',['kr_dgLay','kr_dgLanes','kr_dgDir']],size:['How many, how big',['kr_dgNodes','kr_dgN']],style:['',['kr_dgArr','kr_dgBend']],words:['Typeface',['kr_dgWords','kr_dgAnn']]},
+ score:{notation:['Notes and shapes',['svsys','svnot','svabs','svbal']],arrangement:['Arrangement, staff',['svarr','svform','svscf','svaln']],rhythm:['Motifs and rests',['svdist','svmot']],drawing:['Size, solid or outline',['svsize','svapp','svline']]},
+ burst:{pattern:['The pattern',['bpat','bform']],sources:['Where it starts',['bsrc']],cells:['What it is made of',['bshape','bmix','bsize','bscr','bori','bprop']],tone:['Light to dark',['bapp','bmod','brng','bdist']]},
+ city:{architecture:['Buildings',['kr_cyForm','kr_cyShape','kr_cyMArch','kr_cyWin','kr_cyRoof','kr_cyProp','kr_cyMDet']],streets:['Blocks and street life',['kr_cyLay','kr_cyBlock','kr_cyDen','kr_cyMass','kr_cyLife','kr_cyMSt','kr_cyMLand']],skyline:['Where the tall ones stand',['kr_cySky','kr_cyProg','kr_cyPut']],camera:['Angle and position',['kr_cyView','kr_cyWorld','kr_cyArr']],drawing:['Solid, outlined, hatched',['kr_cyRep','kr_cyDraw']]},
+ flow:{current:['The current',['kr_flField']],forces:['Whirls and pulls you place',['kr_flSrc']],paths:['Where paths begin',['kr_flSeed','kr_flLen','kr_flSp','kr_flConv']],lines:['Weight and ends',['kr_flW','kr_flTaper','kr_flEnds','kr_flAnn','kr_flGrid']]},
+ aurora:{lights:['Curtains and rays',['kr_auCur','kr_auFold','kr_auRay','kr_auGap']],sky:['Moon, clouds, stars',['kr_auMoon','kr_auCld','kr_auStars','kr_auStar','kr_auSky','kr_auSym']],horizon:['Land and water',['kr_auHz']]},
+ chart:{data:['What the points do',['kr_chRel','kr_chN','kr_chCorr']],axes:['Axes, grid, spread',['kr_chAxes','kr_chBand']],markers:['Markers, joining lines',['kr_chDot','kr_chCon']],backdrop:['Colour field',['kr_chField']],words:['Words and typeface',['kr_chWords','kr_chLab','kr_chType']]},
+ diagram:{nodes:['Shape and number',['kr_dgNode','kr_dgHatch','kr_dgNodes']],connections:['Lines and arrowheads',['kr_dgArr','kr_dgN','kr_dgBend']],layout:['Arrangement, direction',['kr_dgLay','kr_dgLanes','kr_dgDir']],words:['Words and typeface',['kr_dgWords','kr_dgAnn']]},
  formula:{shape:['The shape and its equation',['mshape']],layers:['How the shape repeats',['mrepeat','lay','disp']],drawing:['Lines, dots or fills',['mlook','dom','mapp','msamp','mvar']],framing:['Size and position',['frm']],rest:['',['.fmSys','eq','.fmAdapt','mrep','mscale']]},
  glyphs:{characters:['Writing systems and symbols',['ws','sym','mix','gpick','gcase']],layout:['Pattern, empty space, grid',['arr','dist','gmove','ggrid','gdir','gput']],silhouette:['The shape that holds it',['out','ggiant','gedge']],type:['Font, size, spacing',['font','size','gspc','gvar','grot','gbig']]},
  contours:{terrain:['The land',['kr_ctLand','kr_ctTer']],peaks:['Landforms you place',['kr_ctSrcR']],water:['Sea, rivers, lakes',['kr_ctSea','kr_ctWat']],lines:['Contour lines and shading',['kr_ctLv','kr_ctW','kr_ctRel','kr_ctSh']],map:['Labels, trails, frame',['kr_ctLab','kr_ctTr','kr_ctFurn']]}};
 /* names say what changes, in each medium's own words */
-const SMN={score:{subject:'Notes & shapes',composition:'Arrangement & staff',size:'Mark size & density',style:'Drawing style'},
- burst:{subject:'Pattern & cells',composition:'Centre, form & grid',size:'Cell size',style:'Fill & tone'},
- city:{subject:'Buildings & street life',composition:'View & layout',size:'Blocks & density',style:'Drawing style'},
- flow:{subject:'Current',composition:'Where paths begin',size:'Path length & spacing',style:'Line weight & ends'},
- aurora:{subject:'Curtains, moon & stars',composition:'Folds & horizon',style:'Rays & star shape'},
- chart:{subject:'What the points do',composition:'Axes & spread',size:'Number of points',style:'Markers & joining lines',words:'Titles & labels'},
- diagram:{subject:'Node shape',composition:'Arrangement',size:'Nodes & links',style:'Lines & arrowheads',words:'Words & lettering'},
+const SMN={score:{notation:'Notation',arrangement:'Arrangement',rhythm:'Rhythm',drawing:'Drawing'},
+ burst:{pattern:'Pattern',sources:'Sources',cells:'Cells',tone:'Tone'},
+ city:{architecture:'Architecture',streets:'Streets',skyline:'Skyline',camera:'Camera',drawing:'Drawing'},
+ flow:{current:'Current',forces:'Whirls & pulls',paths:'Paths',lines:'Lines'},
+ aurora:{lights:'Lights',sky:'Sky',horizon:'Horizon'},
+ chart:{data:'Data',axes:'Axes',markers:'Markers',backdrop:'Backdrop',words:'Words'},
+ diagram:{nodes:'Nodes',connections:'Connections',layout:'Layout',words:'Words'},
  formula:{shape:'Shape & equation',layers:'Layers',drawing:'Drawing',framing:'Framing'},glyphs:{characters:'Characters',layout:'Layout',silhouette:'Silhouette',type:'Typography'},contours:{terrain:'Terrain',peaks:'Peaks & valleys',water:'Water',lines:'Lines & shading',map:'Map details'}};
 /* two sections the editor does not list: Formula's exact settings, and the accent colour, which it shows under Colour (accents() in editor/shell.js) */
 const SM_ACC={score:['svacc'],contours:['kr_ctAcc'],city:['kr_cyTone','kr_cyAcc'],flow:['kr_flAcc'],aurora:['kr_auAcc'],chart:['kr_chAcc'],diagram:['kr_dgAcc']};
@@ -88,3 +88,6 @@ const WS_MULTI=['scripts','marks','svNot','svAbs','bxShape','kr_ctSh_ctSh','kr_c
 
 /* settings whose controls don't carry their key: row > keys (used by a section's Randomize) */
 const WS_KEYS={kr_ctLv:['ctLv'],kr_ctW:['ctW'],ws:['scripts'],sym:['scripts'],mix:['mix'],kr_cyView:['cyRot','cyElev','cell'],kr_cyLife:['cyDet','cyGreen'],kr_cyWin:['cyDet'],kr_cyRoof:['cyDet'],kr_cyDraw:['cyHang'],mshape:['fmSys','fmP','fmFrame'],mrepeat:['fmEv','fmCopies','fmL','fmTurn','fmShrink','fmDisp'],mlook:['fmM','fmFrame'],eq:['fmP','fmEv'],dom:['fmD'],frm:['fmFrame'],lay:['fmCopies','fmL','fmEv'],mrep:['fmM'],mscale:['fmM'],mapp:['fmM'],msamp:['fmM'],mvar:['fmM'],disp:['fmDisp'],bpat:['bxPat','bxSrc'],bori:['bxOri','bxRot'],font:['gFont','gFonts','font'],arr:['field'],out:['mask'],dist:['sparsity','scale','warp'],size:['cell'],svscf:['svScf','svSP']};
+/* trial of the shared control model: one name for one idea, in every medium */
+Object.assign(WS_NAME,{svacc:'Accent colour',kr_ctAcc:'Accent colour',kr_cyAcc:'Accent colour',kr_flAcc:'Accent colour',kr_auAcc:'Accent colour',kr_chAcc:'Accent colour',kr_dgAcc:'Accent colour',
+ 'kr_cyArr/Negative space':'Empty space',kr_cyPut:'Add to the city',kr_flSrc:'Add a whirl or pull',gput:'Add to the layout',bsrc:'Sources',kr_auGap:'Empty space',kr_cyArr:'Position in the frame',kr_flSp:'Empty space','kr_flSp/Spacing':'Empty space','kr_flSp/Space between paths':'Empty space'});
