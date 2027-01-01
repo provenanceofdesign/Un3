@@ -14,7 +14,7 @@
 (()=>{const D=document;D.addEventListener('touchstart',()=>{},{passive:true});
  const scr=e=>{let x=e.parentElement;while(x&&x!==D.body){const s=getComputedStyle(x);if(/(auto|scroll)/.test(s.overflowY)&&x.scrollHeight>x.clientHeight+1)return x;x=x.parentElement}return null};
  let pin=null;
- D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const y0=h.getBoundingClientRect().top,t0=performance.now(),id=Symbol();pin=id;
+ D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW')||D.body.classList.contains('sm1')/* the editor opens rows itself and decides where a section starts */)return;const row=h.closest('.crow');const y0=h.getBoundingClientRect().top,t0=performance.now(),id=Symbol();pin=id;
   const step=()=>{if(pin!==id)return;const sc=scr(h);if(sc){const d=h.getBoundingClientRect().top-y0;if(Math.abs(d)>.5)sc.scrollTop+=d}
    if(performance.now()-t0<700)requestAnimationFrame(step);else{pin=null;if(row&&row.classList.contains('open')&&sc){const r=row.getBoundingClientRect(),b=sc.getBoundingClientRect(),over=r.bottom-(b.bottom-12);if(over>0)sc.scrollBy({top:Math.min(over,r.top-b.top-12),behavior:'smooth'})}}};
   requestAnimationFrame(step)},true);

@@ -61,7 +61,7 @@ for (const [w, h] of [[390, 844], [820, 1180]]) test(`Try things opens with one 
 for (const [w, h] of [[1470, 900], [1180, 820], [1024, 768], [932, 430], [844, 390], [667, 375], [820, 1180], [390, 844]]) test(`The drawer fits its own space and leaves the art the larger part (${w}×${h})`, async () => {
   const p = await page(w, h); await preset(p, 'city0');
   for (const sc of ['all', 'set', 'pal']) {
-    if (sc === 'set') { await p.evaluate(() => UWTRY.show(false)); await hold(p, 'composition', await p.evaluate(() => UWPROP.list(null, 'composition').find(q => q.options && q.options.length === 2).key)); await wait(p, 300); }
+    if (sc === 'set') { await p.evaluate(() => UWTRY.show(false)); await hold(p, 'camera', await p.evaluate(() => UWPROP.list(null, 'camera').find(q => q.options && q.options.length === 2).key)); await wait(p, 300); }
     await p.evaluate(s => UWTRY.show(true, s), sc); await wait(p, 1500); await p.waitForFunction(() => document.querySelector('.hyCell canvas')?.getBoundingClientRect().width > 0); /* a busy machine draws them later */
     const r = await p.evaluate(() => { const bad = [], L = [...document.querySelectorAll('.hyBar button,.hyBar .hySay')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden'), q = L.map(e => e.getBoundingClientRect()), name = e => (e.textContent || e.getAttribute('aria-label')).trim();
       L.forEach((e, i) => { const a = q[i]; if (a.left < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) bad.push(name(e) + ' is off screen'); if (e.scrollWidth > e.clientWidth + 1) bad.push(name(e) + ' is cut'); const t = document.elementFromPoint((a.left + a.right) / 2, (a.top + a.bottom) / 2); if (!(e === t || e.contains(t))) bad.push(name(e) + ' is covered');

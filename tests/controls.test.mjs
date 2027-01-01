@@ -35,7 +35,7 @@ test('Randomize changes only what its section shows, in one step', async () => {
         if (keys) assert.deepEqual(ch.filter(k => !keys.includes(k)), [], `${kind} ${name} left the other sections alone`);
         ch.forEach(k => own.add(k));
       }
-      if (!['contours peaks', 'formula framing'].includes(`${kind} ${name}`)) assert.ok(own.size, `${kind} ${name} changes something`); // what you placed yourself, and where the picture sits, chance leaves alone
+      if (!['contours peaks', 'flow forces', 'burst sources', 'formula framing'].includes(`${kind} ${name}`)) assert.ok(own.size, `${kind} ${name} changes something`); // what you placed yourself, and where the picture sits, chance leaves alone
       const n1 = await page.evaluate(() => __T.hist.length);
       assert.ok(n1 - n0 <= presses, `${kind} ${name}: ${n1 - n0} steps for ${presses} presses`);
     }
@@ -63,7 +63,7 @@ test('Choosing a medium: Cancel brings the piece back, Use this keeps the new on
 });
 
 test('History opens where you are looking, takes focus and gives it back', async () => {
-  await preset('city0'); await page.waitForTimeout(400); await go('subject');
+  await preset('city0'); await page.waitForTimeout(400); await go('streets');
   await page.evaluate(() => { document.querySelector('.bench .panels').scrollTop = 600; });
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => /history/i.test(e.getAttribute('aria-label') || '')); b.click(); });
   await page.waitForTimeout(150);
@@ -214,7 +214,7 @@ test('A place is set on a pad and a from-to on one line: one step per drag, Esca
   let h = await n(); await drag('.crow[data-row=gmove] .wsPad', .5, .5, .8, .25);
   const at = await page.evaluate(() => [__T.S.panX, __T.S.panY]); assert.ok(at[0] > .5 && at[1] < -.4, JSON.stringify(at)); assert.equal(await n(), h + 1);
   await drag('.crow[data-row=gmove] .wsPad', .8, .25, .2, .9, true); assert.deepEqual(await page.evaluate(() => [__T.S.panX, __T.S.panY]), at, 'Escape'); assert.equal(await n(), h + 1);
-  await preset('bx1'); await page.evaluate(() => { __T.S.bxMod = 'size'; __T.S.bxRng = { size: { lo: .3, hi: 1.2 } }; __T.sync(); __T.record(); }); await go('size'); await page.waitForTimeout(400);
+  await preset('bx1'); await page.evaluate(() => { __T.S.bxMod = 'size'; __T.S.bxRng = { size: { lo: .3, hi: 1.2 } }; __T.sync(); __T.record(); }); await go('tone'); await page.waitForTimeout(400);
   h = await n(); const rg = () => page.evaluate(() => __T.S.bxRng.size), a = await rg();
   await drag('.crow[data-row=brng] .wsRg:not([hidden])', .8, .5, .6, .5); const b = await rg(); assert.equal(b.lo, a.lo); assert.ok(b.hi < a.hi); assert.equal(await n(), h + 1);
   await drag('.crow[data-row=brng] .wsRg:not([hidden])', .41, .5, .6, .5); const c = await rg(); assert.ok(c.lo > b.lo && Math.abs((c.hi - c.lo) - (b.hi - b.lo)) < .03, 'between the ends moves both ' + JSON.stringify([b, c]));
@@ -225,11 +225,11 @@ test('A control that cannot act is dimmed with its reason, keeps its value, is o
   const r = await page.evaluate(async () => { const T = __T, wait = t => new Promise(r => setTimeout(r, t)), out = {}, grp = q => [...document.querySelectorAll(`.crow[data-row="${q}"] .grp`)].find(g => g.offsetHeight > 30);
     const look = q => { const g = grp(q), w = g.querySelector('.why'); return { off: g.classList.contains('gated'), why: w.offsetHeight > 0 ? w.textContent : '', reach: [...g.querySelectorAll('button,input,[tabindex="0"]')].filter(e => !e.closest('[inert]') && !e.hidden).length }; };
     const show = async (k, ch, sec) => { T.presetApply(k); T.S.kind = T.PRESETS[k].kind; Object.assign(T.S, ch); T.sync(); T.req(); await wait(500); UWWS.go(sec, true); await wait(450); };
-    await show('chart3', {}, 'size'); out.points = look('kr_chN'); UWWS.go('composition', true); await wait(450); out.stray = look('kr_chCorr'); UWWS.go('size', true); await wait(450); const before = [T.S.chN, T.S.warp];
+    await show('chart3', {}, 'data'); out.points = look('kr_chN'); out.stray = look('kr_chCorr'); const before = [T.S.chN, T.S.warp];
     const rand = [...document.querySelectorAll('button.wsRand')].find(e => e.offsetParent), was = JSON.stringify(T.S); out.rolled = 0; for (let i = 0; i < 8; i++) { rand.click(); await wait(120); if (JSON.stringify(T.S) !== was) out.rolled++; if (T.S.chN !== before[0] || T.S.warp !== before[1]) { out.moved = [T.S.chN, T.S.warp]; break; } Object.assign(T.S, JSON.parse(was)); T.sync(); await wait(60); }
     T.S.chDot = 'tone'; T.sync(); await wait(500); out.pointsBack = look('kr_chN'); out.kept = JSON.stringify(before) === JSON.stringify([T.S.chN, T.S.warp]);
-    await show('chart3', { chField: 'clouds' }, 'composition'); out.strayField = look('kr_chCorr');
-    await show('dia7', {}, 'composition'); out.dir = look('kr_dgDir'); await show('dia7', { dgHead: 'open' }, 'composition'); out.dirBack = look('kr_dgDir'); return out; });
+    await show('chart3', { chField: 'clouds' }, 'data'); out.strayField = look('kr_chCorr');
+    await show('dia7', {}, 'layout'); out.dir = look('kr_dgDir'); await show('dia7', { dgHead: 'open' }, 'layout'); out.dirBack = look('kr_dgDir'); return out; });
   for (const k of ['points', 'stray', 'dir']) { assert.ok(r[k].off && r[k].why.length > 20, `${k} says why`); assert.equal(r[k].reach, 0, `${k} cannot be reached`); }
   for (const k of ['pointsBack', 'strayField', 'dirBack']) { assert.ok(!r[k].off && !r[k].why, `${k} is available again`); assert.ok(r[k].reach > 0); }
   assert.ok(r.kept); assert.equal(r.moved, undefined, 'Randomize changed a dimmed control'); assert.ok(r.rolled >= 6, 'Randomize still changes the rest');

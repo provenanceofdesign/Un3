@@ -2,8 +2,8 @@
 def UX(a,b,n=1):
   global src
   assert src.count(a)==n,(a[:70],src.count(a));src=src.replace(a,b)
-UX('</svg>Back to studio</button>','</svg>Back to Create</button>')
-UX('Tap a piece to hang it back in the studio.','Tap a piece to open it in Create.')
+UX('</svg>Back to studio</button>','</svg>Back</button>')
+UX('Tap a piece to hang it back in the studio.','Tap a piece to open it again.')
 UX('aria-label="Shuffle everything"','aria-label="Randomize all"',2)
 UX('title="Shuffle everything except the kind: marks, layout, colour, effects and arrangement (S)"','title="Randomize everything except the medium (S)"')
 UX('title="Shuffle everything except the kind"','title="Randomize everything except the medium"')
