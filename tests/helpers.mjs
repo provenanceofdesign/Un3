@@ -47,6 +47,8 @@ export const launch = () => chromium.launch(launchOpts());
     it is left off (UW_PLAIN, see shell.js). `editor: true` opens the app as people get it; tests/editor.test.mjs does. */
 export async function open(ctx, origin, file = 'test.html', { query = '', viewport, editor = false } = {}) {
   const page = await ctx.newPage();
+  // Architecture is drawn by the graphics card; here the processor does it, so it makes a quick rough picture (ar_core.js). No other medium reads this.
+  await page.addInitScript(() => { window.UW_ARQ = .5; });
   if (!editor) await page.addInitScript(() => { window.UW_PLAIN = true; });
   else if (file === 'test.html') query += (query ? '&' : '?') + 'editor';
   if (viewport) await page.setViewportSize(viewport);

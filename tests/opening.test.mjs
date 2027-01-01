@@ -31,7 +31,7 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     const prof = await page.evaluate(() => JSON.parse(UWStore.lsGet('un3-opening') || '{}'));
     assert.equal(prof.n, 1, 'launch counted');
     await stripReady(page);
-    assert.equal(await page.locator('#eq .eqT').count(), 11, 'ten mediums plus the random tile');
+    assert.equal(await page.locator('#eq .eqT').count(), 12, 'eleven mediums plus the random tile');
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });

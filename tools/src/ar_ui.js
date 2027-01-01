@@ -1,8 +1,8 @@
 /* ===== Architecture on the art: one switch (Turn, Resize, Slice) says what a drag does. Turn is always the start.
-   A drag only changes what is held, and is one step in History. Wheel and two fingers bring the building closer: here the camera is part of the piece.
+   A drag only changes what is held, and is one step in History. Two fingers and the wheel only look closer, as everywhere; the camera's own distance is a slider (Size in the frame).
    Everything a drag can do has a slider too (ar_rows.js). ===== */
 const ARUI=(()=>{const B=document.body,D=document,cvE=()=>D.getElementById('cv'),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rad=a=>a*Math.PI/180,to=(v,s)=>+(Math.round(v/s)*s).toFixed(4),wrap=a=>((a+180)%360+360)%360-180;
- let mode='turn',g=null,skip=0,wT=0,P=new Map(),pin=null,lab='';
+ let mode='turn',g=null,skip=0,P=new Map(),lab='';
  const on=()=>S.kind==='arch'&&!S.drift&&!(window.UWWS&&UWWS.picking&&UWWS.picking())&&!B.classList.contains('album-open')&&!uwCovered(),rect=()=>cvE().getBoundingClientRect();
  const onArt=e=>{const t=e.target,c=cvE();if(!c||!t||!t.closest||t.closest('button,a,input,[role=button],.sm,.bench'))return false;const r=rect();return(t===c||t.contains(c)||!!t.closest('.stage'))&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
  /* ---- the picture's own space ---- */
@@ -47,23 +47,22 @@ const ARUI=(()=>{const B=document.body,D=document,cvE=()=>D.getElementById('cv')
  const done=()=>{S.preset='';try{save()}catch(_){}req();try{record()}catch(_){}try{__krRefresh()}catch(_){}};
  addEventListener('pointerdown',e=>{if(window.__uwPass||!on()||!onArt(e)||!cam())return;if(e.pointerType==='mouse'&&e.button>2)return;
   P.set(e.pointerId,[e.clientX,e.clientY]);e.stopImmediatePropagation();
-  if(P.size>1){finish(!!g&&g.mv<12);const a=[...P.values()].slice(0,2);pin={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m:[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],z:+AR.v('arZoom'),p:[+AR.v('arPx'),+AR.v('arPy')],mv:0};return}
+  /* a second finger puts the drag back, and both move the view, as in every medium (see frDown) */
+  if(P.size>1){const o=g&&g.id!==e.pointerId?g.id:[...P.keys()][0],q=P.get(o);finish(true);P.clear();window.__uwPass=1;try{for(const[id,a]of[[o,q],[e.pointerId,[e.clientX,e.clientY]]])cvE().dispatchEvent(new PointerEvent('pointerdown',{pointerId:id,clientX:a[0],clientY:a[1],pointerType:'touch',isPrimary:id===o,bubbles:true,cancelable:true,button:0,buttons:1}))}finally{window.__uwPass=0}return}
   const[x,y]=xy(e),h=e.button||mode==='turn'?null:side(x,y);start(e,e.button===2||e.shiftKey?pan():!h||e.button?turn():mode==='size'?size(h):slice(h))},true);
- const near=(k,cx,cy,z0,p0,m0)=>{const r=rect(),z=cl(to(z0*k,.02),.5,3),f=z/z0,u=(m0[0]-r.left)/r.width-.5,v=.5-(m0[1]-r.top)/r.height;S.arZoom=z;S.arPx=cl(to(u-(u-p0[0])*f+(cx-m0[0])/r.width,.01),-.6,.6);S.arPy=cl(to(v-(v-p0[1])*f-(cy-m0[1])/r.height,.01),-.6,.6)};
  addEventListener('pointermove',e=>{if(P.has(e.pointerId)){P.set(e.pointerId,[e.clientX,e.clientY]);e.stopImmediatePropagation();
-   if(pin&&P.size>1){const a=[...P.values()].slice(0,2),d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];if(!pin.mv&&Math.abs(d-pin.d)<5&&Math.hypot(m[0]-pin.m[0],m[1]-pin.m[1])<5)return;pin.mv=1;window.UW_DRAFT=1;near(d/Math.max(20,pin.d),m[0],m[1],pin.z,pin.p,pin.m);req();return}
    if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.cx,dy=e.clientY-g.cy;g.mv=Math.max(g.mv,Math.hypot(dx,dy));if(g.mv<4)return;window.UW_DRAFT=1;const[x,y]=xy(e);lab=g.move(dx,dy,x,y);S.preset='';mark(g.n,lab,x,y);req();rows();return}
   /* the side you would take hold of */
   if(e.pointerType!=='mouse'||e.buttons)return;const c=cvE();if(!c||S.kind!=='arch')return;if(!on()||!onArt(e)||!cam()){if(!lay.hidden)mark();return}if(mode==='turn'){c.style.cursor='grab';mark();return}const[x,y]=xy(e),h=side(x,y);c.style.cursor=h?'pointer':'grab';if(!h){mark();return}if(mode==='size'){const k=keyOf(h.n);held(k)?mark(h.n,words(k,k==='arB'?+S.arB||0:AR.size(k==='arD'&&!AR.has('ny')?'arW':k)),x,y):mark()}else mark(null,AR.sliceable()?+AR.v('arSl')<5?'Push in to slice':'':'This one is solid inside',x,y)},true);
  let rT=0;const rows=()=>{if(!rT)rT=setTimeout(()=>{rT=0;try{__krRefresh()}catch(_){}},120)};
- const up=e=>{if(!P.delete(e.pointerId))return;e.stopImmediatePropagation();if(pin){if(P.size<2){const m=pin.mv;pin=null;window.UW_DRAFT=0;if(m){skip=performance.now();done()}}return}if(g&&g.id===e.pointerId)finish(e.type==='pointercancel')};
- addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{P.clear();pin=null;finish(true)});
+ const up=e=>{if(!P.delete(e.pointerId))return;e.stopImmediatePropagation();if(g&&g.id===e.pointerId)finish(e.type==='pointercancel')};
+ addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{P.clear();finish(true)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&g){e.preventDefault();e.stopImmediatePropagation();finish(true)}},true);
  for(const t of ['touchstart','touchmove'])addEventListener(t,e=>{if(P.size&&S.kind==='arch'){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
  addEventListener('click',e=>{if(skip&&performance.now()-skip<400&&onArt(e)){skip=0;e.stopPropagation();e.preventDefault()}},true);
  addEventListener('contextmenu',e=>{if(S.kind==='arch'&&onArt(e))e.preventDefault()},true);
- /* small steps of a trackpad add up: one turn of the wheel counts from where it began, and is one step in History */
- let wB=null;addEventListener('wheel',e=>{if(!on()||!onArt(e)||!cam())return;e.preventDefault();e.stopImmediatePropagation();window.UW_DRAFT=1;if(!wB)wB={k:1,z:+AR.v('arZoom'),p:[+AR.v('arPx'),+AR.v('arPy')],m:[e.clientX,e.clientY]};wB.k=cl(wB.k*Math.exp(-e.deltaY*(e.deltaMode?20:1)*(e.ctrlKey?.008:.0013)),.5/wB.z,3/wB.z);near(wB.k,...wB.m,wB.z,wB.p,wB.m);req();rows();clearTimeout(wT);wT=setTimeout(()=>{wB=null;window.UW_DRAFT=0;done()},320)},{passive:false,capture:true});
+ /* the wheel looks closer at the picture under the pointer. The artwork stays as it is (UWVIEW); once closer, a drag still turns the building */
+ addEventListener('wheel',e=>{if(!on()||!onArt(e)||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();e.stopImmediatePropagation();e.target.dispatchEvent(new WheelEvent('wheel',{deltaY:Math.max(-400,Math.min(400,e.deltaY*(e.deltaMode?30:1)))*.13,ctrlKey:true,clientX:e.clientX,clientY:e.clientY,bubbles:true,cancelable:true}))},{passive:false,capture:true});
  /* ---- the switch ---- */
  const IC={turn:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',size:'<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',slice:'<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/>'},NMS={turn:'Turn',size:'Resize',slice:'Slice'};
  const pill=D.createElement('div');pill.className='arPill';pill.setAttribute('role','group');pill.setAttribute('aria-label','What a drag on the building does');pill.hidden=true;

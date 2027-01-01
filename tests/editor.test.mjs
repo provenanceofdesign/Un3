@@ -19,12 +19,12 @@ const drawn = p => p.evaluate(async () => { const c = UWST.renderTo(__WS.now(), 
 const press = (p, name) => p.locator(`#smHead [aria-label=${name}]`).click();
 const end = async p => { assert.deepEqual(p.errors, []); await p.context().close(); };
 
-for (const size of Object.keys(SIZES)) test(`${size}: the shipped page starts on the ten mediums, under its cover, and calls no outside server`, async () => {
+for (const size of Object.keys(SIZES)) test(`${size}: the shipped page starts on all the mediums, under its cover, and calls no outside server`, async () => {
   const ctx = await br.newContext(SIZES[size]), out = []; ctx.on('request', r => { const h = new URL(r.url()); if (/^http/.test(h.protocol) && h.origin !== A.origin && !/fonts\.(googleapis|gstatic)\.com/.test(h.host)) out.push(r.url()); });
   await ctx.addInitScript(() => { window.__bare = 0; const f = () => { const s = document.querySelector('.studio'); if (s && !document.documentElement.classList.contains('eq-wait') && !document.querySelector('#smPick:not([hidden])')) window.__bare++; if (!window.__SM) requestAnimationFrame(f); }; f(); });
   const p = await open(ctx, A.origin, 'index.html', { editor: true }); await ready(p); await wait(p, 1500);
   const r = await p.evaluate(() => ({ n: document.querySelectorAll('#smPick .smT').length, eq: !!document.querySelector('#eq'), cover: document.documentElement.classList.contains('eq-wait'), bare: window.__bare, wide: document.documentElement.scrollWidth <= innerWidth, back: [...document.querySelectorAll('.smFt button')].map(b => b.textContent) }));
-  assert.deepEqual(r, { n: 10, eq: false, cover: false, bare: 0, wide: true, back: ['Surprise me'] }, 'nothing to go back to on a first visit');
+  assert.deepEqual(r, { n: 11, eq: false, cover: false, bare: 0, wide: true, back: ['Surprise me'] }, 'nothing to go back to on a first visit');
   assert.deepEqual(out, []); await end(p);
 });
 

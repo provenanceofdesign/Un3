@@ -18,7 +18,7 @@ const shot = (k, ch = {}) => page.evaluate(([k, ch]) => { const T = __T, S0 = T.
 
 test('Randomize changes only what its section shows, in one step', async () => {
   const first = await page.evaluate(() => { const o = {}; for (const [k, v] of Object.entries(__T.PRESETS)) o[v.kind || 'glyphs'] ??= k; return o; });
-  assert.equal(Object.keys(first).length, 10, 'ten mediums');
+  assert.equal(Object.keys(first).length, 11, 'eleven mediums');
   for (const kind in first) {
     await preset(first[kind]); await page.waitForTimeout(400);
     const names = await page.evaluate(() => [...UWWS.secs().map(s => s[0]), 'colour', 'effects']);

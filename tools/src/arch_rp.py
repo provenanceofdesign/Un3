@@ -21,11 +21,15 @@ ar_(" aurora:['Folds travel',"," arch:['Building time','It falls to ruin, then g
 # the message: a title block, as on an architect's sheet
 ar_("city:{neon:'Neon sign',","arch:{title:'Title block',centred:'Caption'},city:{neon:'Neon sign',")
 ar_(" if(kind==='score'&&L==='marking'){",""" if(kind==='arch'){const c2=L==='centred',fs=Math.max(12,Math.min(W,H)*(c2?.034:.026));ctx.font=`${c2?'500':'600'} ${fs}px Inter`;const lines=secWrap(ctx,msg,c2?W*.7:Math.min(W*.5,fs*22)),lh=fs*1.35,tw=Math.max(...lines.map(l=>ctx.measureText(l).width)),pd=fs*.9,bw=tw+pd*2,bh=lines.length*lh+pd*1.5;ctx.textBaseline='middle';
-  const [bx,by]=c2?[(W-bw)/2,pos==='top'?fs*1.4:pos==='centre'?(H-bh)/2:H-bh-fs*1.4]:corner(bw,bh,Math.max(14,fs*1.2));if(!c2){ctx.globalAlpha=A*Math.min(1,v+.25);ctx.fillStyle=p.bg;ctx.fillRect(bx,by,bw,bh);ctx.globalAlpha=A;ctx.strokeStyle=hiV?acc:ink;ctx.lineWidth=Math.max(1,fs*.06);ctx.strokeRect(bx,by,bw,bh);ctx.beginPath();ctx.moveTo(bx,by+fs*.35);ctx.lineTo(bx+bw,by+fs*.35);ctx.stroke()}
-  ctx.textAlign=c2?'center':'left';ctx.globalAlpha=A*(hiV?1:.6+.4*v);lines.forEach((l,q)=>{const y=by+pd*.95+lh*(q+.5),x=c2?W/2:bx+pd;if(c2)halo(l,x,y,fs*.4);ctx.fillStyle=hiV?acc:ink;ctx.fillText(l,x,y)});return true}
+  const [bx,by]=c2?[(W-bw)/2,pos==='top'?fs*1.4:pos==='centre'?(H-bh)/2:H-bh-fs*1.4]:[W-bw-Math.max(14,fs*1.2),pos==='top'?Math.max(14,fs*1.2):H-bh-Math.max(14,fs*1.2)];if(!c2){ctx.globalAlpha=A*Math.min(1,v+.25);ctx.fillStyle=p.bg;ctx.fillRect(bx,by,bw,bh);ctx.globalAlpha=A;ctx.strokeStyle=ink;ctx.lineWidth=Math.max(1,fs*.06);ctx.strokeRect(bx,by,bw,bh);ctx.beginPath();ctx.moveTo(bx,by+fs*.35);ctx.lineTo(bx+bw,by+fs*.35);ctx.stroke()}
+  ctx.textAlign=c2?'center':'left';ctx.globalAlpha=A*(hiV?1:.6+.4*v);lines.forEach((l,q)=>{const y=by+pd*.95+lh*(q+.5),x=c2?W/2:bx+pd;if(c2)halo(l,x,y,fs*.4);ctx.fillStyle=ink;ctx.fillText(l,x,y)});return true}
  if(kind==='score'&&L==='marking'){""")
 # what it needs in the app's own scope
-ar_("/* ===== Six mediums foundation pass","/* The Architecture engine. Nothing in it runs until the first building is drawn */\nfunction arBoot(){let AL={};\n"+_eng+"\nreturn AL}\n"+open('ar_core.js').read()+"\n"+open('ar_ui.js').read()+"\n/* ===== Six mediums foundation pass")
+# the engine and its voice come before the settings: a saved building is drawn and described while the app is still starting
+_core,_tail=open('ar_core.js').read().split('KDRAW.arch=',1)
+ar_("\nlet S={kind:'glyphs',","\n/* The Architecture engine. Nothing in it runs until the first building is drawn */\nfunction arBoot(){let AL={};\n"+_eng+"\nreturn AL}\n"+_core+"\nlet S={kind:'glyphs',")
+ar_("const SIGTOUCH={glyphs:1,contours:1,score:1,diagram:1,flow:1,burst:1};\n","const SIGTOUCH={glyphs:1,contours:1,score:1,diagram:1,flow:1,burst:1};\nKDRAW.arch="+_tail+"\n")
+ar_("/* ===== Six mediums foundation pass",open('ar_ui.js').read()+"\n/* ===== Six mediums foundation pass")
 ar_(" const NEW={flField:'waves',"," const NEW={...ARD,flField:'waves',")
 ar_(" /* ---- build rows ---- */",open('ar_rows.js').read()+" /* ---- build rows ---- */")
 ar_("/* Six mediums starting points (12-12 5:05 PM). Visible controls only. */",open('ar_starts.js').read()+"\n/* Six mediums starting points (12-12 5:05 PM). Visible controls only. */")

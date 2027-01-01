@@ -66,6 +66,6 @@ function arTimeAt(v0,s){const P=8,R0=.8,at=[[R0,v0]];let t=R0,v=v0;const go=(to,
 SIGPRE.arch=()=>{let t=arTimeAt(+AR.v('arTime'),SG);if(SIGT.amt>.01){const x=Math.max(-1,Math.min(1,(SIGT.x-.5)*2.3));t+=(x-t)*Math.min(1,SIGT.amt*1.6)}AR.play=t;return()=>{AR.play=null}};
 SIGTOUCH.arch=1;
 /* what a screen reader says about it */
-const arSay=tone=>{const f=AR.timber()?'house':(AR.FR[AR.v('arF')]||'building').toLowerCase(),e={garden:'in a garden',wood:'among trees',square:'on a square',street:'on a street',water:'beside water',cliff:'on a cliff',dunes:'among dunes'}[AR.v('arEnv')],t=+AR.v('arTime'),n=AR.grid()?AR.size('arN'):0,st=AR.v('arSt');
+const arSay=tone=>{const f=AR.timber()?'house':(AR.FR[AR.v('arF')]||'building').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()),e={garden:'in a garden',wood:'among trees',square:'on a square',street:'on a street',water:'beside water',cliff:'on a cliff',dunes:'among dunes'}[AR.v('arEnv')],t=+AR.v('arTime'),n=AR.grid()?AR.size('arN'):0,st=AR.v('arSt');
  return `${({model:'A paper model of',watercolour:'A watercolour of',blueprint:'A blueprint of'})[st]||'A drawing of'} ${/^[aeiou]/i.test(AR.TR[AR.v('arT')])?'an':'a'} ${AR.TR[AR.v('arT')]} ${f}${n?', '+n+(n===1?' floor':' floors'):''}${e&&!(+S.arB>0)?', '+e:''}${t<0?', half built':t>.3?', falling into ruin':''}${+S.arSl>=5&&AR.sliceable()?', sliced open so the rooms show':''}${+S.arPull>0?', its floors lifted apart':''}, ${tone}.`};
 if(typeof window!=='undefined')window.AR=AR;
