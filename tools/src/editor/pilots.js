@@ -79,3 +79,9 @@ function extra(L){words2();const k=kind(),bx=L[0]?L[0].closest('.crows'):D.query
 function words2(){for(const l of D.querySelectorAll('.crow[data-row=frm] .lt'))for(const n of l.childNodes)if(/^Position [xy]/.test(n.textContent))n.textContent=/x$/.test(n.textContent.trim())?'Across':'Down'}
 /* a ring only for a keyboard */
 addEventListener('keydown',e=>{if(/^(Tab|Arrow|Enter| |Home|End|Escape)/.test(e.key))B.classList.add('smKey');if(e.key==='Escape'&&pi()&&view==='sec'&&more.hidden&&!e.target.matches('input,textarea')&&!wide())go('list')},true);addEventListener('pointerdown',()=>B.classList.remove('smKey'),true);
+/* ---- while a slider is held, nothing under the finger comes or goes. What the new value brings or takes away waits until it lets go ---- */
+let held=null;
+function hold(e){if(held||!pi()||!e.target.closest||!e.target.closest('.bench .panels .crows')||e.target.closest('button:not([role=slider]),a,.chip,input:not([type=range])'))return;held=[];const bx=e.target.closest('.crows');
+ for(const x of bx.querySelectorAll('*'))if(!x.ownerSVGElement)held.push([x,getComputedStyle(x).display]);for(const [x,d] of held){if(d==='none')x.classList.add('smH0');else{x.classList.add('smH1');x.style.setProperty('--smD',d)}}}
+function letGo(e){if(!held||e.type==='blur'&&e.target!==window)return;const L=held;held=null;setTimeout(()=>{for(const [x] of L){x.classList.remove('smH0','smH1');x.style.removeProperty('--smD')}rows();up()},0)}
+addEventListener('pointerdown',hold,true);for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,letGo,true);

@@ -150,7 +150,7 @@ test('phone: Play is whole on the art and beside the drawer, and Motion always h
   const p = await app('phone'), play = () => p.evaluate(() => { const r = document.querySelector('.sigPill').getBoundingClientRect(), at = y => document.elementFromPoint(r.left + r.width / 2, y)?.closest('.sigPill'); return !!at(r.top + 3) && !!at(r.bottom - 3); });
   for (const k of ['glyphs', 'score', 'formula', 'aurora']) { await begin(p, k); assert.ok(await play(), k + ' on the art');
     await p.locator('.smMo').tap(); await p.locator('#smMore button', { hasText: 'Motion' }).tap(); await wait(p, 1300); assert.ok(await play(), k + ' beside the drawer');
-    const H = p.locator('.smH'); assert.ok(await H.locator('.smAll').isVisible(), k + ' has All controls'); assert.equal(await H.locator('h2').textContent(), /formula|aurora/.test(k) ? 'Motion' : k === 'score' ? 'Flair' : 'Effects');
+    const H = p.locator('.smH'); assert.ok(await H.locator('.smAll').isVisible(), k + ' has All controls'); assert.equal(await H.locator('h2').textContent(), /formula|aurora/.test(k) ? 'Motion' : 'Effects');
     await p.locator('.smDn:visible,#smBar .smGo:visible').first().tap(); await wait(p, 1300); assert.equal(await p.evaluate(() => __SM.view), 'art'); assert.ok(await play(), k + ' back on the art'); }
   await end(p);
 });
@@ -173,4 +173,23 @@ test('While choosing, nothing underneath can be reached; while editing, every bu
   await begin(p, 'glyphs'); assert.deepEqual(await under(), [false, false, false]); await sec(p, 'type');
   const bad = await p.evaluate(() => [...document.querySelectorAll('.bench .panels b[role=button],#smHead button,.bench .panels button')].filter(e => e.offsetHeight).filter(e => { const n = (e.getAttribute('aria-labelledby') || '').split(' ').filter(Boolean).map(i => { const q = document.getElementById(i); return q ? q.getAttribute('aria-label') || q.textContent : ''; }).join(' ') || e.getAttribute('aria-label') || e.textContent; return !n.trim() || e.matches('b') && !n.includes(e.textContent.trim()); }).map(e => e.outerHTML.slice(0, 120))); assert.deepEqual(bad, []);
   await p.evaluate(() => __SM.go('mediums')); assert.deepEqual(await under(), [true, true, true]); await end(p);
+});
+
+test('a held slider never moves under the finger: what its value brings waits until it lets go', { timeout: 120000 }, async () => {
+  const p = await app('mac'); await p.setViewportSize({ width: 1440, height: 1500 });
+  for (const [k, sec, row] of [['contours', 'water', 'kr_ctSea'], ['glyphs', 'type', 'gbig']]) {
+    await begin(p, k); await p.evaluate(s => __SM.go('sec', s), sec); await wait(p, 900);
+    const look = () => p.evaluate(r => { const t = [...document.querySelectorAll(`.crow[data-row=${r}] .tuner`)].find(e => e.offsetWidth), b = t.closest('.crows'); const q = t.getBoundingClientRect(); return { x: q.left, y: q.top + q.height / 2, w: q.width, n: [...b.querySelectorAll('.grp,.tuner,.chips')].filter(e => e.getClientRects().length).length }; }, row);
+    const a = await look(); await p.mouse.move(a.x + 3, a.y); await p.mouse.down(); await p.mouse.move(a.x + a.w * .7, a.y, { steps: 4 }); await wait(p, 600); const b = await look(); assert.deepEqual(b, a, k + ' while held');
+    await p.mouse.up(); await wait(p, 600); assert.ok((await look()).n > a.n, k + ' shows the rest once let go'); assert.equal(await p.evaluate(() => document.querySelectorAll('.smH0,.smH1').length), 0); }
+  await end(p);
+});
+
+test('what cannot be used now says why, and one tap brings it back with its settings', { timeout: 120000 }, async () => {
+  const p = await app('mac');
+  for (const [k, sec, ch, key, name, back] of [['burst', 'sources', { bxPat: 'waves' }, 'bxPat', 'Sources', 'rays'], ['city', 'skyline', { cyLay: 'abstract' }, 'cyLay', 'No buildings', 'grid'], ['diagram', 'connections', { dgLay: 'tree' }, 'dgLay', 'How many connections', 'network']]) {
+    await begin(p, k); await p.evaluate(ch => { Object.assign(__T.S, ch); __T.sync(); __T.req(); __T.record(); }, ch); await p.evaluate(s => __SM.go('sec', s), sec); await wait(p, 900);
+    const no = p.locator('.smNo:visible', { hasText: name }).first(); assert.ok(await no.isVisible(), k + ' says why'); const was = await p.evaluate(() => JSON.stringify([__T.S.bxSrc, __T.S.cyElev, __T.S.dgN]));
+    await no.locator('.smFx').click(); await wait(p, 900); assert.equal(await p.evaluate(q => __T.S[q], key), back, k); assert.ok(!await p.locator('.smNo:visible', { hasText: name }).count(), k + ' is back'); assert.equal(await p.evaluate(() => JSON.stringify([__T.S.bxSrc, __T.S.cyElev, __T.S.dgN])), was, k + ' kept its values'); }
+  await end(p);
 });

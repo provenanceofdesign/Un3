@@ -44,7 +44,7 @@ window.UWWS=(()=>{const D=document,B=D.body,$=(s,r)=>(r||D).querySelector(s),$$=
     c.classList.toggle('wsMul',isMul(c));if(isMul(c))c.setAttribute('aria-description','Choose any number')}
    g.classList.toggle('wsLine',cs.length===1&&!tn.length&&(cs[0].classList.contains('wsIn')||cs[0].classList.contains('wsSw')));
    if(id==='kr_flField'){/* the centre of a current is one place: its two numbers share one line group, so they get one pad */const q=$$('.oSel>.grp',g);if(q.length===2&&!q[0]._one){q[0]._one=1;q[0].append(...[...q[1].children].filter(e=>!e.matches('.why')));q[1].hidden=true;q[1].classList.add('wsNil');WSP.pairs(q[0]);/* the pad moves one point on the art: taking hold of either names it */const p=$('.wsPad',q[0]),E=UWOBJ.reg.find(r=>r.cfg.id==='flCtr');if(p&&E)for(const ev of ['pointerdown','focus'])p.addEventListener(ev,()=>E.CM&&!E.CM.sel.length&&E.CM.select([0],0))}}
-   /* trial: one place is one pad, in every medium. Across and Down that sit in two groups next to each other become one */
+   /* one place is one pad, in every medium. Across and Down that sit in two groups next to each other become one */
    {const nm=e=>{const l=$(':scope>.lbl',e);return l?l.textContent.trim():''};for(const a of g.classList.contains('grp')?[g,...$$('.grp',g)]:$$('.grp',g)){const b=a.nextElementSibling;if(id==='kr_flField'||a._one||!b||!b.matches('.grp')||!/^Across/.test(nm(a))||!/^Down/.test(nm(b)))continue;a._one=1;a.append(...[...b.children].filter(e=>!e.matches('.why')));b.classList.add('wsNil');WSP.pairs(a)}}
    WSP.pairs(g);for(const t of tn)special(t);
    g.classList.toggle('wsSay',parts.length===1&&parts[0].matches('.lbl')&&!!$(':scope>.why',g));
