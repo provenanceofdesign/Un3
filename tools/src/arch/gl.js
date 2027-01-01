@@ -101,7 +101,7 @@ S get(vec2 uv){S s;vec4 a=texture(g0,uv),b=texture(g1,uv);s.d=texture(gd,uv).r;s
 vec2 li(vec2 uv){vec4 l=texture(uLt,uv);float nz=unoct(texture(g1,uv).xy).z;float ex=nz>=0.?mix(.47,1.,nz):mix(.47,.08,-nz);float q=pow(max(l.y*uLn.y/ex,0.),uOpen);if(uFill>0.){vec3 n=unoct(texture(g1,uv).xy);q=max(q,uFill*(.72+.22*n.z+.18*n.x-.14*n.y));}return vec2(l.x*uLn.x,min(q,1.08));}
 vec3 bgAt(vec2 uv){if(uSkyM==0)return uBg;vec3 c=mix(uBg2,uPal[23],smoothstep(.3,1.,uv.y));if(uDisc.w>0.){vec2 q=(uv-uDisc.xy)*uR/min(uR.x,uR.y);float r=length(q);c=mix(c,mix(uSunC,uBg2,.35*smoothstep(.1,-1.,q.y/uDisc.z)),smoothstep(uDisc.z+.0015,uDisc.z-.0015,r));c+=uSunC*.16*exp(-max(r-uDisc.z,0.)*5.);}return c;}
 float edge(vec2 uv,S s,float w,out float sil){vec2 px=max(w,.8)/uR;float e=0.;sil=0.;float mp=0.;
- for(int i=0;i<8;i++){float a=float(i)*.7853982+.3927;vec2 q=uv+vec2(cos(a),sin(a))*px;if(uU<.8)q=(floor(q*uR)+.5)/uR;float dd=texture(gd,q).r;bool sk=dd>=1.;if(s.sky){continue;}
+ for(int i=0;i<8;i++){float a=float(i)*.7853982+.3927;vec2 q=uv+vec2(cos(a),sin(a))*px;if(uU<.5)q=(floor(q*uR)+.5)/uR;float dd=texture(gd,q).r;bool sk=dd>=1.;if(s.sky){continue;}
   if(sk){if(s.mat==7)continue;e+=1.;sil+=1.;continue;}
   vec4 b=texture(g1,q);int id=int(b.z*255.+.5)*256+int(b.w*255.+.5);if(s.mat==7&&id==s.id)continue;vec3 n=unoct(b.xy),p=wp(q,dd);float pd=dot(p-s.P,s.N);float zz=dd-s.d;
   float far=uPersp>.5?length(p-uEye)-length(s.P-uEye):dot(p-s.P,uDir);float thr=uRad*.0035;
@@ -123,7 +123,7 @@ float surfq(S s,float k){vec3 n=abs(s.N);vec3 t=n.z>.8?vec3(.35,1.,0.):n.x>n.y?v
 vec3 body(vec2 uv,S s,vec2 l,vec2 pg);
 void main(){vec2 uv=gl_FragCoord.xy/uR;vec2 pg=gl_FragCoord.xy/uU;vec2 pw=pg;
 #if STYLE==1||STYLE==3||STYLE==6||STYLE==2
- vec2 wb=vec2(fb(pg*.02+uSeed)-.5,fb(pg*.02+9.+uSeed)-.5);uv+=wb*uU*WOB/uR;if(uU<.8)uv=(floor(uv*uR)+.5)/uR;
+ vec2 wb=vec2(fb(pg*.02+uSeed)-.5,fb(pg*.02+9.+uSeed)-.5);uv+=wb*uU*WOB/uR;if(uU<.5)uv=(floor(uv*uR)+.5)/uR;
 #endif
  S s=get(uv);vec2 l=li(uv);if(s.sky)l=vec2(1.);
  vec3 c=body(uv,s,l,pg);
