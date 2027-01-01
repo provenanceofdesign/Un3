@@ -42,13 +42,13 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     await stripReady(page);
     const at = () => page.evaluate(() => { const s = document.querySelector('#eq .eqStrip'), n = document.querySelector('#eq .eqNav'), c = s.classList; return { shown: !n.hidden, words: n.innerText.trim(), l: c.contains('more-l'), r: c.contains('more-r'), x: s.scrollLeft }; });
     const first = await at();
-    assert.deepEqual({ ...first, x: 0 }, { shown: true, words: '10 mediums', l: false, r: true, x: 0 });
+    assert.deepEqual({ ...first, x: 0 }, { shown: true, words: '11 mediums', l: false, r: true, x: 0 });
     assert.equal(first.x, 0, 'starts at the first medium');
     await page.evaluate(() => { const s = document.querySelector('#eq .eqStrip'); s.scrollLeft = s.scrollWidth; });
     await page.waitForTimeout(200);
     const end = await at();
     assert.ok(end.l && !end.r && end.x > first.x, 'at the last artwork the line and the fade say so');
-    await page.setViewportSize(MAC);
+    await page.setViewportSize({ width: 1760, height: 900 });
     await page.waitForFunction(() => document.querySelector('#eq .eqNav').hidden, null, { timeout: 5000 });
     assert.deepEqual(page.errors, []);
     await ctx.close();
@@ -151,7 +151,7 @@ test('opening: launch rules, picking, continue, skip, reduced motion', async t =
     await page.waitForFunction(() => document.querySelectorAll('#eq .eqT').length === 7, null, { timeout: 10000 });
     assert.match(await page.locator('#eq .eqT').last().getAttribute('class'), /sp-more/);
     await page.keyboard.press('Escape'); // nothing typed or focused: Escape goes back
-    await page.waitForFunction(() => document.querySelectorAll('#eq .eqT').length === 11, null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll('#eq .eqT').length === 12, null, { timeout: 10000 });
     // No idea yet: one piece, Make it mine opens it as one history step
     await page.locator('#eq .eqQ [data-w=none]').click();
     await page.waitForFunction(() => document.querySelector('#eq .eqBig.drawn'), null, { timeout: 10000 });

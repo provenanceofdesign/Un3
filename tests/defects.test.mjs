@@ -210,7 +210,7 @@ test('Formula: a palette close to its ground steps away from it; one that stands
 
 test('Surprise me: every medium gives something to see in one step, stays with its starting points\' own identity and does not repeat itself', async () => {
   const p = await page(1100, 760); const r = await p.evaluate(async () => { const P = __T.PRESETS, o = []; for (const kd of [...new Set(Object.values(P).map(q => q.kind || 'glyphs'))]) { __UNO.startFrom(Object.keys(P).find(k => (P[k].kind || 'glyphs') === kd), 'q'); let prev = null; for (let i = 0; i < 5; i++) { const h = __T.hist.length; __WS.piece(); await new Promise(r => setTimeout(r, 5)); const L = __VARY.look(__T.S); o.push([kd, __T.S.kind, __T.hist.length - h, L.seen >= .003, !!prev && prev.px === L.px]); prev = L; } } return o; });
-  assert.equal(r.length, 50); for (const [kd, now, n, ok, same] of r) { assert.equal(now, kd); assert.equal(n, 1, kd); assert.ok(ok, kd + ' has something to see'); assert.ok(!same, kd + ' repeats'); } await p.context().close();
+  assert.equal(r.length, 55); for (const [kd, now, n, ok, same] of r) { assert.equal(now, kd); assert.equal(n, 1, kd); assert.ok(ok, kd + ' has something to see'); assert.ok(!same, kd + ' repeats'); } await p.context().close();
 });
 
 test('Glow leaves Chart its ground and its panel; a surprise City never scatters the town', async () => {
