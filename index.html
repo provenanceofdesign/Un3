@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v169';
+<script>window.UW_BUILD='v170';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -8183,7 +8183,7 @@ function makeTuner(inp,fmtv){const t=document.createElement('div');t.className='
  const vb=L&&L.querySelector('b');
  if(vb&&!vb._ty){vb._ty=1;const fac=(()=>{const a=mn+span*.37,b=mn+span*.81,fa=uwNum(fmtv(+a.toFixed(4)))/a,fb=uwNum(fmtv(+b.toFixed(4)))/b;return isFinite(fa)&&isFinite(fb)&&fa&&Math.abs(fa-fb)/Math.abs(fa)<.03?fa:0})();
   if(fac){vb.classList.add('uwTyB');vb.setAttribute('role','button');vb.tabIndex=0;vb.title='Type a value';
-   /* read out as "Field scale, 1.6", not just "1.6" */{const n=makeTuner.n=(makeTuner.n||0)+1;if(!t.id)t.id='uwLn'+n;if(!vb.id)vb.id='uwLv'+n;vb.setAttribute('aria-labelledby',t.id+' '+vb.id)}
+   /* read out as "Field scale, 1.6", not just "1.6" */{const n=makeTuner.n=(makeTuner.n||0)+1;if(!t.id)t.id='uwLn'+n;if(!vb.id)vb.id='uwLv'+n;vb.setAttribute('aria-labelledby',t.id+' '+vb.id);/* or the words are read in place of the value */vb.removeAttribute('aria-label')}
    const open=e=>{e.preventDefault();e.stopPropagation();if(vb.hidden)return;const f=document.createElement('input');f.className='uwTy';f.type='text';f.setAttribute('inputmode','decimal');f.setAttribute('enterkeyhint','done');f.autocomplete='off';f.setAttribute('aria-label','Exact value');const n=uwNum(vb.textContent);f.value=isFinite(n)?String(n):'';const suf=vb.textContent.replace(/^[^\d−-]*-?[\d.,]+/,'').trim();f.placeholder=suf;if(vb.classList.contains('crVal')){f.classList.add('crVal');f.style.top=vb.style.top}vb.hidden=true;vb.after(f);f.focus();f.select();let done=0;
     const close=ok=>{if(done)return;done=1;const n2=uwNum(f.value);f.remove();vb.hidden=false;if(ok&&isFinite(n2)){set(n2/fac,true);cur=+inp.value;draw();try{record()}catch(_){}}};
     f.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();close(true)}else if(ev.key==='Escape'){ev.preventDefault();close(false)}});f.addEventListener('blur',()=>close(true));f.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation()})};
@@ -10187,7 +10187,7 @@ const UWCM=(()=>{const NS='http://www.w3.org/2000/svg',all={};
    for(const l of el.querySelectorAll('.ar line')){l.setAttribute('x1',ox);l.setAttribute('y1',oy);l.setAttribute('x2',ix+sx*6);l.setAttribute('y2',iy+sy*6)}for(const p of el.querySelectorAll('.ar path'))p.setAttribute('d',tip);
    const k=el.querySelector('.knob');k.setAttribute('cx',ox);k.setAttribute('cy',oy);const hit=el.querySelector('.hit');hit.setAttribute('cx',ox);hit.setAttribute('cy',oy);hit.setAttribute('aria-valuenow',Math.round(v));hit.setAttribute('aria-valuetext',Math.round(v)+' degrees');
    el.querySelector('.ar').classList.toggle('snap',drag?!!drag.snap:Math.abs(v/snapStep-Math.round(v/snapStep))<1e-6);
-   const ro=el.querySelector('.ro');if(!ro.querySelector('input'))ro.textContent=Math.round(v)+'°';ro.style.left=(cx+sx*(R+26))+'px';ro.style.top=(cy+sy*(R+26))+'px'};
+   const ro=el.querySelector('.ro');if(!ro.querySelector('input')){ro.textContent=Math.round(v)+'°';ro.setAttribute('aria-label',cfg.label+', '+ro.textContent+', type a value')}ro.style.left=(cx+sx*(R+26))+'px';ro.style.top=(cy+sy*(R+26))+'px'};
   const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();if(!uwBeat.resting)raf=requestAnimationFrame(tick)};uwBeat.onwake(()=>{if(on&&!raf)raf=requestAnimationFrame(tick)});
   function show(){if(!el&&!build())return;el.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}else draw()}
   function hide(){on=false;drag=null;if(raf)cancelAnimationFrame(raf);raf=0;if(el){el.hidden=true;el.classList.remove('drag','hov')}}
@@ -15605,7 +15605,7 @@ html body.sm1 .mvHost .mvChk:not(#_){background:none!important;padding:0 2px!imp
 /* the one-line note stands over the picture, not over the controls */
 body.smW #smNote{left:calc((100% - var(--smw,355px))/2)}
 /* a finger gets more room than the eye sees */
-@media(pointer:coarse){html body.sm1 :is(.smTy,.uwTyB,.wsToggle,.ctSave,.dnSteps button):not(#_){position:relative}html body.sm1 :is(.ctSave,.dnSteps button)::after{content:"";position:absolute;inset:-6px 0}html body.sm1 :is(.smTy,.uwTyB)::after{content:"";position:absolute;inset:-14px -8px -6px}html body.sm1 .wsToggle::after{content:"";position:absolute;inset:-8px -6px}}
+@media(pointer:coarse){html body.sm1 :is(.smTy,.uwTyB,.wsToggle,.ctSave,.dnSteps button):not(#_){position:relative}html body.sm1 :is(.ctSave,.dnSteps button)::after{content:"";position:absolute;inset:-6px 0}html body.sm1 .panels :is(b.uwTyB,b.vedit):not(#_):not(#_):not(#_){overflow:visible!important}html body.sm1 .panels :is(b.uwTyB,b.vedit)::after{inset:-12px -4px -6px -12px}html body.sm1 .smTy::after{content:"";position:absolute;inset:-14px -8px -6px}html body.sm1 .wsToggle::after{content:"";position:absolute;inset:-8px -6px}}
 html body.sm1 .svList .svLh:not(#_):not(#_){font-size:13px!important;letter-spacing:0;text-transform:none;font-weight:600;opacity:1!important;color:var(--df-sec,#666)!important}
 /* choosing: the width decides how many, so a tablet or a phone on its side is not two huge columns */
 @media(min-width:600px) and (max-width:899px){.smS{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
@@ -15621,6 +15621,8 @@ html body.sm1 .dnSteps button b:not(#_){opacity:1}
 html body.sm1 #favState:not(#_){background:none!important;padding:0!important;font-size:14px!important}
 html body.sm1 .album .empty:not(#_){font-size:15px!important;border-radius:0!important}
 html body.sm1.dfW .mvPill:not(#_){left:12px}
+@media(pointer:coarse){html body.sm1 .uwcm .ro::after{content:"";position:absolute;inset:-11px -4px}}
+@media(pointer:coarse){html body.sm1 .album .x::after{content:"";position:absolute;inset:-4px -4px -14px -14px}}
 
 /* ===== the pilots' visual system. Type: Barlow (the wide cut of the app's own Barlow Semi Condensed). 20 heading, 17 section, 16 part, 15 label and value, 14 help. Space: 4 8 16 28. Touch: 44 ===== */
 #smHead .smLogo{gap:.4em;font-size:20px;font-weight:500}#smHead .smLogo svg{height:.86em;width:auto;fill:currentColor;stroke:none}
@@ -15750,9 +15752,9 @@ const paint=(t,k,seed)=>{const c=t.querySelector('canvas'),size=()=>{const r=c.g
  Q.push(()=>{if(!t.isConnected||pick.hidden)return;const q=id();[c.width,c.height]=size();/* the app brightens small pictures, which changes their colours: here a picture shows what opens */if(__UNO.PRESETS[k].kind)c.getContext('2d').getImageData=()=>{throw 0};__UNO.thumb(k,c,seed);if(!D.fonts||D.fonts.status==='loaded')picSet(q,c);t.classList.add('on')});if(!run)pump()};
 const seedOf=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return(h%0xffffff).toString(16).padStart(6,'0')};
 /* ---- choosing ---- */
-const pick=mk('div',{id:'smPick',class:'sm'});B.append(pick);let io=null;
+const pick=mk('div',{id:'smPick',class:'sm',role:'region','aria-label':'Choose'});B.append(pick);let io=null;
 function tile(k,name,desc,fn){const b=mk('button',{class:'smT'},`<canvas></canvas><span>${esc(name)}</span>${desc?`<em>${esc(desc)}</em>`:''}`);b.onclick=fn;b._k=k;return b}
-function choose(){Q=[];if(io)io.disconnect();pick.hidden=false;pick.textContent='';const m=view==='mediums',top=mk('div',{class:'smTp'}),body=mk('div',{class:'smBd'});
+function choose(){Q=[];if(io)io.disconnect();pick.hidden=false;under();pick.textContent='';const m=view==='mediums',top=mk('div',{class:'smTp'}),body=mk('div',{class:'smBd'});
  if(!m){const b=mk('button',{class:'smBk'},ic(L)+'Mediums');b.onclick=()=>go('mediums');top.append(b)}
  top.append(mk('div',{class:'smEq'},logo+'<span>=</span>'+(m?'':`<span>${esc(KD(K).n)}</span>`)),mk('h1',{tabindex:'-1'},m?'Choose a medium':'Choose a starting point'));
  const box=mk('div',{class:m?'smM':'smS'});body.append(box);
@@ -15768,17 +15770,20 @@ function choose(){Q=[];if(io)io.disconnect();pick.hidden=false;pick.textContent=
 function start(k){const had=mine;__UNO.startFrom(k,seedOf(k));if(!had)base=at();mine=true;kd=kind();last[kd]=last._=k;opened={};scr={};lastSec='';try{__WS.rows()}catch(e){console.warn(e)}go('art')}
 function foot(){const m=view==='mediums',o=pick.querySelector('.smFt');if(o)o.remove();const f=mk('div',{class:'smFt'}),B2=(t,c,fn)=>{const b=mk('button',{class:'smGo'+c},t);b.onclick=fn;f.append(b)};if(mine)B2('Back to your piece','',()=>go('art'));if(m){B2('Surprise me',' two',()=>{const L=Object.keys(__UNO.KD).flatMap(keys).filter(k=>k!==last._);start(L[Math.floor(Math.random()*L.length)])});if(kept())B2('Collection',' two',()=>album())}if(f.firstChild)pick.append(f);}
 const kept=()=>__UNO.favN();
+/* while choosing, what lies underneath is out of reach of the keyboard and of a screen reader too */
+const under=()=>{for(const e of [D.querySelector('.studio'),head,bar])if(e)e.inert=!pick.hidden};
 /* ---- making ---- */
 const head=mk('div',{id:'smHead',class:'sm'}),bar=mk('div',{id:'smBar',class:'sm'}),H=mk('div',{class:'smH sm'}),list=mk('div',{class:'smL sm'}),more=mk('div',{id:'smMore',class:'sm',role:'menu','aria-label':'More'});
 more.hidden=true;B.append(head,bar,more);addEventListener('pointerdown',e=>{if(!more.hidden&&!e.target.closest('#smMore,.smMo'))more.hidden=true},true);
 const hb=(t,f,c)=>{const b=mk('button',c?{class:c}:{},t);b.onclick=f;return b};
-const bM=hb(logo+'<span>=</span>',()=>go('mediums'),'smLogo'),bK=hb(ic(L)+'<span></span>',()=>go('starts',kind()),'smKd'),now=mk('span',{class:'now'}),hi=(p,l,f)=>{const b=hb(`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><i>${l}</i>`,f,'smI');b.setAttribute('aria-label',l);b.title=l;return b},bU=hi('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>','Undo',()=>step('#back')),bR=hi('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>','Redo',()=>step('#fwd')),bC=hb('Collect',()=>{const b=D.querySelector(wide()?'.dfwCollect':'.dfHead .dfCollect');b&&b.click();/* a computer asks for a name first; one press keeps it, and the name can be changed in the Collection */let n=0;const t=setInterval(()=>{const g=D.querySelector('.uwSaveGo');if(g&&g.checkVisibility()&&g.offsetHeight){g.click();clearInterval(t)}else if(++n>14||SH().inColl())clearInterval(t);if(SH().inColl()&&!told){told=1;tell('Kept in your Collection. You can still edit it.')}up()},100);let told=0;setTimeout(up,1800)},'smC'),bO=hb('More',()=>{more.hidden=!more.hidden;bO.setAttribute('aria-expanded',!more.hidden);if(!more.hidden)more.querySelector('button').focus({preventScroll:true})},'smMo');bO.setAttribute('aria-haspopup','menu');bM.setAttribute('aria-label','Un³, choose another medium');bM.title='Choose another medium';bC.title='Keep an editable piece in your Collection';const bE=hb('Export',()=>press(wide()?'.dfwHead .dfSave':'.dfHead .dfSave'),'smX1');bE.title='Save a picture file';
+const bM=hb(logo+'<span>=</span>',()=>go('mediums'),'smLogo'),bK=hb(ic(L)+'<span></span>',()=>go('starts',kind()),'smKd'),now=mk('span',{class:'now'}),hi=(p,l,f)=>{const b=hb(`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><i>${l}</i>`,f,'smI');b.setAttribute('aria-label',l);b.title=l;return b},bU=hi('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>','Undo',()=>step('#back')),bR=hi('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>','Redo',()=>step('#fwd')),bC=hb('Collect',()=>{const b=D.querySelector(wide()?'.dfwCollect':'.dfHead .dfCollect');b&&b.click();/* a computer asks for a name first; one press keeps it, and the name can be changed in the Collection */let n=0;const t=setInterval(()=>{const g=D.querySelector('.uwSaveGo');if(g&&g.checkVisibility()&&g.offsetHeight){g.click();clearInterval(t)}else if(++n>14||SH().inColl())clearInterval(t);up()},100);setTimeout(up,1800)},'smC'),bO=hb('More',()=>{more.hidden=!more.hidden;bO.setAttribute('aria-expanded',!more.hidden);if(!more.hidden)more.querySelector('button').focus({preventScroll:true})},'smMo');bO.setAttribute('aria-haspopup','menu');bM.setAttribute('aria-label','Un³, choose another medium');bM.title='Choose another medium';bC.title='Keep an editable piece in your Collection';const bE=hb('Export',()=>press(wide()?'.dfwHead .dfSave':'.dfHead .dfSave'),'smX1');bE.title='Save a picture file';
+/* said only once the piece is really stored: a full device says so itself */addEventListener('uw:collect',e=>{if(e.detail&&e.detail.ok&&pick.hidden)tell('Kept in your Collection. You can still edit it.');setTimeout(up,60)});
 const note=mk('div',{id:'smNote',class:'sm',role:'status'});B.append(note);let nt=0;const tell=t=>{note.textContent=t;note.classList.add('on');clearTimeout(nt);nt=setTimeout(()=>note.classList.remove('on'),2600)};
 function step(q){D.querySelector(q).click();for(const t of [60,300])setTimeout(up,t)}
 head.append(bM,bK,now,mk('span',{class:'sp'}),bU,bR,bC,bE,bO);
 /* the app's own tools, each opened by its own button */
 const press=q=>{const e=[...D.querySelectorAll(q)][0];e?e.click():console.warn('missing',q)};
-let fromPick=false;const album=()=>{fromPick=view==='mediums'||view==='starts';pick.hidden=true;albN=at();SH().album(true);away()};let albN=0,wasAlb=false;
+let fromPick=false;const album=()=>{fromPick=view==='mediums'||view==='starts';pick.hidden=true;under();albN=at();SH().album(true);away()};let albN=0,wasAlb=false;
 /* while one of the app's own pages is open, this layer steps aside */
 const away=()=>{const c=B.classList,al=c.contains('album-open');c.toggle('smAway',al||c.contains('histOpen')||c.contains('sheet-more'));if(al)wasAlb=true;else if(wasAlb){wasAlb=false;if(at()!==albN){if(!mine)base=-1;mine=true;kd=kind();opened={};scr={};lastSec='';go('art')}else if(fromPick)go('mediums')}};
 new MutationObserver(()=>away()).observe(B,{attributes:true,attributeFilter:['class']});
@@ -15807,7 +15812,7 @@ const NAMES={glyphs:'characters',score:'marks'};
 function tries(){const n=KD(kind()).n,w=NAMES[kind()],s=w?__WS.stays():'',L=[['A variation',`Keeps ${n} and your colours. The settings shift a little.`,()=>__WS.vary()],['Other colours','Keeps everything else as it is.',()=>__WS.part('colour')]];
  if(w)L.push(['Other '+w,'Keeps the placement and the colours.'+(s&&/stay/.test(s)?' '+s:''),()=>__WS.part('marks')],['Other placement',`Keeps the ${w} and the colours.`+(s?' '+s:''),()=>__WS.part('place')]);else if(__WS.chance())L.push(['Draw it again','Same settings, new chance.',()=>__WS.version()]);
  L.push(['A different '+n+' piece','New shape, new colours.',()=>__WS.piece(),1],['Another medium','A different kind of picture.',()=>__WS.medium(),1]);return L}
-function making(){pick.hidden=true;Q=[];place();const w=wide();if(w&&view==='art'){view=lastSec?'sec':'list';if(lastSec)sec=lastSec}if(view==='sec'&&!SOLO[sec])lastSec=sec;
+function making(){pick.hidden=true;under();Q=[];place();const w=wide();if(w&&view==='art'){view=lastSec?'sec':'list';if(lastSec)sec=lastSec}if(view==='sec'&&!SOLO[sec])lastSec=sec;
  H.textContent='';bar.textContent='';list.hidden=!(view==='try'||view==='list'&&!w);B.classList.toggle('smSolo',view==='sec'&&!!SOLO[sec]);B.classList.toggle('smDr',pi()&&!w&&view!=='art');acc(w&&(view==='list'||view==='sec'&&!SOLO[sec]));
  const btn=(t,c,f)=>{const b=mk('button',{class:'smGo'+c},t);b.onclick=f;bar.append(b)},all=()=>{const b=mk('button',{class:'smAll','aria-label':'All controls'},ic(L)+'<span>All<i> controls</i></span>');b.onclick=()=>go('list');H.append(b)},ttl=t=>H.append(mk('h2',{tabindex:'-1'},esc(t)));let foc=null;
  if(solo&&!(view==='sec'&&sec===solo)){solo='';UWWS.go(things()[0][0],true)}

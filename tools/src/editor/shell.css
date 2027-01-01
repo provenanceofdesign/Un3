@@ -154,7 +154,7 @@ html body.sm1 .mvHost .mvChk:not(#_){background:none!important;padding:0 2px!imp
 /* the one-line note stands over the picture, not over the controls */
 body.smW #smNote{left:calc((100% - var(--smw,355px))/2)}
 /* a finger gets more room than the eye sees */
-@media(pointer:coarse){html body.sm1 :is(.smTy,.uwTyB,.wsToggle,.ctSave,.dnSteps button):not(#_){position:relative}html body.sm1 :is(.ctSave,.dnSteps button)::after{content:"";position:absolute;inset:-6px 0}html body.sm1 :is(.smTy,.uwTyB)::after{content:"";position:absolute;inset:-14px -8px -6px}html body.sm1 .wsToggle::after{content:"";position:absolute;inset:-8px -6px}}
+@media(pointer:coarse){html body.sm1 :is(.smTy,.uwTyB,.wsToggle,.ctSave,.dnSteps button):not(#_){position:relative}html body.sm1 :is(.ctSave,.dnSteps button)::after{content:"";position:absolute;inset:-6px 0}html body.sm1 .panels :is(b.uwTyB,b.vedit):not(#_):not(#_):not(#_){overflow:visible!important}html body.sm1 .panels :is(b.uwTyB,b.vedit)::after{inset:-12px -4px -6px -12px}html body.sm1 .smTy::after{content:"";position:absolute;inset:-14px -8px -6px}html body.sm1 .wsToggle::after{content:"";position:absolute;inset:-8px -6px}}
 html body.sm1 .svList .svLh:not(#_):not(#_){font-size:13px!important;letter-spacing:0;text-transform:none;font-weight:600;opacity:1!important;color:var(--df-sec,#666)!important}
 /* choosing: the width decides how many, so a tablet or a phone on its side is not two huge columns */
 @media(min-width:600px) and (max-width:899px){.smS{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
@@ -170,3 +170,5 @@ html body.sm1 .dnSteps button b:not(#_){opacity:1}
 html body.sm1 #favState:not(#_){background:none!important;padding:0!important;font-size:14px!important}
 html body.sm1 .album .empty:not(#_){font-size:15px!important;border-radius:0!important}
 html body.sm1.dfW .mvPill:not(#_){left:12px}
+@media(pointer:coarse){html body.sm1 .uwcm .ro::after{content:"";position:absolute;inset:-11px -4px}}
+@media(pointer:coarse){html body.sm1 .album .x::after{content:"";position:absolute;inset:-4px -4px -14px -14px}}

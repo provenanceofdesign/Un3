@@ -161,3 +161,16 @@ for (const size of Object.keys(SIZES)) test(`${size}: Export opens over everythi
   assert.ok(await p.evaluate(() => [...document.querySelectorAll('.stDrop .stRow')].filter(e => e.offsetHeight).every(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })));
   await p.keyboard.press('Escape'); await wait(p, 400); assert.equal(await p.locator('.stDrop.on').count(), 0); await end(p);
 });
+
+for (const size of Object.keys(SIZES)) test(`${size}: a piece that could not be stored is never called kept`, async () => {
+  const p = await app(size); await begin(p, 'glyphs'); await p.evaluate(() => { const P = IDBObjectStore.prototype; window.__put = [P.put, P.add]; P.put = P.add = () => { throw new DOMException('full', 'QuotaExceededError'); }; window.__said = []; new MutationObserver(() => { const n = document.querySelector('#smNote'); if (n.classList.contains('on')) __said.push(n.textContent); }).observe(document.querySelector('#smNote'), { attributes: true }); });
+  await p.locator('.smC').click(); await wait(p, 2200); assert.deepEqual(await p.evaluate(() => __said), []); assert.match(await p.locator('#uwAlert').textContent(), /Not added to your Collection/); assert.equal(await p.locator('.smC').textContent(), 'Collect');
+  await p.evaluate(() => { [IDBObjectStore.prototype.put, IDBObjectStore.prototype.add] = __put; }); await p.locator('#uwAlert button').click(); await p.locator('.smC').click(); await wait(p, 2200); assert.match((await p.evaluate(() => __said)).join(), /Kept in your Collection/); assert.equal(await p.locator('.smC').textContent(), 'Collected'); await p.context().close();
+});
+
+test('While choosing, nothing underneath can be reached; while editing, every button and value has a name that says its value', async () => {
+  const p = await app('mac'); const under = () => p.evaluate(() => ['.studio', '#smHead', '#smBar'].map(q => document.querySelector(q).inert)); assert.deepEqual(await under(), [true, true, true]);
+  await begin(p, 'glyphs'); assert.deepEqual(await under(), [false, false, false]); await sec(p, 'type');
+  const bad = await p.evaluate(() => [...document.querySelectorAll('.bench .panels b[role=button],#smHead button,.bench .panels button')].filter(e => e.offsetHeight).filter(e => { const n = (e.getAttribute('aria-labelledby') || '').split(' ').filter(Boolean).map(i => { const q = document.getElementById(i); return q ? q.getAttribute('aria-label') || q.textContent : ''; }).join(' ') || e.getAttribute('aria-label') || e.textContent; return !n.trim() || e.matches('b') && !n.includes(e.textContent.trim()); }).map(e => e.outerHTML.slice(0, 120))); assert.deepEqual(bad, []);
+  await p.evaluate(() => __SM.go('mediums')); assert.deepEqual(await under(), [true, true, true]); await end(p);
+});

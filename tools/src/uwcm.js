@@ -47,7 +47,7 @@ const UWCM=(()=>{const NS='http://www.w3.org/2000/svg',all={};
    for(const l of el.querySelectorAll('.ar line')){l.setAttribute('x1',ox);l.setAttribute('y1',oy);l.setAttribute('x2',ix+sx*6);l.setAttribute('y2',iy+sy*6)}for(const p of el.querySelectorAll('.ar path'))p.setAttribute('d',tip);
    const k=el.querySelector('.knob');k.setAttribute('cx',ox);k.setAttribute('cy',oy);const hit=el.querySelector('.hit');hit.setAttribute('cx',ox);hit.setAttribute('cy',oy);hit.setAttribute('aria-valuenow',Math.round(v));hit.setAttribute('aria-valuetext',Math.round(v)+' degrees');
    el.querySelector('.ar').classList.toggle('snap',drag?!!drag.snap:Math.abs(v/snapStep-Math.round(v/snapStep))<1e-6);
-   const ro=el.querySelector('.ro');if(!ro.querySelector('input'))ro.textContent=Math.round(v)+'°';ro.style.left=(cx+sx*(R+26))+'px';ro.style.top=(cy+sy*(R+26))+'px'};
+   const ro=el.querySelector('.ro');if(!ro.querySelector('input')){ro.textContent=Math.round(v)+'°';ro.setAttribute('aria-label',cfg.label+', '+ro.textContent+', type a value')}ro.style.left=(cx+sx*(R+26))+'px';ro.style.top=(cy+sy*(R+26))+'px'};
   const tick=()=>{raf=0;if(!on)return;if(!cfg.visible()){hide();return}draw();if(!uwBeat.resting)raf=requestAnimationFrame(tick)};uwBeat.onwake(()=>{if(on&&!raf)raf=requestAnimationFrame(tick)});
   function show(){if(!el&&!build())return;el.hidden=false;if(!on){on=true;raf=requestAnimationFrame(tick)}else draw()}
   function hide(){on=false;drag=null;if(raf)cancelAnimationFrame(raf);raf=0;if(el){el.hidden=true;el.classList.remove('drag','hov')}}
