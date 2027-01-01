@@ -169,3 +169,4 @@ html body.sm1 .dnSteps button b:not(#_){opacity:1}
 /* Collection: one way back, without a box; where pieces live is a note, not a badge; the empty page can be read */
 html body.sm1 #favState:not(#_){background:none!important;padding:0!important;font-size:14px!important}
 html body.sm1 .album .empty:not(#_){font-size:15px!important;border-radius:0!important}
+html body.sm1.dfW .mvPill:not(#_){left:12px}
