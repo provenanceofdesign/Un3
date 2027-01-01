@@ -63,7 +63,7 @@ test('Choosing a medium: Cancel brings the piece back, Use this keeps the new on
 });
 
 test('History opens where you are looking, takes focus and gives it back', async () => {
-  await preset('city0'); await page.waitForTimeout(400); await go('subject');
+  await preset('city0'); await page.waitForTimeout(400); await go('streets');
   await page.evaluate(() => { document.querySelector('.bench .panels').scrollTop = 600; });
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => /history/i.test(e.getAttribute('aria-label') || '')); b.click(); });
   await page.waitForTimeout(150);
