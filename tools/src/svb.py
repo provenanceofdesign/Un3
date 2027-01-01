@@ -330,6 +330,7 @@ out = out.replace('No masterpieces yet. Make something you love in the studio an
 exec(open('sig_rp.py').read())  # signature motion per medium (Rin 12-27), playback only
 exec(open('play_rp.py').read())  # playing uses less of the computer (audit 12-27), playback only
 exec(open('editor_rp.py').read())  # the editor (v164), over the workspace
+exec(open('arch_rp.py').read())  # Architecture, a medium of its own (2027-01-01)
 open(sys.argv[1] if len(sys.argv)>1 else 'work.html','w').write(out)
 s=out.replace('<head>','<head><script>window.UW_PLAIN=!/[?&]editor/.test(location.search);window.onerror=(m,s,l,c,e)=>document.documentElement.setAttribute("data-err",m+"@"+l+":"+c);if(!/[?&]keep/.test(location.search)){localStorage.clear();localStorage.setItem("glyphloom",JSON.stringify({skin:"concrete"}))}sessionStorage.setItem("uw-splash","1");if(!/[?&]opening/.test(location.search))sessionStorage.setItem("uw-opening","1");</script>',1)
 i=s.rindex('}\n</script>')
