@@ -58,8 +58,12 @@ function auPigDraw(x,W,H,r,o,g){const p=PALE(),t=o.t||0,HZ=AUO.hz(),NC=AUO.count
  if(window.__auPost)try{window.__auPost(x,W,H,o,'behind')}catch(e){console.warn(e)}
  const cw=x.canvas.width,ch=x.canvas.height;if(!AOC)AOC=document.createElement('canvas');if(AOC.width!==cw||AOC.height!==ch){AOC.width=cw;AOC.height=ch}const a=AOC.getContext('2d');a.setTransform(1,0,0,1,0,0);a.globalAlpha=1;a.globalCompositeOperation='source-over';a.clearRect(0,0,cw,ch);a.setTransform(x.getTransform());
  const F={W,H,o,t,n:vnz(r),drift:t*.035,few:!!+S.auCur,AT:S.auStr==null?.5:+S.auStr,lo:.36+(S.auGap==null?.5:+S.auGap)*.3,CWd:S.auW?Math.max(.2,+S.auW):1,step,rw:step*2.2,fq:.5+o.sc*.35,amp:H*(.05+.07*Math.min(2,o.w)),rgba,g,ex:AUO.lift(NC)};
- for(let c=0;c<NC;c++){const K=auCurtainAt(c,NC,F,[p.bg,p.bg],HZ);K.col=auPigCols(p,c,o.hl&&hr(sid,c*97+5,9)<.12*o.hk);auPigCurtain(a,F,K)}
- a.globalAlpha=1;if(HZ>0)auPigLand(x,a,W,H,HZ,p,g);
+ const LXP=Array.isArray(S.lxPaths)&&S.lxPaths.length&&(+S.lxPathOn===1||+S.lxPathOn===2);
+ for(let c=0;c<(LXP&&+S.lxPathOn===1?0:NC);c++){const K=auCurtainAt(c,NC,F,[p.bg,p.bg],HZ);K.col=auPigCols(p,c,o.hl&&hr(sid,c*97+5,9)<.12*o.hk);auPigCurtain(a,F,K)}
+ /* v171 shaped light on a pale or coloured sky: painted with the same colours the curtains take, tip first, foot last (the order light.js reads) */
+ const LXG=LXP?(()=>{const q=[];for(let c=0;c<3;c++){const k=auPigCols(p,c,false);for(const h of [k[2],k[1],k[0]])if(!q.includes(h))q.push(h)}return q})():null;
+ if(LXP)try{lxPaths(a,{rgba},LXG,W,H,o,F.n,0)}catch(e){console.warn(e)}
+ a.globalAlpha=1;if(HZ>0)auPigLand(x,a,W,H,HZ,p,g);if(LXP)try{lxPaths(a,{rgba},LXG,W,H,o,F.n,1)}catch(e){console.warn(e)}
  const sc=x.getTransform().a||1;x.save();x.setTransform(1,0,0,1,0,0);const lay=(b,al)=>{x.globalAlpha=al;if(!b)x.drawImage(AOC,0,0);else if(uwDif())UWB.img(x,AOC,b*sc*UWB.rel(cw/sc,ch/sc));else{x.filter=`blur(${Math.max(1,Math.round(b*sc))}px)`;x.drawImage(AOC,0,0);x.filter='none'}};
  /* less blur than on a dark sky: a halo carries light there, here it only greys the paper */
  lay(16,.4);lay(3,.45);lay(0,.8);x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over';
