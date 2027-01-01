@@ -140,3 +140,32 @@ body.smAway :is(#smBar,.smH),body.album-open #smHead{visibility:hidden!important
 /* the sidebar is as wide as the app's own, on every wide screen */
 body.smW .smH,body.smW .smL,body.smW #smBar{width:var(--smw,355px)!important;box-sizing:border-box}body.smW #smBar{left:auto;right:0;height:92px;padding:0 24px}body.smW .bench .panels{bottom:92px!important}
 @media(max-height:500px){body.smW .smH{height:54px}html body.smW .bench .panels:not(#_):not(#_):not(#_){top:54px;bottom:70px!important}body.smW .smL{top:102px;bottom:70px}body.smW #smBar{height:70px}body.smW #smBar .smGo{min-height:46px}}
+
+/* ===== interface review (v169) ===== */
+/* Export opens over everything and covers nothing else, like More */
+html body.sm1 .stDrop:not(#_):not(#_){z-index:9100!important}html body.sm1 .stScrim:not(#_){z-index:9090;background:none}
+/* a control that passes under a section's name passes under all of it: markers stand a few pixels outside the column */
+body.smW .smA:is(.up,.dn,[aria-expanded=true])::before{content:"";position:absolute;z-index:-1;inset:0 -12px;background:var(--df-bg,#fff)}
+/* Motion (Formula, Aurora, Burst): one title, one way to Timing, the editor's own squares */
+html body.sm1 .dfwAlt:not(#_):not(#_)::before{content:none!important}
+html body.sm1.smP .dfAltTabs:not(#_):not(#_):not(#_):not(#_),html body.sm1 .mvList:has(>.mvEmpty:not(.mvHead+.mvEmpty)) .mvChk:not(#_),html body.sm1.smW .mvHead:not(:has(.mvBack)):not(#_):not(#_),html body.sm1 .mvPill:has(.mvPlay[disabled]):not(#_):not(#_){display:none!important}
+html body.sm1 .mvHost :is(.mvGrp,.mvAdd,.mvRm,.mvTile,.mvPick,.mvShape,.mvSeg,.mvSegB):not(#_):not(#_){border-radius:0!important}
+html body.sm1 .mvHost .mvChk:not(#_){background:none!important;padding:0 2px!important}
+/* the one-line note stands over the picture, not over the controls */
+body.smW #smNote{left:calc((100% - var(--smw,355px))/2)}
+/* a finger gets more room than the eye sees */
+@media(pointer:coarse){html body.sm1 :is(.smTy,.uwTyB,.wsToggle,.ctSave,.dnSteps button):not(#_){position:relative}html body.sm1 :is(.ctSave,.dnSteps button)::after{content:"";position:absolute;inset:-6px 0}html body.sm1 :is(.smTy,.uwTyB)::after{content:"";position:absolute;inset:-14px -8px -6px}html body.sm1 .wsToggle::after{content:"";position:absolute;inset:-8px -6px}}
+html body.sm1 .svList .svLh:not(#_):not(#_){font-size:13px!important;letter-spacing:0;text-transform:none;font-weight:600;opacity:1!important;color:var(--df-sec,#666)!important}
+/* choosing: the width decides how many, so a tablet or a phone on its side is not two huge columns */
+@media(min-width:600px) and (max-width:899px){.smS{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(min-width:600px) and (max-height:500px){#smPick .smTp{padding-top:10px;padding-bottom:8px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}#smPick .smEq{font-size:26px}#smPick h1{margin:0;font-size:18px}#smPick .smBk{margin:0 0 0 -4px}
+ .smM{grid-template-columns:repeat(5,1fr);min-height:0;height:auto}.smM .smT canvas{flex:none;height:auto;aspect-ratio:16/10}.smM em{display:none}#smPick .smBd{padding-bottom:12px}
+ #smPick .smFt{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#smPick .smFt .smGo{min-height:44px;flex:none;width:auto;min-width:180px}}
+body.smW #smHead .smLogo:not(#_){gap:.4em}
+@media(max-width:360px){#smPick .smFt .smGo{padding:0 4px!important;font-size:15px!important}}
+/* seven mediums keep Done at the foot: the Motion screen leaves room for it, and for the taller heading on a computer */
+html body.sm1.smP:not(.smPi) .mvPanel:not(#_):not(#_){margin-bottom:98px}html body.sm1.smW:not(.smPi) .bench>.dfwAlt:not(#_):not(#_):not(#_){padding:32px 24px 110px!important}html body.sm1.smW.smPi .bench>.dfwAlt:not(#_):not(#_):not(#_){padding:16px 24px 32px!important}
+html body.sm1 .dnSteps button b:not(#_){opacity:1}
+/* Collection: one way back, without a box; where pieces live is a note, not a badge; the empty page can be read */
+html body.sm1 #favState:not(#_){background:none!important;padding:0!important;font-size:14px!important}
+html body.sm1 .album .empty:not(#_){font-size:15px!important;border-radius:0!important}

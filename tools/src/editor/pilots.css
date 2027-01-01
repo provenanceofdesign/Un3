@@ -76,7 +76,7 @@ html body.smPi .ctSrcBox .ctSrcHd:not(#_):not(#_):not(#_){font-size:16px!importa
 html body.smPi .ctSrcT>.lbl{order:-1}
 @media(max-width:374px){#smHead button{font-size:14px!important;padding:0 4px!important}#smHead .smI{width:34px!important}}
 
-html body.smPi .bench .panels:not(#_):not(#_){overflow-anchor:none}
+html body.sm1 .bench .panels:not(#_):not(#_){overflow-anchor:none}
 /* every picture choice is one tile: the picture, then its name, one outline round both */
 html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(.ctSrcAdd):not(#_):not(#_):not(#_):not(#_){gap:8px!important;border:0!important;overflow:visible!important;padding:0!important;margin:0!important}
 html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not([hidden]):not(#_):not(#_):not(#_){display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;min-width:0!important;padding:2px!important;gap:0!important}

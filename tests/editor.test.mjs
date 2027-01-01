@@ -134,3 +134,30 @@ test('Formula: a typed number is the number then shown, percentages too, in one 
   }
   await end(p);
 });
+
+/* the interface review (v169) */
+for (const size of Object.keys(SIZES)) test(`${size}: every section opens at its top and names a thing once`, { timeout: 180000 }, async () => {
+  const p = await app(size), bad = [];
+  for (const k of ['score', 'burst', 'chart', 'glyphs']) { await begin(p, k); if (size === 'phone') await p.evaluate(() => __SM.go('list')); const q = size === 'phone' ? '.smL button' : '.smA';
+    for (const id of await p.evaluate(() => [...document.querySelectorAll('.smL button[data-s],.smA')].map(b => b.dataset.s))) { if (size === 'phone') { await p.evaluate(() => __SM.go('list')); await wait(p, 300); }
+      await p.locator(`${q}[data-s="${id}"]`).click(); await wait(p, 1600);
+      bad.push(...await p.evaluate(([k, id]) => { const P = document.querySelector('.bench .panels'), out = []; if (P.scrollTop > 2) out.push(`${k} ${id} opens at ${P.scrollTop}`);
+        for (const r of P.querySelectorAll('.crow.smOpen[data-smn]:not(.smLn)')) { const l = [...r.querySelectorAll('.crBody .lt')].find(e => e.offsetHeight); if (l && l.textContent.trim() === r.dataset.smn) out.push(`${k} ${id} says ${r.dataset.smn} twice`); } return out; }, [k, id])); } }
+  assert.deepEqual(bad, []); await end(p);
+});
+
+test('phone: Play is whole on the art and beside the drawer, and Motion always has a way out', { timeout: 120000 }, async () => {
+  const p = await app('phone'), play = () => p.evaluate(() => { const r = document.querySelector('.sigPill').getBoundingClientRect(), at = y => document.elementFromPoint(r.left + r.width / 2, y)?.closest('.sigPill'); return !!at(r.top + 3) && !!at(r.bottom - 3); });
+  for (const k of ['glyphs', 'score', 'formula', 'aurora']) { await begin(p, k); assert.ok(await play(), k + ' on the art');
+    await p.locator('.smMo').tap(); await p.locator('#smMore button', { hasText: 'Motion' }).tap(); await wait(p, 1300); assert.ok(await play(), k + ' beside the drawer');
+    const H = p.locator('.smH'); assert.ok(await H.locator('.smAll').isVisible(), k + ' has All controls'); assert.equal(await H.locator('h2').textContent(), /formula|aurora/.test(k) ? 'Motion' : k === 'score' ? 'Flair' : 'Effects');
+    await p.locator('.smDn:visible,#smBar .smGo:visible').first().tap(); await wait(p, 1300); assert.equal(await p.evaluate(() => __SM.view), 'art'); assert.ok(await play(), k + ' back on the art'); }
+  await end(p);
+});
+
+for (const size of Object.keys(SIZES)) test(`${size}: Export opens over everything and leaves the rest of the screen as it was`, async () => {
+  const p = await app(size); await begin(p, 'score'); const low = () => p.evaluate(() => getComputedStyle(document.querySelector('#smBar')).visibility), b = await low();
+  await p.locator('.smX1').click(); await wait(p, 500); assert.equal(await low(), b);
+  assert.ok(await p.evaluate(() => [...document.querySelectorAll('.stDrop .stRow')].filter(e => e.offsetHeight).every(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })));
+  await p.keyboard.press('Escape'); await wait(p, 400); assert.equal(await p.locator('.stDrop.on').count(), 0); await end(p);
+});

@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v168';
+<script>window.UW_BUILD='v169';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -4811,11 +4811,11 @@ html body.ws .crows:not(#_):not(#_) :is(.ctPal,.fcBox,.ctAdjL)[hidden]:not(#_):n
 </div>
 <section class="album" id="album" aria-label="Collection" hidden>
  <div class="ahead">
-  <button class="pill" id="albumClose"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Back to Create</button>
+  <button class="pill" id="albumClose"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Back</button>
   <span class="grow"></span><span id="favState"></span>
  </div>
  <h1 class="atitle"><span id="savedTitle">Collection</span> <small id="albumCount"></small></h1>
- <p class="asub">Tap a piece to open it in Create. Tap its name to rename it.</p>
+ <p class="asub">Tap a piece to open it again. Tap its name to rename it.</p>
  <div class="favs" id="favs"></div>
  <p class="empty" id="favEmpty">Nothing collected yet. Make something you love, then press Collect.</p>
  <h2 class="ahd" id="palsHead" hidden>Palettes</h2>
@@ -6544,8 +6544,8 @@ const UWSIG=(()=>{const N={glyphs:['Rewriting','The letters stay put. A slow wav
   const b=row.querySelector('.sigPlay'),h=(on?PAUSE:PLAY)+'<span>'+(on?'Pause':'Play')+'</span>';if(b.innerHTML!==h)b.innerHTML=h;
   const cv=document.getElementById('cv'),host=cv&&(cv.closest('#frame,figure')||cv.parentNode);if(host&&pill.parentNode!==host){if(getComputedStyle(host).position==='static')host.style.position='relative';host.append(pill)}
   const ph=on?PAUSE:PLAY;if(pill.innerHTML!==ph){pill.innerHTML=ph;pill.setAttribute('aria-label',on?'Pause':'Play');pill.title=on?'Pause':'Play'}
-  if(host&&cv.offsetWidth){const hr=host.getBoundingClientRect(),cr=cv.getBoundingClientRect(),vb=Math.min(cr.bottom,hr.bottom,innerHeight,...[...document.querySelectorAll('.bench,.sheet')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.top>cr.top+40&&r.left<cr.right&&r.right>cr.left).map(r=>r.top)),l=Math.max(cr.left,hr.left)-hr.left+12,t=vb-hr.top-56;pill.style.left=l+'px';pill.style.top=t+'px';pill.style.bottom='auto'}
-  pill.hidden=!k||!cv||!cv.offsetWidth||!!document.querySelector('.smPick:not([hidden])')}
+  if(host&&cv.offsetWidth){const hr=host.getBoundingClientRect(),cr=cv.getBoundingClientRect(),vb=Math.min(cr.bottom,hr.bottom,innerHeight,...[...document.querySelectorAll('.bench,.sheet,#smBar')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.top>cr.top+40&&r.left<cr.right&&r.right>cr.left).map(r=>r.top)),l=Math.max(cr.left,hr.left)-hr.left+12,t=vb-hr.top-56;pill.style.left=l+'px';pill.style.top=t+'px';pill.style.bottom='auto'}
+  /* a piece with its own movements has a Play with their time: one Play is enough */const mv=document.querySelector('.mvPill');pill.hidden=!!(mv&&mv.offsetWidth&&mv.checkVisibility({visibilityProperty:true}))||!k||!cv||!cv.offsetWidth||!!document.querySelector('.smPick:not([hidden])')}
  setInterval(sync,500);addEventListener('load',()=>setTimeout(sync,300));
  return{line,sync,toggle,names:N}})();window.UWSIG=UWSIG;
 
@@ -13692,7 +13692,7 @@ addEventListener('click',()=>setTimeout(sch,40),true);addEventListener('scroll',
 (()=>{const D=document;D.addEventListener('touchstart',()=>{},{passive:true});
  const scr=e=>{let x=e.parentElement;while(x&&x!==D.body){const s=getComputedStyle(x);if(/(auto|scroll)/.test(s.overflowY)&&x.scrollHeight>x.clientHeight+1)return x;x=x.parentElement}return null};
  let pin=null;
- D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW'))return;const row=h.closest('.crow');const y0=h.getBoundingClientRect().top,t0=performance.now(),id=Symbol();pin=id;
+ D.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.crHead');if(!h||!D.body.matches('.dfUI,.dfW')||D.body.classList.contains('sm1')/* the editor opens rows itself and decides where a section starts */)return;const row=h.closest('.crow');const y0=h.getBoundingClientRect().top,t0=performance.now(),id=Symbol();pin=id;
   const step=()=>{if(pin!==id)return;const sc=scr(h);if(sc){const d=h.getBoundingClientRect().top-y0;if(Math.abs(d)>.5)sc.scrollTop+=d}
    if(performance.now()-t0<700)requestAnimationFrame(step);else{pin=null;if(row&&row.classList.contains('open')&&sc){const r=row.getBoundingClientRect(),b=sc.getBoundingClientRect(),over=r.bottom-(b.bottom-12);if(over>0)sc.scrollBy({top:Math.min(over,r.top-b.top-12),behavior:'smooth'})}}};
   requestAnimationFrame(step)},true);
@@ -14069,7 +14069,7 @@ let lastKey=null;setTimeout(()=>{const s=D.querySelector('.tab[role=tab][aria-se
   window.__uwCollectBtn=cb},true);
  /* the Collection answers only after the piece is written and read back (UWStore); a failed save says so and never plays the success motion */
  window.addEventListener('uw:nothingrandom',e=>note(e.detail==='part'?'Nothing here changes this picture. Try another part.':'Nothing here is random. Try Randomize.'));
- window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);note('Added to Collection')}else note('Not added · couldn’t save it')});
+ window.addEventListener('uw:collect',e=>{const cb=window.__uwCollectBtn;window.__uwCollectBtn=null;if(e.detail&&e.detail.ok){if(cb&&cb.isConnected)sock(cb,true);/* the editor says it itself */if(!document.body.classList.contains('sm1'))note('Added to Collection')}else note('Not added · couldn’t save it')});
  uwBeat(()=>D.querySelectorAll('.dfCollect').forEach(cb=>{if(cb.getAttribute('aria-label')==='In Collection, open it')cb.setAttribute('aria-label','In Collection')}),1000);
 })();
 
@@ -15592,6 +15592,35 @@ body.smAway :is(#smBar,.smH),body.album-open #smHead{visibility:hidden!important
 body.smW .smH,body.smW .smL,body.smW #smBar{width:var(--smw,355px)!important;box-sizing:border-box}body.smW #smBar{left:auto;right:0;height:92px;padding:0 24px}body.smW .bench .panels{bottom:92px!important}
 @media(max-height:500px){body.smW .smH{height:54px}html body.smW .bench .panels:not(#_):not(#_):not(#_){top:54px;bottom:70px!important}body.smW .smL{top:102px;bottom:70px}body.smW #smBar{height:70px}body.smW #smBar .smGo{min-height:46px}}
 
+/* ===== interface review (v169) ===== */
+/* Export opens over everything and covers nothing else, like More */
+html body.sm1 .stDrop:not(#_):not(#_){z-index:9100!important}html body.sm1 .stScrim:not(#_){z-index:9090;background:none}
+/* a control that passes under a section's name passes under all of it: markers stand a few pixels outside the column */
+body.smW .smA:is(.up,.dn,[aria-expanded=true])::before{content:"";position:absolute;z-index:-1;inset:0 -12px;background:var(--df-bg,#fff)}
+/* Motion (Formula, Aurora, Burst): one title, one way to Timing, the editor's own squares */
+html body.sm1 .dfwAlt:not(#_):not(#_)::before{content:none!important}
+html body.sm1.smP .dfAltTabs:not(#_):not(#_):not(#_):not(#_),html body.sm1 .mvList:has(>.mvEmpty:not(.mvHead+.mvEmpty)) .mvChk:not(#_),html body.sm1.smW .mvHead:not(:has(.mvBack)):not(#_):not(#_),html body.sm1 .mvPill:has(.mvPlay[disabled]):not(#_):not(#_){display:none!important}
+html body.sm1 .mvHost :is(.mvGrp,.mvAdd,.mvRm,.mvTile,.mvPick,.mvShape,.mvSeg,.mvSegB):not(#_):not(#_){border-radius:0!important}
+html body.sm1 .mvHost .mvChk:not(#_){background:none!important;padding:0 2px!important}
+/* the one-line note stands over the picture, not over the controls */
+body.smW #smNote{left:calc((100% - var(--smw,355px))/2)}
+/* a finger gets more room than the eye sees */
+@media(pointer:coarse){html body.sm1 :is(.smTy,.uwTyB,.wsToggle,.ctSave,.dnSteps button):not(#_){position:relative}html body.sm1 :is(.ctSave,.dnSteps button)::after{content:"";position:absolute;inset:-6px 0}html body.sm1 :is(.smTy,.uwTyB)::after{content:"";position:absolute;inset:-14px -8px -6px}html body.sm1 .wsToggle::after{content:"";position:absolute;inset:-8px -6px}}
+html body.sm1 .svList .svLh:not(#_):not(#_){font-size:13px!important;letter-spacing:0;text-transform:none;font-weight:600;opacity:1!important;color:var(--df-sec,#666)!important}
+/* choosing: the width decides how many, so a tablet or a phone on its side is not two huge columns */
+@media(min-width:600px) and (max-width:899px){.smS{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(min-width:600px) and (max-height:500px){#smPick .smTp{padding-top:10px;padding-bottom:8px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}#smPick .smEq{font-size:26px}#smPick h1{margin:0;font-size:18px}#smPick .smBk{margin:0 0 0 -4px}
+ .smM{grid-template-columns:repeat(5,1fr);min-height:0;height:auto}.smM .smT canvas{flex:none;height:auto;aspect-ratio:16/10}.smM em{display:none}#smPick .smBd{padding-bottom:12px}
+ #smPick .smFt{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#smPick .smFt .smGo{min-height:44px;flex:none;width:auto;min-width:180px}}
+body.smW #smHead .smLogo:not(#_){gap:.4em}
+@media(max-width:360px){#smPick .smFt .smGo{padding:0 4px!important;font-size:15px!important}}
+/* seven mediums keep Done at the foot: the Motion screen leaves room for it, and for the taller heading on a computer */
+html body.sm1.smP:not(.smPi) .mvPanel:not(#_):not(#_){margin-bottom:98px}html body.sm1.smW:not(.smPi) .bench>.dfwAlt:not(#_):not(#_):not(#_){padding:32px 24px 110px!important}html body.sm1.smW.smPi .bench>.dfwAlt:not(#_):not(#_):not(#_){padding:16px 24px 32px!important}
+html body.sm1 .dnSteps button b:not(#_){opacity:1}
+/* Collection: one way back, without a box; where pieces live is a note, not a badge; the empty page can be read */
+html body.sm1 #favState:not(#_){background:none!important;padding:0!important;font-size:14px!important}
+html body.sm1 .album .empty:not(#_){font-size:15px!important;border-radius:0!important}
+
 /* ===== the pilots' visual system. Type: Barlow (the wide cut of the app's own Barlow Semi Condensed). 20 heading, 17 section, 16 part, 15 label and value, 14 help. Space: 4 8 16 28. Touch: 44 ===== */
 #smHead .smLogo{gap:.4em;font-size:20px;font-weight:500}#smHead .smLogo svg{height:.86em;width:auto;fill:currentColor;stroke:none}
 #smHead .smKd{gap:3px}#smHead .now{font-size:15px;padding:0 6px}
@@ -15670,7 +15699,7 @@ html body.smPi .ctSrcBox .ctSrcHd:not(#_):not(#_):not(#_){font-size:16px!importa
 html body.smPi .ctSrcT>.lbl{order:-1}
 @media(max-width:374px){#smHead button{font-size:14px!important;padding:0 4px!important}#smHead .smI{width:34px!important}}
 
-html body.smPi .bench .panels:not(#_):not(#_){overflow-anchor:none}
+html body.sm1 .bench .panels:not(#_):not(#_){overflow-anchor:none}
 /* every picture choice is one tile: the picture, then its name, one outline round both */
 html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(.ctSrcAdd):not(#_):not(#_):not(#_):not(#_){gap:8px!important;border:0!important;overflow:visible!important;padding:0!important;margin:0!important}
 html body.smPi .crows:not(#_):not(#_) .chips:is(.pvs,.wsPics):not(#_):not(#_):not(#_)>.chip:not([hidden]):not(#_):not(#_):not(#_){display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;min-width:0!important;padding:2px!important;gap:0!important}
@@ -15750,9 +15779,9 @@ head.append(bM,bK,now,mk('span',{class:'sp'}),bU,bR,bC,bE,bO);
 const press=q=>{const e=[...D.querySelectorAll(q)][0];e?e.click():console.warn('missing',q)};
 let fromPick=false;const album=()=>{fromPick=view==='mediums'||view==='starts';pick.hidden=true;albN=at();SH().album(true);away()};let albN=0,wasAlb=false;
 /* while one of the app's own pages is open, this layer steps aside */
-const away=()=>{const c=B.classList,al=c.contains('album-open');c.toggle('smAway',al||c.contains('histOpen')||c.contains('sheet-more')||!!D.querySelector('.stDrop.on'));if(al)wasAlb=true;else if(wasAlb){wasAlb=false;if(at()!==albN){if(!mine)base=-1;mine=true;kd=kind();opened={};scr={};lastSec='';go('art')}else if(fromPick)go('mediums')}};
+const away=()=>{const c=B.classList,al=c.contains('album-open');c.toggle('smAway',al||c.contains('histOpen')||c.contains('sheet-more'));if(al)wasAlb=true;else if(wasAlb){wasAlb=false;if(at()!==albN){if(!mine)base=-1;mine=true;kd=kind();opened={};scr={};lastSec='';go('art')}else if(fromPick)go('mediums')}};
 new MutationObserver(()=>away()).observe(B,{attributes:true,attributeFilter:['class']});
-for(const [n,d,f] of [['Collection','Pieces you kept, still editable',()=>album()],['History','Every step, to go back to',()=>press('#histBtn')],['Motion','',()=>go('sec','motion')],['Message','',()=>go('sec','message')],['Send feedback','A note to the maker of Un³',()=>window.UWFEED&&UWFEED.open(bO)],['Settings','Compose, light or dark, backup',()=>press('#moreBtn')]]){const b=hb(`<b>${n}</b>${d?`<em>${d}</em>`:''}`,()=>{more.hidden=true;bO.setAttribute('aria-expanded','false');f()});b.setAttribute('role','menuitem');more.append(b)}
+for(const [n,d,f] of [['Collection','Pieces you kept, still editable',()=>album()],['History','Every step, to go back to',()=>press('#histBtn')],['Motion','',()=>{/* three mediums have movements to set; in the others Motion is Play, first under Flair */if(MOVES.has(kind()))return go('sec','motion');scr[kind()+'/effects']=0;go('sec','effects')}],['Message','',()=>go('sec','message')],['Send feedback','A note to the maker of Un³',()=>window.UWFEED&&UWFEED.open(bO)],['Settings','Compose, light or dark, backup',()=>press('#moreBtn')]]){const b=hb(`<b>${n}</b>${d?`<em>${d}</em>`:''}`,()=>{more.hidden=true;bO.setAttribute('aria-expanded','false');f()});b.setAttribute('role','menuitem');more.append(b)}
 more.addEventListener('keydown',e=>{if(e.key==='Escape'){more.hidden=true;bO.focus();e.stopPropagation()}});
 /* live words under a section's name, read from the piece. Where the value would say the name again, or mislead, the fixed words stay */
 const val=(q,n)=>{const r=D.querySelector(`.crow[data-row="${q}"]`);if(!r||r.hidden||r.classList.contains('wsEmpty'))return'';const e=r.querySelectorAll('.crTx>span')[1];if(!e)return'';const L=e.children.length?[...e.children].map(c=>c.textContent.trim()):[e.textContent.trim()],t=(n==null?L.join(' · '):L[n]||'');return/^(none|off)?$/i.test(t)?'':t},two=(...a)=>a.filter(Boolean).join(' · '),nn=(n,w)=>n?n+' '+w+(n==1?'':'s'):'';
@@ -15767,7 +15796,7 @@ function up(){away();if(pick.hidden&&pi()){autoView();view1()}else vw.hidden=tru
 function drawer(on){if(wide())return;const o=B.classList.contains('shOpen');if(on&&!o)UWWS.go(things()[0][0],true);if(!on&&o)UWWS.close()}
 function place(){const w=wide();B.classList.toggle('smPi',pi());B.classList.toggle('smW',w);B.classList.toggle('smP',!w);const bench=D.querySelector('.bench'),host=w?B:bench;for(const e of [H,list])if(e.parentNode!==host)host.append(e);if(w)B.style.setProperty('--smw',Math.round(bench.getBoundingClientRect().width)+'px')}
 addEventListener('resize',()=>{setTimeout(()=>{if(pick.hidden)making()},260)});
-const inDrawer=()=>view==='list'||view==='sec'||view==='try',SOLO={motion:'Motion',message:'Message'},P0=()=>D.querySelector('.bench .panels');
+const inDrawer=()=>view==='list'||view==='sec'||view==='try',SOLO={motion:'Motion',message:'Message'},MOVES=new Set(['formula','aurora','burst']),P0=()=>D.querySelector('.bench .panels');
 const sect=([id,n,d],c)=>{const b=mk('button',{class:c,'data-s':id},`<b>${esc(n)}</b><em>${esc(say(id,d))}</em>${ic(c==='smA'?DN:R)}`);b.querySelector('em')._d=d;brief(b.querySelector('em'));return b};
 /* computer: the sections stay in the sidebar, the open one unfolds in place */
 function acc(on){const P=P0();for(const e of P.querySelectorAll(':scope>.smA'))e.remove();B.classList.toggle('smNone',on&&view==='list');if(!on)return;const T=things(),k=view==='sec'?T.findIndex(t=>t[0]===sec):T.length-1,top=D.createDocumentFragment();
@@ -15788,7 +15817,7 @@ function making(){pick.hidden=true;Q=[];place();const w=wide();if(w&&view==='art
  else if(view==='list'){ttl('What do you want to change?');if(w)vary();else{for(const t of things()){const b=sect(t,'');b.onclick=()=>go('sec',t[0]);list.append(b);if(t[0]===lastSec)foc=b}done();drawer(true)}if(w)foc=P0().querySelector(`.smA[data-s="${sec}"]`)}
  else{const so=SOLO[sec];if(w&&!so)ttl('What do you want to change?');else{all();ttl(so||(things().find(t=>t[0]===sec)||['',''])[1])}UWWS.go(sec,true);if(so){solo=sec;if(!w&&sec==='motion'){const pr=t=>{const b=[...D.querySelectorAll('.mvTab')].find(b=>b.textContent.trim()===t);b&&b.click()},x=mk('button',{class:'smTm'},'Timing');x.onclick=()=>{const t=x.textContent;pr(t);x.textContent=t==='Timing'?'Movements':'Timing'};H.append(x);setTimeout(()=>pr('Movements'),120)}}else rows();
   /* back where this section was left */
-  {const P=P0(),k=kind()+'/'+sec,y=scr[k]||0,me=++mkN;let t=0;P.addEventListener('pointerdown',()=>{t=1},{once:true});P.addEventListener('wheel',()=>{t=1},{once:true,passive:true});for(const ms of pi()?[0,60,150,350,600,900,1300]:[0,60,150,350])setTimeout(()=>{if(view!=='sec'||me!==mkN)return;if(!so)rows();if(!t)P.scrollTop=y},ms);P.onscroll=null;setTimeout(()=>{if(view==='sec'&&kind()+'/'+sec===k)P.onscroll=()=>{if(view==='sec'&&kind()+'/'+sec===k)scr[k]=P.scrollTop}},pi()?1400:420)}setTimeout(()=>{if(view==='sec'&&!SOLO[sec])rows()},700);
+  {const P=P0(),k=kind()+'/'+sec,y=scr[k]||0,me=++mkN;let t=0;P.addEventListener('pointerdown',()=>{t=1},{once:true});P.addEventListener('wheel',()=>{t=1},{once:true,passive:true});for(const ms of [0,60,150,350,600,900,1300])setTimeout(()=>{if(view!=='sec'||me!==mkN)return;if(!so)rows();if(!t)P.scrollTop=y},ms);P.onscroll=null;setTimeout(()=>{if(view==='sec'&&kind()+'/'+sec===k)P.onscroll=()=>{if(view==='sec'&&kind()+'/'+sec===k)scr[k]=P.scrollTop}},1400)}setTimeout(()=>{if(view==='sec'&&!SOLO[sec])rows()},700);
   if(w&&!so){vary();foc=P0().querySelector(`.smA[data-s="${sec}"]`)}else done()}
  bar.hidden=!bar.firstChild;up();const h=foc||H.querySelector('h2');if(h){if(!foc)h.style.outline='none';h.focus({preventScroll:true})}}
 let tried=-1,solo='',mkN=0;
@@ -15808,6 +15837,8 @@ function plain(){const G=D.querySelector('.fkEq');if(!G)return;let s=G.querySele
  const p=d.querySelector('.fkNow')||d.querySelector('.fkP1'),t=p&&p.textContent.trim()?short(p.textContent.trim()):'';if(s.textContent!==t)s.textContent=t;
  for(const c of D.querySelectorAll('.fkCap'))if(/^Choosing one replaces your artwork\. /.test(c.textContent))c.textContent='Replaces your artwork.';else if(/^Simplified/.test(c.textContent))c.classList.add('smX');
  const n=D.querySelector('.fcNote');if(n&&/^The formula closest/.test(n.textContent))n.textContent='Closest match. Move anything to use it.'}
+/* a part whose first control, or whose section, already says its name does not say it again */
+const same=s=>s.toLowerCase().replace(/[^a-z]/g,''),once=(r,n,ln)=>{if(ln)return n;const s=things().find(t=>t[0]===sec),l=[...r.querySelectorAll('.crBody .lbl,.crBody .fkH b')].find(e=>(e.querySelector('.lt')||e).offsetHeight),t=l?[...(l.querySelector('.lt')||l).childNodes].filter(c=>c.nodeType===3).map(c=>c.data).join(''):'';return same(t)===same(n)||s&&same(s[1])===same(n)?'':n};
 function rows(){plain();twice();const flat=pi();const P=D.querySelector('.bench .panels');if(!P)return;accents();const L2=[...P.querySelectorAll('.crow')].filter(r=>{const pa=r.closest('.panel'),bx=r.closest('.crows');return(!r._k||r._k===kind())&&!(r.dataset.row==='disp'&&!((__WS.S.fmDisp||{}).amt>0))&&pa&&getComputedStyle(pa).display!=='none'&&bx&&!bx.hidden&&getComputedStyle(bx).display!=='none'&&!r.hidden&&!r.classList.contains('wsEmpty')&&r.style.display!=='none'});
  const id=kind()+'/'+sec,line=r=>r.matches('.wsOne,.wsOneC')&&!r.querySelector('.chips.pvs,.chips.wsPics'),pal=kind()!=='formula'&&L2.find(r=>r.dataset.row==='pal'&&r.querySelector('.ctPal,.ctAdjL')),big=L2.filter(r=>!line(r)),only=flat||!pal&&(L2.length===1||wide()&&big.length<=3);
  const okv=[...big.map(r=>r.dataset.row),...(pal?['pal2','pal3']:[])];if(opened[id]!==''&&!okv.includes(opened[id]))opened[id]=okv[0];
@@ -15815,7 +15846,7 @@ function rows(){plain();twice();const flat=pi();const P=D.querySelector('.bench 
   if(b.nextElementSibling!==r)r.before(b);const on=ok&&(flat||only||ln||opened[id]===q);show(b,ok&&!ln&&!only);hb2(b,(r.querySelector('.crTx>b')||{}).textContent||'',on);
   const vis=on||r===pal;if(r.classList.contains('smOpen')!==vis){r.classList.toggle('smOpen',vis);if(vis)r.classList.add('open')}
   /* opened the app's own way too, or its choices are never filled in and its small pictures never drawn */
-  if(on&&!ln){if(!r._op){r._op=1;const h=r.querySelector(':scope>.crHead');if(h&&h.getAttribute('aria-expanded')!=='true')h.click();setTimeout(()=>{r.classList.add('open');try{__WS.rows()}catch(e){console.warn(e)}},40)}}else r._op=0;if(r.classList.contains('smLn')!==ln)r.classList.toggle('smLn',ln);{const cap=on&&(only&&!ln&&q!=='mshape'&&!(flat&&(r===pal||q==='kr_ctSrcR'||kind()==='formula'&&q==='pal'))||ln&&r.matches('.wsOneC'))?b.firstChild.textContent:'';if((r.dataset.smn||'')!==cap){const y=r.querySelector(':scope>.crBody');cap?(r.dataset.smn=cap,y.dataset.smn=cap):(delete r.dataset.smn,delete y.dataset.smn)}}}
+  if(on&&!ln){if(!r._op){r._op=1;const h=r.querySelector(':scope>.crHead');if(h&&h.getAttribute('aria-expanded')!=='true')h.click();setTimeout(()=>{r.classList.add('open');try{__WS.rows()}catch(e){console.warn(e)}},40)}}else r._op=0;if(r.classList.contains('smLn')!==ln)r.classList.toggle('smLn',ln);{const cap=on&&(only&&!ln&&q!=='mshape'&&!(flat&&(r===pal||q==='kr_ctSrcR'||kind()==='formula'&&q==='pal'))||ln&&r.matches('.wsOneC'))?once(r,b.firstChild.textContent,ln):'';if((r.dataset.smn||'')!==cap){const y=r.querySelector(':scope>.crBody');cap?(r.dataset.smn=cap,y.dataset.smn=cap):(delete r.dataset.smn,delete y.dataset.smn)}}}
  {const q=D.querySelector('.crow[data-row=pal]');if(q&&!pal){for(const v of ['_pal2','_pal3'])if(q[v])show(q[v],false);for(const e of q.querySelectorAll('.smOff'))e.classList.remove('smOff')}}
  if(pal){const y=pal.querySelector('.crBody');for(const [v,n,s] of [['pal2','Change one colour','.ctPal'],['pal3','Adjust all colours','.ctAdjL']]){const e=y.querySelector(s);let b=pal['_'+v];if(!b){b=pal['_'+v]=mk('button',{class:'smR sm'},`<span></span>${ic(DN)}`);b.onclick=()=>flip(v,b)}if(!e){show(b,false);continue}if(b.nextElementSibling!==e)e.before(b);show(b,true);hb2(b,n,flat||opened[id]===v);b.disabled=flat;b.classList.toggle('smHd',flat)}
   let part='pal';for(const e of y.children){if(e===pal._pal2)part='pal2';else if(e===pal._pal3)part='pal3';else{const off=!flat&&part!==opened[id];if(e.classList.contains('smOff')!==off)e.classList.toggle('smOff',off)}}}if(flat)extra(L2)}
@@ -15888,7 +15919,7 @@ function go(v,x){more.hidden=true;view=v;if(v==='starts')K=x;if(v==='sec')sec=x;
 new MutationObserver(()=>{if(!wide()&&inDrawer()&&!SOLO[sec]&&!B.classList.contains('shOpen')){const late=performance.now()-tv<700,v0=tv;setTimeout(()=>{if(!inDrawer()||B.classList.contains('shOpen'))return;/* an earlier close finishing late: open again */if(late&&tv===v0)go(view,sec);else if(performance.now()-tv>900)go('art')},late?30:350)}if(view!=='mediums'&&view!=='starts'&&B.classList.contains('smW')!==wide())making()}).observe(B,{attributes:true,attributeFilter:['class']});
 /* Ctrl or Cmd Z does what the button in the header does, and stops where it stops */
 addEventListener('keydown',e=>{if(!pi()||!(e.metaKey||e.ctrlKey)||!/^[zy]$/i.test(e.key)||e.target.matches&&e.target.matches('input:not([type=range]),textarea,[contenteditable]'))return;e.preventDefault();e.stopImmediatePropagation();const b=D.querySelector(`#smHead [aria-label=${e.shiftKey||/y/i.test(e.key)?'Redo':'Undo'}]`);if(b&&!b.disabled)b.click()},true);
-let tv=0;const g0=go;go=(v,x)=>{tv=performance.now();g0(v,x)};
+let tv=0;const g0=go;go=(v,x)=>{tv=performance.now();g0(v,x);/* Play follows the edge of the drawer */for(const t of [60,180,300,420,560,700,900,1200])setTimeout(()=>window.UWSIG&&UWSIG.sync(),t)};
 uwBeat(up,400);
 const wait=()=>{if(window.__WS&&window.UWWS&&window.UWCLEAR&&D.querySelector('#presets .chip')){B.classList.add('sm1');accents();place();go('mediums');D.documentElement.classList.remove('eq-wait');UWStore.ready.then(()=>{let n=0;const t=setInterval(()=>{if(!mine&&__UNO.hasWork()){mine=true;base=-1}if(!pick.hidden)foot();if(++n>5||mine)clearInterval(t)},250)})}else setTimeout(wait,80)};wait();window.__SM={go,at,get base(){return base},get view(){return view},get sec(){return sec}}})();
 </script>
